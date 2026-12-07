@@ -1,0 +1,71 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 4rem;
+  padding: 0 1.5rem 0 2rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.title {
+  font: 500 1rem/1.5rem var(--font-family);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+
+.divider {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--color-border);
+}
+
+.profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font: 600 0.75rem/1.25rem var(--font-family);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 6.5rem;
+  width: max-content;
+  max-width: min(26.25rem, 30vw);
+  font: 500 1rem/1.25rem var(--font-family);
+}
+
+.identity > :global(.crm-content) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.identity :global(.crm-metadata) {
+  color: var(--color-text-muted);
+  font: 400 0.75rem/1rem var(--font-family);
+}

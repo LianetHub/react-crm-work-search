@@ -1,0 +1,23 @@
+@mixin option {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text);
+  font: 500 0.75rem/1.25rem var(--font-family);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover:not([aria-disabled='true']),
+  &[aria-selected='true'] {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+}

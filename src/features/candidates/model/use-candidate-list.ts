@@ -1,0 +1,237 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  candidateUrl,
+  changeCandidateFilters,
+  parseCandidateLocation,
+  type CandidateLocation,
+} from '@/app/candidate-location';
+import { useServiceSession } from '@/app/use-service-session';
+import { runtime } from '@/app/runtime';
+import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import type { CandidateQuery } from '@/shared/api/contracts';
+import { useSourceAccess } from '@/features/subscriptions';
+import { usePageLoading } from './use-page-loading';
+import { prefetchCandidate } from './prefetch-candidate';
+
+export function useCandidateList() {
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const cache = useQueryClient();
+  const narrow = useNarrowViewport();
+  const { profile } = useServiceSession();
+  const access = useSourceAccess();
+  const state = useMemo(() => parseCandidateLocation(search), [search]);
+  const previousSelection = useRef(state.selected);
+  const [searchEdit, setSearchEdit] = useState<{
+    route: string;
+    value: string;
+  }>();
+  const searchValue = searchEdit?.route === search ? searchEdit.value : state.q;
+  const latest = useRef(state);
+  useLayoutEffect(() => {
+    latest.current = state;
+  }, [state]);
+  useEffect(() => {
+    if (
+      !searchEdit ||
+      searchEdit.route !== search ||
+      searchEdit.value === state.q
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () =>
+        navigate(
+          candidateUrl(
+            changeCandidateFilters(latest.current, { q: searchEdit.value }),
+          ),
+        ),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [searchEdit, search, state.q, navigate]);
+  const query = useMemo<CandidateQuery>(
+    () => ({
+      page: state.page,
+      pageSize: state.pageSize,
+      sources: state.source === 'all' ? undefined : [state.source],
+      statuses: state.statuses,
+      city: state.city,
+      q: state.q,
+    }),
+    [state],
+  );
+  const scope = ['candidates', profile?.id];
+  useEffect(() => {
+    const previous = previousSelection.current;
+    previousSelection.current = state.selected;
+    // Refresh only after the router accepts the selection change. A cancelled
+    // leave dialog must preserve a row that no longer matches the status filter.
+    if (previous !== undefined && previous !== state.selected) {
+      void cache.invalidateQueries({
+        queryKey: ['candidates', profile?.id, 'list'],
+      });
+    }
+  }, [state.selected, profile?.id, cache]);
+  const list = useQuery({
+    queryKey: [...scope, 'list', query, access.key],
+    queryFn: () => runtime.services.candidates.list(query),
+    staleTime: 30_000,
+    refetchOnWindowFocus: !state.selected,
+    // Retain layout only for pagination within the same account, access and filters.
+    placeholderData: (previous, previousQuery) => {
+      const old = previousQuery?.queryKey[3] as CandidateQuery | undefined;
+      const sameFilters =
+        old &&
+        JSON.stringify({ ...old, page: 0, pageSize: 0 }) ===
+          JSON.stringify({ ...query, page: 0, pageSize: 0 });
+      return previousQuery?.queryKey[1] === profile?.id &&
+        previousQuery?.queryKey[4] === access.key &&
+        sameFilters &&
+        previous?.kind === 'ok'
+        ? previous
+        : undefined;
+    },
+  });
+  const pageSkeleton = usePageLoading(list.isPlaceholderData);
+  const initialLoading = usePageLoading(list.isPending, true);
+  const unfiltered = { page: 1, pageSize: 1, sources: query.sources };
+  const base = useQuery({
+    queryKey: [...scope, 'base', unfiltered, access.key],
+    queryFn: () => runtime.services.candidates.list(unfiltered),
+  });
+  const countsQuery = { ...query, statuses: undefined, page: 1, pageSize: 1 };
+  const counts = useQuery({
+    queryKey: [...scope, 'counts', countsQuery, access.key],
+    queryFn: () => runtime.services.candidates.statusCounts(countsQuery),
+  });
+  const cities = useQuery({
+    queryKey: [...scope, 'cities'],
+    queryFn: () => runtime.services.candidates.cityOptions(),
+  });
+  const page = list.data?.kind === 'ok' ? list.data.data : undefined;
+  useEffect(() => {
+    if (!profile || !page || list.isPlaceholderData) {
+      return;
+    }
+    let cancelled = false;
+    const selectedIndex = page.items.findIndex(
+      (item) => item.id === state.selected,
+    );
+    const nearby = [
+      ...page.items.slice(selectedIndex + 1),
+      ...page.items.slice(0, Math.max(0, selectedIndex)),
+    ]
+      .filter((item) => item.id !== state.selected)
+      .slice(0, 3);
+    // Warm a bounded number of nearby cards; reading does not mark them viewed.
+    void (async () => {
+      for (const candidate of nearby) {
+        if (cancelled) {
+          return;
+        }
+        await prefetchCandidate(cache, profile.id, candidate.id);
+      }
+    })();
+    if (state.page < page.totalPages) {
+      const nextQuery = { ...query, page: state.page + 1 };
+      void cache.prefetchQuery({
+        queryKey: ['candidates', profile.id, 'list', nextQuery, access.key],
+        queryFn: () => runtime.services.candidates.list(nextQuery),
+        staleTime: 30_000,
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    profile,
+    page,
+    list.isPlaceholderData,
+    state.selected,
+    state.page,
+    query,
+    access.key,
+    cache,
+  ]);
+  useEffect(() => {
+    if (
+      !list.isPlaceholderData &&
+      page &&
+      state.page > Math.max(1, page.totalPages)
+    ) {
+      navigate(candidateUrl({ ...state, page: Math.max(1, page.totalPages) }), {
+        replace: true,
+      });
+    }
+  }, [page, state, navigate, list.isPlaceholderData]);
+  useEffect(() => {
+    if (
+      !list.isPlaceholderData &&
+      !narrow &&
+      !state.selected &&
+      page?.items[0]
+    ) {
+      navigate(candidateUrl({ ...state, selected: page.items[0].id }), {
+        replace: true,
+      });
+    }
+  }, [narrow, state, page, navigate, list.isPlaceholderData]);
+  const update = useCallback(
+    (patch: Partial<CandidateLocation>) => {
+      navigate(candidateUrl({ ...latest.current, ...patch }));
+    },
+    [navigate],
+  );
+  const filter = useCallback(
+    (patch: Partial<CandidateLocation>) => update({ ...patch, page: 1 }),
+    [update],
+  );
+  const open = useCallback(
+    (id: number, full = false) => {
+      navigate(
+        candidateUrl(
+          { ...latest.current, selected: id },
+          full ? id : undefined,
+        ),
+      );
+    },
+    [navigate],
+  );
+  const onSearch = useCallback(
+    (value: string) => setSearchEdit({ route: search, value }),
+    [search],
+  );
+  return {
+    state,
+    page,
+    result: list.data,
+    pending: list.isPending || initialLoading,
+    failed: list.isError,
+    changingPage: list.isPlaceholderData || pageSkeleton,
+    pageSkeleton,
+    baseCount: base.data?.kind === 'ok' ? base.data.data.count : undefined,
+    counts: counts.data?.kind === 'ok' ? counts.data.data : undefined,
+    cities: cities.data?.kind === 'ok' ? cities.data.data : [],
+    citiesUnavailable: cities.data?.kind === 'unavailable',
+    searchValue,
+    onSearch,
+    update,
+    filter,
+    retry: () => {
+      void list.refetch();
+      void base.refetch();
+      void counts.refetch();
+    },
+    open,
+  };
+}

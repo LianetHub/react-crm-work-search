@@ -1,0 +1,141 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+  white-space: normal;
+
+  &--control {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  &--compact {
+    min-height: 2.25rem;
+  }
+
+  &--dangerSoft {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+
+  &__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__label {
+    composes: crm-slot-button__label from global;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-block: 0.5rem;
+  }
+
+  &__spinner {
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: currentColor;
+    mask: url('/icons/spinner.svg') center/1.5rem 1.5rem no-repeat;
+    animation: spin 0.8s linear infinite;
+  }
+
+  &--primary {
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
+  }
+
+  &--secondary {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  &--danger {
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &__content {
+    composes: crm-slot-button__content from global;
+  }
+
+  &__spinner {
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+.button--compact .button__label {
+  padding-block: 0.25rem;
+}
+
+.button:not(:disabled):hover {
+  filter: brightness(0.97);
+}
+
+.button:not(:disabled):active {
+  filter: brightness(0.93);
+}
+
+.button:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: 0.25rem;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.button--primary:disabled:not(:where(:global(.crm-element))[aria-busy]) {
+  background: var(--color-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.button--secondary:disabled:not(:where(:global(.crm-element))[aria-busy]) {
+  color: var(--color-text-muted);
+}
+
+.button--danger:disabled:not(:where(:global(.crm-element))[aria-busy]) {
+  background: var(--color-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

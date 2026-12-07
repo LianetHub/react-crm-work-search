@@ -1,0 +1,18 @@
+.indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--segment-active-background, var(--color-accent-soft));
+  border: 1px solid var(--segment-active-border, var(--color-border));
+  transition:
+    transform 220ms ease,
+    width 220ms ease,
+    height 220ms ease,
+    background-color 220ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

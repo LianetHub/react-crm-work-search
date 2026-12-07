@@ -1,0 +1,286 @@
+import { ToastNotice } from '@/shared/ui/toasts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useBlocker } from 'react-router-dom';
+import { Dialog } from '@/shared/ui/dialog';
+import { runtime } from '@/app/runtime';
+import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import type { PurgePreview, Result, Source } from '@/shared/api/contracts';
+import { sourceLabel } from '../model/queue-location';
+import { queuePanelStyles as styles } from '@/widgets/queue-panel/styles';
+
+export type PurgeState =
+  | 'preview'
+  | 'confirm'
+  | 'purging'
+  | 'purge-error'
+  | 'conflict'
+  | 'unavailable';
+export interface PurgeDialogProps {
+  state: PurgeState;
+  preview?: PurgePreview;
+  sources: readonly Source[];
+  onClose: () => void;
+  onConfirm: () => void;
+  message?: string;
+}
+export function PurgeDialog({
+  state,
+  preview,
+  sources,
+  onClose,
+  onConfirm,
+  message,
+}: PurgeDialogProps) {
+  const narrow = useNarrowViewport();
+  const busy = state === 'preview' || state === 'purging';
+  const text =
+    message ||
+    (state === 'conflict'
+      ? 'Состав изменился. Проверьте новый объём и подтвердите ещё раз.'
+      : state === 'purge-error'
+        ? 'Не удалось очистить выгрузку. Проверьте объём перед повтором.'
+        : state === 'purging'
+          ? 'Очищаем выгрузку. Дождитесь завершения операции.'
+          : state === 'preview'
+            ? 'Рассчитываем точный объём очистки…'
+            : state === 'unavailable'
+              ? 'Очистка пока не подключена к серверу.'
+              : 'Проверьте объём перед подтверждением.');
+  return (
+    <>
+      <Dialog
+        backdrop
+        panelClassName={styles.purgePanel}
+        icon="trash"
+        title="Очистить текущую выгрузку?"
+        text={
+          narrow
+            ? 'Все неодобренные резюме за всё время, включая пропущенные.'
+            : 'Все неодобренные резюме за всё время, включая пропущенные. Одобренные резюме и клиентские данные сохранятся.'
+        }
+        cancelLabel="Отмена"
+        onClose={onClose}
+        confirmVariant="danger"
+        confirmPending={!narrow && state === 'purging'}
+        confirmLabel={
+          state === 'purging'
+            ? 'Очищаем…'
+            : state === 'purge-error'
+              ? narrow
+                ? 'Проверить и повторить'
+                : 'Повторить'
+              : 'Очистить выгрузку'
+        }
+        onConfirm={onConfirm}
+        actionsDisabled={busy}
+        confirmDisabled={
+          state === 'unavailable' ||
+          (!preview?.count && state !== 'purge-error')
+        }
+      >
+        <div className={`crm-element crm-layout ${styles.purgeBody}`}>
+          <div className={`crm-element crm-layout ${styles.volume}`}>
+            <div className="crm-element crm-layout">
+              <small className="crm-element crm-metadata">Источник</small>
+              <p className="crm-element crm-text">
+                {sources.map(sourceLabel).join(' и ')}
+              </p>
+            </div>
+            {preview && (
+              <div className="crm-element crm-layout">
+                <small className="crm-element crm-metadata">Записей</small>
+                <strong className="crm-element crm-emphasis">
+                  {preview.count}
+                  {narrow && ' резюме'}
+                </strong>
+              </div>
+            )}
+          </div>
+          <p className={`crm-element crm-text ${styles.journal}`}>
+            {narrow
+              ? 'Одобренные резюме и клиентские данные сохранятся. Действие запишется в журнал.'
+              : state === 'conflict'
+                ? text
+                : 'Действие будет записано в историю с вашим именем и временем выполнения.'}
+          </p>
+          {(['preview', 'unavailable'].includes(state) ||
+            (narrow && state === 'conflict')) && (
+            <p
+              className={`crm-element crm-text ${styles.message}`}
+              role={
+                state === 'purge-error' || state === 'unavailable'
+                  ? 'alert'
+                  : 'status'
+              }
+            >
+              {text}
+            </p>
+          )}
+        </div>
+      </Dialog>
+      {['purging', 'purge-error'].includes(state) && (
+        <ToastNotice
+          title={
+            state === 'purging'
+              ? 'Очищаем выгрузку'
+              : 'Не удалось очистить выгрузку'
+          }
+          text={text}
+          tone={state === 'purging' ? 'warning' : 'danger'}
+        />
+      )}
+    </>
+  );
+}
+
+export function PurgeController({
+  sources,
+  onClose,
+  onDone,
+}: {
+  sources: readonly Source[];
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [state, setState] = useState<PurgeState>('preview');
+  const [preview, setPreview] = useState<PurgePreview>();
+  const [message, setMessage] = useState('');
+  const mounted = useRef(true),
+    locked = useRef(false),
+    generation = useRef(0);
+  const blocker = useBlocker(() => locked.current);
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      blocker.reset();
+    }
+  }, [blocker]);
+  useEffect(() => {
+    const unload = (e: BeforeUnloadEvent) => {
+      if (locked.current) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', unload);
+    return () => window.removeEventListener('beforeunload', unload);
+  }, []);
+  const fail = useCallback(
+    (
+      result: Exclude<Result<unknown>, { kind: 'ok' }>,
+      previewFailed = false,
+    ) => {
+      setState(result.kind === 'unavailable' ? 'unavailable' : 'purge-error');
+      setMessage(
+        result.kind === 'unavailable'
+          ? result.reason
+          : previewFailed
+            ? 'Не удалось рассчитать объём очистки. Повторите проверку.'
+            : 'Не удалось очистить выгрузку. Проверьте объём перед повтором.',
+      );
+    },
+    [],
+  );
+  const loadPreview = useCallback(
+    async (conflict = false) => {
+      const request = ++generation.current;
+      locked.current = true;
+      try {
+        const result = await runtime.services.moderation.previewPurge({
+          sources,
+        });
+        if (!mounted.current || request !== generation.current) {
+          return;
+        }
+        if (result.kind === 'ok') {
+          setPreview(result.data);
+          setState(conflict ? 'conflict' : 'confirm');
+        } else {
+          fail(result, true);
+        }
+      } catch {
+        if (mounted.current && request === generation.current) {
+          setState('purge-error');
+          setMessage(
+            'Не удалось рассчитать объём очистки. Повторите проверку.',
+          );
+        }
+      } finally {
+        if (request === generation.current) {
+          locked.current = false;
+        }
+      }
+    },
+    [sources, fail],
+  );
+  async function review(conflict = false) {
+    setState('preview');
+    setMessage('');
+    setPreview(undefined);
+    await loadPreview(conflict);
+  }
+  // The async loader only updates state after awaiting the service. This ref is a request epoch, not a DOM node.
+  // eslint-disable-next-line react/set-state-in-effect, react-hooks/exhaustive-deps
+  useEffect(() => {
+    mounted.current = true;
+    void loadPreview();
+    return () => {
+      mounted.current = false;
+      generation.current++;
+    };
+  }, [loadPreview]); // Source/account changes remount this controller.
+  async function confirm() {
+    if (locked.current) {
+      return;
+    }
+    if (state === 'purge-error') {
+      await review();
+      return;
+    }
+    if (!preview?.count || !['confirm', 'conflict'].includes(state)) {
+      return;
+    }
+    locked.current = true;
+    setState('purging');
+    setMessage('');
+    try {
+      const result = await runtime.services.moderation.purge({
+        sources,
+        confirmationToken: preview.token,
+      });
+      if (!mounted.current) {
+        return;
+      }
+      if (result.kind === 'ok') {
+        onDone();
+        onClose();
+      } else if (result.kind === 'error' && result.status === 409) {
+        await review(true);
+      } else {
+        fail(result);
+      }
+    } catch {
+      if (mounted.current) {
+        setState('purge-error');
+        setMessage(
+          'Не удалось очистить выгрузку. Проверьте объём перед повтором.',
+        );
+      }
+    } finally {
+      locked.current = false;
+    }
+  }
+  return (
+    <PurgeDialog
+      state={state}
+      preview={preview}
+      sources={sources}
+      message={message}
+      onClose={() => {
+        if (!locked.current) {
+          onClose();
+        }
+      }}
+      onConfirm={() => void confirm()}
+    />
+  );
+}

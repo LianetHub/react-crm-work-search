@@ -1,0 +1,67 @@
+// Источник — каталог и UI kit CRM-Design, не только кадры 22:1673 и 22:2118.
+// Шрифт — семейство Onest (Google Fonts, есть кириллица).
+// Опасность и предупреждение разделены: danger красный, warning золотой.
+
+.crm-document {
+  color-scheme: light;
+  --color-canvas: #f6f5fa;
+  --color-surface: #ffffff;
+  --color-text: #292537;
+  --color-text-muted: #777185;
+  --color-secondary-text: #746d82;
+  --color-selection: #e8e1f8;
+  --color-placeholder: #777185;
+  --color-border: #e8e5ef;
+  --color-accent: #7055d8;
+  --color-accent-fill: #7055d8;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f0ebfc;
+  --color-subtle: #f9f7fc;
+  --color-success: #247a56;
+  --color-success-soft: #eaf7f0;
+  --color-warning: #98631a;
+  --color-warning-soft: #fff5e3;
+  --color-danger: #df2845;
+  --color-danger-soft: #fff0f2;
+  --color-on-danger: #ffffff;
+  --color-backdrop: rgba(41, 37, 55, 0.45);
+  --color-dialog-backdrop: rgba(8, 6, 17, 0.6);
+  --color-switch-knob: #ffffff;
+
+  --radius-button: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-chip: 1.25rem;
+  --radius-card: 1.25rem;
+  --radius-dialog: 1.25rem;
+  --shadow-dialog: 0 1rem 1.5rem rgba(0, 0, 0, 0.25);
+  --sidebar-width: 17rem;
+  --topbar-height: 4rem;
+
+  --font-family: 'Onest', system-ui, sans-serif;
+}
+
+.crm-document[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #15121d;
+  --color-surface: #211d2b;
+  --color-text: #f3eff9;
+  --color-text-muted: #b2aabe;
+  --color-secondary-text: #b2aabe;
+  --color-selection: #2e253f;
+  --color-placeholder: #92899f;
+  --color-border: #3b324b;
+  --color-accent: #c1abff;
+  --color-accent-fill: #7452d4;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #362a4e;
+  --color-subtle: #2a2437;
+  --color-success: #70d4a5;
+  --color-success-soft: #1d352d;
+  --color-warning: #edc37c;
+  --color-warning-soft: #392f20;
+  --color-danger: #ff526a;
+  --color-danger-soft: #40202b;
+  --color-on-danger: #ffffff;
+  --color-backdrop: rgba(0, 0, 0, 0.62);
+  --color-switch-knob: #ffffff;
+}

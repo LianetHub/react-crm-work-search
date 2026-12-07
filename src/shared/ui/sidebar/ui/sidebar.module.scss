@@ -1,0 +1,110 @@
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 17rem;
+  height: 100dvh;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  &--collapsed {
+    width: 5rem;
+  }
+
+  &--fill {
+    width: 17rem;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    height: 3.25rem;
+    flex-shrink: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: var(--color-text);
+    text-decoration: none;
+    font: 500 1rem/1.5rem var(--font-family);
+    cursor: pointer;
+  }
+
+  &__item--nested {
+    height: 1.5rem;
+    font-weight: 400;
+  }
+
+  &__item--collapsed {
+    justify-content: center;
+    padding: 0;
+  }
+
+  &__icon {
+    display: flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+
+  &__label {
+    white-space: nowrap;
+  }
+
+  &__count {
+    margin-left: auto;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font: 600 0.75rem/1rem var(--font-family);
+  }
+}
+
+.sidebar__item:hover {
+  background: var(--color-subtle);
+}
+
+.sidebar__item--active,
+.sidebar__item--active:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.sidebar__item:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: -0.25rem;
+}
+
+.sidebar__item--collapsed:focus-visible::after,
+.sidebar__item--collapsed:hover::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 20;
+  left: calc(100% + 0.75rem);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.sidebar__item--active .sidebar__icon {
+  color: var(--color-accent);
+}
+
+.sidebar__item--collapsed::after {
+  pointer-events: none;
+}

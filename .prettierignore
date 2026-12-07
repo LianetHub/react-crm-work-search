@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+src/shared/api/generated
+docs
+stages
+*.min.js
+package-lock.json

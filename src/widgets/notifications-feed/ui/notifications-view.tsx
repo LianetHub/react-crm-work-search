@@ -1,0 +1,267 @@
+import { ToastNotice } from '@/shared/ui/toasts';
+import { ArrowClockwise, Check } from '@phosphor-icons/react';
+import { Button } from '@/shared/ui/button';
+import { DataTable, TableRow } from '@/shared/ui/data-table';
+import { ResultState } from '@/shared/ui/result-state';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { PageHeader } from '@/shared/ui/page-header';
+import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import styles from './notifications.module.scss';
+
+export interface NotificationRowView {
+  id: string;
+  title: string;
+  source: string;
+  time: string;
+  action: string;
+}
+export interface NotificationGroupView {
+  label: string;
+  rows: NotificationRowView[];
+}
+export type NotificationViewState =
+  | 'ready'
+  | 'loading'
+  | 'empty'
+  | 'read'
+  | 'error';
+interface Props {
+  state: NotificationViewState;
+  unread: boolean;
+  count: number | undefined;
+  groups: NotificationGroupView[];
+  onTab: (unread: boolean) => void;
+  onReadAll: () => void;
+  onOpen: (id: string) => void;
+  onRetry: () => void;
+  onCandidates: () => void;
+  pending?: boolean;
+  feedback?: string;
+  issue?: string;
+}
+export function NotificationsView({
+  state,
+  unread,
+  count,
+  groups,
+  onTab,
+  onReadAll,
+  onOpen,
+  onRetry,
+  onCandidates,
+  pending = false,
+  feedback,
+  issue,
+}: Props) {
+  const narrow = useNarrowViewport();
+  const messages = {
+    empty: [
+      'Уведомлений пока нет',
+      'Здесь появятся новые кандидаты и напоминания об окончании подписок.',
+      'К кандидатам',
+    ],
+    read: [
+      'Все уведомления прочитаны',
+      narrow
+        ? 'Предыдущие сообщения доступны в разделе «Все».'
+        : 'Новых уведомлений нет. Предыдущие сообщения доступны в разделе «Все».',
+      'Показать все',
+    ],
+    error: [
+      issue ?? 'Не удалось загрузить уведомления',
+      'Попробуйте ещё раз. Вы останетесь в текущем разделе.',
+      'Повторить загрузку',
+    ],
+  };
+  return (
+    <section
+      className={`crm-element crm-section ${styles.page}`}
+      data-notifications
+    >
+      <PageHeader
+        title="Уведомления"
+        subtitle="Новые кандидаты и события ваших подписок"
+        className={styles.heading}
+      />
+      <div className={`crm-element crm-layout ${styles.controls}`}>
+        <div
+          className={`crm-element crm-layout ${styles.tabs}`}
+          role="group"
+          aria-label="Уведомления"
+        >
+          <Button
+            variant={unread ? 'secondary' : 'primary'}
+            aria-pressed={!unread}
+            onClick={() => onTab(false)}
+          >
+            Все
+          </Button>
+          <Button
+            className={styles.unread}
+            variant={unread ? 'primary' : 'secondary'}
+            aria-pressed={unread}
+            onClick={() => onTab(true)}
+          >
+            Непрочитанные
+            {count != null && (
+              <span className={`crm-element crm-content ${styles.badge}`}>
+                {count}
+              </span>
+            )}
+          </Button>
+        </div>
+        {state !== 'empty' && state !== 'read' && (
+          <Button
+            className={styles.readAll}
+            variant="secondary"
+            icon={<Check className="crm-element crm-icon" size={20} />}
+            disabled={state !== 'ready' || count === 0}
+            pending={pending}
+            pendingLabel={narrow ? 'Отмечаем прочитанными…' : undefined}
+            onClick={onReadAll}
+          >
+            Прочитать все
+          </Button>
+        )}
+      </div>
+      {feedback && <ToastNotice title={feedback} tone="danger" />}
+      {state === 'loading' ? (
+        <Skeleton variant="list" />
+      ) : state === 'ready' ? (
+        <>
+          <div
+            className={`crm-element crm-layout ${styles.feed}`}
+            data-notifications-feed
+          >
+            {groups.map((group, index) => (
+              <section
+                className={`crm-element crm-section ${styles.group}`}
+                key={group.label}
+                aria-label={group.label}
+              >
+                {index === 0 ? (
+                  <h2 className="crm-element crm-section-title">
+                    {group.label}
+                  </h2>
+                ) : (
+                  <h3 className="crm-element crm-subheading">{group.label}</h3>
+                )}
+                {narrow ? (
+                  group.rows.map((row) => (
+                    <article
+                      className={`crm-element crm-card ${styles.event}`}
+                      key={row.id}
+                    >
+                      <h4 className="crm-element crm-detail-heading">
+                        {row.title}
+                      </h4>
+                      <p className="crm-element crm-text">
+                        {row.source} ·{' '}
+                        {row.time.replace(', Не прочитано', ' · Не прочитано')}
+                      </p>
+                      <button
+                        className={`crm-element crm-action crm-control ${styles.action}`}
+                        type="button"
+                        disabled={pending}
+                        onClick={() => onOpen(row.id)}
+                      >
+                        {row.action}
+                      </button>
+                    </article>
+                  ))
+                ) : (
+                  <DataTable
+                    flush
+                    emptyText=""
+                    header={
+                      <div
+                        className={`crm-element crm-layout ${styles.columns}`}
+                      >
+                        {['Событие', 'Источник', 'Время', 'Действие'].map(
+                          (label) => (
+                            <span
+                              className="crm-element crm-content"
+                              key={label}
+                            >
+                              {label}
+                            </span>
+                          ),
+                        )}
+                      </div>
+                    }
+                    rows={group.rows.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        className={styles.row}
+                        widths={[460, 180, 220, 360]}
+                        cells={[
+                          <span className="crm-element crm-content" key="title">
+                            {row.title}
+                          </span>,
+                          <span
+                            className="crm-element crm-content"
+                            key="source"
+                          >
+                            {row.source}
+                          </span>,
+                          <span className="crm-element crm-content" key="time">
+                            {row.time}
+                          </span>,
+                          <button
+                            key="action"
+                            type="button"
+                            className={`crm-element crm-action crm-control ${styles.action}`}
+                            disabled={pending}
+                            onClick={() => onOpen(row.id)}
+                          >
+                            {row.action}
+                          </button>,
+                        ]}
+                      />
+                    ))}
+                  />
+                )}
+              </section>
+            ))}
+          </div>
+          <aside className={`crm-element crm-aside ${styles.access}`}>
+            <strong className="crm-element crm-emphasis">
+              Только доступные вам источники
+            </strong>
+            <p className="crm-element crm-text">
+              {narrow
+                ? 'Новые резюме появляются с учётом активных подписок.'
+                : 'Новые резюме появляются в уведомлениях с учётом активных подписок.'}
+            </p>
+          </aside>
+        </>
+      ) : (
+        <div
+          className={`crm-element crm-layout ${styles.result} ${state === 'error' ? styles.error : ''}`}
+        >
+          <ResultState
+            title={messages[state][0]!}
+            text={messages[state][1]}
+            actionLabel={messages[state][2]}
+            actionIcon={
+              state === 'error' && !narrow ? (
+                <ArrowClockwise
+                  className="crm-element crm-icon"
+                  data-refresh-icon
+                  size={20}
+                />
+              ) : undefined
+            }
+            onAction={
+              state === 'error'
+                ? onRetry
+                : state === 'read'
+                  ? () => onTab(false)
+                  : onCandidates
+            }
+          />
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,112 @@
+.message {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 3.75rem 1rem 1.25rem;
+  border: 1px solid;
+  box-shadow: 0 0.5rem 0.75rem rgba(0, 0, 0, 0.16);
+  border-radius: 0.75rem;
+
+  &--success {
+    border-color: var(--color-success);
+    background: var(--color-success-soft);
+  }
+
+  &--warning {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  &--danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  &__close {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  &--inline {
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    box-shadow: none;
+  }
+
+  &--inline.message--warning {
+    color: var(--color-warning);
+    background: var(--color-warning-soft);
+  }
+
+  &--inline.message--danger {
+    color: var(--color-danger);
+  }
+
+  &--inline.message--icon {
+    padding-left: 2.75rem;
+  }
+
+  &__icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    display: flex;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.message--success .message__title {
+  color: var(--color-success);
+}
+
+.message--warning .message__title {
+  color: var(--color-accent);
+}
+
+.message--danger .message__title {
+  color: var(--color-danger);
+}
+
+.message__close:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: 0.25rem;
+}
+
+.message--inline .message__title {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.message--inline.message--warning .message__title {
+  color: var(--color-warning);
+}

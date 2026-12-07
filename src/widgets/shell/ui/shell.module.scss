@@ -1,0 +1,360 @@
+.shell {
+  display: flex;
+  min-height: 100dvh;
+  background: var(--color-canvas);
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 100dvh;
+  flex-shrink: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.adminContent {
+  padding-top: 1.75rem;
+}
+
+.brand {
+  position: relative;
+  height: 6rem;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mark {
+  position: absolute;
+  left: 1.5rem;
+  top: 1rem;
+  color: var(--color-accent);
+  font: 500 2.25rem/3rem var(--font-family);
+}
+
+.brandName {
+  position: absolute;
+  left: 4.25rem;
+  top: 2rem;
+  font: 500 1.25rem/1.5rem var(--font-family);
+  white-space: nowrap;
+}
+
+.toggle {
+  position: absolute;
+  left: 14rem;
+  top: 1.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--color-text-muted);
+  background: var(--color-subtle);
+  cursor: pointer;
+}
+
+.compactBrand {
+  height: 7.5rem;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem 0.75rem 0;
+}
+
+.compactSections {
+  padding-top: 1.25rem;
+}
+
+.caption {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 0.75rem/1rem var(--font-family);
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem 1rem 0;
+}
+
+.footer {
+  margin-top: auto;
+  padding: 2.5rem 0.75rem 1.5rem;
+}
+
+.logout {
+  position: relative;
+}
+
+.utility {
+  display: grid;
+  place-items: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 2.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-subtle);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font: 500 1rem/1.25rem var(--font-family);
+}
+
+.notification {
+  position: relative;
+  width: 3.25rem;
+  height: 2.75rem;
+  color: var(--color-text-muted);
+}
+
+.countLoading {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-subtle);
+}
+
+.mobileHeader {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.candidateHeader {
+  background: var(--color-canvas);
+  border-bottom: 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.drawer {
+  width: 17rem;
+  max-width: calc(100vw - 2rem);
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+
+.mobileProfile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0.75rem 1.75rem;
+}
+
+.mobileSettings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  width: 13.5rem;
+}
+
+.toggle:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+}
+
+.compactBrand .toggle {
+  left: 1.5rem;
+  top: 4.75rem;
+}
+
+.sources :global(.crm-link) {
+  color: var(--color-text);
+  text-decoration: none;
+  font: 400 1rem/1.5rem var(--font-family);
+}
+
+.sources :global(.crm-link):hover {
+  color: var(--color-accent);
+}
+
+.logout::before {
+  content: '';
+  position: absolute;
+  top: -1.25rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.compactFooter .logout::before {
+  left: 0;
+  right: 0;
+}
+
+.notification > :global(.crm-icon) {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.notification > :global(.crm-content) {
+  position: absolute;
+  left: 1.75rem;
+  top: 0;
+}
+
+.mobileHeader :global(.crm-emphasis) {
+  font: 600 1rem/1.4 var(--font-family);
+}
+
+.mobileHeader :global(.crm-action) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 0.75rem/1.45 var(--font-family);
+  cursor: pointer;
+}
+
+.mobileProfile :global(.crm-emphasis) {
+  font: 500 1rem/1.25rem var(--font-family);
+}
+
+.mobileProfile :global(.crm-metadata) {
+  color: var(--color-text-muted);
+  font: 400 0.75rem/1rem var(--font-family);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-carousel])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(
+    + .content :where(:global(.crm-element))[data-notifications]
+  )
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.sources :global(.crm-link)[data-source-unavailable] {
+  opacity: 0.4;
+}
+
+.candidateHeader:has(
+    + .content :where(:global(.crm-element))[data-subscriptions]
+  )
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-queue])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-moderation])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-import])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-autoload])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-accounts])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-statistics])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.candidateHeader:has(+ .content :where(:global(.crm-element))[data-activity])
+  > :where(:global(.crm-element)) {
+  transform: translateY(0rem);
+}
+
+.logout :global(.crm-action):hover,
+.logout :global(.crm-action):hover > :global(.crm-content) {
+  color: var(--color-danger);
+}
+
+.logout :global(.crm-action):hover {
+  background: var(--color-danger-soft);
+}
+
+.logout :global(.crm-action) {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+/* Content-sized controls: D55. */
+.utility,
+.mobileHeader :global(.crm-action) {
+  padding: 0.5rem 1rem;
+  max-width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .content {
+    padding: 0.75rem 1rem 1.5rem;
+  }
+  .toggle {
+    background: transparent;
+    left: 14rem;
+    top: 1.75rem;
+  }
+  .footer {
+    padding-bottom: 1.5rem;
+  }
+  .mobileProfile {
+    margin-bottom: 1.75rem;
+  }
+  .utility {
+    color: var(--color-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout :global(.crm-action) {
+    transition: none;
+  }
+}

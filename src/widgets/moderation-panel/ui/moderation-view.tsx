@@ -1,0 +1,115 @@
+import type { FC } from 'react';
+import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
+import { ResultState } from '@/shared/ui/result-state';
+import { sourceLabel } from '@/features/queue';
+import {
+  getModerationViewState,
+  getResultStateAction,
+  getResultStateButtonConfig,
+} from '../model/moderation-view-state';
+import { getModerationMessage } from '../model/moderation-messages';
+import type { ModerationViewProps } from '../model/types';
+import { ModerationHeader } from './moderation-header';
+import { ModerationNavigation } from './moderation-navigation';
+import { ModerationLoading } from './moderation-loading';
+import { CandidateProfile } from './candidate-profile';
+import { ModerationDecision } from './moderation-decision';
+import { ModerationStatus } from './moderation-status';
+import styles from './moderation.module.scss';
+
+export const ModerationView: FC<ModerationViewProps> = (props) => {
+  const {
+    state,
+    review,
+    phone,
+    onPhone,
+    arrival,
+    actionTime,
+    error,
+    onBack,
+    onRetry,
+    onNext,
+    onApprove,
+    onReject,
+    onSkip,
+  } = props;
+
+  const { busy, processed, hasContent, name } = getModerationViewState(
+    state,
+    review,
+  );
+
+  const candidate = review?.candidate;
+  const source = candidate ? sourceLabel(candidate.source) : undefined;
+
+  const ACTION_HANDLERS = { next: onNext, back: onBack, retry: onRetry };
+
+  const renderContent = () => {
+    if (state === 'loading') {
+      return <ModerationLoading />;
+    }
+
+    if (!hasContent) {
+      const message = getModerationMessage(state);
+      const buttonConfig = getResultStateButtonConfig(state, processed);
+      const actionKey = getResultStateAction(state, processed);
+
+      const actionIcon =
+        buttonConfig.actionIcon === 'arrow' ? (
+          <ArrowRight className="crm-element crm-icon" size={20} />
+        ) : buttonConfig.actionIcon === 'refresh' ? (
+          <ArrowClockwise
+            className="crm-element crm-icon"
+            data-refresh-icon
+            size={20}
+          />
+        ) : undefined;
+
+      return (
+        <ResultState
+          title={message.title}
+          text={message.text}
+          actionLabel={buttonConfig.actionLabel}
+          actionIcon={actionIcon}
+          actionIconPosition={buttonConfig.actionIconPosition}
+          onAction={ACTION_HANDLERS[actionKey]}
+        />
+      );
+    }
+
+    return (
+      <div className={`crm-element crm-layout ${styles.columns}`}>
+        <CandidateProfile review={review!} arrival={arrival} />
+        <ModerationDecision
+          state={state}
+          review={review!}
+          phone={phone}
+          onPhone={onPhone}
+          actionTime={actionTime}
+          busy={busy}
+          onApprove={onApprove}
+          onReject={onReject}
+          onSkip={onSkip}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <section
+      className={`crm-element crm-section ${styles.page} ${busy ? styles.busy : ''}`}
+      data-moderation
+    >
+      <ModerationHeader skipped={review?.skipped} source={source} name={name} />
+      <ModerationNavigation
+        state={state}
+        review={review}
+        processed={processed}
+        busy={busy}
+        onBack={onBack}
+      />
+      {renderContent()}
+      <ModerationStatus state={state} busy={busy} error={error} />
+    </section>
+  );
+};

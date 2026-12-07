@@ -1,0 +1,573 @@
+.page {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 500 0.75rem/1.25rem var(--font-family);
+}
+
+.access {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30.5rem, 40%);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@keyframes candidate-appear {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.details,
+.work {
+  animation: candidate-appear 220ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.avatar {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font: 500 1.75rem/1 var(--font-family);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.additional {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.missing {
+  color: var(--color-text-muted);
+}
+
+.noteTitle {
+  margin: 0;
+  font: 500 1.25rem/1.5rem var(--font-family);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.save {
+  width: auto;
+  max-width: 100%;
+}
+
+.feedback {
+  font: 400 1rem/1.25rem var(--font-family);
+}
+
+.contactFeedback {
+  font: 400 1rem/1.25rem var(--font-family);
+}
+
+.saveHint {
+  margin: 0;
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.selection {
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.heading :global(.crm-title) {
+  margin: 0;
+  font: 700 2.25rem/3.25rem var(--font-family);
+}
+
+.heading :global(.crm-text) {
+  margin: 0.25rem 0 0;
+  font: 400 1rem/1.5rem var(--font-family);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.actions > :global(.crm-action) {
+  width: auto;
+  max-width: 100%;
+}
+
+.details,
+.work {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+}
+
+.details > :not(.profile),
+.work > :not(.save) {
+  width: 100%;
+}
+
+.avatar :global(.crm-image) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile > :global(.crm-layout):last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile :global(.crm-section-title) {
+  margin: 0;
+  font: 600 1.75rem/2.5rem var(--font-family);
+  overflow-wrap: anywhere;
+}
+
+.profile :global(.crm-text) {
+  margin: 0;
+  font: 400 1rem/1.5rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.profile :global(.crm-metadata) {
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.details :global(.crm-divider) {
+  border: 0;
+  height: 1px;
+  background: var(--color-border);
+  margin: 0;
+}
+
+.fields > :global(.crm-layout) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.fields :global(.crm-content) {
+  font: 500 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.fields :global(.crm-text),
+.fields :global(.crm-action) {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font: 400 1rem/1.5rem var(--font-family);
+  overflow-wrap: anywhere;
+}
+
+.fields :global(.crm-action) {
+  cursor: pointer;
+  border-radius: 0.5rem;
+}
+
+.fields .copyPhone {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.75rem;
+  max-width: 100%;
+  background: var(--color-subtle);
+  color: var(--color-secondary-text);
+}
+
+.copyPhone :global(.crm-icon) {
+  flex-shrink: 0;
+}
+
+.details :global(.crm-subheading),
+.work :global(.crm-subheading) {
+  margin: 0;
+  font: 500 1.25rem/1.75rem var(--font-family);
+}
+
+.experience :global(.crm-detail-heading),
+.additional :global(.crm-detail-heading) {
+  margin: 0;
+  font: 500 1rem/1.5rem var(--font-family);
+}
+
+.experience :global(.crm-text) {
+  margin: 0.5rem 0 0;
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.experience :global(.crm-text):first-child {
+  margin-top: 0;
+}
+
+.additional :global(.crm-text) {
+  margin: 0.5rem 0 0;
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.original,
+.missing {
+  font: 500 1rem/1.25rem var(--font-family);
+  text-decoration: none;
+  color: var(--color-accent);
+}
+
+.details .contacts {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  max-width: 42.75rem;
+}
+
+.status :global(.crm-label) {
+  font: 500 1rem/1.25rem var(--font-family);
+}
+
+.status :global(.crm-action) {
+  padding: 0 0.75rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.status :global(.crm-action) + :global(.crm-icon) {
+  color: var(--color-accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+.note :global(.crm-metadata) {
+  font: 400 0.75rem/1rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.feedback :global(.crm-text) {
+  margin: 0 0 0.5rem;
+}
+
+.state > :global(.crm-layout):last-child > :global(.crm-action) {
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+.contactFeedback :global(.crm-text) {
+  margin: 0;
+}
+
+/* Carousel composes the same card controls with the source-specific reading order. */
+
+.selection :global(.crm-emphasis) {
+  font: 500 1rem/1.5rem var(--font-family);
+}
+
+.selection :global(.crm-text) {
+  margin: 0.25rem 0 0;
+  font: 400 1rem/1.25rem var(--font-family);
+}
+
+/* Content-sized controls: D55. */
+.actions,
+.actions > :global(.crm-layout) {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .details,
+  .work {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .heading {
+    padding-bottom: 0.25rem;
+  }
+  .heading :global(.crm-title) {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+  .heading :global(.crm-title),
+  .profile :global(.crm-section-title),
+  .details :global(.crm-subheading),
+  .work :global(.crm-subheading) {
+    position: relative;
+    top: 0rem;
+  }
+  .heading :global(.crm-text) {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .badges {
+    gap: 0.5rem;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .details,
+  .work {
+    min-height: 0;
+    padding: 1rem;
+  }
+  .details {
+    gap: 1rem;
+  }
+  .details > :not(.profile) {
+    width: 100%;
+  }
+  .profile {
+    gap: 0.75rem;
+  }
+  .avatar {
+    width: 4rem;
+    height: 4rem;
+  }
+  .profile :global(.crm-section-title) {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+  .profile :global(.crm-text) {
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+  .profile :global(.crm-metadata) {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .additional {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .fields > :global(.crm-layout),
+  .additional > :global(.crm-layout) {
+    width: 100%;
+    margin-left: 0rem;
+  }
+  .details .experience {
+    width: 100%;
+  }
+  .details .contacts {
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: none;
+  }
+  .details .contacts > :global(.crm-action) > :global(.crm-content) {
+    position: relative;
+    top: 0rem;
+  }
+  .details .contacts > :global(.crm-action) {
+    flex: auto;
+    width: 100%;
+    min-height: 2.75rem;
+  }
+  .details .contacts > :global(.crm-action)[aria-disabled='true'] {
+    opacity: 0.45;
+  }
+  .work .note :global(.crm-textarea) {
+    min-height: 6.25rem;
+    width: 100%;
+  }
+  .note :global(.crm-action) {
+    right: 0.25rem;
+  }
+  .save {
+    width: 100%;
+  }
+  .save[aria-busy='true'] {
+    opacity: 0.6;
+  }
+  .work .feedback {
+    width: 100%;
+  }
+  .feedback,
+  .contactFeedback {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-accent-soft);
+    font: 400 1rem/1.25rem var(--font-family);
+  }
+  .feedback :global(.crm-text) {
+    margin: 0;
+  }
+  .mobileResult {
+    margin-top: 1.25rem;
+  }
+  .mobileResult > :global(.crm-layout) {
+    min-height: 26.25rem;
+    padding: 2rem 1.5rem;
+  }
+  .mobileResult > :global(.crm-layout) > :global(.crm-text):first-child {
+    font-size: 1.5rem;
+    line-height: 2.25rem;
+  }
+  .mobileResult > :global(.crm-layout) > :global(.crm-text):nth-child(2) {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .carousel .profile > :global(.crm-layout):last-child {
+    gap: 0.5rem;
+  }
+  .carousel .profile {
+    order: 0;
+  }
+  .carousel :global(.crm-divider) {
+    order: 1;
+  }
+  .carousel .details :global(.crm-subheading) {
+    order: 2;
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  .carousel .experience {
+    order: 3;
+  }
+  .carousel .experience :global(.crm-text) {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .carousel .additional {
+    order: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .carousel .additional :global(.crm-detail-heading) {
+    font-weight: 600;
+  }
+  .carousel .additional :global(.crm-text) {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .carousel .fields {
+    order: 5;
+  }
+  .carousel .original,
+  .carousel .missing {
+    order: 6;
+  }
+  .carousel .original {
+    width: auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+  }
+  .carousel .contacts {
+    order: 7;
+  }
+  .carousel .contactFeedback {
+    order: 8;
+  }
+  .carousel .noteTitle,
+  .carousel .note :global(.crm-metadata) {
+    display: none;
+  }
+  .carousel .save {
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .carousel .columns {
+    gap: 1.25rem;
+  }
+  .carousel .details,
+  .carousel .work {
+    min-height: 0;
+  }
+  .carousel .work .saveHint {
+    width: 100%;
+  }
+}

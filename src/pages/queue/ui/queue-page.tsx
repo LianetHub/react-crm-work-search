@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import { runtime } from '@/app/runtime';
+import { useServiceSession } from '@/app/use-service-session';
+import { formatShortDateTime } from '@/shared/lib';
+import type { Candidate, Page, Result, Source } from '@/shared/api/contracts';
+import {
+  parseQueueLocation,
+  QUEUE_PAGE_SIZE,
+  queueUrl,
+  PurgeController,
+} from '@/features/queue';
+import { QueueView, type QueueViewState } from '@/widgets/queue-panel';
+
+type QueueListQuery = UseQueryResult<Result<Page<Candidate>>>;
+
+function resolveQueueViewState(
+  list: QueueListQuery,
+  itemCount: number | undefined,
+): QueueViewState {
+  if (list.isPending) {
+    return 'loading';
+  }
+
+  if (list.data?.kind === 'unavailable') {
+    return 'unavailable';
+  }
+
+  if (list.data?.kind === 'error' && list.data.code === 'network') {
+    return 'offline';
+  }
+
+  if (list.isError || list.data?.kind === 'error') {
+    return 'error';
+  }
+
+  if (itemCount) {
+    return 'ready';
+  }
+
+  return 'empty';
+}
+
+function buildRowMeta(candidate: Candidate): string {
+  const city = candidate.city || 'Город не указан';
+  const age =
+    candidate.age === null ? 'Возраст не указан' : `${candidate.age} лет`;
+
+  return [city, age].join(', ');
+}
+
+export function QueuePage() {
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const { profile } = useServiceSession();
+  const cache = useQueryClient();
+
+  const location = useMemo(() => parseQueueLocation(search), [search]);
+  const source = location.source === 'all' ? undefined : location.source;
+
+  const [clear, setClear] = useState(false);
+
+  const list = useQuery({
+    queryKey: ['queue', profile?.id, location],
+    queryFn: () =>
+      runtime.services.moderation.list({
+        page: location.page,
+        pageSize: QUEUE_PAGE_SIZE,
+        accepted: false,
+        skipped: location.status === 'skipped',
+        source,
+      }),
+    enabled: profile?.role === 'admin',
+  });
+
+  const summary = useQuery({
+    queryKey: ['queue-summary', profile?.id, source],
+    queryFn: () => runtime.services.moderation.summary({ source }),
+    enabled: profile?.role === 'admin',
+  });
+
+  const data = list.data?.kind === 'ok' ? list.data.data : undefined;
+  const state = resolveQueueViewState(list, data?.items.length);
+
+  useEffect(() => {
+    if (!data) {
+      return;
+    }
+
+    const lastPage = Math.max(1, data.totalPages);
+
+    if (location.page > lastPage) {
+      navigate(queueUrl({ ...location, page: lastPage }), { replace: true });
+    }
+  }, [data, location, navigate]);
+
+  const refresh = () => {
+    void cache.invalidateQueries({ queryKey: ['queue'] });
+    void cache.invalidateQueries({ queryKey: ['queue-summary'] });
+    void cache.invalidateQueries({ queryKey: ['audit'] });
+  };
+
+  const sources = useMemo<Source[]>(
+    () => (source ? [source] : ['work', 'robotaua']),
+    [source],
+  );
+
+  const rows = (data?.items ?? []).map((candidate) => ({
+    candidate,
+    arrival: formatShortDateTime(candidate.createdAt),
+    meta: buildRowMeta(candidate),
+  }));
+
+  const summaryData =
+    summary.data?.kind === 'ok' ? summary.data.data : undefined;
+
+  return (
+    <>
+      <QueueView
+        state={state}
+        location={location}
+        count={data?.count ?? 0}
+        summary={summaryData}
+        rows={rows}
+        onChange={(next) => navigate(queueUrl(next))}
+        onOpen={(id) => navigate(queueUrl(location, id))}
+        onAdd={() =>
+          navigate(
+            '/admin/resumes/import?' +
+              new URLSearchParams({ returnTo: queueUrl(location) }),
+          )
+        }
+        onClear={() => setClear(true)}
+        onRetry={refresh}
+      />
+
+      {clear && (
+        <PurgeController
+          key={profile?.id + ':' + location.source}
+          sources={sources}
+          onClose={() => setClear(false)}
+          onDone={refresh}
+        />
+      )}
+    </>
+  );
+}

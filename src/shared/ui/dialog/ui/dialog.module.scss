@@ -1,0 +1,218 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+
+  &__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    width: min(37.5rem, 100%);
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-dialog);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-dialog);
+  }
+
+  &__sign {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1rem;
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+
+  &__sign--warning {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+  }
+
+  &__title {
+    padding-right: 2.75rem;
+    max-width: 100%;
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 2.25rem;
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5rem;
+    white-space: pre-line;
+  }
+
+  &__body {
+    width: 100%;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  &__actions--three {
+    width: 100%;
+  }
+
+  &__body {
+    composes: crm-slot-dialog__body from global;
+  }
+
+  &__actions {
+    composes: crm-slot-dialog__actions from global;
+  }
+}
+
+.backdrop {
+  background: var(--color-dialog-backdrop);
+  composes: crm-dialog-backdrop from global;
+}
+
+.sheet {
+  padding: 0;
+  z-index: 60;
+  justify-content: flex-end;
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.dialog__panel:focus {
+  outline: none;
+}
+
+.dialog__panel:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: 0.25rem;
+}
+
+.sheet .dialog__panel {
+  position: relative;
+  width: min(30rem, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 1rem 1rem 1.5rem;
+  border: 0;
+  border-radius: 0;
+  gap: 1.5rem;
+  box-shadow: none;
+  animation: sheet-enter 200ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.sheet .dialog__title {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 2.25rem;
+}
+
+.sheet .dialog__body {
+  flex: 1;
+}
+
+.sheet .dialog__actions {
+  flex-shrink: 0;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.sheet .dialog__actions > :global(.crm-action) {
+  min-height: 3rem;
+}
+
+.sheet .dialog__actions > :global(.crm-action):first-child {
+  width: auto;
+  max-width: 100%;
+}
+
+.sheet .dialog__actions > :global(.crm-action):last-child {
+  flex: 1;
+}
+
+.close:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.close:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.close:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+}
+
+@media (max-width: 1023px) {
+  .stacked {
+    align-items: flex-start;
+    padding-top: min(11.25rem, 21.33dvh);
+  }
+  .stacked .dialog__panel {
+    width: min(22.5rem, 100%);
+    padding: 1.25rem;
+    transform: none;
+    max-height: calc(100dvh - min(11.25rem, 21.33dvh) - 1rem);
+  }
+  .stacked .dialog__panel > :where(:global(.crm-element)) {
+    flex-shrink: 0;
+  }
+  .stacked .dialog__title {
+    font-size: 1.5rem;
+    line-height: 2.25rem;
+  }
+  .stacked .dialog__actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 0.5rem;
+  }
+  .stacked .dialog__actions > :global(.crm-action) {
+    width: 100%;
+  }
+}

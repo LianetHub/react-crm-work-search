@@ -1,0 +1,59 @@
+.result-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 34.5rem;
+  text-align: center;
+  gap: 1.25rem;
+  padding: 3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+
+  &--compact {
+    min-height: 16.25rem;
+  }
+
+  &__action {
+    width: auto;
+    max-width: 100%;
+    min-height: 3rem;
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: var(--color-text-muted);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 2.75rem;
+  }
+
+  &__text {
+    margin: 0;
+    max-width: 53.25rem;
+    color: var(--color-text-muted);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.5rem;
+  }
+
+  &__title {
+    composes: crm-slot-result-state__title from global;
+  }
+
+  &__text {
+    composes: crm-slot-result-state__text from global;
+  }
+
+  &__action {
+    composes: crm-slot-result-state__action from global;
+  }
+}
