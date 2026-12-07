@@ -5,6 +5,7 @@ import {
   ArrowClockwise,
   ArrowLeft,
   ArrowRight,
+  Funnel,
   List,
   MagnifyingGlass,
   MapPin,
@@ -178,37 +179,74 @@ export function CandidateListView({
       aria-label="Список кандидатов"
     >
       <header className={`crm-element crm-header ${styles.header}`}>
-        <h1 className="crm-element crm-title">
-          Кандидаты{' '}
-          {total != null && (
-            <span
-              className={`crm-element crm-content ${(total === 0 ? styles.zero : undefined) ?? ''}`}
-            >
-              {total}
-            </span>
+        <div className={`crm-element crm-layout ${styles.heading}`}>
+          <h1 className="crm-element crm-title">
+            Кандидаты{' '}
+            {total != null && (
+              <span
+                className={`crm-element crm-content ${(total === 0 ? styles.zero : undefined) ?? ''}`}
+              >
+                {total}
+              </span>
+            )}
+          </h1>
+          {!narrow && (
+            <div className={`crm-element crm-layout ${styles.notices}`}>
+              {notices}
+            </div>
           )}
-        </h1>
+        </div>
         {!narrow && (
           <>
             <p className={`crm-element crm-text ${styles.subtitle}`}>
               Кандидаты в выбранной выборке
             </p>
-            <div className={`crm-element crm-layout ${styles.notices}`}>
-              {notices}
-            </div>
             <div className={`crm-element crm-layout ${styles.controls}`}>
-              <div className={`crm-element crm-layout ${styles.sources}`}>
-                <Segmented
-                  label="Источники"
-                  value={state.source}
-                  options={SOURCE_OPTIONS.map((option) => ({
-                    ...option,
-                    label: option.value === 'all' ? 'Все резюме' : option.label,
-                  }))}
-                  onChange={(source) =>
-                    onFilter({ source: source as CandidateLocation['source'] })
-                  }
-                />
+              <div className={`crm-element crm-layout ${styles.primary}`}>
+                <div className={`crm-element crm-layout ${styles.sources}`}>
+                  <Segmented
+                    label="Источники"
+                    value={state.source}
+                    options={SOURCE_OPTIONS.map((option) => ({
+                      ...option,
+                      label:
+                        option.value === 'all' ? 'Все резюме' : option.label,
+                    }))}
+                    onChange={(source) =>
+                      onFilter({
+                        source: source as CandidateLocation['source'],
+                      })
+                    }
+                  />
+                </div>
+                <div className={`crm-element crm-layout ${styles.view}`}>
+                  <Segmented
+                    label="Вид кандидатов"
+                    value={state.view}
+                    options={[
+                      {
+                        value: 'list',
+                        label: 'Список',
+                        icon: (
+                          <List className="crm-element crm-icon" size={16} />
+                        ),
+                      },
+                      {
+                        value: 'carousel',
+                        label: 'Карусель',
+                        icon: (
+                          <SquaresFour
+                            className="crm-element crm-icon"
+                            size={16}
+                          />
+                        ),
+                      },
+                    ]}
+                    onChange={(view) =>
+                      onUpdate({ view: view as CandidateLocation['view'] })
+                    }
+                  />
+                </div>
               </div>
               <div className={`crm-element crm-layout ${styles.search}`}>
                 <MagnifyingGlass
@@ -243,71 +281,43 @@ export function CandidateListView({
                 />
               </div>
             </div>
-            <div className={`crm-element crm-layout ${styles.statusToolbar}`}>
-              <div
-                className={`crm-element crm-layout ${styles.statuses}`}
-                role="group"
-                aria-label="Статусы кандидатов"
-              >
-                <Chip
-                  appearance="status"
-                  label="Все"
-                  isSelected={!state.statuses.length}
-                  onClick={() => onFilter({ statuses: [] })}
-                />
-                {[
-                  entries.slice(0, 9),
-                  entries.slice(9, 18),
-                  entries.slice(18),
-                ].map((group, index) => (
-                  <div className="crm-element crm-layout" key={index}>
-                    {group.map(({ code, label }) => (
-                      <Chip
-                        key={code}
-                        appearance="status"
-                        label={label}
-                        count={counts?.[code]}
-                        isSelected={state.statuses.includes(code)}
-                        onClick={() =>
-                          onFilter({
-                            statuses:
-                              state.statuses.length === 1 &&
-                              state.statuses[0] === code
-                                ? []
-                                : [code],
-                          })
-                        }
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className={`crm-element crm-layout ${styles.view}`}>
-                <Segmented
-                  label="Вид кандидатов"
-                  value={state.view}
-                  options={[
-                    {
-                      value: 'list',
-                      label: 'Список',
-                      icon: <List className="crm-element crm-icon" size={16} />,
-                    },
-                    {
-                      value: 'carousel',
-                      label: 'Карусель',
-                      icon: (
-                        <SquaresFour
-                          className="crm-element crm-icon"
-                          size={16}
-                        />
-                      ),
-                    },
-                  ]}
-                  onChange={(view) =>
-                    onUpdate({ view: view as CandidateLocation['view'] })
-                  }
-                />
-              </div>
+            <div
+              className={`crm-element crm-layout ${styles.statuses}`}
+              role="group"
+              aria-label="Статусы кандидатов"
+            >
+              <Chip
+                appearance="status"
+                label="Все"
+                isSelected={!state.statuses.length}
+                onClick={() => onFilter({ statuses: [] })}
+              />
+              {[
+                entries.slice(0, 9),
+                entries.slice(9, 18),
+                entries.slice(18),
+              ].map((group, index) => (
+                <div className="crm-element crm-layout" key={index}>
+                  {group.map(({ code, label }) => (
+                    <Chip
+                      key={code}
+                      appearance="status"
+                      label={label}
+                      count={counts?.[code]}
+                      isSelected={state.statuses.includes(code)}
+                      onClick={() =>
+                        onFilter({
+                          statuses:
+                            state.statuses.length === 1 &&
+                            state.statuses[0] === code
+                              ? []
+                              : [code],
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </>
         )}
@@ -324,7 +334,11 @@ export function CandidateListView({
                 {statusLabel}
               </strong>
             </div>
-            <Button variant="secondary" onClick={() => setFilters(true)}>
+            <Button
+              variant="secondary"
+              icon={<Funnel className="crm-element crm-icon" size={20} />}
+              onClick={() => setFilters(true)}
+            >
               Фильтры
             </Button>
           </div>
@@ -359,7 +373,7 @@ export function CandidateListView({
             <div className={`crm-element crm-layout ${styles.listLoading}`}>
               <Skeleton variant="list" />
             </div>
-            <div className={`crm-element crm-layout ${styles.listLoading}`}>
+            <div className={`crm-element crm-layout ${styles.previewPane}`}>
               <Skeleton variant="preview" label="Загрузка превью" />
             </div>
           </div>
@@ -475,49 +489,53 @@ export function CandidateListView({
                       </div>
                     }
                     rows={
-                      <>
+                      <div
+                        className={`crm-element crm-layout ${styles.rows} ${styles.pageRows}`}
+                        aria-busy={changingPage || undefined}
+                      >
                         <div
-                          className={`crm-element crm-layout ${styles.rows} ${styles.pageRows}`}
-                          aria-busy={changingPage || undefined}
+                          className={`crm-element crm-layout ${pageSkeleton ? styles.hiddenRows : ''}`}
+                          inert={changingPage || undefined}
                         >
-                          <div
-                            className={`crm-element crm-layout ${pageSkeleton ? styles.hiddenRows : ''}`}
-                            inert={changingPage || undefined}
-                          >
-                            <CandidateRows
-                              items={page.items}
-                              cities={cities}
-                              selected={state.selected}
-                              narrow={false}
-                              onOpen={onOpen}
-                              summaries={summaries}
-                            />
-                          </div>
-                          {pageSkeleton && (
-                            <PageSkeleton rows={page.items.length} />
-                          )}
+                          <CandidateRows
+                            items={page.items}
+                            cities={cities}
+                            selected={state.selected}
+                            narrow={false}
+                            onOpen={onOpen}
+                            summaries={summaries}
+                          />
                         </div>
-                        {page.count > 5 && (
-                          <div
-                            className={`crm-element crm-layout ${styles.pagination}`}
-                          >
-                            <Pagination
-                              disabled={changingPage}
-                              page={state.page}
-                              pageSize={state.pageSize}
-                              pageCount={page.totalPages}
-                              onPageChange={(page) => onUpdate({ page })}
-                              onPageSizeChange={(pageSize) =>
-                                onUpdate({ pageSize, page: 1 })
-                              }
-                            />
-                          </div>
+                        {pageSkeleton && (
+                          <PageSkeleton rows={page.items.length} />
                         )}
-                      </>
+                      </div>
                     }
                   />
+                  {page.count > 5 && (
+                    <div
+                      className={`crm-element crm-layout ${styles.pagination}`}
+                    >
+                      <Pagination
+                        disabled={changingPage}
+                        page={state.page}
+                        pageSize={state.pageSize}
+                        pageCount={page.totalPages}
+                        onPageChange={(page) => onUpdate({ page })}
+                        onPageSizeChange={(pageSize) =>
+                          onUpdate({ pageSize, page: 1 })
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
-                {preview}
+                {preview != null && (
+                  <div
+                    className={`crm-element crm-layout ${styles.previewPane}`}
+                  >
+                    {preview}
+                  </div>
+                )}
               </div>
             )}
           </>

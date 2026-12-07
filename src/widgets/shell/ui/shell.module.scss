@@ -12,6 +12,10 @@
   flex-shrink: 0;
 }
 
+.railDock {
+  width: 5rem;
+}
+
 .main {
   flex: 1;
   min-width: 0;
@@ -331,6 +335,12 @@
 .mobileHeader :global(.crm-action) {
   padding: 0.5rem 1rem;
   max-width: 100%;
+}
+
+.mobileHeader .menuTrigger {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
 }
 
 @media (max-width: 1023px) {

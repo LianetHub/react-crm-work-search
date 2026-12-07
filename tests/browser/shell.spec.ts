@@ -84,6 +84,45 @@ test('collapse, keyboard labels, theme and support preserve location', async ({
   await page.reload();
   await expect(page.locator('[data-shell-sidebar]')).toHaveCSS('width', '80px');
 });
+test('below 1200 sidebar stays docked and expands over content', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('crm-sidebar', 'expanded'),
+  );
+  await login(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto('/app/candidates');
+  const rail = page.locator('aside[data-shell-sidebar]');
+  await expect(rail).toHaveCSS('width', '80px');
+  const content = page.locator('main.crm-main');
+  const before = (await content.boundingBox())!;
+  await page.getByRole('button', { name: 'Развернуть меню' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Меню кабинета' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('width', '272px');
+  const after = (await content.boundingBox())!;
+  expect(after.x).toBe(before.x);
+  expect(after.width).toBe(before.width);
+  await expect(rail).toHaveCSS('width', '80px');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Развернуть меню' }).click();
+  await page
+    .getByTestId('menu-overlay')
+    .click({ position: { x: 900, y: 400 } });
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Развернуть меню' }).click();
+  await dialog.getByRole('link', { name: 'Мои подписки' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/subscriptions$/);
+  await expect(content).toBeVisible();
+  expect(await content.boundingBox()).toMatchObject({
+    x: before.x,
+    width: before.width,
+  });
+});
+
 test('mobile drawer traps focus, closes, scrolls and resets after resize', async ({
   page,
 }) => {

@@ -28,17 +28,27 @@ test('candidate controls share the intended rows, save aligns with the note and 
       const cityBox = await city.boundingBox();
       expect(search!.height).toBe(cityBox!.height);
       expect(search!.y).toBe(cityBox!.y);
-      const statuses = page.getByRole('group', { name: 'Статусы кандидатов' });
+      const sources = page.getByRole('radiogroup', { name: 'Источники' });
       const view = page.getByRole('radiogroup', { name: 'Вид кандидатов' });
-      expect((await statuses.boundingBox())!.y).toBe(
-        (await view.boundingBox())!.y,
-      );
-      await expect(statuses.getByRole('button')).toHaveCount(22);
+      const statuses = page.getByRole('group', { name: 'Статусы кандидатов' });
+      const sourceBox = (await sources.boundingBox())!;
+      const viewBox = (await view.boundingBox())!;
+      expect(
+        Math.abs(
+          sourceBox.y + sourceBox.height / 2 - (viewBox.y + viewBox.height / 2),
+        ),
+      ).toBeLessThan(1);
+      expect((await statuses.boundingBox())!.y).toBeGreaterThan(viewBox.y);
+      await expect(statuses.getByRole('button')).toHaveCount(23);
       const note = await preview.getByRole('textbox').boundingBox();
       const save = await preview
         .getByRole('button', { name: 'Сохранить', exact: true })
         .boundingBox();
-      expect(Math.abs(note!.y - save!.y)).toBeLessThan(1);
+      if (width <= 1450) {
+        expect(save!.y).toBeGreaterThan(note!.y + note!.height - 1);
+      } else {
+        expect(Math.abs(note!.y - save!.y)).toBeLessThan(1);
+      }
       await city.click();
       await expect(city).toHaveAttribute('aria-expanded', 'true');
       const caret = city.locator('xpath=following-sibling::*[1]');
@@ -72,7 +82,7 @@ test('pagination retains preview and geometry, holds a slow skeleton and skips i
     const list = runtime.services.candidates.list;
     runtime.services.candidates.list = async (query) => {
       if (query.page === 2)
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       return list(query);
     };
   });
@@ -163,7 +173,7 @@ test('mobile pagination keeps card height and copy failure remains dismissible',
     const list = runtime.services.candidates.list;
     runtime.services.candidates.list = async (query) => {
       if (query.page === 2)
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       return list(query);
     };
   });

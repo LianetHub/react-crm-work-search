@@ -183,7 +183,10 @@
   height: 3.5rem;
 }
 
-.panel :global(.crm-table-body) :global(.crm-table-row)+ :global(.crm-table-row) {
+.panel
+  :global(.crm-table-body)
+  :global(.crm-table-row)
+  + :global(.crm-table-row) {
   height: 3.5rem;
   border-top: 1px solid var(--color-border);
 }
@@ -288,7 +291,7 @@
   flex-wrap: wrap;
 }
 
-.filters> :global(.crm-action) {
+.filters > :global(.crm-action) {
   flex: 0 1 auto;
 }
 
@@ -372,7 +375,7 @@
     color: var(--color-text-muted);
   }
 
-  .page> :global(.crm-action) {
+  .page > :global(.crm-action) {
     width: 100%;
     font: 500 1rem/1.25rem var(--font-family);
   }
@@ -406,7 +409,7 @@
     color: var(--color-text);
   }
 
-  .result> :global(.crm-layout) {
+  .result > :global(.crm-layout) {
     height: 24.5rem;
     min-height: 24.5rem;
     padding: 1.5rem 1.25rem;
@@ -470,9 +473,11 @@
 }
 
 @media (max-width: 1023px) {
-
-  .filters :global(.crm-action):not( :where(:global(.crm-element))[aria-pressed='true']),
-  .page> :global(.crm-action),
+  .filters
+    :global(.crm-action):not(
+      :where(:global(.crm-element))[aria-pressed='true']
+    ),
+  .page > :global(.crm-action),
   .popover :global(.crm-action) {
     font: 500 0.75rem/1.25rem var(--font-family);
   }

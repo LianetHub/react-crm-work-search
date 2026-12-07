@@ -2,12 +2,11 @@ import { memo, useMemo } from 'react';
 import { MapPin } from '@phosphor-icons/react';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { Button } from '@/shared/ui/button';
-import { TableRow } from '@/shared/ui/data-table';
 import type { Candidate, CityOption } from '@/shared/api/contracts';
 import styles from './candidates.module.scss';
 
-const WIDTHS = [112, 180, 164, 108, 94];
 type OpenCandidate = (id: number, full?: boolean) => void;
+
 interface RowProps {
   candidate: Candidate;
   city: string;
@@ -16,6 +15,19 @@ interface RowProps {
   summary?: string;
   onOpen: OpenCandidate;
 }
+
+function sourceLabel(source: Candidate['source']): string {
+  if (source === 'work') {
+    return 'Work.ua';
+  }
+
+  if (source === 'robotaua') {
+    return 'Robota.ua';
+  }
+
+  return 'Добавлен вручную';
+}
+
 const CandidateRow = memo(function CandidateRow({
   candidate,
   city,
@@ -24,12 +36,9 @@ const CandidateRow = memo(function CandidateRow({
   summary,
   onOpen,
 }: RowProps) {
-  const source =
-    candidate.source === 'work'
-      ? 'Work.ua'
-      : candidate.source === 'robotaua'
-        ? 'Robota.ua'
-        : 'Добавлен вручную';
+  const source = sourceLabel(candidate.source);
+  const jobTitle = candidate.jobTitle ?? 'Должность не указана';
+
   if (narrow) {
     return (
       <article
@@ -46,9 +55,7 @@ const CandidateRow = memo(function CandidateRow({
             {candidate.fullName ?? 'Имя не указано'}
           </h2>
         </div>
-        <p className="crm-element crm-text">
-          {candidate.jobTitle ?? 'Должность не указана'}
-        </p>
+        <p className="crm-element crm-text">{jobTitle}</p>
         <small className="crm-element crm-metadata">
           {city}, {source}
         </small>
@@ -58,58 +65,45 @@ const CandidateRow = memo(function CandidateRow({
       </article>
     );
   }
+
   return (
     <div
       data-candidate-row
       className={`crm-element crm-layout ${styles.rowWrap}`}
     >
-      <TableRow
-        className={styles.row}
-        widths={WIDTHS}
-        selected={selected}
+      <button
+        type="button"
+        className={`crm-element crm-action crm-control ${styles.row} ${selected ? styles.rowSelected : ''}`}
+        aria-pressed={selected}
         onClick={() => onOpen(candidate.id)}
-        cells={[
-          <CandidateAvatar
-            key="avatar"
-            className={styles.avatar}
-            name={candidate.fullName}
-            src={candidate.photoUrl}
-          />,
-          <span
-            key="identity"
-            className={`crm-element crm-content ${styles.identity}`}
-          >
-            <strong className="crm-element crm-emphasis">
-              {candidate.fullName ?? 'Имя не указано'}
-            </strong>
-            {summary && (
-              <small className="crm-element crm-metadata">{summary}</small>
-            )}
-          </span>,
-          <span
-            key="position"
-            className={`crm-element crm-content ${styles.position}`}
-          >
-            {candidate.jobTitle
-              ?.replace('Менеджер по продажам', 'Менеджер\nпо продажам')
-              .replace('Оператор call-центра', 'Оператор\ncall-центра') ??
-              'Должность не указана'}
-          </span>,
-          <span
-            key="city"
-            className={`crm-element crm-content ${styles.rowCity}`}
-          >
-            <MapPin className="crm-element crm-icon" size={16} />
-            {city}
-          </span>,
-          <span
-            key="source"
-            className={`crm-element crm-content ${styles.source}`}
-          >
-            {source}
-          </span>,
-        ]}
-      />
+      >
+        <CandidateAvatar
+          className={styles.avatar}
+          name={candidate.fullName}
+          src={candidate.photoUrl}
+        />
+        <span className={`crm-element crm-content ${styles.identity}`}>
+          <strong className="crm-element crm-emphasis">
+            {candidate.fullName ?? 'Имя не указано'}
+          </strong>
+          <span className={`crm-element crm-content ${styles.jobTitle}`}>
+            {jobTitle}
+          </span>
+          {summary && (
+            <small className="crm-element crm-metadata">{summary}</small>
+          )}
+        </span>
+        <span className={`crm-element crm-content ${styles.position}`}>
+          {jobTitle}
+        </span>
+        <span className={`crm-element crm-content ${styles.rowCity}`}>
+          <MapPin className="crm-element crm-icon" size={16} />
+          {city}
+        </span>
+        <span className={`crm-element crm-content ${styles.source}`}>
+          {source}
+        </span>
+      </button>
     </div>
   );
 });
@@ -134,6 +128,7 @@ export const CandidateRows = memo(function CandidateRows({
     () => new Map(cities.map((city) => [city.residenceCity, city.label])),
     [cities],
   );
+
   return items.map((candidate) => (
     <CandidateRow
       key={candidate.id}

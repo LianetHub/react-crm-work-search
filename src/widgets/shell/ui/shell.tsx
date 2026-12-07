@@ -25,7 +25,7 @@ import { Topbar } from '@/shared/ui/topbar';
 import { ThemeSwitch } from '@/shared/ui/theme-switch';
 import { Badge } from '@/shared/ui/badge';
 import type { Profile } from '@/shared/api/contracts';
-import { useSidebarCollapsed } from '@/app/use-sidebar';
+import { useSidebarCollapsed, useSidebarOverlayMode } from '@/app/use-sidebar';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { useTheme } from '@/app/use-theme';
 import {
@@ -51,6 +51,7 @@ const adminLinks = [
   { to: '/admin/statistics', label: 'Статистика', icon: House },
   { to: '/admin/activity', label: 'История действий', icon: Bell },
 ];
+
 export interface ShellProps {
   profile: Profile;
   children: ReactNode;
@@ -60,6 +61,7 @@ export interface ShellProps {
   activePath?: string;
   sourceAvailability?: Partial<Record<'work' | 'robotaua', boolean>>;
 }
+
 export function Shell({
   profile,
   children,
@@ -72,18 +74,21 @@ export function Shell({
   const { pathname: locationPath, search } = useLocation();
   const pathname = activePath ?? locationPath;
   const narrow = useNarrowViewport();
+  const overlayMode = useSidebarOverlayMode();
   const { collapsed, toggleCollapsed } = useSidebarCollapsed();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const drawer = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const railTrigger = useRef<HTMLButtonElement>(null);
   const admin = profile.role === 'admin';
   const support = useSupportContact(profile.id);
   const { notify } = useToasts();
   const contact =
     support.data?.kind === 'ok' ? support.data.data.contact : null;
   const supportUrl = contact ? supportAddress(contact.address) : undefined;
-  const compact = collapsed && !narrow;
+  const railCompact = !narrow && (overlayMode || collapsed);
+  const menuOpen = open && overlayMode;
   const plainMobileHeader =
     pathname === '/admin/activity' ||
     pathname === '/admin/statistics' ||
@@ -95,38 +100,47 @@ export function Shell({
     pathname === '/app/subscriptions';
   const idLabel = (admin && !narrow ? 'ADM ' : 'ID ') + profile.id;
   const close = () => setOpen(false);
+
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 1023px)');
+    const media = window.matchMedia('(max-width: 1199px)');
     const reset = () => setOpen(false);
     media.addEventListener('change', reset);
     return () => media.removeEventListener('change', reset);
   }, []);
+
   useEffect(() => {
-    if (!open || !narrow) {
+    if (!menuOpen) {
       return;
     }
+
     const element = drawer.current!;
-    const opener = trigger.current;
+    const opener = narrow ? mobileTrigger.current : railTrigger.current;
     const priorOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
     const focusables = () =>
       Array.from(
         element.querySelectorAll<HTMLElement>(
           'a[href],button:not(:disabled),[tabindex="0"]',
         ),
       );
+
     focusables()[0]?.focus();
+
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         setOpen(false);
       }
+
       if (event.key !== 'Tab') {
         return;
       }
+
       const items = focusables();
-      const first = items[0],
-        last = items[items.length - 1];
+      const first = items[0];
+      const last = items[items.length - 1];
+
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last?.focus();
@@ -135,13 +149,16 @@ export function Shell({
         first?.focus();
       }
     };
+
     element.addEventListener('keydown', keydown);
+
     return () => {
       document.body.style.overflow = priorOverflow;
       element.removeEventListener('keydown', keydown);
       opener?.focus();
     };
-  }, [open, narrow]);
+  }, [menuOpen, narrow]);
+
   function follow(event: MouseEvent<HTMLElement>) {
     if (
       !event.ctrlKey &&
@@ -153,9 +170,20 @@ export function Shell({
       close();
     }
   }
+
+  function handleRailToggle() {
+    if (overlayMode) {
+      setOpen(true);
+      return;
+    }
+
+    toggleCollapsed();
+  }
+
   const themeSwitch = (
     <ThemeSwitch isDark={theme === 'dark'} onToggle={toggleTheme} />
   );
+
   const help = (
     <a
       className={`crm-element crm-link ${styles.utility}`}
@@ -194,134 +222,146 @@ export function Shell({
       Помощь
     </a>
   );
-  const menu = (
-    <Sidebar collapsed={compact} fill={narrow}>
-      <div
-        className={`crm-element crm-layout ${[styles.brand, compact ? styles.compactBrand : ''].join(' ') ?? ''}`}
-      >
-        <span className={`crm-element crm-content ${styles.mark}`}>//</span>
-        {!compact && (
-          <span className={`crm-element crm-content ${styles.brandName}`}>
-            CRM / Резюме
-          </span>
-        )}
-        <button
-          type="button"
-          className={`crm-element crm-action crm-control ${styles.toggle}`}
-          aria-label={
-            narrow
-              ? 'Закрыть меню'
-              : compact
-                ? 'Развернуть меню'
-                : 'Свернуть меню'
-          }
-          onClick={narrow ? close : toggleCollapsed}
+
+  function renderMenu(compact: boolean, closeOnly: boolean) {
+    return (
+      <Sidebar collapsed={compact} fill={narrow && closeOnly}>
+        <div
+          className={`crm-element crm-layout ${[styles.brand, compact ? styles.compactBrand : ''].join(' ') ?? ''}`}
         >
-          {narrow ? (
-            <X className="crm-element crm-icon" size={20} />
-          ) : compact ? (
-            <CaretDoubleRight className="crm-element crm-icon" size={20} />
-          ) : (
-            <CaretDoubleLeft className="crm-element crm-icon" size={20} />
+          <span className={`crm-element crm-content ${styles.mark}`}>//</span>
+          {!compact && (
+            <span className={`crm-element crm-content ${styles.brandName}`}>
+              CRM / Резюме
+            </span>
           )}
-        </button>
-      </div>
-      <div
-        className={`crm-element crm-layout ${[styles.sections, compact ? styles.compactSections : ''].join(' ') ?? ''}`}
-      >
-        {!compact && (
-          <p className={`crm-element crm-text ${styles.caption}`}>
-            {admin ? 'АДМИНИСТРИРОВАНИЕ' : 'КАБИНЕТ КЛИЕНТА'}
-          </p>
-        )}
-        {(admin ? adminLinks : clientLinks).map(({ to, label, icon: Icon }) => (
-          <SidebarItem
-            key={to}
-            to={to}
-            label={label}
-            icon={<Icon size={24} />}
-            onClick={follow}
-            count={
-              narrow &&
-              to === '/app/notifications' &&
-              typeof newCount === 'number' &&
-              newCount > 0
-                ? newCount
-                : undefined
+          <button
+            type="button"
+            ref={compact && !closeOnly ? railTrigger : undefined}
+            className={`crm-element crm-action crm-control ${styles.toggle}`}
+            aria-label={
+              closeOnly
+                ? 'Закрыть меню'
+                : compact
+                  ? 'Развернуть меню'
+                  : 'Свернуть меню'
             }
-            isActive={
-              to === '/admin/resumes'
-                ? pathname === to || /^\/admin\/resumes\/\d+$/.test(pathname)
-                : pathname === to || pathname.startsWith(to + '/')
-            }
-          />
-        ))}
-        {!admin && !compact && (
-          <div className={`crm-element crm-layout ${styles.sources}`}>
-            <p className={`crm-element crm-text ${styles.caption}`}>
-              ИСТОЧНИКИ
-            </p>
-            {(['work', 'robotaua'] as const).map((source) => (
-              <Link
-                className="crm-element crm-link"
-                key={source}
-                data-source-unavailable={
-                  sourceAvailability?.[source] === false || undefined
-                }
-                to={candidateUrl(
-                  changeCandidateFilters(parseCandidateLocation(search), {
-                    source,
-                  }),
-                )}
-                onClick={follow}
-              >
-                {source === 'work' ? 'Work.ua' : 'Robota.ua'}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-      <div
-        className={`crm-element crm-layout ${[styles.footer, compact ? styles.compactFooter : ''].join(' ') ?? ''}`}
-      >
-        {narrow && (
-          <div className={`crm-element crm-layout ${styles.mobileProfile}`}>
-            <strong className="crm-element crm-emphasis">
-              {profile.displayName}
-            </strong>
-            <small className="crm-element crm-metadata">{idLabel}</small>
-            <div className={`crm-element crm-layout ${styles.mobileSettings}`}>
-              {themeSwitch}
-              {help}
-            </div>
-          </div>
-        )}
-        <div className={`crm-element crm-layout ${styles.logout}`}>
-          <SidebarItem
-            label="Выйти"
-            icon={<SignOut className="crm-element crm-icon" size={24} />}
-            onClick={() => {
-              close();
-              onLogout();
-            }}
-          />
+            aria-expanded={compact && !closeOnly ? menuOpen : undefined}
+            onClick={closeOnly ? close : handleRailToggle}
+          >
+            {closeOnly ? (
+              <X className="crm-element crm-icon" size={20} />
+            ) : compact ? (
+              <CaretDoubleRight className="crm-element crm-icon" size={20} />
+            ) : (
+              <CaretDoubleLeft className="crm-element crm-icon" size={20} />
+            )}
+          </button>
         </div>
-      </div>
-    </Sidebar>
-  );
+        <div
+          className={`crm-element crm-layout ${[styles.sections, compact ? styles.compactSections : ''].join(' ') ?? ''}`}
+        >
+          {!compact && (
+            <p className={`crm-element crm-text ${styles.caption}`}>
+              {admin ? 'АДМИНИСТРИРОВАНИЕ' : 'КАБИНЕТ КЛИЕНТА'}
+            </p>
+          )}
+          {(admin ? adminLinks : clientLinks).map(
+            ({ to, label, icon: Icon }) => (
+              <SidebarItem
+                key={to}
+                to={to}
+                label={label}
+                icon={<Icon size={24} />}
+                onClick={follow}
+                count={
+                  narrow &&
+                  closeOnly &&
+                  to === '/app/notifications' &&
+                  typeof newCount === 'number' &&
+                  newCount > 0
+                    ? newCount
+                    : undefined
+                }
+                isActive={
+                  to === '/admin/resumes'
+                    ? pathname === to ||
+                      /^\/admin\/resumes\/\d+$/.test(pathname)
+                    : pathname === to || pathname.startsWith(to + '/')
+                }
+              />
+            ),
+          )}
+          {!admin && !compact && (
+            <div className={`crm-element crm-layout ${styles.sources}`}>
+              <p className={`crm-element crm-text ${styles.caption}`}>
+                ИСТОЧНИКИ
+              </p>
+              {(['work', 'robotaua'] as const).map((source) => (
+                <Link
+                  className="crm-element crm-link"
+                  key={source}
+                  data-source-unavailable={
+                    sourceAvailability?.[source] === false || undefined
+                  }
+                  to={candidateUrl(
+                    changeCandidateFilters(parseCandidateLocation(search), {
+                      source,
+                    }),
+                  )}
+                  onClick={follow}
+                >
+                  {source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+        <div
+          className={`crm-element crm-layout ${[styles.footer, compact ? styles.compactFooter : ''].join(' ') ?? ''}`}
+        >
+          {closeOnly && narrow && (
+            <div className={`crm-element crm-layout ${styles.mobileProfile}`}>
+              <strong className="crm-element crm-emphasis">
+                {profile.displayName}
+              </strong>
+              <small className="crm-element crm-metadata">{idLabel}</small>
+              <div
+                className={`crm-element crm-layout ${styles.mobileSettings}`}
+              >
+                {themeSwitch}
+                {help}
+              </div>
+            </div>
+          )}
+          <div className={`crm-element crm-layout ${styles.logout}`}>
+            <SidebarItem
+              label="Выйти"
+              icon={<SignOut className="crm-element crm-icon" size={24} />}
+              onClick={() => {
+                close();
+                onLogout();
+              }}
+            />
+          </div>
+        </div>
+      </Sidebar>
+    );
+  }
+
   return (
     <div className={`crm-element crm-layout ${styles.shell}`}>
       {!narrow && (
         <aside
-          className={`crm-element crm-aside ${styles.rail}`}
+          className={`crm-element crm-aside ${styles.rail} ${overlayMode ? styles.railDock : ''}`}
           data-shell-sidebar
         >
-          {menu}
+          {renderMenu(railCompact, false)}
         </aside>
       )}
       <div
         className={`crm-element crm-layout ${styles.main}`}
-        inert={narrow && open ? true : undefined}
+        inert={menuOpen ? true : undefined}
       >
         {narrow ? (
           <header
@@ -329,17 +369,19 @@ export function Shell({
           >
             <strong className="crm-element crm-emphasis">CRM / Резюме</strong>
             <button
-              className="crm-element crm-action crm-control"
-              ref={trigger}
+              className={`crm-element crm-action crm-control ${styles.menuTrigger}`}
+              ref={mobileTrigger}
               type="button"
+              aria-label="Меню"
               aria-expanded={open}
-              aria-controls="mobile-menu"
+              aria-controls="cabinet-menu"
               onClick={() => setOpen(true)}
             >
-              {!plainMobileHeader && (
-                <List className="crm-element crm-icon" size={20} />
-              )}
-              <span className="crm-element crm-content">Меню</span>
+              <List
+                className="crm-element crm-icon"
+                size={20}
+                aria-hidden="true"
+              />
             </button>
           </header>
         ) : (
@@ -403,7 +445,7 @@ export function Shell({
           {children}
         </main>
       </div>
-      {narrow && open && (
+      {menuOpen && (
         <div
           className={`crm-element crm-layout ${styles.overlay}`}
           onClick={(event) => {
@@ -415,14 +457,14 @@ export function Shell({
         >
           <div
             ref={drawer}
-            id="mobile-menu"
+            id="cabinet-menu"
             className={`crm-element crm-layout ${styles.drawer}`}
             role="dialog"
             aria-modal="true"
             aria-label="Меню кабинета"
-            data-shell-sidebar
+            data-shell-sidebar={narrow || undefined}
           >
-            {menu}
+            {renderMenu(false, true)}
           </div>
         </div>
       )}

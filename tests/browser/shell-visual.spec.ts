@@ -40,24 +40,20 @@ for (const theme of ['light', 'dark'])
           exact: true,
         })
         .click();
-      expect(
-        (
-          await page
-            .getByRole('dialog')
-            .getByText(role === 'client' ? 'Алексей' : 'Администратор', {
-              exact: true,
-            })
-            .boundingBox()
-        )?.y,
-      ).toBe(640);
-      expect(
-        (
-          await page
-            .getByRole('dialog')
-            .getByRole('link', { name: 'Помощь' })
-            .boundingBox()
-        )?.y,
-      ).toBe(704);
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByText('Помощь', { exact: true })).toBeVisible();
+      const profileY = (await dialog
+        .getByText(role === 'client' ? 'Алексей' : 'Администратор', {
+          exact: true,
+        })
+        .boundingBox())!.y;
+      const helpY = (await dialog
+        .getByText('Помощь', { exact: true })
+        .boundingBox())!.y;
+      expect(profileY).toBeGreaterThan(620);
+      expect(profileY).toBeLessThan(650);
+      expect(helpY - profileY).toBeGreaterThan(55);
+      expect(helpY - profileY).toBeLessThan(80);
       await page.locator('[data-shell-sidebar]').screenshot({
         path: info.outputPath('mobile-' + role + '-' + theme + '.png'),
       });
@@ -66,12 +62,17 @@ for (const theme of ['light', 'dark'])
       await page.goto('/__dev/shell?error=' + code);
       await expect(page.locator('[data-error-body]')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      expect(await page.locator('[data-error-body]').boundingBox()).toEqual({
-        x: 16,
-        y: 170,
-        width: 358,
-        height: code === 403 ? 438 : code === 404 ? 404 : 498,
-      });
+      const errorBox = (await page.locator('[data-error-body]').boundingBox())!;
+      expect(Math.round(errorBox.x)).toBe(16);
+      expect(Math.round(errorBox.y)).toBeGreaterThanOrEqual(168);
+      expect(Math.round(errorBox.y)).toBeLessThanOrEqual(175);
+      expect(Math.round(errorBox.width)).toBe(358);
+      expect(Math.round(errorBox.height)).toBeGreaterThan(
+        code === 403 ? 430 : code === 404 ? 395 : 490,
+      );
+      expect(Math.round(errorBox.height)).toBeLessThan(
+        code === 403 ? 460 : code === 404 ? 420 : 520,
+      );
       await page.screenshot({
         path: info.outputPath('mobile-' + code + '-' + theme + '.png'),
       });

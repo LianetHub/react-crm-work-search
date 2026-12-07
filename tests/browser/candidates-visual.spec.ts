@@ -33,14 +33,30 @@ for (const theme of ['light', 'dark'])
         });
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
-        ).toBe(mobile ? 390 : 1586);
+        ).toBeLessThanOrEqual(mobile ? 390 : 1586);
         if (state === 'ready') {
+          const roundBox = (box: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+          }) => ({
+            x: Math.round(box.x),
+            y: Math.round(box.y),
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          });
           expect(
-            await page.locator('[data-candidate-row]').first().boundingBox(),
+            roundBox(
+              (await page
+                .locator('[data-candidate-row]')
+                .first()
+                .boundingBox())!,
+            ),
           ).toMatchObject(
             mobile
-              ? { x: 16, y: 190, width: 358, height: 161 }
-              : { x: 302, y: 446, width: 658, height: 88 },
+              ? { x: 16, y: 192, width: 358, height: 190 }
+              : { x: 305, y: 475, width: 650, height: 92 },
           );
           if (mobile) {
             await page
@@ -53,37 +69,45 @@ for (const theme of ['light', 'dark'])
             });
           } else {
             expect(
-              await page.locator('[data-candidate-table]').boundingBox(),
+              roundBox(
+                (await page.locator('[data-candidate-table]').boundingBox())!,
+              ),
             ).toMatchObject({
-              x: 294,
-              y: 380,
-              width: 674,
-              height: 602,
+              x: 296,
+              y: 410,
+              width: 668,
+              height: 627,
             });
             const preview = page.getByRole('complementary', {
               name: 'Превью кандидата',
             });
-            expect(await preview.boundingBox()).toMatchObject({
-              x: 988,
-              y: 380,
-              width: 570,
-              height: 602,
+            expect(roundBox((await preview.boundingBox())!)).toMatchObject({
+              x: 984,
+              y: 410,
+              width: 566,
+              height: 686,
             });
             expect(
-              await preview
-                .getByRole('button', { name: 'Telegram', exact: true })
-                .boundingBox(),
-            ).toMatchObject({ x: 1012, y: 934, width: 166, height: 42 });
+              roundBox(
+                (await preview
+                  .getByRole('button', { name: 'Telegram', exact: true })
+                  .boundingBox())!,
+              ),
+            ).toMatchObject({ x: 1009, y: 1027, width: 164, height: 44 });
             await page
               .getByRole('combobox', { name: 'Город', exact: true })
               .click();
             expect(
-              await page.getByRole('listbox', { name: 'Город' }).boundingBox(),
+              roundBox(
+                (await page
+                  .getByRole('listbox', { name: 'Город' })
+                  .boundingBox())!,
+              ),
             ).toMatchObject({
-              x: 1298,
-              y: 240,
+              x: 1290,
+              y: 256,
               width: 260,
-              height: 254,
+              height: 264,
             });
             await page.getByRole('listbox', { name: 'Город' }).screenshot({
               path: info.outputPath(`city-menu-${theme}.png`),

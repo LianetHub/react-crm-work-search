@@ -8,6 +8,7 @@ import type { CandidatePreviewProps } from '../types';
 import styles from './candidate-preview.module.scss';
 
 export type { CandidatePreviewProps };
+
 /** Shared compact composition. Full card and its additional states are accepted in stage 08. */
 export function CandidatePreview({
   candidate,
@@ -29,6 +30,7 @@ export function CandidatePreview({
   feedback,
 }: CandidatePreviewProps) {
   const original = originalResumeUrl(candidate.originalUrl);
+
   return (
     <aside
       className={`crm-element crm-aside ${styles.preview}`}
@@ -93,6 +95,7 @@ export function CandidatePreview({
               : 'Вручную'}
         </span>
       </div>
+
       <div className={`crm-element crm-layout ${styles.status}`}>
         <CandidateStatus
           id={candidate.id}
@@ -102,12 +105,13 @@ export function CandidatePreview({
           onChange={onStatus}
         />
       </div>
+
       {(candidate.experience || original) && (
         <div className={`crm-element crm-layout ${styles.experience}`}>
           {candidate.experience && (
             <span className="crm-element crm-content">Опыт</span>
           )}
-          <div className="crm-element crm-layout">
+          <div className={`crm-element crm-layout ${styles.experienceBody}`}>
             {experienceTitle && (
               <h3 className="crm-element crm-subheading">{experienceTitle}</h3>
             )}
@@ -116,7 +120,7 @@ export function CandidatePreview({
             )}
             {original ? (
               <a
-                className="crm-element crm-link"
+                className={`crm-element crm-link ${styles.original}`}
                 href={original}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -128,9 +132,10 @@ export function CandidatePreview({
           </div>
         </div>
       )}
+
       <div className={`crm-element crm-layout ${styles.note}`}>
         <h3 className="crm-element crm-subheading">Личная заметка</h3>
-        <div className="crm-element crm-layout">
+        <div className={`crm-element crm-layout ${styles.noteBody}`}>
           <CommentField
             appearance="note"
             id={`candidate-note-${candidate.id}`}
@@ -141,6 +146,7 @@ export function CandidatePreview({
             placeholder="Введите заметку"
           />
           <Button
+            className={styles.save}
             variant="primary"
             size="control"
             pending={saving}

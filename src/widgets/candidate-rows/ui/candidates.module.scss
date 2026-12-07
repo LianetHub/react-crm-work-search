@@ -3,8 +3,15 @@
 }
 
 .header {
-  position: relative;
   margin-bottom: 1.25rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .subtitle {
@@ -14,36 +21,39 @@
 }
 
 .notices {
-  position: absolute;
-  top: 0.5rem;
-  right: 0;
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .view {
   flex-shrink: 0;
 }
 
-.statusToolbar {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-
 .controls {
   display: grid;
-  grid-template-columns: 26.75rem minmax(9.5rem, 1fr) 13.75rem;
+  grid-template-columns: minmax(0, max-content) minmax(9.5rem, 1fr) 13.75rem;
   gap: 1.25rem;
+  align-items: center;
   margin-top: 1.75rem;
+}
+
+.primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sources {
   padding: 0.25rem;
   border-radius: 0.75rem;
   background: var(--color-subtle);
-  margin-right: 0.75rem;
 }
 
 .search {
@@ -58,7 +68,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  flex: 1;
+  margin-top: 1.25rem;
   min-width: 0;
 }
 
@@ -71,6 +81,19 @@
 
 .table {
   min-width: 0;
+}
+
+.previewPane {
+  min-width: 0;
+  align-self: start;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 5rem;
+    z-index: 5;
+    max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto;
+  }
 }
 
 .columns {
@@ -147,14 +170,22 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  min-width: 0;
   padding-right: 0.75rem;
+}
+
+.jobTitle {
+  display: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-secondary-text);
+  font: 400 0.75rem/1.25rem var(--font-family);
 }
 
 .position {
   display: block;
-  width: calc(100% - 1rem);
+  min-width: 0;
   overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 
 .rowCity {
@@ -176,9 +207,8 @@
 }
 
 .pagination {
-  margin: 0 1.25rem;
-  border-top: 1px solid var(--color-border);
-  padding: 1.5rem 0 1.5rem;
+  margin: 0;
+  padding: 1.25rem 0 0;
 }
 
 .filterFields {
@@ -207,6 +237,7 @@
   display: flex;
   gap: 0.75rem;
   margin: 0;
+  min-width: 0;
   font: 700 3rem/3.25rem var(--font-family);
 }
 
@@ -353,26 +384,46 @@
   background: var(--color-border);
 }
 
-.rowWrap .row {
+.row {
+  display: grid;
+  grid-template-columns:
+    3.25rem minmax(0, 180fr) minmax(0, 164fr) minmax(0, 108fr)
+    max-content;
+  align-items: center;
+  gap: 0.75rem;
   width: 100%;
   min-height: 5.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 3rem;
+  border: 0;
   border-radius: 0.75rem;
-  font: 400 1rem/normal var(--font-family);
+  background: transparent;
   color: var(--color-text);
+  font: 400 1rem/normal var(--font-family);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
-.row > :global(.crm-content) {
-  padding: 0;
+.row:hover {
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
 }
 
-.row > :global(.crm-content):first-child {
-  padding-left: 3rem;
+.rowSelected,
+.rowSelected:hover {
+  background: var(--color-selection);
 }
 
-.row > :global(.crm-content):last-child {
-  display: flex;
-  justify-content: flex-end;
-  padding-right: 0.75rem;
+.row:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: -0.25rem;
+}
+
+.row .source {
+  justify-self: end;
 }
 
 .avatar :global(.crm-image) {
@@ -526,23 +577,101 @@
   .result:not(.error) > :global(.crm-layout) > :global(.crm-text):nth-child(2) {
     white-space: normal;
   }
+
   .results {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1rem;
   }
+
+  .table,
+  .listLoading {
+    min-width: 0;
+    overflow: hidden;
+  }
+
   .controls {
-    grid-template-columns: minmax(26.25rem, 1fr) 13.75rem;
+    grid-template-columns: minmax(0, 1fr) 13.75rem;
   }
+
+  .primary {
+    grid-column: 1 / -1;
+  }
+
   .search {
     grid-column: 1;
     grid-row: 2;
   }
+
   .city {
     grid-column: 2;
     grid-row: 2;
   }
-  .notices {
-    position: static;
-    justify-content: flex-end;
+
+  .table > :global(.crm-section) > :global(.crm-layout):first-child {
+    display: none;
+  }
+
+  .rows {
+    padding: 0.5rem;
+    min-height: 24rem;
+  }
+
+  .row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) max-content;
+    gap: 0.75rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.75rem;
+  }
+
+  .identity {
+    padding-right: 0.25rem;
+    gap: 0.25rem;
+  }
+
+  .identity :global(.crm-emphasis) {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .jobTitle {
+    display: block;
+  }
+
+  .position,
+  .rowCity {
+    display: none;
+  }
+
+  .source {
+    min-height: 1.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .loadingRow {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 4.5rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .loadingRow > :nth-child(4),
+  .loadingRow > :nth-child(5) {
+    display: none;
+  }
+
+  .loadingAvatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pagination {
+    padding: 1rem 0 0;
   }
 }
 

@@ -3,6 +3,7 @@ import {
   ArrowClockwise,
   ArrowLeft,
   ArrowRight,
+  Funnel,
   List,
   SquaresFour,
 } from '@phosphor-icons/react';
@@ -100,6 +101,11 @@ export function CarouselHeader({
             variant="secondary"
             onClick={onFilter}
             aria-label="Фильтры"
+            icon={
+              narrow ? (
+                <Funnel className="crm-element crm-icon" size={20} />
+              ) : undefined
+            }
           >
             {narrow ? 'Фильтры' : status}
             {!narrow &&
