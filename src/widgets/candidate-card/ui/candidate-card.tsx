@@ -4,7 +4,11 @@ import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { ArrowSquareOut, Copy, FloppyDisk } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
-import { CandidateStatus, CandidateContacts } from '@/features/candidates';
+import {
+  CandidateStatus,
+  CandidateContacts,
+  CallbackReminder,
+} from '@/features/candidates';
 import type { CandidatePreviewProps } from '@/widgets/candidate-preview/types';
 import { originalResumeUrl } from '@/entities/candidate';
 import styles from './candidate-card.module.scss';
@@ -55,6 +59,13 @@ export function CandidateCard({
   context,
   loadingNext = false,
   showProgress = false,
+  reminderVisible = false,
+  reminderOpen = false,
+  reminderPending = false,
+  reminderScheduledLabel,
+  onOpenReminder,
+  onCloseReminder,
+  onScheduleReminder,
 }: CandidateCardProps) {
   const narrow = useNarrowViewport();
   const carousel = variant === 'carousel';
@@ -220,6 +231,20 @@ export function CandidateCard({
               onChange={onStatus}
             />
           </div>
+          {reminderVisible &&
+            onOpenReminder &&
+            onCloseReminder &&
+            onScheduleReminder && (
+              <CallbackReminder
+                open={reminderOpen}
+                pending={reminderPending}
+                disabled={saveDisabled || statusPending}
+                scheduledLabel={reminderScheduledLabel}
+                onOpen={onOpenReminder}
+                onClose={onCloseReminder}
+                onSchedule={onScheduleReminder}
+              />
+            )}
           <h4 className={`crm-element crm-detail-heading ${styles.noteTitle}`}>
             Личная заметка
           </h4>

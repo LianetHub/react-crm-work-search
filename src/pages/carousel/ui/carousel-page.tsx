@@ -344,6 +344,13 @@ export function CarouselPage() {
           onCopy={() => void card.copy()}
           onContact={card.contact}
           onBack={model.toList}
+          reminderVisible={card.reminderVisible}
+          reminderOpen={card.reminderOpen}
+          reminderPending={card.reminderPending}
+          reminderScheduledLabel={card.reminderScheduledLabel}
+          onOpenReminder={card.openReminder}
+          onCloseReminder={card.closeReminder}
+          onScheduleReminder={card.scheduleCallbackReminder}
           feedback={
             !narrow && card.hasFeedback ? (
               <CandidateCardFeedback model={card} />

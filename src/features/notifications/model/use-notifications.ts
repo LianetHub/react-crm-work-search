@@ -17,14 +17,28 @@ export function useNotificationFeed() {
   });
 }
 export function notificationTarget(event: Notification) {
-  return event.kind === 'subscription'
-    ? '/app/subscriptions'
-    : candidateUrl({
+  if (event.kind === 'subscription') {
+    return '/app/subscriptions';
+  }
+
+  if (event.kind === 'callback' && event.candidateId) {
+    return candidateUrl(
+      {
         ...parseCandidateLocation(''),
         source: event.source,
         city: event.city,
-        statuses: event.read ? [] : ['new'],
-      });
+        statuses: [],
+      },
+      event.candidateId,
+    );
+  }
+
+  return candidateUrl({
+    ...parseCandidateLocation(''),
+    source: event.source,
+    city: event.city,
+    statuses: event.read ? [] : ['new'],
+  });
 }
 export function useNotifications() {
   const { notify } = useToasts();

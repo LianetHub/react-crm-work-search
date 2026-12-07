@@ -364,6 +364,10 @@ export function createApiServices(
         'A13',
         'Прочтение отдельного уведомления не равно ack источника.',
       ),
+      scheduleCallback: missing(
+        'A22',
+        'Напоминание о перезвоне не описано в текущем API.',
+      ),
     },
     subscriptions: {
       list: missing('A03', 'Endpoint сроков подписок отсутствует.'),

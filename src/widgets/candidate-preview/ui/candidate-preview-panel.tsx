@@ -47,6 +47,13 @@ export function CandidatePreviewPanel({
       onCopy={() => void model.copy()}
       onContact={model.contact}
       onFull={onFull}
+      reminderVisible={model.reminderVisible}
+      reminderOpen={model.reminderOpen}
+      reminderPending={model.reminderPending}
+      reminderScheduledLabel={model.reminderScheduledLabel}
+      onOpenReminder={model.openReminder}
+      onCloseReminder={model.closeReminder}
+      onScheduleReminder={model.scheduleCallbackReminder}
       feedback={
         model.hasFeedback ? <CandidateCardFeedback model={model} /> : undefined
       }

@@ -63,9 +63,11 @@ export function NotificationsPage() {
       action:
         event.kind === 'subscription'
           ? 'Посмотреть подписку'
-          : event.read
-            ? 'Открыть кандидатов'
-            : 'Открыть новых кандидатов',
+          : event.kind === 'callback'
+            ? 'Открыть кандидата'
+            : event.read
+              ? 'Открыть кандидатов'
+              : 'Открыть новых кандидатов',
     });
   }
   const state: NotificationViewState = model.feed.isPending

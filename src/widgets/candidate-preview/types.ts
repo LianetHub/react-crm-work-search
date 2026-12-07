@@ -19,4 +19,11 @@ export interface CandidatePreviewProps {
   noteDisabled?: boolean;
   saveDisabled?: boolean;
   feedback?: ReactNode;
+  reminderVisible?: boolean;
+  reminderOpen?: boolean;
+  reminderPending?: boolean;
+  reminderScheduledLabel?: string;
+  onOpenReminder?: () => void;
+  onCloseReminder?: () => void;
+  onScheduleReminder?: (dueAt: string) => void;
 }

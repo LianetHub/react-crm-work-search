@@ -7,6 +7,7 @@ import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { messengerTarget, type Messenger } from '@/entities/candidate';
 import type { Status } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
+import { formatCallbackReminderDue } from './callback-reminder';
 import { usePageLoading } from './use-page-loading';
 
 export function useCandidateCard(id: number | undefined) {
@@ -46,6 +47,11 @@ export function useCandidateCard(id: number | undefined) {
     value: Status;
   }>();
   const [clear, setClear] = useState<{ leave: boolean }>();
+  const [reminderOpenFor, setReminderOpenFor] = useState<number>();
+  const [scheduledReminder, setScheduledReminder] = useState<{
+    id: number;
+    label: string;
+  }>();
   const viewed = useRef(new Set<number>());
   const savingState = useRef(false);
   const noteReady = !denied && note.data?.kind === 'ok';
@@ -137,6 +143,88 @@ export function useCandidateCard(id: number | undefined) {
       setToast({
         title: 'Заметка не сохранена',
         text: 'Текст остался в поле. Попробуйте ещё раз.',
+        tone: 'danger',
+      });
+    },
+  });
+  const scheduleReminder = useMutation({
+    mutationFn: async (dueAt: string) => {
+      if (!id || denied || savedStatus === undefined) {
+        return { kind: 'error' as const };
+      }
+
+      if (displayedStatus !== 'callback') {
+        return { kind: 'error' as const, reason: 'status' as const };
+      }
+
+      if (statusDirty || savedStatus !== 'callback') {
+        const statusResult = await setStatus.mutateAsync({
+          candidateId: id,
+          owner: profile?.id,
+          next: 'callback',
+        });
+        if (statusResult.kind !== 'ok') {
+          return { kind: 'error' as const, reason: 'status' as const };
+        }
+      }
+
+      const result = await runtime.services.notifications.scheduleCallback({
+        candidateId: id,
+        dueAt,
+      });
+
+      return { kind: 'result' as const, result, dueAt };
+    },
+    onSuccess: (outcome) => {
+      if (outcome.kind === 'error') {
+        setToast({
+          title: 'Не удалось поставить напоминание',
+          text:
+            outcome.reason === 'status'
+              ? 'Сначала сохраните статус «Перезвон».'
+              : 'Попробуйте ещё раз.',
+          tone: 'danger',
+        });
+        return;
+      }
+
+      if (outcome.result.kind === 'unavailable') {
+        setToast({
+          title: 'Напоминание пока недоступно',
+          text: 'Сервер ещё не принимает уведомления о перезвоне.',
+          tone: 'warning',
+        });
+        return;
+      }
+
+      if (outcome.result.kind !== 'ok') {
+        setToast({
+          title: 'Не удалось поставить напоминание',
+          text:
+            outcome.result.kind === 'error'
+              ? outcome.result.message
+              : 'Попробуйте ещё раз.',
+          tone: 'danger',
+        });
+        return;
+      }
+
+      const label = `Напоминание на ${formatCallbackReminderDue(outcome.dueAt)}`;
+      setScheduledReminder({ id: id!, label });
+      setReminderOpenFor(undefined);
+      void cache.invalidateQueries({
+        queryKey: ['notification-events', profile?.id],
+      });
+      setToast({
+        title: 'Уведомление о перезвоне поставлено',
+        text: label,
+        tone: 'success',
+      });
+    },
+    onError: () => {
+      setToast({
+        title: 'Не удалось поставить напоминание',
+        text: 'Попробуйте ещё раз.',
         tone: 'danger',
       });
     },
@@ -331,7 +419,12 @@ export function useCandidateCard(id: number | undefined) {
     statusIssue:
       status.data?.kind === 'ok' ? undefined : 'Не удалось загрузить статус.',
     onNote: (text: string) => setDraft({ id: id!, text }),
-    onStatus: (next: Status) => setStatusDraft({ id: id!, value: next }),
+    onStatus: (next: Status) => {
+      setStatusDraft({ id: id!, value: next });
+      if (next !== 'callback') {
+        setReminderOpenFor(undefined);
+      }
+    },
     onSave: () => {
       void saveChanges().catch(() => {});
     },
@@ -344,6 +437,22 @@ export function useCandidateCard(id: number | undefined) {
     },
     copy,
     contact,
+    reminderVisible: displayedStatus === 'callback',
+    reminderOpen: reminderOpenFor === id,
+    reminderPending: scheduleReminder.isPending,
+    reminderScheduledLabel:
+      scheduledReminder && scheduledReminder.id === id
+        ? scheduledReminder.label
+        : undefined,
+    openReminder: () => {
+      if (id !== undefined) {
+        setReminderOpenFor(id);
+      }
+    },
+    closeReminder: () => setReminderOpenFor(undefined),
+    scheduleCallbackReminder: (dueAt: string) => {
+      scheduleReminder.mutate(dueAt);
+    },
     retry: () => {
       void detail.refetch();
       void status.refetch();

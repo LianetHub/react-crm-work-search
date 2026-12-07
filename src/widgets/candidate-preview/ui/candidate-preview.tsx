@@ -2,7 +2,11 @@ import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { ArrowSquareOut, Copy, MapPin, Phone } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
-import { CandidateStatus, CandidateContacts } from '@/features/candidates';
+import {
+  CandidateStatus,
+  CandidateContacts,
+  CallbackReminder,
+} from '@/features/candidates';
 import { originalResumeUrl } from '@/entities/candidate';
 import type { CandidatePreviewProps } from '../types';
 import styles from './candidate-preview.module.scss';
@@ -28,6 +32,13 @@ export function CandidatePreview({
   noteDisabled,
   saveDisabled,
   feedback,
+  reminderVisible = false,
+  reminderOpen = false,
+  reminderPending = false,
+  reminderScheduledLabel,
+  onOpenReminder,
+  onCloseReminder,
+  onScheduleReminder,
 }: CandidatePreviewProps) {
   const original = originalResumeUrl(candidate.originalUrl);
 
@@ -105,6 +116,23 @@ export function CandidatePreview({
           onChange={onStatus}
         />
       </div>
+
+      {reminderVisible &&
+        onOpenReminder &&
+        onCloseReminder &&
+        onScheduleReminder && (
+          <div className={`crm-element crm-layout ${styles.reminderSlot}`}>
+            <CallbackReminder
+              open={reminderOpen}
+              pending={reminderPending}
+              disabled={saveDisabled || statusPending}
+              scheduledLabel={reminderScheduledLabel}
+              onOpen={onOpenReminder}
+              onClose={onCloseReminder}
+              onSchedule={onScheduleReminder}
+            />
+          </div>
+        )}
 
       {(candidate.experience || original) && (
         <div className={`crm-element crm-layout ${styles.experience}`}>

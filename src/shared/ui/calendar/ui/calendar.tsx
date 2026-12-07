@@ -32,6 +32,7 @@ interface CalendarBaseProps {
   onClose?: () => void;
   actionLabel?: string;
   onAction?: (date?: string) => void;
+  minDate?: string;
   maxDate?: string;
   onInputError?: (message?: string) => void;
 }
@@ -106,15 +107,23 @@ export const Calendar: FC<CalendarProps> = (props) => {
 
   function moveFocus(amount: number) {
     shouldFocus.current = true;
-    const desired = addDays(focusedIso, amount);
-    const nextIso =
-      props.maxDate && desired > props.maxDate ? props.maxDate : desired;
+    let nextIso = addDays(focusedIso, amount);
+    if (props.minDate && nextIso < props.minDate) {
+      nextIso = props.minDate;
+    }
+    if (props.maxDate && nextIso > props.maxDate) {
+      nextIso = props.maxDate;
+    }
     const date = parseIso(nextIso);
     setFocusedIso(nextIso);
     setVisibleMonth({ year: date.getUTCFullYear(), month: date.getUTCMonth() });
   }
 
   function select(iso: string) {
+    if (props.minDate && iso < props.minDate) {
+      inputMessage('Прошедшую дату выбрать нельзя');
+      return;
+    }
     if (props.maxDate && iso > props.maxDate) {
       inputMessage('Будущую дату выбрать нельзя');
       return;
@@ -160,9 +169,11 @@ export const Calendar: FC<CalendarProps> = (props) => {
     const message =
       !iso || iso.startsWith('0000-') || toIso(parseIso(iso)) !== iso
         ? 'Введите существующую дату в формате ДД.ММ.ГГГГ'
-        : props.maxDate && iso > props.maxDate
-          ? 'Будущую дату выбрать нельзя'
-          : undefined;
+        : props.minDate && iso < props.minDate
+          ? 'Прошедшую дату выбрать нельзя'
+          : props.maxDate && iso > props.maxDate
+            ? 'Будущую дату выбрать нельзя'
+            : undefined;
     input.setCustomValidity(message ?? '');
     inputMessage(message);
     if (message) {
@@ -309,7 +320,8 @@ export const Calendar: FC<CalendarProps> = (props) => {
                     type="button"
                     role="gridcell"
                     disabled={Boolean(
-                      props.maxDate && cell.iso > props.maxDate,
+                      (props.minDate && cell.iso < props.minDate) ||
+                      (props.maxDate && cell.iso > props.maxDate),
                     )}
                     tabIndex={cell.iso === focusedIso ? 0 : -1}
                     data-focused={cell.iso === focusedIso ? 'true' : undefined}

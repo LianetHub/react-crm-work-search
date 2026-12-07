@@ -151,6 +151,15 @@ describe('notification events and source checkpoints are independent', () => {
       kind: 'unavailable',
       capability: 'A13',
     });
+    expect(
+      await api.notifications.scheduleCallback({
+        candidateId: 1,
+        dueAt: '2026-12-07T12:15:00.000Z',
+      }),
+    ).toMatchObject({
+      kind: 'unavailable',
+      capability: 'A22',
+    });
     expect(requests).toHaveLength(2);
   });
 });

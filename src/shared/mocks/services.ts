@@ -542,8 +542,12 @@ export function createMockServices(
       ),
     ).toISOString();
   const eventKey = (id: string) => `${user!.id}:${id}`;
-  const visibleEvent = (event: Notification) =>
-    subscriptionsForUser().some(
+  const visibleEvent = (event: Notification) => {
+    if (event.kind === 'callback') {
+      return Boolean(user && event.ownerId === user.id);
+    }
+
+    return subscriptionsForUser().some(
       (s) =>
         s.source === event.source &&
         (sourceAccess(s, clock) === 'active' ||
@@ -553,6 +557,7 @@ export function createMockServices(
                 s.endsAt && Date.parse(event.createdAt) <= Date.parse(s.endsAt),
               )))),
     );
+  };
   const scenarios = new Map<Operation, Scenario>();
   const waits = new Map<Operation, Set<() => void>>();
   const noteKey = (id: number) => `${user!.id}:${id}`;
@@ -872,6 +877,61 @@ export function createMockServices(
           readEvents.add(eventKey(id));
           persistReads();
           return ok(undefined);
+        }),
+      scheduleCallback: (input) =>
+        run('notifications.scheduleCallback', 'signed', () => {
+          const access = detail(input.candidateId);
+          if (access.kind !== 'ok') {
+            return access;
+          }
+
+          const dueAtMs = Date.parse(input.dueAt);
+          if (!Number.isFinite(dueAtMs)) {
+            return failure(400, 'Некорректное время напоминания');
+          }
+
+          if (dueAtMs <= Date.now() - 60_000) {
+            return failure(400, 'Время напоминания уже прошло');
+          }
+
+          const candidate = access.data;
+          const source: Source =
+            candidate.source === 'manual' ? 'work' : candidate.source;
+          const name = candidate.fullName?.trim() || 'кандидат без имени';
+          const dueLabel = new Date(dueAtMs).toLocaleString('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+          data.notifications = data.notifications.filter(
+            (event) =>
+              !(
+                event.kind === 'callback' &&
+                event.ownerId === user!.id &&
+                event.candidateId === candidate.id &&
+                !event.read &&
+                !readEvents.has(eventKey(event.id))
+              ),
+          );
+
+          const event: Notification = {
+            id: `callback-${user!.id}-${candidate.id}-${dueAtMs}`,
+            kind: 'callback',
+            title: `Перезвон: ${name}`,
+            body: `Напоминание на ${dueLabel}`,
+            createdAt: new Date().toISOString(),
+            read: false,
+            source,
+            city: candidate.city ?? undefined,
+            candidateId: candidate.id,
+            ownerId: user!.id,
+            dueAt: new Date(dueAtMs).toISOString(),
+          };
+
+          data.notifications.unshift(event);
+          return ok(event);
         }),
     },
     subscriptions: {

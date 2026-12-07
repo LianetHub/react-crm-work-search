@@ -12,7 +12,7 @@ export interface TextFieldProps {
   error?: string;
   invalid?: boolean;
   placeholder?: string;
-  type?: 'text' | 'password' | 'date' | 'tel';
+  type?: 'text' | 'password' | 'date' | 'time' | 'tel';
   disabled?: boolean;
   readOnly?: boolean;
   autoComplete?: string;

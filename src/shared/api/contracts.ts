@@ -81,13 +81,20 @@ export interface NewCounts {
 }
 export interface Notification {
   id: string;
-  kind: 'candidates' | 'subscription';
+  kind: 'candidates' | 'subscription' | 'callback';
   title: string;
   body: string;
   createdAt: string;
   read: boolean;
   source: Source;
   city?: string;
+  candidateId?: number;
+  ownerId?: string;
+  dueAt?: string;
+}
+export interface CallbackReminderInput {
+  candidateId: number;
+  dueAt: string;
 }
 export interface Subscription {
   source: Source;
@@ -274,6 +281,7 @@ export interface Services {
     acknowledge(source: Source, asOf: string): Task<void>;
     list(): Task<Notification[]>;
     markRead(id: string): Task<void>;
+    scheduleCallback(input: CallbackReminderInput): Task<Notification>;
   };
   subscriptions: { list(): Task<Subscription[]> };
   moderation: {

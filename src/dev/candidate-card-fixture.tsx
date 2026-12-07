@@ -27,6 +27,7 @@ export function CandidateCardFixture() {
     'Занята, попросила перезвонить через 15 минут.',
   );
   const [status, setStatus] = useState<Status>('callback');
+  const [reminderOpen, setReminderOpen] = useState(false);
   const noop = () => {};
   const messages: Record<
     string,
@@ -109,13 +110,23 @@ export function CandidateCardFixture() {
           skills="Украинский, русский, CRM, продажи"
           phoneLabel="+380 •• ••• •• 21"
           accessLabel="Доступно по подписке"
-          onStatus={setStatus}
+          onStatus={(next) => {
+            setStatus(next);
+            if (next !== 'callback') {
+              setReminderOpen(false);
+            }
+          }}
           onNote={setNote}
           onSave={noop}
           onCopy={noop}
           onContact={noop}
           onBack={noop}
           saving={state === 'saving'}
+          reminderVisible={status === 'callback'}
+          reminderOpen={reminderOpen}
+          onOpenReminder={() => setReminderOpen(true)}
+          onCloseReminder={() => setReminderOpen(false)}
+          onScheduleReminder={() => setReminderOpen(false)}
         />
       )}
       {messages[state] && <ToastNotice {...messages[state]!} />}

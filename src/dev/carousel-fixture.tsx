@@ -29,6 +29,7 @@ export function CarouselFixture() {
       : 'Попросила перезвонить через 15 минут',
   );
   const [status, setStatus] = useState<Status>('callback');
+  const [reminderOpen, setReminderOpen] = useState(false);
   const candidate = {
     ...seed().candidates[0]!,
     fullName: 'Анна Коваленко',
@@ -84,13 +85,23 @@ export function CarouselFixture() {
           }
           skills="Украинский, русский, CRM, продажи"
           phoneLabel="+380 •• ••• •• 21"
-          onStatus={setStatus}
+          onStatus={(next) => {
+            setStatus(next);
+            if (next !== 'callback') {
+              setReminderOpen(false);
+            }
+          }}
           onNote={setNote}
           onSave={noop}
           onCopy={noop}
           onContact={noop}
           onBack={noop}
           saving={state === 'saving'}
+          reminderVisible={status === 'callback'}
+          reminderOpen={reminderOpen}
+          onOpenReminder={() => setReminderOpen(true)}
+          onCloseReminder={() => setReminderOpen(false)}
+          onScheduleReminder={() => setReminderOpen(false)}
           footer={
             <>
               {state === 'saveerror' && (
