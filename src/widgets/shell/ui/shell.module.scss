@@ -44,20 +44,10 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.mark {
+.logo {
   position: absolute;
   left: 1.5rem;
   top: 1rem;
-  color: var(--color-accent);
-  font: 500 2.25rem/3rem var(--font-family);
-}
-
-.brandName {
-  position: absolute;
-  left: 4.25rem;
-  top: 2rem;
-  font: 500 1.25rem/1.5rem var(--font-family);
-  white-space: nowrap;
 }
 
 .toggle {
@@ -233,10 +223,6 @@
   position: absolute;
   left: 1.75rem;
   top: 0;
-}
-
-.mobileHeader :global(.crm-emphasis) {
-  font: 600 1rem/1.4 var(--font-family);
 }
 
 .mobileHeader :global(.crm-action) {

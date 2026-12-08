@@ -1,6 +1,7 @@
 import type { FormEvent, Ref } from 'react';
 import { ArrowClockwise } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
+import { Logo } from '@/shared/ui/logo';
 import { TextField } from '@/shared/ui/text-field';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { loginPageStyles as styles } from '@/pages/login/styles';
@@ -69,10 +70,7 @@ export function LoginForm({
         className={`crm-element crm-layout ${styles.panel}`}
         data-login-panel
       >
-        <p className={`crm-element crm-text ${styles.brand}`}>
-          <span className="crm-element crm-content">//</span>
-          <span className="crm-element crm-content">CRM / Резюме</span>
-        </p>
+        <Logo />
         <form
           className={`crm-element crm-form ${styles.form}`}
           onSubmit={submit}

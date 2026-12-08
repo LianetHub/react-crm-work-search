@@ -24,6 +24,7 @@ import { Sidebar, SidebarItem } from '@/shared/ui/sidebar';
 import { Topbar } from '@/shared/ui/topbar';
 import { ThemeSwitch } from '@/shared/ui/theme-switch';
 import { Badge } from '@/shared/ui/badge';
+import { Logo } from '@/shared/ui/logo';
 import type { Profile } from '@/shared/api/contracts';
 import {
   useSidebarCollapsed,
@@ -198,12 +199,7 @@ export function Shell({
         <div
           className={`crm-element crm-layout ${[styles.brand, compact ? styles.compactBrand : ''].join(' ') ?? ''}`}
         >
-          <span className={`crm-element crm-content ${styles.mark}`}>//</span>
-          {!compact && (
-            <span className={`crm-element crm-content ${styles.brandName}`}>
-              CRM / Резюме
-            </span>
-          )}
+          <Logo variant="sidebar" compact={compact} className={styles.logo} />
           <button
             type="button"
             ref={compact && !closeOnly ? railTrigger : undefined}
@@ -338,7 +334,7 @@ export function Shell({
           <header
             className={`crm-element crm-header ${styles.mobileHeader} ${plainMobileHeader ? styles.candidateHeader : ''}`}
           >
-            <strong className="crm-element crm-emphasis">CRM / Резюме</strong>
+            <Logo variant="wordmark" />
             <button
               className={`crm-element crm-action crm-control ${styles.menuTrigger}`}
               ref={mobileTrigger}

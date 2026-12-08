@@ -16,14 +16,6 @@
   max-width: 100%;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  font-weight: 500;
-}
-
 .form {
   display: flex;
   flex-direction: column;
@@ -61,17 +53,6 @@
   text-align: center;
   color: var(--color-text-muted);
   font: 400 0.75rem/1.25rem var(--font-family);
-}
-
-.brand :global(.crm-content):first-child {
-  color: var(--color-accent);
-  font-size: 2.5rem;
-  line-height: 3.5rem;
-}
-
-.brand :global(.crm-content):last-child {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
 }
 
 .form > :not(.notice):not(.noticeIcon) {
