@@ -98,6 +98,8 @@ export function ModerationPage({ id }: { id: number }) {
       return runtime.services.moderation.review(id, selection);
     },
     enabled: profile?.role === 'admin',
+    // Import seeds the complete server response; a detail endpoint is unavailable.
+    refetchOnMount: new URLSearchParams(search).get('from') !== 'import',
     refetchOnWindowFocus: false,
   });
 

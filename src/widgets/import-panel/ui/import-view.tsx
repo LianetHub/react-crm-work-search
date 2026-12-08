@@ -1,4 +1,5 @@
 import { ArrowClockwise, DownloadSimple, Plus } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
@@ -17,6 +18,7 @@ import styles from './import.module.scss';
 type Resume = Candidate;
 export type { ImportState };
 export interface ImportViewProps {
+  modeControl?: ReactNode;
   state: ImportState;
   url: string;
   phone: string;
@@ -32,6 +34,7 @@ export interface ImportViewProps {
   onOpen: () => void;
 }
 export function ImportView({
+  modeControl,
   state,
   url,
   phone,
@@ -78,6 +81,7 @@ export function ImportView({
         }
         className={styles.heading}
       />
+      {modeControl}
       <div
         className={`crm-element crm-layout ${styles.steps}`}
         aria-label={`Шаг ${step + 1} из 3`}
