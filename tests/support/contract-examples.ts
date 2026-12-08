@@ -1,4 +1,4 @@
-import spec from '../../scripts/contracts/openapi.json';
+import spec from '../../scripts/contracts/openapi.json' with { type: 'json' };
 import type { Candidate } from '../../src/shared/api/contracts';
 
 // Published documentation examples only; never imported by the application.

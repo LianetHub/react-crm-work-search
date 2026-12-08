@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   ArrowClockwise,
   ArrowLeft,
@@ -14,7 +15,7 @@ import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
 import type { QueueSummary } from '@/shared/api/contracts';
 import type { QueueLocation } from '@/features/queue';
-import { QUEUE_PAGE_SIZE, sourceLabel } from '@/features/queue';
+import { QUEUE_PAGE_SIZE, queueUrl, sourceLabel } from '@/features/queue';
 import {
   getQueueResultMessage,
   QUEUE_TABLE_WIDTHS,
@@ -208,6 +209,7 @@ export function QueueView({
             </h2>
             <div className={`crm-element crm-layout ${styles.tableViewport}`}>
               <SkeletonTable
+                rows={QUEUE_PAGE_SIZE}
                 widths={QUEUE_TABLE_WIDTHS}
                 columns={QUEUE_TABLE_COLUMNS}
               />
@@ -223,13 +225,12 @@ export function QueueView({
             aria-busy="true"
             aria-label="Загрузка очереди"
           >
-            {Array.from({ length: 4 }, (_, i) => (
+            {Array.from({ length: QUEUE_PAGE_SIZE }, (_, i) => (
               <article className="crm-element crm-card" key={i}>
                 <SkeletonBar height={28} />
                 <SkeletonBar height={20} />
                 <SkeletonBar height={16} />
                 <SkeletonBar height={16} />
-                <SkeletonBar height={44} width="100%" />
               </article>
             ))}
           </div>
@@ -287,12 +288,25 @@ export function QueueView({
                 <tbody className="crm-element crm-table-body">
                   {rows.map(({ candidate: c, arrival, meta }) => (
                     <tr
-                      className="crm-element crm-table-row"
+                      className={`crm-element crm-table-row ${styles.resumeRow}`}
                       key={c.id}
                       data-queue-row={c.id}
+                      onClick={(event) => {
+                        if (
+                          !(event.target instanceof Element) ||
+                          !event.target.closest('a')
+                        ) {
+                          onOpen(c.id);
+                        }
+                      }}
                     >
                       <th className="crm-element crm-table-heading" scope="row">
-                        {c.fullName || 'Имя не указано'}
+                        <Link
+                          className={`crm-element crm-link ${styles.resumeLink}`}
+                          to={queueUrl(location, c.id)}
+                        >
+                          {c.fullName || 'Имя не указано'}
+                        </Link>
                         {c.jobTitle && (
                           <>
                             <br className="crm-element crm-line-break" />
@@ -300,18 +314,10 @@ export function QueueView({
                           </>
                         )}
                       </th>
-                      <td className="crm-element crm-table-cell">
-                        {sourceLabel(c.source)}
-                      </td>
                       <td className="crm-element crm-table-cell">{meta}</td>
                       <td className="crm-element crm-table-cell">{arrival}</td>
                       <td className="crm-element crm-table-cell">
-                        <button
-                          className={`crm-element crm-action crm-control ${styles.open}`}
-                          onClick={() => onOpen(c.id)}
-                        >
-                          Открыть и обработать
-                        </button>
+                        {sourceLabel(c.source)}
                       </td>
                     </tr>
                   ))}
@@ -322,10 +328,11 @@ export function QueueView({
           </div>
           <div className={`crm-element crm-layout ${styles.mobileCards}`}>
             {rows.map(({ candidate: c, arrival, meta }) => (
-              <article
-                className="crm-element crm-card"
+              <Link
+                className={`crm-element crm-card ${styles.resumeLink}`}
                 key={c.id}
                 data-queue-mobile-row={c.id}
+                to={queueUrl(location, c.id)}
               >
                 <h2 className="crm-element crm-section-title">
                   {c.fullName || 'Имя не указано'}
@@ -337,10 +344,7 @@ export function QueueView({
                   {sourceLabel(c.source)} · {meta}
                 </small>
                 <small className="crm-element crm-metadata">{arrival}</small>
-                <Button variant="secondary" onClick={() => onOpen(c.id)}>
-                  Открыть и обработать
-                </Button>
-              </article>
+              </Link>
             ))}
           </div>
           <div className={`crm-element crm-layout ${styles.mobileFooter}`}>

@@ -4,7 +4,7 @@ export interface QueueLocation {
   status: 'pending' | 'skipped';
   page: number;
 }
-export const QUEUE_PAGE_SIZE = 4;
+export const QUEUE_PAGE_SIZE = 20;
 export function parseQueueLocation(search: string): QueueLocation {
   const params = new URLSearchParams(search),
     source = params.get('source'),
