@@ -10,13 +10,12 @@ import { createReportsServices } from './adapters/reports';
 
 export function createApiServices(
   request: Transport,
-  cityCodes: Readonly<Record<string, string>> = {},
   logout: () => void = () => {},
 ): Services {
   const wire = createWireClient(request);
   return {
     ...createAuthServices(wire, logout),
-    ...createClientResumesServices(wire, cityCodes),
+    ...createClientResumesServices(wire),
     ...createAdminResumesServices(wire),
     ...createCitiesServices(wire),
     ...createReportsServices(wire),

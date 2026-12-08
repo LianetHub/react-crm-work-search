@@ -98,45 +98,45 @@ export function QueueView({
         subtitle="Проверяйте новые резюме и пополняйте клиентскую базу"
         className={styles.heading}
       />
-      {(state === 'loading' || (state === 'ready' && summary)) && (
+      {(state === 'loading' || summary) && (
         <div className={`crm-element crm-layout ${styles.summary}`}>
-          <Metric
-            label="Ожидают проверки"
-            value={
-              summary ? (
-                String(summary.pending)
-              ) : (
-                <SkeletonBar width={92} height={52} />
-              )
-            }
-            note={
-              location.source === 'all'
-                ? 'Резюме из двух источников'
-                : 'Резюме из ' + sourceLabel(location.source)
-            }
-          />
-          <Metric
-            label="Одобрено сегодня"
-            value={
-              summary ? (
-                String(summary.approvedToday)
-              ) : (
-                <SkeletonBar width={92} height={52} />
-              )
-            }
-            note="Ручная проверка + дубли"
-          />
-          <Metric
-            label="Пропущено"
-            value={
-              summary ? (
-                String(summary.skipped)
-              ) : (
-                <SkeletonBar width={92} height={52} />
-              )
-            }
-            note="Можно вернуться к обработке"
-          />
+          {(state === 'loading' || summary?.pending !== undefined) && (
+            <Metric
+              label="Ожидают проверки"
+              value={
+                summary?.pending !== undefined ? (
+                  String(summary.pending)
+                ) : (
+                  <SkeletonBar width={92} height={52} />
+                )
+              }
+              note={
+                location.source === 'all'
+                  ? 'Резюме из двух источников'
+                  : 'Резюме из ' + sourceLabel(location.source)
+              }
+            />
+          )}
+          {(state === 'loading' || summary?.approvedToday !== undefined) && (
+            <Metric
+              label="Одобрено сегодня"
+              value={
+                summary?.approvedToday !== undefined ? (
+                  String(summary.approvedToday)
+                ) : (
+                  <SkeletonBar width={92} height={52} />
+                )
+              }
+              note="Ручные одобрения и повторные поднятия"
+            />
+          )}
+          {summary?.skipped !== undefined && (
+            <Metric
+              label="Пропущено"
+              value={String(summary.skipped)}
+              note="Можно вернуться к обработке"
+            />
+          )}
         </div>
       )}
       <div className={`crm-element crm-layout ${styles.filters}`}>

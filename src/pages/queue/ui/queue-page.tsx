@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/use-service-session';
-import { formatShortDateTime } from '@/shared/lib';
+import { formatShortDateTime, kyivDate, localMidnight } from '@/shared/lib';
 import type { Candidate, Page, Result, Source } from '@/shared/api/contracts';
 import {
   parseQueueLocation,
@@ -64,6 +64,16 @@ export function QueuePage() {
   const source = location.source === 'all' ? undefined : location.source;
 
   const [clear, setClear] = useState(false);
+  const [today, setToday] = useState(() => kyivDate(Date.now()));
+  useEffect(() => {
+    const updateDay = () => setToday(kyivDate(Date.now()));
+    const timer = window.setInterval(updateDay, 60_000);
+    window.addEventListener('focus', updateDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', updateDay);
+    };
+  }, []);
 
   const list = useQuery({
     queryKey: ['queue', profile?.id, location],
@@ -79,8 +89,14 @@ export function QueuePage() {
   });
 
   const summary = useQuery({
-    queryKey: ['queue-summary', profile?.id, source],
-    queryFn: () => runtime.services.moderation.summary({ source }),
+    queryKey: ['queue-summary', profile?.id, source, today],
+    queryFn: () =>
+      runtime.services.moderation.summary({
+        source,
+        startAt: localMidnight(today),
+        endAt: new Date().toISOString(),
+      }),
+    staleTime: 30_000,
     enabled: profile?.role === 'admin',
   });
 

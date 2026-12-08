@@ -9,6 +9,7 @@ export * from './model/use-carousel';
 export * from './model/use-page-loading';
 export * from './ui/callback-reminder';
 export * from './ui/candidate-contacts';
+export * from './ui/candidate-city-filter';
 export * from './ui/candidate-filters';
 export * from './ui/candidate-notices';
 export * from './ui/candidate-status';

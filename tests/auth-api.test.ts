@@ -31,7 +31,6 @@ test('a login response arriving after logout cannot restore token storage', asyn
   const api = createApiServices(
     async (path) =>
       path.endsWith('/token/') ? pending : Response.json(sampleUser()),
-    {},
     () => {
       setAccessToken(null);
       clearRefreshToken();

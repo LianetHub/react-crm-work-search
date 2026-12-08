@@ -329,17 +329,8 @@
   border-color: transparent;
 }
 
-.city > :global(.crm-icon) {
-  position: absolute;
-  left: 0.75rem;
-  top: 0.75rem;
-  z-index: 1;
-  pointer-events: none;
-  color: var(--color-text-muted);
-}
-
 .city :global(.crm-action) {
-  padding-left: 2.5rem;
+  padding-inline: 1rem;
 }
 
 .controls .city :global(.crm-action) {

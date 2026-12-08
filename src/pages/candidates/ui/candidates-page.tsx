@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Funnel,
   List,
-  MapPin,
   SquaresFour,
 } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
@@ -15,7 +14,6 @@ import { Chip } from '@/shared/ui/chip';
 import { DataTable } from '@/shared/ui/data-table';
 import { Pagination } from '@/shared/ui/pagination';
 import { ResultState } from '@/shared/ui/result-state';
-import { SelectField } from '@/shared/ui/select-field';
 import { Segmented } from '@/shared/ui/segmented';
 import { LoadingProgress, Skeleton, SkeletonBar } from '@/shared/ui/skeleton';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
@@ -32,6 +30,7 @@ import type {
 import type { CandidateLocation } from '@/app/candidate-location';
 import {
   CandidateFilters,
+  CandidateCityFilter,
   useCandidateList,
   useCandidateCard,
   CandidateNotices,
@@ -77,10 +76,6 @@ const SOURCE_OPTIONS = [
   { value: 'work', label: 'Work.ua' },
   { value: 'robotaua', label: 'Robota.ua' },
 ];
-const cityOptions = (cities: CityOption[]) => [
-  { value: '', label: 'Все города' },
-  ...cities.map((city) => ({ value: city.code, label: city.label })),
-];
 const messages = {
   empty: [
     'Кандидатов пока нет',
@@ -89,7 +84,7 @@ const messages = {
   ],
   noresults: [
     'Никого не нашли',
-    'Попробуйте изменить имя, должность или выбранные фильтры.',
+    'Проверьте название города или измените выбранные фильтры.',
     'Сбросить фильтры',
   ],
   seen: [
@@ -147,9 +142,7 @@ export function CandidateListView({
 }: CandidateListViewProps) {
   const narrow = useNarrowViewport();
   const [filters, setFilters] = useState(false);
-  const entries = resumeStatusEntries().filter(
-    ({ code }) => (counts?.[code] ?? 0) > 0,
-  );
+  const entries = resumeStatusEntries();
   const total = ['loading', 'error', 'offline', 'unavailable'].includes(status)
     ? undefined
     : (page?.count ?? 0);
@@ -243,20 +236,9 @@ export function CandidateListView({
                 </div>
               </div>
               <div className={`crm-element crm-layout ${styles.city}`}>
-                <MapPin
-                  className="crm-element crm-icon"
-                  size={20}
-                  aria-hidden="true"
-                />
-                <SelectField
-                  id="candidate-city"
-                  label="Город"
-                  hideLabel
-                  menuWidth={260}
-                  menuAlign="end"
-                  value={state.city ?? ''}
-                  options={cityOptions(cities)}
-                  onChange={(city) => onFilter({ city: city || undefined })}
+                <CandidateCityFilter
+                  value={state.city}
+                  onChange={(city) => onFilter({ city })}
                 />
               </div>
             </div>

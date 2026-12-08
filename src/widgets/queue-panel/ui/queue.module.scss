@@ -13,7 +13,7 @@
 
 .summary {
   display: grid;
-  grid-template-columns: 410fr 410fr 408fr;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
@@ -367,7 +367,7 @@
 
 @media (min-width: 1024px) and (max-width: 1450px) {
   .summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
   .tableCard {
     padding: 1.25rem;
@@ -388,7 +388,7 @@
   }
   .summary {
     gap: 0.5rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
   .summary > :global(.crm-layout) {
     height: 6.5rem;

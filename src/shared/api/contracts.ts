@@ -142,9 +142,9 @@ export interface PurgeInput extends PurgeScope {
   confirmationToken: string;
 }
 export interface QueueSummary {
-  pending: number;
-  skipped: number;
-  approvedToday: number;
+  pending?: number;
+  skipped?: number;
+  approvedToday?: number;
 }
 export interface ResumeInput {
   source: Source | 'manual';
@@ -272,7 +272,11 @@ export interface Services {
   subscriptions: { list(): Task<Subscription[]> };
   moderation: {
     list(query: ModerationQuery): Task<Page<Candidate>>;
-    summary(query: { source?: Source }): Task<QueueSummary>;
+    summary(query: {
+      source?: Source;
+      startAt: string;
+      endAt: string;
+    }): Task<QueueSummary>;
     detail(id: number): Task<Candidate>;
     review(id: number, query: ReviewQuery): Task<ModerationReview>;
     approve(id: number, phone: string, revision: number): Task<Candidate>;

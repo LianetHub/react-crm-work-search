@@ -44,7 +44,7 @@ for (const theme of ['light', 'dark']) {
         expect(route.request().method()).toBe('GET');
         const url = new URL(route.request().url());
         const pageSize = Number(url.searchParams.get('page_size'));
-        expect([5, 10, 20, 50, 100]).toContain(pageSize);
+        expect([1, 5, 10, 20, 50, 100]).toContain(pageSize);
         const currentPage = Number(url.searchParams.get('page') ?? 1);
         const results = records.slice(
           (currentPage - 1) * pageSize,

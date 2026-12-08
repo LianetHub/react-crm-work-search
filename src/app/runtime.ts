@@ -6,7 +6,7 @@ import {
 import { createApiServices } from '@/shared/api/services';
 
 export const runtime = {
-  services: createApiServices(apiFetch, {}, () => {
+  services: createApiServices(apiFetch, () => {
     setAccessToken(null);
     clearRefreshToken();
   }),

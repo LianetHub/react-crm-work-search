@@ -1,5 +1,5 @@
 import type { WireClient } from '../wire';
-import { unavailable, type Services } from '../contracts';
+import { ok, unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
 import { map, missing, candidate, page } from '../mappers';
 
@@ -8,10 +8,39 @@ export function createAdminResumesServices(
 ): Pick<Services, 'moderation' | 'import'> {
   return {
     moderation: {
-      summary: missing(
-        'A19',
-        'Сводные счётчики очереди и календарь статистики не подтверждены.',
-      ),
+      summary: async (query) => {
+        const [pending, statistics] = await Promise.all([
+          query.source
+            ? Promise.resolve(
+                unavailable('A17', 'Фильтр source очереди не описан.'),
+              )
+            : wire('admin_resumes_list', {
+                query: {
+                  accepted: false,
+                  filled: false,
+                  is_trash: false,
+                  page: 1,
+                  page_size: 1,
+                },
+              }),
+          wire('admin_resumes_statistics_retrieve', {
+            query: {
+              source: query.source ? apiSource(query.source) : 'all',
+              start_at: query.startAt,
+              end_at: query.endAt,
+            },
+          }),
+        ]);
+        if (pending.kind !== 'ok' && statistics.kind !== 'ok') {
+          return statistics;
+        }
+        return ok({
+          ...(pending.kind === 'ok' ? { pending: pending.data.count } : {}),
+          ...(statistics.kind === 'ok'
+            ? { approvedToday: statistics.data.total_approved }
+            : {}),
+        });
+      },
       previewPurge: missing(
         'A16',
         'Предварительный состав и токен подтверждения очистки не описаны.',

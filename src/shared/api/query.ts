@@ -41,17 +41,9 @@ export function serializeQuery(values: Record<string, QueryValue>): string {
 
 export function candidateRequest(
   query: CandidateQuery,
-  cities: Readonly<Record<string, string>>,
 ): Result<CandidateParameters> {
   if (query.q?.trim()) {
     return unavailable('A04', 'Поиск по тексту не описан в текущем API.');
-  }
-
-  if (query.city && !Object.hasOwn(cities, query.city)) {
-    return unavailable(
-      'A05',
-      'Не подтверждено соответствие кода города значению residence_city.',
-    );
   }
 
   const pageInvalid = !Number.isInteger(query.page) || query.page < 1;
@@ -76,8 +68,8 @@ export function candidateRequest(
   if (query.sources?.length) {
     data.source = query.sources.map(apiSource);
   }
-  if (query.city) {
-    data.residence_city = cities[query.city];
+  if (query.city?.trim()) {
+    data.residence_city = query.city.trim();
   }
   if (query.statuses?.length) {
     data.status = [...query.statuses];

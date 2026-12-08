@@ -105,7 +105,35 @@ export function ModerationPage({ id }: { id: number }) {
     refetchOnWindowFocus: false,
   });
 
-  const review = detail.data?.kind === 'ok' ? detail.data.data : undefined;
+  const baseReview = detail.data?.kind === 'ok' ? detail.data.data : undefined;
+  const lastAction = useQuery({
+    queryKey: ['audit', profile?.id, 'resume-last-action', id],
+    queryFn: () =>
+      runtime.services.audit.list({
+        objectType: 'resume',
+        objectId: id,
+        page: 1,
+        pageSize: 1,
+      }),
+    enabled: profile?.role === 'admin' && Boolean(baseReview),
+    staleTime: 30_000,
+  });
+  const action =
+    lastAction.data?.kind === 'ok' && !lastAction.isError
+      ? lastAction.data.data.items[0]
+      : undefined;
+  const review = baseReview
+    ? {
+        ...baseReview,
+        lastAction: action
+          ? {
+              actor: action.user?.username ?? '',
+              occurredAt: action.occurredAt,
+              event: action.event,
+            }
+          : null,
+      }
+    : undefined;
 
   const [draft, setDraft] = useState<string>();
   const [comment, setComment] = useState('');

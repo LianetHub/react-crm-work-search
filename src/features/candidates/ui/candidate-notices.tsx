@@ -68,7 +68,11 @@ export function CandidateNotices({
       owner = profile?.id;
     ackBusy.current = true;
     setAckPending(true);
-    onFilter({ source: source.source, city: city?.code, statuses: ['new'] });
+    onFilter({
+      source: source.source,
+      city: incomingCity?.city || undefined,
+      statuses: ['new'],
+    });
     try {
       const result = await runtime.services.notifications.acknowledge(
         source.source,
@@ -105,8 +109,10 @@ export function CandidateNotices({
           onClick={() => void openArrivals()}
         >
           <MapPin className="crm-element crm-icon" size={16} />
-          {city?.label ?? (source.source === 'work' ? 'Work.ua' : 'Robota.ua')},
-          +{count} {noun}
+          {city?.label ??
+            incomingCity?.city ??
+            (source.source === 'work' ? 'Work.ua' : 'Robota.ua')}
+          , +{count} {noun}
         </button>
       )}
       {expiring && (

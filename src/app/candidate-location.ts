@@ -28,8 +28,7 @@ export function parseCandidateLocation(search: string): CandidateLocation {
 
   const source: Source | 'all' =
     sourceParam === 'work' || sourceParam === 'robotaua' ? sourceParam : 'all';
-  const city =
-    cityParam && /^[a-z0-9-]+$/.test(cityParam) ? cityParam : undefined;
+  const city = cityParam?.trim() || undefined;
   const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : 5;
 
   return {
@@ -78,5 +77,5 @@ export function changeCandidateFilters(
   state: CandidateLocation,
   patch: Partial<Pick<CandidateLocation, 'source' | 'statuses' | 'city'>>,
 ): CandidateLocation {
-  return { ...state, ...patch, page: 1 };
+  return { ...state, ...patch, page: 1, selected: undefined };
 }

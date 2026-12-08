@@ -1,16 +1,16 @@
 import type { WireClient } from '../wire';
-import { ok, unavailable, type Services } from '../contracts';
+import { ok, unavailable, type Services, type Status } from '../contracts';
 import { candidateRequest, apiSource } from '../query';
 import { map, missing, candidate, page, knownSource } from '../mappers';
+import { RESUME_STATUS_CODES } from '../types';
 
 export function createClientResumesServices(
   wire: WireClient,
-  cityCodes: Readonly<Record<string, string>>,
 ): Pick<Services, 'candidates' | 'notifications'> {
   return {
     candidates: {
       list: async (query) => {
-        const params = candidateRequest(query, cityCodes);
+        const params = candidateRequest(query);
         if (params.kind !== 'ok') {
           return params;
         }
@@ -63,10 +63,45 @@ export function createClientResumesServices(
         );
       },
       cityOptions: missing('A05', 'Клиентский справочник городов не описан.'),
-      statusCounts: missing(
-        'A04',
-        'Счётчики статусов по полной выборке не описаны.',
-      ),
+      statusCounts: async (query) => {
+        const params = candidateRequest({
+          ...query,
+          statuses: undefined,
+          page: 1,
+          pageSize: 1,
+        });
+        if (params.kind !== 'ok') {
+          return params;
+        }
+        const entries: [Status, number][] = [];
+        // Keep list/card requests responsive while obtaining 22 independent counts.
+        const concurrency = 4;
+        for (
+          let offset = 0;
+          offset < RESUME_STATUS_CODES.length;
+          offset += concurrency
+        ) {
+          const statuses = RESUME_STATUS_CODES.slice(
+            offset,
+            offset + concurrency,
+          );
+          const results = await Promise.all(
+            statuses.map(async (status) => ({
+              status,
+              result: await wire('client_resumes_list', {
+                query: { ...params.data, status: [status] },
+              }),
+            })),
+          );
+          for (const { status, result } of results) {
+            if (result.kind !== 'ok') {
+              return result;
+            }
+            entries.push([status, result.data.count]);
+          }
+        }
+        return ok(Object.fromEntries(entries) as Record<Status, number>);
+      },
     },
     notifications: {
       counts: async () =>

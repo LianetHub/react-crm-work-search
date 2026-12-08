@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { SelectField } from '@/shared/ui/select-field';
+import { TextField } from '@/shared/ui/text-field';
 import { Segmented } from '@/shared/ui/segmented';
 import { resumeStatusEntries } from '@/entities/candidate';
 import type { CandidateLocation } from '@/app/candidate-location';
@@ -13,13 +14,8 @@ const SOURCE_OPTIONS = [
   { value: 'work', label: 'Work.ua' },
   { value: 'robotaua', label: 'Robota.ua' },
 ];
-const cityOptions = (cities: CityOption[]) => [
-  { value: '', label: 'Все города' },
-  ...cities.map((city) => ({ value: city.code, label: city.label })),
-];
 export function CandidateFilters({
   state,
-  cities,
   onClose,
   onApply,
 }: {
@@ -45,7 +41,14 @@ export function CandidateFilters({
           city: undefined,
         })
       }
-      onConfirm={() => onApply({ ...draft, page: 1 })}
+      onConfirm={() =>
+        onApply({
+          ...draft,
+          city: draft.city?.trim() || undefined,
+          page: 1,
+          selected: undefined,
+        })
+      }
     >
       <div className={`crm-element crm-layout ${styles.filterFields}`}>
         <p className="crm-element crm-text">
@@ -68,11 +71,13 @@ export function CandidateFilters({
             }
           />
         </div>
-        <SelectField
+        <TextField
           id="filter-city"
           label="Город"
           value={draft.city ?? ''}
-          options={cityOptions(cities)}
+          placeholder="Все города"
+          hint="Укажите полное название как в резюме, например Київ. Пустое поле — все города."
+          clearable
           onChange={(city) => setDraft({ ...draft, city: city || undefined })}
         />
         <SelectField

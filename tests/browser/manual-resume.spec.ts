@@ -21,6 +21,15 @@ for (const theme of ['light', 'dark']) {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.route('**/api/v1/admin/resumes/**', async (route) => {
+        if (new URL(route.request().url()).pathname.endsWith('/statistics/')) {
+          await route.fulfill({
+            status: 503,
+            json: {
+              detail: 'Statistics unavailable in this creation scenario',
+            },
+          });
+          return;
+        }
         if (route.request().method() === 'GET') {
           await route.fulfill({
             json: {

@@ -137,7 +137,7 @@ describe('D14 candidate URL state', () => {
       parseCandidateLocation('?status=viewed&status=new&status=new').statuses,
     ).toEqual(['new', 'viewed']);
   });
-  it('resets page when filters change, and preserves selection until the caller closes it', () => {
+  it('resets page and selection when filters change', () => {
     const state = parseCandidateLocation(
       '?source=work&city=dnipro&q=test&page=5&selected=42',
     );
@@ -145,7 +145,7 @@ describe('D14 candidate URL state', () => {
       {
         source: 'robotaua',
         page: 1,
-        selected: 42,
+        selected: undefined,
         city: 'dnipro',
       },
     );

@@ -17,17 +17,14 @@ test('query keeps repeated values, false and zero; omits only undefined/null', (
   );
 });
 
-test('UI source/city are translated, selected/view never reach the API', () => {
-  const result = candidateRequest(
-    {
-      sources: ['work'],
-      city: 'dnipro',
-      statuses: ['new'],
-      page: 2,
-      pageSize: 5,
-    },
-    { dnipro: 'Дніпро' },
-  );
+test('UI source is translated and the full city name reaches the API', () => {
+  const result = candidateRequest({
+    sources: ['work'],
+    city: ' Дніпро ',
+    statuses: ['new'],
+    page: 2,
+    pageSize: 5,
+  });
   assert.deepEqual(result, {
     kind: 'ok',
     data: {
@@ -39,11 +36,7 @@ test('UI source/city are translated, selected/view never reach the API', () => {
     },
   });
   assert.equal(
-    candidateRequest({ city: 'unknown', page: 1, pageSize: 5 }, {}).kind,
-    'unavailable',
-  );
-  assert.equal(
-    candidateRequest({ q: 'manager', page: 1, pageSize: 5 }, {}).kind,
+    candidateRequest({ q: 'manager', page: 1, pageSize: 5 }).kind,
     'unavailable',
   );
 });
@@ -95,14 +88,6 @@ test('unsupported capabilities cannot produce requests or mock success', async (
     (await api.candidates.list({ q: 'sales', page: 1, pageSize: 5 })).kind,
     'unavailable',
   );
-  const statusCounts = await api.candidates.statusCounts({
-    page: 1,
-    pageSize: 1,
-  });
-  assert.equal(statusCounts.kind, 'unavailable');
-  if (statusCounts.kind === 'unavailable') {
-    assert.equal(statusCounts.capability, 'A04');
-  }
   assert.equal(
     (await api.moderation.list({ source: 'work', page: 1, pageSize: 9 })).kind,
     'unavailable',

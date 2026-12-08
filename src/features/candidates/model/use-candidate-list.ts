@@ -87,6 +87,8 @@ export function useCandidateList() {
   const counts = useQuery({
     queryKey: [...scope, 'counts', countsQuery, access.key],
     queryFn: () => runtime.services.candidates.statusCounts(countsQuery),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
   const cities = useQuery({
     queryKey: [...scope, 'cities'],
@@ -168,7 +170,8 @@ export function useCandidateList() {
     [navigate],
   );
   const filter = useCallback(
-    (patch: Partial<CandidateLocation>) => update({ ...patch, page: 1 }),
+    (patch: Partial<CandidateLocation>) =>
+      update({ ...patch, page: 1, selected: undefined }),
     [update],
   );
   const open = useCallback(

@@ -22,6 +22,15 @@ for (const theme of ['light', 'dark']) {
       // All resume traffic is confined to published DTO fixtures; no real deletion.
       await page.route('**/api/v1/admin/resumes/**', async (route) => {
         const url = new URL(route.request().url());
+        if (url.pathname.endsWith('/statistics/')) {
+          await route.fulfill({
+            status: 503,
+            json: {
+              detail: 'Statistics unavailable in this deletion scenario',
+            },
+          });
+          return;
+        }
         if (url.pathname === '/api/v1/admin/resumes/') {
           expect(route.request().method()).toBe('GET');
           const results = deleted
