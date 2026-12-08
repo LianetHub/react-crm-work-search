@@ -90,9 +90,8 @@ export function AccountFormView({
   const success = state === 'success',
     busy = state === 'creating',
     admin = draft.role === 'admin';
-  const notice = busy
-    ? ['Создаём аккаунт', 'Не отправляйте форму повторно']
-    : state === 'error'
+  const notice =
+    state === 'error'
       ? [
           'Аккаунт не создан',
           message ?? 'Данные формы сохранены. Повторите попытку.',
@@ -286,7 +285,7 @@ export function AccountFormView({
           title={notice[0]}
           text={notice[1]}
           key={state}
-          tone={state === 'error' ? 'danger' : success ? 'success' : 'warning'}
+          tone={state === 'error' ? 'danger' : 'success'}
         />
       )}
       {confirmAdmin && (
