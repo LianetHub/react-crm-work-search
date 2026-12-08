@@ -8,6 +8,7 @@ import {
   STATISTICS_ZONE,
   kyivDate,
   statisticsLocation,
+  statisticsDateLabel,
   statisticsPeriod,
   statisticsUrl,
 } from '@/shared/lib/statistics-period';
@@ -58,11 +59,12 @@ function StatisticsRequest({ search }: { search: string }) {
   const period = statisticsPeriod(selection, request.now);
   const range = period.kind === 'ok' ? period.data : undefined;
   const date = selection.date ?? kyivDate(request.now);
+  const selectedDateLabel = statisticsDateLabel(selection);
 
   const periodLabel =
     'Период: ' +
-    (selection.date
-      ? numericDate(date)
+    (selectedDateLabel
+      ? selectedDateLabel
       : (selection.period ?? 'today') === 'today'
         ? 'сегодня, ' + numericDate(date)
         : 'последние ' + Number(selection.period) * 24 + ' ч');
@@ -70,7 +72,7 @@ function StatisticsRequest({ search }: { search: string }) {
   const zoneLabel = range
     ? STATISTICS_ZONE +
       ' · ' +
-      ((selection.period ?? 'today') === 'today' && !selection.date
+      ((selection.period ?? 'today') === 'today' && !selectedDateLabel
         ? 'до ' + localTime(range.endAt)
         : numericDate(kyivDate(range.startAt)) +
           ' ' +
@@ -172,8 +174,8 @@ function StatisticsRequest({ search }: { search: string }) {
       onPeriod={(period) =>
         navigate(statisticsUrl({ source: selection.source, period }))
       }
-      onDate={(date) =>
-        navigate(statisticsUrl({ source: selection.source, date }))
+      onRange={(from, to) =>
+        navigate(statisticsUrl({ source: selection.source, from, to }))
       }
       onRetry={refresh}
     />

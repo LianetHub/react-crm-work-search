@@ -8,6 +8,23 @@ export interface StatisticsSelection {
   source?: Source | 'all';
   period?: StatisticsPreset;
   date?: string;
+  from?: string;
+  to?: string;
+}
+
+export function statisticsDateLabel(
+  selection: StatisticsSelection,
+): string | undefined {
+  const from = selection.from ?? selection.date;
+  const to = selection.to ?? selection.date;
+  if (from === undefined && to === undefined) {
+    return undefined;
+  }
+  if (!from || !to) {
+    return 'Выбранный период';
+  }
+  const format = (date: string) => date.split('-').reverse().join('.');
+  return from === to ? format(from) : `${format(from)} — ${format(to)}`;
 }
 
 const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -84,18 +101,30 @@ export function statisticsPeriod(
   const today = kyivDate(now);
   const endAt = new Date(now).toISOString();
 
-  if (selection.date !== undefined) {
-    const date = selection.date;
+  if (
+    selection.from !== undefined ||
+    selection.to !== undefined ||
+    selection.date !== undefined
+  ) {
+    const from = selection.from ?? selection.date ?? '';
+    const to = selection.to ?? selection.date ?? '';
 
-    if (!validCalendarDate(date)) {
+    if (!validCalendarDate(from) || !validCalendarDate(to)) {
       return {
         kind: 'error',
         code: 'validation',
-        message: 'Введите существующую дату в формате ДД.ММ.ГГГГ',
+        message: 'Выберите начало и конец периода',
       };
     }
 
-    if (date > today) {
+    if (from > to) {
+      return {
+        kind: 'error',
+        code: 'validation',
+        message: 'Начало периода должно быть не позже окончания',
+      };
+    }
+    if (to > today) {
       return {
         kind: 'error',
         code: 'validation',
@@ -103,13 +132,13 @@ export function statisticsPeriod(
       };
     }
 
-    const next = new Date(Date.parse(`${date}T00:00:00Z`) + 86400000)
+    const next = new Date(Date.parse(`${to}T00:00:00Z`) + 86400000)
       .toISOString()
       .slice(0, 10);
 
     return ok({
-      startAt: localMidnight(date),
-      endAt: date === today ? endAt : localMidnight(next),
+      startAt: localMidnight(from),
+      endAt: to === today ? endAt : localMidnight(next),
     });
   }
 
@@ -132,6 +161,13 @@ export function statisticsLocation(search: string): StatisticsSelection {
         ? 'robotaua'
         : 'all';
 
+  if (params.has('from') || params.has('to')) {
+    return {
+      source,
+      from: params.get('from') ?? '',
+      to: params.get('to') ?? '',
+    };
+  }
   if (params.has('date')) {
     return { source, date: params.get('date')! };
   }
@@ -148,7 +184,10 @@ export function statisticsLocation(search: string): StatisticsSelection {
 export function statisticsUrl(selection: StatisticsSelection): string {
   const params = new URLSearchParams({ source: selection.source ?? 'all' });
 
-  if (selection.date !== undefined) {
+  if (selection.from !== undefined || selection.to !== undefined) {
+    params.set('from', selection.from ?? '');
+    params.set('to', selection.to ?? '');
+  } else if (selection.date !== undefined) {
     params.set('date', selection.date);
   } else {
     params.set('period', selection.period ?? 'today');

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAnchoredPanel } from '@/app/use-anchored-panel';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
-import { kyivDate, validCalendarDate } from '@/shared/lib/statistics-period';
+import type { CalendarRange } from '@/shared/ui/calendar';
 
 export interface UseStatisticsCalendarResult {
   open: boolean;
-  date: string;
+  range: CalendarRange;
   calendarError: string | undefined;
   calendarPosition: { left: number; top: number } | undefined;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
@@ -14,30 +14,21 @@ export interface UseStatisticsCalendarResult {
   close: () => void;
   /** Закрывает календарь без возврата фокуса (для кнопок источника/периода). */
   dismissCalendar: () => void;
-  toggleCalendar: (selectionDate?: string | null) => void;
-  setDate: (date: string) => void;
+  toggleCalendar: () => void;
+  setRange: (range: CalendarRange) => void;
   setCalendarError: (error: string | undefined) => void;
 }
 
 interface UseStatisticsCalendarOptions {
   initialOpen?: boolean;
-  selectionDate?: string | null;
-  now: string;
 }
 
 export function useStatisticsCalendar({
   initialOpen = false,
-  selectionDate,
-  now,
 }: UseStatisticsCalendarOptions): UseStatisticsCalendarResult {
   const narrow = useNarrowViewport();
   const [open, setOpen] = useState(initialOpen);
-  const [date, setDate] = useState(
-    validCalendarDate(selectionDate ?? '') &&
-      (selectionDate ?? '') <= kyivDate(now)
-      ? selectionDate!
-      : kyivDate(now),
-  );
+  const [range, setRange] = useState<CalendarRange>({ from: null, to: null });
   const [calendarError, setCalendarError] = useState<string | undefined>();
 
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -60,17 +51,12 @@ export function useStatisticsCalendar({
     triggerRef.current?.focus();
   }
 
-  function toggleCalendar(currentSelectionDate?: string | null) {
+  function toggleCalendar() {
     if (open) {
       close();
       return;
     }
-    setDate(
-      validCalendarDate(currentSelectionDate ?? '') &&
-        (currentSelectionDate ?? '') <= kyivDate(now)
-        ? currentSelectionDate!
-        : kyivDate(now),
-    );
+    setRange({ from: null, to: null });
     setCalendarError(undefined);
     setOpen(true);
   }
@@ -94,7 +80,7 @@ export function useStatisticsCalendar({
 
   return {
     open,
-    date,
+    range,
     calendarError,
     calendarPosition,
     triggerRef,
@@ -102,7 +88,7 @@ export function useStatisticsCalendar({
     close,
     dismissCalendar,
     toggleCalendar,
-    setDate,
+    setRange,
     setCalendarError,
   };
 }

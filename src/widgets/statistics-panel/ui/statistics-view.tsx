@@ -8,6 +8,7 @@ import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { sourceLabel as baseSourceLabel } from '@/features/queue';
 import {
   kyivDate,
+  statisticsDateLabel,
   type StatisticsSelection,
   type StatisticsPreset,
 } from '@/shared/lib/statistics-period';
@@ -51,7 +52,7 @@ export interface StatisticsViewProps {
   originalLabels?: boolean;
   onSource: (source: Source | 'all') => void;
   onPeriod: (period: StatisticsPreset) => void;
-  onDate: (date: string) => void;
+  onRange: (from: string, to: string) => void;
   onRetry: () => void;
 }
 export function StatisticsView({
@@ -68,13 +69,13 @@ export function StatisticsView({
   originalLabels = false,
   onSource,
   onPeriod,
-  onDate,
+  onRange,
   onRetry,
 }: StatisticsViewProps) {
   const narrow = useNarrowViewport();
   const {
     open,
-    date,
+    range,
     calendarError,
     calendarPosition,
     triggerRef: trigger,
@@ -82,13 +83,12 @@ export function StatisticsView({
     close,
     dismissCalendar,
     toggleCalendar,
-    setDate,
+    setRange,
     setCalendarError,
   } = useStatisticsCalendar({
     initialOpen: initialCalendarOpen,
-    selectionDate: selection.date,
-    now,
   });
+  const selectedDateLabel = statisticsDateLabel(selection);
   const totals = snapshot?.totals,
     showMetrics =
       state === 'loading' ||
@@ -118,23 +118,28 @@ export function StatisticsView({
       style={calendarPosition}
       ref={area}
       role="dialog"
-      aria-label="Выбор даты"
+      aria-label="Выбор периода"
     >
       <Calendar
-        mode="day"
-        value={date}
+        mode="range"
+        value={range}
         today={kyivDate(now)}
         maxDate={kyivDate(now)}
         autoFocus={!initialCalendarOpen}
-        onChange={setDate}
+        onChange={(value) => {
+          setRange(value);
+          setCalendarError(undefined);
+        }}
         onInputError={setCalendarError}
         onClose={close}
-        actionLabel="Применить дату"
-        onAction={(value) => {
-          if (value) {
-            onDate(value);
-            close();
+        actionLabel="Применить период"
+        onAction={() => {
+          if (!range.from || !range.to) {
+            setCalendarError('Выберите начало и конец периода');
+            return;
           }
+          onRange(range.from, range.to);
+          close();
         }}
       />
       {calendarError && (
@@ -220,12 +225,12 @@ export function StatisticsView({
             <Button
               key={period}
               variant={
-                !selection.date && (selection.period ?? 'today') === period
+                !selectedDateLabel && (selection.period ?? 'today') === period
                   ? 'primary'
                   : 'secondary'
               }
               aria-pressed={
-                !selection.date && (selection.period ?? 'today') === period
+                !selectedDateLabel && (selection.period ?? 'today') === period
               }
               onClick={() => {
                 dismissCalendar();
@@ -241,16 +246,24 @@ export function StatisticsView({
           className={`crm-element crm-action crm-control ${styles.calendarTrigger}`}
           type="button"
           aria-expanded={open}
-          aria-pressed={Boolean(selection.date)}
-          aria-haspopup="dialog"
-          onClick={() => toggleCalendar(selection.date)}
+          aria-pressed={Boolean(selectedDateLabel)}
+          aria-haspopup={selectedDateLabel ? undefined : 'dialog'}
+          title={selectedDateLabel ? 'Сбросить выбранный период' : undefined}
+          onClick={() => {
+            if (selectedDateLabel) {
+              dismissCalendar();
+              onPeriod('today');
+            } else {
+              toggleCalendar();
+            }
+          }}
         >
           <CalendarBlank
             className="crm-element crm-icon"
             size={20}
             aria-hidden="true"
           />
-          Выбрать дату
+          {selectedDateLabel ?? 'Выбрать дату'}
         </button>
       </div>
       {narrow && (
