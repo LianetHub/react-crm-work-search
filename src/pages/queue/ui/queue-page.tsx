@@ -11,7 +11,6 @@ import { formatShortDateTime } from '@/shared/lib';
 import type { Candidate, Page, Result, Source } from '@/shared/api/contracts';
 import {
   parseQueueLocation,
-  QUEUE_PAGE_SIZE,
   queueUrl,
   PurgeController,
   seedQueueReviews,
@@ -71,7 +70,7 @@ export function QueuePage() {
     queryFn: () =>
       runtime.services.moderation.list({
         page: location.page,
-        pageSize: QUEUE_PAGE_SIZE,
+        pageSize: location.pageSize,
         accepted: false,
         skipped: location.status === 'skipped',
         source,
@@ -134,6 +133,7 @@ export function QueuePage() {
         state={state}
         location={location}
         count={data?.count ?? 0}
+        pageCount={data?.totalPages ?? 1}
         summary={summaryData}
         rows={rows}
         onChange={(next) => navigate(queueUrl(next))}

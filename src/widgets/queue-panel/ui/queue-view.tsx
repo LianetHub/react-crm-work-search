@@ -1,21 +1,16 @@
 import { Link } from 'react-router-dom';
-import {
-  ArrowClockwise,
-  ArrowLeft,
-  ArrowRight,
-  Plus,
-  Trash,
-} from '@phosphor-icons/react';
+import { ArrowClockwise, Plus, Trash } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { Button } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/chip';
 import { Metric } from '@/shared/ui/metric';
 import { ResultState } from '@/shared/ui/result-state';
 import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';
+import { Pagination } from '@/shared/ui/pagination';
 import { PageHeader } from '@/shared/ui/page-header';
 import type { QueueSummary } from '@/shared/api/contracts';
 import type { QueueLocation } from '@/features/queue';
-import { QUEUE_PAGE_SIZE, queueUrl, sourceLabel } from '@/features/queue';
+import { QUEUE_PAGE_SIZES, queueUrl, sourceLabel } from '@/features/queue';
 import {
   getQueueResultMessage,
   QUEUE_TABLE_WIDTHS,
@@ -29,6 +24,7 @@ interface Props {
   location: QueueLocation;
   rows: QueueRow[];
   count: number;
+  pageCount: number;
   summary?: QueueSummary;
   onChange: (location: QueueLocation) => void;
   onOpen: (id: number) => void;
@@ -42,6 +38,7 @@ export function QueueView({
   location,
   rows,
   count,
+  pageCount,
   summary,
   onChange,
   onOpen,
@@ -60,31 +57,20 @@ export function QueueView({
   const footer = (
     <div className={`crm-element crm-layout ${styles.footer}`}>
       <p className="crm-element crm-text">
-        {(location.page - 1) * QUEUE_PAGE_SIZE + 1}–
-        {(location.page - 1) * QUEUE_PAGE_SIZE + rows.length} из {count}{' '}
+        {(location.page - 1) * location.pageSize + 1}–
+        {(location.page - 1) * location.pageSize + rows.length} из {count}{' '}
         {skipped ? 'пропущенных' : 'резюме'}
       </p>
-      {location.page > 1 && (
-        <Button
-          variant="secondary"
-          icon={<ArrowLeft className="crm-element crm-icon" size={20} />}
-          onClick={() => change({ page: location.page - 1 })}
-        >
-          Предыдущие
-        </Button>
-      )}
-      {count > QUEUE_PAGE_SIZE && (
-        <Button
-          className={styles.next}
-          variant="secondary"
-          icon={<ArrowRight className="crm-element crm-icon" size={20} />}
-          iconPosition="end"
-          disabled={location.page * QUEUE_PAGE_SIZE >= count}
-          onClick={() => change({ page: location.page + 1 })}
-        >
-          Следующие
-        </Button>
-      )}
+      <div className={`crm-element crm-layout ${styles.pagination}`}>
+        <Pagination
+          page={location.page}
+          pageSize={location.pageSize}
+          pageSizes={QUEUE_PAGE_SIZES}
+          pageCount={pageCount}
+          onPageChange={(page) => change({ page })}
+          onPageSizeChange={(pageSize) => change({ pageSize })}
+        />
+      </div>
       <Button
         className={styles.add}
         variant="primary"
@@ -209,7 +195,7 @@ export function QueueView({
             </h2>
             <div className={`crm-element crm-layout ${styles.tableViewport}`}>
               <SkeletonTable
-                rows={QUEUE_PAGE_SIZE}
+                rows={location.pageSize}
                 widths={QUEUE_TABLE_WIDTHS}
                 columns={QUEUE_TABLE_COLUMNS}
               />
@@ -225,7 +211,7 @@ export function QueueView({
             aria-busy="true"
             aria-label="Загрузка очереди"
           >
-            {Array.from({ length: QUEUE_PAGE_SIZE }, (_, i) => (
+            {Array.from({ length: location.pageSize }, (_, i) => (
               <article className="crm-element crm-card" key={i}>
                 <SkeletonBar height={28} />
                 <SkeletonBar height={20} />

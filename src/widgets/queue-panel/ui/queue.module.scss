@@ -71,9 +71,9 @@
   flex-wrap: wrap;
 }
 
-.next {
-  width: auto;
-  max-width: 100%;
+.pagination {
+  width: 100%;
+  min-width: 0;
 }
 
 .add {

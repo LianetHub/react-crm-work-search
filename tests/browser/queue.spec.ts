@@ -43,24 +43,29 @@ for (const theme of ['light', 'dark']) {
       await page.route('**/api/v1/admin/resumes/?*', async (route) => {
         expect(route.request().method()).toBe('GET');
         const url = new URL(route.request().url());
-        expect(url.searchParams.get('page_size')).toBe('20');
+        const pageSize = Number(url.searchParams.get('page_size'));
+        expect([5, 10, 20, 50, 100]).toContain(pageSize);
         const currentPage = Number(url.searchParams.get('page') ?? 1);
-        const results = records.slice((currentPage - 1) * 20, currentPage * 20);
+        const results = records.slice(
+          (currentPage - 1) * pageSize,
+          currentPage * pageSize,
+        );
+        const totalPages = Math.ceil(records.length / pageSize);
         await route.fulfill({
           json: {
             count: records.length,
             results,
             current_page: currentPage,
-            total_pages: 2,
-            page_size: 20,
+            total_pages: totalPages,
+            page_size: pageSize,
             items_on_page: results.length,
             next:
-              currentPage === 1
-                ? `${url.origin}${url.pathname}?page=2&page_size=20`
+              currentPage < totalPages
+                ? `${url.origin}${url.pathname}?page=${currentPage + 1}&page_size=${pageSize}`
                 : null,
             previous:
-              currentPage === 2
-                ? `${url.origin}${url.pathname}?page=1&page_size=20`
+              currentPage > 1
+                ? `${url.origin}${url.pathname}?page=${currentPage - 1}&page_size=${pageSize}`
                 : null,
           },
         });
@@ -114,7 +119,8 @@ for (const theme of ['light', 'dark']) {
       await page.goBack();
       await expect(rows).toHaveCount(20);
       await page
-        .getByRole('button', { name: 'Следующие', exact: true })
+        .getByRole('button', { name: 'Вперёд', exact: true })
+        .filter({ visible: true })
         .click();
       await expect(page).toHaveURL(/page=2/);
       await expect(rows).toHaveCount(1);
@@ -124,7 +130,9 @@ for (const theme of ['light', 'dark']) {
           .filter({ visible: true }),
       ).toBeVisible();
       await expect(
-        page.getByRole('button', { name: 'Следующие', exact: true }),
+        page
+          .getByRole('button', { name: 'Вперёд', exact: true })
+          .filter({ visible: true }),
       ).toBeDisabled();
       const lastLink =
         width < 1024 ? rows.first() : rows.first().getByRole('link');
@@ -137,10 +145,46 @@ for (const theme of ['light', 'dark']) {
       await page.goBack();
       await expect(rows).toHaveCount(1);
       await page
-        .getByRole('button', { name: 'Предыдущие', exact: true })
+        .getByRole('button', { name: 'Назад', exact: true })
+        .filter({ visible: true })
         .click();
       await expect(rows).toHaveCount(20);
       await expect(page).not.toHaveURL(/page=2/);
+      const sizeSelect = page
+        .getByRole('combobox', { name: 'Показывать по:' })
+        .filter({ visible: true });
+      for (const size of [5, 10, 50, 100]) {
+        await sizeSelect.click();
+        await page
+          .getByRole('option', { name: String(size), exact: true })
+          .click();
+        await expect(rows).toHaveCount(Math.min(size, records.length));
+        await expect(page).toHaveURL(new RegExp(`pageSize=${size}(?:&|$)`));
+        await expect.poll(() => liveRequests.at(-1)).toBe(String(size));
+      }
+      await sizeSelect.click();
+      await page.getByRole('option', { name: '5', exact: true }).click();
+      await expect(rows).toHaveCount(5);
+      await page
+        .getByRole('button', { name: 'Страница 2', exact: true })
+        .filter({ visible: true })
+        .click();
+      await expect(page).toHaveURL(/page=2/);
+      await sizeSelect.click();
+      await page.getByRole('option', { name: '10', exact: true }).click();
+      await expect(page).not.toHaveURL(/page=2/);
+      await expect(rows).toHaveCount(10);
+      await rows.first().click();
+      await expect(page).toHaveURL(/\/admin\/resumes\/900000\?.*pageSize=10/);
+      await page.goBack();
+      await expect(rows).toHaveCount(10);
+      await sizeSelect.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath('page-size.png') });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
     });
   }
 }
