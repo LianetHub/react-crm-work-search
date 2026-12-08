@@ -5,14 +5,6 @@ export interface ResultMessage {
   text: string;
 }
 
-export const ACTION_LABELS: Record<string, string> = {
-  'resume.arrived': 'Резюме добавлено в очередь',
-  'resume.skip': 'Резюме пропущено для последующей проверки',
-  'resume.approve': 'Резюме одобрено',
-  'resume.reject': 'Резюме отклонено',
-  'resume.autoapprove': 'Точный дубль обработан автоматически',
-};
-
 const RESULT_MESSAGES: Partial<Record<ReviewState, ResultMessage>> = {
   automatic: {
     title: 'Резюме обработано автоматически',

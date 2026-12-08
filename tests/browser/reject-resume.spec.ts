@@ -72,6 +72,31 @@ for (const theme of ['light', 'dark']) {
         .locator(width < 1024 ? '[data-queue-mobile-row]' : '[data-queue-row]')
         .first()
         .click();
+      const decision = page.getByRole('complementary', {
+        name: 'Решение администратора',
+      });
+      await expect(decision).toBeVisible();
+      await expect(
+        decision.getByRole('heading', { name: 'Последнее действие' }),
+      ).toHaveCount(0);
+      await expect(
+        decision.getByText('Данные о последнем действии недоступны'),
+      ).toHaveCount(0);
+      await expect(decision.getByText(/Пропуск пока недоступен/)).toHaveCount(
+        0,
+      );
+      await expect(decision.getByRole('separator')).toHaveCount(0);
+      await expect(
+        decision.getByRole('button', { name: 'Одобрить резюме', exact: true }),
+      ).toBeEnabled();
+      await expect(
+        decision.getByRole('button', { name: 'Пропустить', exact: true }),
+      ).toBeEnabled();
+      await page.screenshot({
+        path: info.outputPath('moderation.png'),
+        fullPage: true,
+        animations: 'disabled',
+      });
       await page
         .getByRole('button', { name: 'Отклонить', exact: true })
         .click();

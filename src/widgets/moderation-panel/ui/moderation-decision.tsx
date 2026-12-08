@@ -4,7 +4,7 @@ import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import type { ModerationReview } from '@/shared/api/contracts';
-import { ACTION_LABELS } from '../model/moderation-messages';
+import { eventLabel } from '@/shared/api/activity';
 import { formatModerationDate } from '../model/moderation-formatters';
 import type { ReviewState } from '../model/types';
 import styles from './moderation.module.scss';
@@ -55,10 +55,6 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
     (review.lastAction
       ? formatModerationDate(review.lastAction.occurredAt)
       : '');
-
-  const lastActionLabel = review.lastAction
-    ? (ACTION_LABELS[review.lastAction.event] ?? review.lastAction.event)
-    : 'Данные о последнем действии недоступны';
 
   return (
     <aside
@@ -120,17 +116,18 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
           {skipLabel}
         </Button>
       </div>
-      <hr className="crm-element crm-divider" />
-      <h4 className="crm-element crm-detail-heading">Последнее действие</h4>
-      <p className={`crm-element crm-text ${styles.lastAction}`}>
-        {lastActionTime}
-        {review.lastAction ? `, ${review.lastAction.actor}` : ''}
-        <br className="crm-element crm-line-break" />
-        {lastActionLabel}
-      </p>
-      <p className={`crm-element crm-text ${styles.hint}`}>
-        Пропуск пока недоступен. Одобрение и отклонение сохраняются на сервере.
-      </p>
+      {review.lastAction && (
+        <>
+          <hr className="crm-element crm-divider" />
+          <h4 className="crm-element crm-detail-heading">Последнее действие</h4>
+          <p className={`crm-element crm-text ${styles.lastAction}`}>
+            {lastActionTime}
+            {review.lastAction.actor ? `, ${review.lastAction.actor}` : ''}
+            <br className="crm-element crm-line-break" />
+            {eventLabel(review.lastAction.event)}
+          </p>
+        </>
+      )}
     </aside>
   );
 };
