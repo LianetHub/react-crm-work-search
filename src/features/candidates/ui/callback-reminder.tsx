@@ -111,14 +111,8 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
         onClick={open ? onClose : openPanel}
         aria-expanded={open}
       >
-        {open ? 'Скрыть время' : 'Напомнить о перезвоне'}
+        {open ? 'Скрыть время' : (scheduledLabel ?? 'Напомнить о перезвоне')}
       </Button>
-
-      {scheduledLabel && !open ? (
-        <p className={`crm-element crm-text ${styles.scheduled}`}>
-          {scheduledLabel}
-        </p>
-      ) : null}
 
       {open ? (
         <div
@@ -165,20 +159,22 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                 >
                   {customLabel}
                 </button>
-                <button
-                  type="button"
-                  className={`crm-element crm-action crm-control ${styles.customChipClear}`}
-                  aria-label="Удалить своё время"
-                  disabled={disabled || pending}
-                  onClick={clearCustom}
-                >
-                  <X
-                    className="crm-element crm-icon"
-                    size={16}
-                    weight="bold"
-                    aria-hidden="true"
-                  />
-                </button>
+                {!pending && (
+                  <button
+                    type="button"
+                    className={`crm-element crm-action crm-control ${styles.customChipClear}`}
+                    aria-label="Удалить своё время"
+                    disabled={disabled || pending}
+                    onClick={clearCustom}
+                  >
+                    <X
+                      className="crm-element crm-icon"
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
               </div>
             ) : (
               <Button

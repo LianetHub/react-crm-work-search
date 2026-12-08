@@ -90,8 +90,12 @@ export function useCandidateCard(id: number | undefined) {
       owner: string | undefined;
       next: Status;
       automatic?: boolean;
+      errorDuration?: number;
     }) => runtime.services.candidates.setStatus(candidateId, next),
-    onSuccess: (result, { candidateId, owner, next, automatic }) => {
+    onSuccess: (
+      result,
+      { candidateId, owner, next, automatic, errorDuration },
+    ) => {
       if (result.kind === 'ok') {
         // The user can select another candidate while this request is pending.
         // Its response must update the original candidate and account cache.
@@ -117,13 +121,15 @@ export function useCandidateCard(id: number | undefined) {
         setToast({
           title: 'Статус не сохранён',
           tone: 'danger',
+          duration: errorDuration,
         });
       }
     },
-    onError: () => {
+    onError: (_, { errorDuration }) => {
       setToast({
         title: 'Статус не сохранён',
         tone: 'danger',
+        duration: errorDuration,
       });
     },
   });
@@ -169,6 +175,7 @@ export function useCandidateCard(id: number | undefined) {
           candidateId: id,
           owner: profile?.id,
           next: 'callback',
+          errorDuration: 5000,
         });
         if (statusResult.kind !== 'ok') {
           return { kind: 'error' as const, reason: 'status' as const };
@@ -191,6 +198,7 @@ export function useCandidateCard(id: number | undefined) {
               ? 'Сначала сохраните статус «Перезвон».'
               : 'Попробуйте ещё раз.',
           tone: 'danger',
+          duration: 5000,
         });
         return;
       }
@@ -200,6 +208,7 @@ export function useCandidateCard(id: number | undefined) {
           title: 'Напоминание пока недоступно',
           text: 'Сервер ещё не принимает уведомления о перезвоне.',
           tone: 'warning',
+          duration: 5000,
         });
         return;
       }
@@ -212,11 +221,12 @@ export function useCandidateCard(id: number | undefined) {
               ? outcome.result.message
               : 'Попробуйте ещё раз.',
           tone: 'danger',
+          duration: 5000,
         });
         return;
       }
 
-      const label = `Напоминание на ${formatCallbackReminderDue(outcome.dueAt)}`;
+      const label = `Перезвон запланирован на ${formatCallbackReminderDue(outcome.result.data.dueAt ?? outcome.dueAt)}`;
       setScheduledReminder({ id: id!, label });
       setReminderOpenFor(undefined);
       void cache.invalidateQueries({
@@ -233,6 +243,7 @@ export function useCandidateCard(id: number | undefined) {
         title: 'Не удалось поставить напоминание',
         text: 'Попробуйте ещё раз.',
         tone: 'danger',
+        duration: 5000,
       });
     },
   });

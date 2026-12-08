@@ -14,22 +14,16 @@
   background: var(--color-accent-soft);
   border-color: transparent;
   color: var(--color-accent);
-  white-space: nowrap;
+  white-space: normal;
 
   :global(.crm-slot-button__label) {
-    white-space: nowrap;
-    overflow-wrap: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   :global(.crm-icon) {
     color: var(--color-accent);
   }
-}
-
-.scheduled {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
 }
 
 .presets {
