@@ -1,4 +1,4 @@
-import { ToastNotice } from '@/shared/ui/toasts';
+import { ToastNotice, useToasts } from '@/shared/ui/toasts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { Dialog } from '@/shared/ui/dialog';
@@ -61,7 +61,7 @@ export function PurgeDialog({
         cancelLabel="Отмена"
         onClose={onClose}
         confirmVariant="danger"
-        confirmPending={!narrow && state === 'purging'}
+        confirmPending={state === 'purging'}
         confirmLabel={
           state === 'purging'
             ? 'Очищаем…'
@@ -118,15 +118,11 @@ export function PurgeDialog({
           )}
         </div>
       </Dialog>
-      {['purging', 'purge-error'].includes(state) && (
+      {state === 'purge-error' && (
         <ToastNotice
-          title={
-            state === 'purging'
-              ? 'Очищаем выгрузку'
-              : 'Не удалось очистить выгрузку'
-          }
+          title="Не удалось очистить выгрузку"
           text={text}
-          tone={state === 'purging' ? 'warning' : 'danger'}
+          tone="danger"
         />
       )}
     </>
@@ -142,6 +138,7 @@ export function PurgeController({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const { notify } = useToasts();
   const [state, setState] = useState<PurgeState>('preview');
   const [preview, setPreview] = useState<PurgePreview>();
   const [message, setMessage] = useState('');
@@ -251,6 +248,7 @@ export function PurgeController({
         return;
       }
       if (result.kind === 'ok') {
+        notify({ title: 'Выгрузка очищена', tone: 'success' });
         onDone();
         onClose();
       } else if (result.kind === 'error' && result.status === 409) {

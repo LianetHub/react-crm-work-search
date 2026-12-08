@@ -109,7 +109,7 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
         onBack={onBack}
       />
       {renderContent()}
-      <ModerationStatus state={state} busy={busy} error={error} />
+      <ModerationStatus state={state} error={error} />
     </section>
   );
 };

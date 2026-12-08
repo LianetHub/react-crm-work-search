@@ -2,18 +2,6 @@ import { Trash } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import type { CandidateCardModel } from '@/features/candidates';
-import { ToastNotice } from '@/shared/ui/toasts';
-export function CandidateToast({
-  model,
-  showSaving = true,
-}: {
-  model: CandidateCardModel;
-  showSaving?: boolean;
-}) {
-  return showSaving && model.saving ? (
-    <ToastNotice title="Сохраняем изменения" tone="warning" />
-  ) : null;
-}
 export function CandidateCardFeedback({
   model,
 }: {

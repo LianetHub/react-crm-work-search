@@ -37,7 +37,7 @@ import {
   CandidateNotices,
 } from '@/features/candidates';
 import { CandidatePreviewPanel } from '@/widgets/candidate-preview';
-import { CandidateClearDialog, CandidateToast } from '@/widgets/candidate-card';
+import { CandidateClearDialog } from '@/widgets/candidate-card';
 
 export type ListState =
   | 'ready'
@@ -601,7 +601,6 @@ export function CandidatesPage() {
         }
       />
       <CandidateClearDialog model={card} />
-      <CandidateToast model={card} />
     </>
   );
 }

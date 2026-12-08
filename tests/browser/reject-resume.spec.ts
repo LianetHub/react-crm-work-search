@@ -157,6 +157,9 @@ for (const theme of ['light', 'dark']) {
         page.locator('[data-queue-row], [data-queue-mobile-row]'),
       ).toHaveCount(0);
       expect(deleted).toBe(true);
+      await expect(
+        page.getByRole('region', { name: 'Уведомления действий' }),
+      ).toContainText('Резюме отклонено');
     });
   }
 }

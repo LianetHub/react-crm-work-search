@@ -6,6 +6,7 @@ import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/use-service-session';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { normalizedPhone } from '@/shared/lib/phone';
+import { useToasts } from '@/shared/ui/toasts';
 import {
   buildQueueReview,
   findCachedQueueCandidate,
@@ -63,6 +64,7 @@ function resolveBaseReviewState(
 }
 
 export function ModerationPage({ id }: { id: number }) {
+  const { notify } = useToasts();
   const { search } = useLocation();
   const navigate = useNavigate();
   const cache = useQueryClient();
@@ -221,6 +223,15 @@ export function ModerationPage({ id }: { id: number }) {
       lock.current = false;
 
       if (result.kind === 'ok') {
+        notify({
+          title:
+            kind === 'approve'
+              ? 'Резюме одобрено'
+              : kind === 'reject'
+                ? 'Резюме отклонено'
+                : 'Резюме пропущено',
+          tone: 'success',
+        });
         completed.current = true;
         setOperation(undefined);
         setReject(undefined);

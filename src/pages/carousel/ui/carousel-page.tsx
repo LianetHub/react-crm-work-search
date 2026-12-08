@@ -16,7 +16,6 @@ import {
   CandidateCard,
   CandidateCardFeedback,
   CandidateClearDialog,
-  CandidateToast,
 } from '@/widgets/candidate-card';
 import {
   usePageLoading,
@@ -383,7 +382,6 @@ export function CarouselPage() {
         />
       )}
       <CandidateClearDialog model={card} onCleared={model.onCleared} />
-      <CandidateToast model={card} showSaving={false} />
     </>
   );
 }

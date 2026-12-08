@@ -132,12 +132,11 @@ export interface ToastConfig {
 export function getToastConfig(
   state: ReviewState,
   narrow: boolean,
-  busy: boolean,
   error: string | undefined,
 ): ToastConfig | null {
   const isInvalid = state === 'invalid';
   const isOperationState = (
-    ['saving', 'saveerror', 'skipping', 'skiperror'] as ReviewState[]
+    ['saveerror', 'skiperror'] as ReviewState[]
   ).includes(state);
 
   if (isInvalid && !narrow) {
@@ -152,22 +151,15 @@ export function getToastConfig(
 
   if (isInvalid) {
     title = 'Проверьте номер телефона';
-  } else if (state === 'saving') {
-    title = 'Сохраняем решение';
-  } else if (state === 'skipping') {
-    title = 'Пропускаем резюме';
   } else {
     title = 'Решение не сохранено';
   }
 
   const text = isInvalid
     ? 'Укажите полный номер с кодом страны'
-    : busy
-      ? 'Дождитесь завершения операции'
-      : (error ?? 'Проверьте соединение и повторите попытку');
+    : (error ?? 'Попробуйте ещё раз позже.');
 
-  const tone: 'warning' | 'danger' =
-    busy || (isInvalid && narrow) ? 'warning' : 'danger';
+  const tone: 'warning' | 'danger' = isInvalid && narrow ? 'warning' : 'danger';
 
   return { title, text, tone };
 }

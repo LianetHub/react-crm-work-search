@@ -246,20 +246,12 @@ export function ImportView({
           tone="warning"
         />
       )}
-      {['adding', 'adderror'].includes(state) && (
+      {state === 'adderror' && (
         <ToastNotice
           key={state}
-          title={
-            state === 'adding'
-              ? 'Добавляем резюме'
-              : 'Не удалось добавить резюме'
-          }
-          text={
-            state === 'adding'
-              ? 'Проверяем данные и сохраняем запись'
-              : error || 'Загруженные данные остались на экране'
-          }
-          tone={state === 'adding' ? 'warning' : 'danger'}
+          title="Не удалось добавить резюме"
+          text={error || 'Попробуйте ещё раз позже.'}
+          tone="danger"
         />
       )}
     </section>

@@ -391,12 +391,6 @@ export function useCandidateCard(id: number | undefined) {
       tab.opener = null;
       tab.location.href = target.url;
     }
-    setToast({
-      title: 'Пытаемся открыть мессенджер',
-      text: 'Регистрация номера не проверяется. Если чат не открылся, скопируйте номер и найдите контакт в приложении.',
-      tone: 'warning',
-      duration: 5000,
-    });
   }
   function resolveDetailIssue(): string {
     if (detail.data?.kind === 'unavailable') {

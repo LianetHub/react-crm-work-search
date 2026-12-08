@@ -6,17 +6,15 @@ import type { ReviewState } from '../model/types';
 
 interface ModerationStatusProps {
   state: ReviewState;
-  busy: boolean;
   error: string | undefined;
 }
 
 export const ModerationStatus: FC<ModerationStatusProps> = ({
   state,
-  busy,
   error,
 }) => {
   const narrow = useNarrowViewport();
-  const toast = getToastConfig(state, narrow, busy, error);
+  const toast = getToastConfig(state, narrow, error);
 
   if (!toast) {
     return null;

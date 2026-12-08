@@ -8,7 +8,6 @@ import {
   CandidateCardState,
   CandidateCardFeedback,
   CandidateClearDialog,
-  CandidateToast,
 } from '@/widgets/candidate-card';
 import { useCandidateCard } from '@/features/candidates';
 import {
@@ -100,7 +99,6 @@ export function CandidatePage({ id }: { id: number }) {
         }
       />
       <CandidateClearDialog model={model} />
-      <CandidateToast model={model} />
     </>
   );
 }
