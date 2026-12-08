@@ -1,9 +1,11 @@
-import { useState, type FC, type ReactNode } from 'react';
+import { useState, type FC } from 'react';
 import { ImportView, ManualResumeView } from '@/widgets/import-panel';
 import { Segmented } from '@/shared/ui/segmented';
+import { PageHeader } from '@/shared/ui/page-header';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { useResumeImport } from '../model/use-resume-import';
 import { useManualResume } from '../model/use-manual-resume';
+import styles from './import-page.module.scss';
 
 export const ImportPage: FC = () => {
   const [mode, setMode] = useState('link');
@@ -23,19 +25,29 @@ export const ImportPage: FC = () => {
       }}
     />
   );
-  return mode === 'manual' ? (
-    <ManualImport modeControl={modeControl} />
-  ) : (
-    <LinkImport modeControl={modeControl} />
+  return (
+    <div className={`crm-element crm-layout ${styles.page}`}>
+      <PageHeader
+        title="Добавить резюме"
+        subtitle={
+          mode === 'manual'
+            ? 'Заполните данные вручную'
+            : 'Ручная загрузка резюме'
+        }
+        className={styles.heading}
+      />
+      {modeControl}
+      {mode === 'manual' ? <ManualImport /> : <LinkImport />}
+    </div>
   );
 };
 
-const LinkImport: FC<{ modeControl: ReactNode }> = ({ modeControl }) => {
+const LinkImport: FC = () => {
   const model = useResumeImport();
-  return <ImportView {...model} modeControl={modeControl} />;
+  return <ImportView {...model} />;
 };
 
-const ManualImport: FC<{ modeControl: ReactNode }> = ({ modeControl }) => {
+const ManualImport: FC = () => {
   const model = useManualResume();
-  return <ManualResumeView {...model} modeControl={modeControl} />;
+  return <ManualResumeView {...model} />;
 };

@@ -1,5 +1,4 @@
 import { ArrowClockwise, DownloadSimple, Plus } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
@@ -7,7 +6,6 @@ import { TextField } from '@/shared/ui/text-field';
 import { ResultState } from '@/shared/ui/result-state';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ToastNotice } from '@/shared/ui/toasts';
-import { PageHeader } from '@/shared/ui/page-header';
 import { sourceLabel } from '@/features/queue';
 import type { Candidate } from '@/shared/api/contracts';
 import { DIRECT_IMPORT_PHONE_HINT, getImportResultMessage } from '../model';
@@ -18,7 +16,6 @@ import styles from './import.module.scss';
 type Resume = Candidate;
 export type { ImportState };
 export interface ImportViewProps {
-  modeControl?: ReactNode;
   state: ImportState;
   url: string;
   phone: string;
@@ -34,7 +31,6 @@ export interface ImportViewProps {
   onOpen: () => void;
 }
 export function ImportView({
-  modeControl,
   state,
   url,
   phone,
@@ -72,16 +68,6 @@ export function ImportView({
       data-import
       data-state={state}
     >
-      <PageHeader
-        title="Добавить резюме"
-        subtitle={
-          narrow
-            ? 'Ручная загрузка из Work.ua и Robota.ua'
-            : 'Ручная загрузка резюме из Work.ua и Robota.ua'
-        }
-        className={styles.heading}
-      />
-      {modeControl}
       <div
         className={`crm-element crm-layout ${styles.steps}`}
         aria-label={`Шаг ${step + 1} из 3`}

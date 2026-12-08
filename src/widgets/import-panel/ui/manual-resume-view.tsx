@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import { PageHeader } from '@/shared/ui/page-header';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
 import { CommentField } from '@/shared/ui/comment-field';
@@ -49,7 +48,6 @@ const fields: {
 ];
 
 export const ManualResumeView: FC<ManualResumeViewProps> = ({
-  modeControl,
   source,
   values,
   errors,
@@ -64,11 +62,6 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
     className={`crm-element crm-section ${styles.page}`}
     data-manual-resume
   >
-    <PageHeader
-      title="Добавить резюме"
-      subtitle="Заполните данные кандидата вручную"
-    />
-    {modeControl}
     <form
       className={`crm-element crm-form ${styles.form}`}
       noValidate

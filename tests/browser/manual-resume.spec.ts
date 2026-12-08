@@ -76,6 +76,44 @@ for (const theme of ['light', 'dark']) {
         .getByRole('link', { name: 'Добавить резюме', exact: true })
         .click();
       await expect(page.getByText('Здесь появится резюме')).toHaveCount(0);
+      const heading = page.getByRole('heading', {
+        name: 'Добавить резюме',
+        exact: true,
+      });
+      const linkTab = page.getByRole('radio', {
+        name: 'По ссылке',
+        exact: true,
+      });
+      const manualTab = page.getByRole('radio', {
+        name: 'Вручную',
+        exact: true,
+      });
+      const headerBox = await heading.boundingBox();
+      const tabsBox = await linkTab.boundingBox();
+      const headerElement = await heading.elementHandle();
+      await expect(
+        page.getByText('Ручная загрузка резюме', { exact: true }),
+      ).toBeVisible();
+      for (const mode of ['manual', 'link', 'manual']) {
+        await (mode === 'manual' ? manualTab : linkTab).click();
+        await expect(
+          page.getByText(
+            mode === 'manual'
+              ? 'Заполните данные вручную'
+              : 'Ручная загрузка резюме',
+            { exact: true },
+          ),
+        ).toBeVisible();
+        expect(await heading.boundingBox()).toEqual(headerBox);
+        expect(await linkTab.boundingBox()).toEqual(tabsBox);
+        expect(
+          await headerElement!.evaluate((element) => element.isConnected),
+        ).toBe(true);
+      }
+      await page.screenshot({
+        path: info.outputPath('stable-header.png'),
+        animations: 'disabled',
+      });
       await page.getByRole('radio', { name: 'Вручную', exact: true }).click();
       const submit = page.getByRole('button', {
         name: 'Добавить резюме',

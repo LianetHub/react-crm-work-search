@@ -1,5 +1,4 @@
 import type { Source } from '@/shared/api/contracts';
-import type { ReactNode } from 'react';
 
 export type ManualResumeField =
   | 'fullName'
@@ -16,7 +15,6 @@ export type ManualResumeErrors = Partial<
 >;
 
 export interface ManualResumeViewProps {
-  modeControl?: ReactNode;
   source: Source;
   values: ManualResumeValues;
   errors: ManualResumeErrors;
