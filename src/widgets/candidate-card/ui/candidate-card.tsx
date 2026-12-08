@@ -214,7 +214,7 @@ export function CandidateCard({
             <CandidateContacts
               className={styles.contacts}
               onContact={onContact}
-              disabled={!candidate.phone}
+              phone={candidate.phone}
             />
             {contactFeedback && (
               <div

@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (epoch !== revision.current) {
         return key;
       }
-      const duration = input.duration ?? (input.tone === 'success' ? 5000 : 0);
+      const duration = input.duration ?? 5000;
       const entry = {
         ...input,
         key,

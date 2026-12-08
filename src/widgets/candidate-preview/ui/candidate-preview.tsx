@@ -193,7 +193,7 @@ export function CandidatePreview({
           {feedback}
         </div>
       )}
-      <CandidateContacts onContact={onContact} disabled={!candidate.phone} />
+      <CandidateContacts onContact={onContact} phone={candidate.phone} />
     </aside>
   );
 }

@@ -1,16 +1,17 @@
+import { normalizedPhone } from '@/shared/lib';
+
 export type Messenger = 'telegram' | 'whatsapp' | 'viber';
 
 export function messengerTarget(
   phone: string | null,
   service: Messenger,
 ): { url: string } | { error: string } {
-  const normalized = phone?.replace(/[\s()-]/g, '');
-
-  if (!normalized) {
+  if (!phone?.trim()) {
     return { error: 'Телефон не указан.' };
   }
 
-  if (!/^\+[1-9]\d{6,14}$/.test(normalized)) {
+  const normalized = normalizedPhone(phone);
+  if (!normalized) {
     return { error: 'Нужен телефон в международном формате с кодом страны.' };
   }
 
@@ -22,7 +23,8 @@ export function messengerTarget(
     return { url: `https://wa.me/${normalized.slice(1)}` };
   }
 
-  return { url: `viber://chat?number=${encodeURIComponent(normalized)}` };
+  // Personal phone chat links are not confirmed across desktop and mobile Viber.
+  return { error: 'Не удалось сформировать ссылку на чат Viber.' };
 }
 
 export function originalResumeUrl(value?: string | null): string | undefined {

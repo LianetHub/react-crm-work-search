@@ -1,34 +1,38 @@
-import type { Messenger } from '@/entities/candidate';
+import { messengerTarget, type Messenger } from '@/entities/candidate';
 import { candidatePreviewStyles as styles } from '@/widgets/candidate-preview/styles';
 export function CandidateContacts({
   onContact,
-  disabled,
+  phone,
   className,
 }: {
   onContact?: (service: Messenger) => void;
-  disabled?: boolean;
+  phone: string | null;
   className?: string;
 }) {
+  const services = (['telegram', 'whatsapp', 'viber'] as const).filter(
+    (service) => 'url' in messengerTarget(phone, service),
+  );
+  if (!onContact || services.length === 0) {
+    return null;
+  }
+  const labels = { telegram: 'Telegram', whatsapp: 'WhatsApp', viber: 'Viber' };
   return (
     <div
       className={`crm-element crm-layout ${styles.contacts} ${className ?? ''}`}
     >
-      {(['telegram', 'whatsapp', 'viber'] as const).map((service, index) => (
+      {services.map((service) => (
         <button
           type="button"
           key={service}
           className={`crm-element crm-action crm-control ${styles[service]}`}
-          onClick={() => onContact?.(service)}
-          aria-disabled={disabled || !onContact}
+          onClick={() => onContact(service)}
         >
           <img
             className="crm-element crm-image"
             src={`/design/candidates/${service}.svg`}
             alt=""
           />
-          <span className="crm-element crm-content">
-            {['Telegram', 'WhatsApp', 'Viber'][index]}
-          </span>
+          <span className="crm-element crm-content">{labels[service]}</span>
         </button>
       ))}
     </div>
