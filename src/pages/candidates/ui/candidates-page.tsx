@@ -377,7 +377,7 @@ export function CandidateListView({
           </div>
         ) : (
           <div
-            className={`crm-element crm-layout ${styles.results}`}
+            className={`crm-element crm-layout ${styles.results} ${styles.resultsLoading}`}
             aria-busy="true"
             aria-label="Загрузка списка кандидатов"
           >
@@ -487,7 +487,9 @@ export function CandidateListView({
                       <div
                         className={`crm-element crm-layout ${styles.columns}`}
                       >
-                        <span className="crm-element crm-content">
+                        <span
+                          className={`crm-element crm-content ${styles.columnName}`}
+                        >
                           Кандидат
                         </span>
                         <span className="crm-element crm-content">
@@ -568,26 +570,42 @@ export function CandidateListView({
 }
 export function CandidatesPage() {
   const model = useCandidateList();
-  const card = useCandidateCard(model.state.selected);
   const narrow = useNarrowViewport();
-  const status: ListState = model.pending
-    ? 'loading'
-    : model.result?.kind === 'unavailable'
-      ? 'unavailable'
-      : model.failed || model.result?.kind === 'error'
-        ? model.result?.kind === 'error' && model.result.code === 'network'
-          ? 'offline'
-          : 'error'
-        : model.page?.count
-          ? 'ready'
-          : model.baseCount === 0
-            ? 'empty'
-            : model.state.statuses.length === 1 &&
-                model.state.statuses[0] === 'new' &&
-                !model.state.q &&
-                !model.state.city
-              ? 'seen'
-              : 'noresults';
+  const previewId =
+    model.state.selected ?? (narrow ? undefined : model.page?.items[0]?.id);
+  const card = useCandidateCard(previewId);
+  const [initialPreviewSettled, setInitialPreviewSettled] = useState(false);
+
+  if (!initialPreviewSettled && previewId !== undefined && !card.loading) {
+    setInitialPreviewSettled(true);
+  }
+
+  // Reveal the initial pair together. Later row selections only reload the preview.
+  const waitingForPreview =
+    !narrow &&
+    !initialPreviewSettled &&
+    Boolean(model.page?.items.length) &&
+    previewId !== undefined &&
+    card.loading;
+  const status: ListState =
+    model.pending || waitingForPreview
+      ? 'loading'
+      : model.result?.kind === 'unavailable'
+        ? 'unavailable'
+        : model.failed || model.result?.kind === 'error'
+          ? model.result?.kind === 'error' && model.result.code === 'network'
+            ? 'offline'
+            : 'error'
+          : model.page?.count
+            ? 'ready'
+            : model.baseCount === 0
+              ? 'empty'
+              : model.state.statuses.length === 1 &&
+                  model.state.statuses[0] === 'new' &&
+                  !model.state.q &&
+                  !model.state.city
+                ? 'seen'
+                : 'noresults';
   return (
     <>
       <CandidateListView
@@ -609,11 +627,11 @@ export function CandidatesPage() {
           <CandidateNotices cities={model.cities} onFilter={model.filter} />
         }
         preview={
-          !narrow && model.state.selected ? (
+          !narrow && previewId !== undefined ? (
             <CandidatePreviewPanel
               model={card}
               cities={model.cities}
-              onFull={() => model.open(model.state.selected!, true)}
+              onFull={() => model.open(previewId, true)}
             />
           ) : undefined
         }
