@@ -18,8 +18,15 @@ import {
   type SourceDraft,
 } from '@/features/autoload';
 
-const age = (value: string) =>
-  value.trim() === '' ? null : /^\d+$/.test(value.trim()) ? Number(value) : NaN;
+const age = (value: string) => {
+  if (value.trim() === '') {
+    return null;
+  }
+  if (/^\d+$/.test(value.trim())) {
+    return Number(value);
+  }
+  return NaN;
+};
 
 const patched = (city: City, draft: CityDraft): City => ({
   ...city,
@@ -154,23 +161,32 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
     [guard, dirty, busy],
   );
 
-  const state: AutoloadState =
-    operation ??
-    (data.isPending
-      ? 'loading'
-      : data.data?.kind === 'unavailable'
-        ? 'unavailable'
-        : data.isError
-          ? 'error'
-          : data.data?.kind === 'error'
-            ? data.data.code === 'network'
-              ? 'offline'
-              : 'error'
-            : !cities.length
-              ? 'empty'
-              : query.trim() && !visibleCities.length
-                ? 'search-empty'
-                : 'ready');
+  function getLoadState(): AutoloadState {
+    if (data.isPending) {
+      return 'loading';
+    }
+    if (data.data?.kind === 'unavailable') {
+      return 'unavailable';
+    }
+    if (data.isError) {
+      return 'error';
+    }
+    if (data.data?.kind === 'error') {
+      if (data.data.code === 'network') {
+        return 'offline';
+      }
+      return 'error';
+    }
+    if (!cities.length) {
+      return 'empty';
+    }
+    if (query.trim() && !visibleCities.length) {
+      return 'search-empty';
+    }
+    return 'ready';
+  }
+
+  const state: AutoloadState = operation ?? getLoadState();
 
   function updateCities(fn: (items: City[]) => City[]) {
     cache.setQueryData<Result<City[]>>(key, (old) =>
@@ -292,13 +308,17 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
     }
 
     setErrors(invalid);
-    setOperation(
-      failedItems.length
-        ? succeeded.length
-          ? 'partial'
-          : 'saveerror'
-        : 'success',
-    );
+    function getSaveState(): AutoloadState {
+      if (failedItems.length) {
+        if (succeeded.length) {
+          return 'partial';
+        }
+        return 'saveerror';
+      }
+      return 'success';
+    }
+
+    setOperation(getSaveState());
   }
 
   async function add(input: CityInput) {

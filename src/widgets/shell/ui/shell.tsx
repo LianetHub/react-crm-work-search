@@ -199,6 +199,28 @@ export function Shell({
   );
 
   function renderMenu(compact: boolean, closeOnly: boolean) {
+    function getMenuButtonLabel(): string {
+      if (closeOnly) {
+        return 'Закрыть меню';
+      }
+      if (compact) {
+        return 'Развернуть меню';
+      }
+      return 'Свернуть меню';
+    }
+
+    function renderMenuIcon() {
+      if (closeOnly) {
+        return <XIcon className="crm-element crm-icon" size={20} />;
+      }
+      if (compact) {
+        return (
+          <CaretDoubleRightIcon className="crm-element crm-icon" size={20} />
+        );
+      }
+      return <CaretDoubleLeftIcon className="crm-element crm-icon" size={20} />;
+    }
+
     return (
       <Sidebar collapsed={compact} fill={narrow && closeOnly}>
         <div
@@ -209,26 +231,11 @@ export function Shell({
             type="button"
             ref={compact && !closeOnly ? railTrigger : undefined}
             className={`crm-element crm-action crm-control ${styles.toggle}`}
-            aria-label={
-              closeOnly
-                ? 'Закрыть меню'
-                : compact
-                  ? 'Развернуть меню'
-                  : 'Свернуть меню'
-            }
+            aria-label={getMenuButtonLabel()}
             aria-expanded={compact && !closeOnly ? menuOpen : undefined}
             onClick={closeOnly ? close : handleRailToggle}
           >
-            {closeOnly ? (
-              <XIcon className="crm-element crm-icon" size={20} />
-            ) : compact ? (
-              <CaretDoubleRightIcon
-                className="crm-element crm-icon"
-                size={20}
-              />
-            ) : (
-              <CaretDoubleLeftIcon className="crm-element crm-icon" size={20} />
-            )}
+            {renderMenuIcon()}
           </button>
         </div>
         <div
@@ -324,6 +331,45 @@ export function Shell({
     );
   }
 
+  function renderUnreadBadge() {
+    if (newCount === 0 || newCount === null) {
+      return null;
+    }
+    if (newCount === undefined) {
+      return (
+        <span
+          className={`crm-element crm-content ${styles.countLoading}`}
+          aria-label="Загрузка счётчика"
+        />
+      );
+    }
+    return <Badge variant="counter" tone="accent" label={String(newCount)} />;
+  }
+
+  function renderHeaderActions() {
+    if (admin) {
+      return (
+        <Link
+          className={`crm-element crm-link ${styles.utility}`}
+          to="/admin/activity"
+        >
+          Журнал
+        </Link>
+      );
+    }
+    if (pathname.startsWith('/app/candidates')) {
+      return (
+        <Link
+          className={`crm-element crm-link ${styles.utility}`}
+          to="/app/subscriptions"
+        >
+          Подписки
+        </Link>
+      );
+    }
+    return help;
+  }
+
   return (
     <div
       className={`crm-element crm-layout ${styles.shell} ${railCompact ? styles.compactShell : ''}`}
@@ -368,25 +414,7 @@ export function Shell({
             userId={idLabel}
             avatarLabel={avatarLabel}
             themeSwitch={themeSwitch}
-            actions={
-              admin ? (
-                <Link
-                  className={`crm-element crm-link ${styles.utility}`}
-                  to="/admin/activity"
-                >
-                  Журнал
-                </Link>
-              ) : pathname.startsWith('/app/candidates') ? (
-                <Link
-                  className={`crm-element crm-link ${styles.utility}`}
-                  to="/app/subscriptions"
-                >
-                  Подписки
-                </Link>
-              ) : (
-                help
-              )
-            }
+            actions={renderHeaderActions()}
             notification={
               !admin && (
                 <Link
@@ -397,19 +425,7 @@ export function Shell({
                 >
                   <BellIcon className="crm-element crm-icon" size={24} />
                   <span className="crm-element crm-content">
-                    {newCount === 0 || newCount === null ? null : newCount ===
-                      undefined ? (
-                      <span
-                        className={`crm-element crm-content ${styles.countLoading}`}
-                        aria-label="Загрузка счётчика"
-                      />
-                    ) : (
-                      <Badge
-                        variant="counter"
-                        tone="accent"
-                        label={String(newCount)}
-                      />
-                    )}
+                    {renderUnreadBadge()}
                   </span>
                 </Link>
               )

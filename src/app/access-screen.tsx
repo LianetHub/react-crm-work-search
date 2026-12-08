@@ -59,13 +59,15 @@ export function AccessScreen({
           <Button
             className={styles.secondary}
             variant="secondary"
-            onClick={() =>
-              onSecondary
-                ? onSecondary()
-                : window.history.state?.idx > 0
-                  ? navigate(-1)
-                  : navigate(actionTo ?? '/login')
-            }
+            onClick={() => {
+              if (onSecondary) {
+                return onSecondary();
+              }
+              if (window.history.state?.idx > 0) {
+                return navigate(-1);
+              }
+              return navigate(actionTo ?? '/login');
+            }}
           >
             {secondaryLabel}
           </Button>

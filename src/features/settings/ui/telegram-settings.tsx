@@ -37,6 +37,16 @@ export const TelegramDeliveryPanel: FC<{
   const query = useTelegramDelivery();
   const action = useSettingsAction('telegram');
   const data = query.data?.kind === 'ok' ? query.data.data : undefined;
+  function getDeliveryLabel() {
+    if (query.isPending) {
+      return 'Проверяем доставку…';
+    }
+    if (data) {
+      return DELIVERY_LABELS[data.state];
+    }
+    return 'Статус доставки неизвестен';
+  }
+
   return (
     <section
       className={`crm-element ${compact ? styles.stack : styles.panel}`}
@@ -48,11 +58,7 @@ export const TelegramDeliveryPanel: FC<{
         </Title>
       )}
       <Text as="p" className={`crm-element ${styles.text}`}>
-        {query.isPending
-          ? 'Проверяем доставку…'
-          : data
-            ? DELIVERY_LABELS[data.state]
-            : 'Статус доставки неизвестен'}
+        {getDeliveryLabel()}
       </Text>
       {data && (
         <Text as="p" className={`crm-element ${styles.text}`}>
@@ -226,9 +232,19 @@ const TelegramEditor: FC<{
         });
       },
     });
-  return (
-    <div className={`crm-element ${styles.stack}`}>
-      {tokenOpen ? (
+  function getBotTitle(): string {
+    if (unavailable) {
+      return 'Подключение бота';
+    }
+    if (data.bot) {
+      return 'Бот подключён';
+    }
+    return 'Бот не подключён';
+  }
+
+  function renderBotSettings() {
+    if (tokenOpen) {
+      return (
         <section className={`crm-element ${styles.panel}`}>
           <Title as="h2" className={`crm-element ${styles.title}`}>
             {data.bot ? 'Заменить токен бота' : 'Подключить бота'}
@@ -294,7 +310,10 @@ const TelegramEditor: FC<{
             </Button>
           </div>
         </section>
-      ) : editor && value ? (
+      );
+    }
+    if (editor && value) {
+      return (
         <>
           <section
             className={`crm-element ${styles.panel}`}
@@ -458,187 +477,189 @@ const TelegramEditor: FC<{
             личные заметки и секреты в сообщения не включаются.
           </Text>
         </>
-      ) : (
-        <>
-          <section className={`crm-element ${styles.panel}`}>
-            <Title as="h2" className={`crm-element ${styles.title}`}>
-              {unavailable
-                ? 'Подключение бота'
-                : data.bot
-                  ? 'Бот подключён'
-                  : 'Бот не подключён'}
-            </Title>
-            {data.bot && (
-              <Text
-                as="p"
-                className={`crm-element ${styles.text} ${styles.success}`}
-              >
-                @{data.bot.username}
-              </Text>
-            )}
-            <div className={`crm-element ${styles.actions}`}>
-              <Button
-                variant={data.bot ? 'secondary' : 'primary'}
-                disabled={action.busy}
-                onClick={() => {
-                  setTokenOpen(true);
-                  setTokenRevision(data.revision);
-                  action.clearFailure();
-                }}
-              >
-                {data.bot ? 'Заменить токен' : 'Подключить бота'}
-              </Button>
-              {data.bot && (
-                <Button
-                  variant="dangerSoft"
-                  disabled={action.busy}
-                  onClick={() =>
-                    setConfirmation({
-                      title: 'Отключить бота?',
-                      text: cancelText,
-                      run: () =>
-                        void action.run(
-                          () =>
-                            runtime.services.settings.disconnectBot(
-                              data.revision,
-                            ),
-                          'Бот отключён',
-                        ),
-                    })
-                  }
-                >
-                  Отключить бота
-                </Button>
-              )}
-            </div>
-          </section>
-          <div className={`crm-element ${styles.actions}`}>
-            <Title as="h2" className={`crm-element ${styles.title}`}>
-              Направления отправки
-            </Title>
-            <Button
-              variant="primary"
-              disabled={action.busy}
-              onClick={() =>
-                edit({ name: '', destination: '', enabled: false, events: [] })
-              }
+      );
+    }
+    return (
+      <>
+        <section className={`crm-element ${styles.panel}`}>
+          <Title as="h2" className={`crm-element ${styles.title}`}>
+            {getBotTitle()}
+          </Title>
+          {data.bot && (
+            <Text
+              as="p"
+              className={`crm-element ${styles.text} ${styles.success}`}
             >
-              Добавить направление
-            </Button>
-          </div>
-          {!data.directions.length && (
-            <Text as="p" className={`crm-element ${styles.notice}`}>
-              Добавьте канал или группу и выберите события для отправки.
+              @{data.bot.username}
             </Text>
           )}
-          {data.directions.map((direction) => (
-            <section
-              key={direction.id}
-              className={`crm-element ${styles.panel}`}
-              aria-label={direction.name}
+          <div className={`crm-element ${styles.actions}`}>
+            <Button
+              variant={data.bot ? 'secondary' : 'primary'}
+              disabled={action.busy}
+              onClick={() => {
+                setTokenOpen(true);
+                setTokenRevision(data.revision);
+                action.clearFailure();
+              }}
             >
-              <Title as="h3" className={`crm-element ${styles.title}`}>
-                {direction.name}
-              </Title>
-              <div className={`crm-element ${styles.actions}`}>
-                <span
-                  className={`crm-element ${styles.text} ${direction.enabled ? styles.success : ''}`}
-                >
-                  {direction.enabled ? 'Включено' : 'Выключено'}
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={action.busy}
-                  onClick={() => {
-                    const toggle = () =>
+              {data.bot ? 'Заменить токен' : 'Подключить бота'}
+            </Button>
+            {data.bot && (
+              <Button
+                variant="dangerSoft"
+                disabled={action.busy}
+                onClick={() =>
+                  setConfirmation({
+                    title: 'Отключить бота?',
+                    text: cancelText,
+                    run: () =>
                       void action.run(
                         () =>
-                          runtime.services.settings.saveDirection(
-                            { ...direction, enabled: !direction.enabled },
+                          runtime.services.settings.disconnectBot(
                             data.revision,
                           ),
-                        direction.enabled
-                          ? 'Направление отключено'
-                          : 'Направление включено',
-                      );
-                    if (direction.enabled) {
-                      setConfirmation({
-                        title: 'Отключить направление?',
-                        text: cancelText,
-                        run: toggle,
-                      });
-                    } else {
-                      toggle();
-                    }
-                  }}
-                >
-                  {direction.enabled ? 'Отключить' : 'Включить'}
-                </Button>
-              </div>
-              <Text as="p" className={`crm-element ${styles.text}`}>
-                {direction.destination}
-              </Text>
-              <Text as="p" className={`crm-element ${styles.text}`}>
-                {direction.events.map(eventLabel).join(', ') ||
-                  'События не выбраны'}
-              </Text>
-              <Text as="p" className={`crm-element ${styles.text}`}>
-                {DELIVERY_LABELS[direction.delivery]}
-                {direction.checkedAt
-                  ? ` · Проверено: ${new Date(direction.checkedAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
-                  : ''}
-                {direction.lastTestAt
-                  ? ` · Последний тест: ${new Date(direction.lastTestAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
-                  : ''}
-              </Text>
-              <div className={`crm-element ${styles.actions}`}>
-                <Button
-                  variant="secondary"
-                  disabled={action.busy}
-                  onClick={() => edit(direction)}
-                >
-                  Изменить
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={action.busy || !data.bot}
-                  onClick={() =>
+                        'Бот отключён',
+                      ),
+                  })
+                }
+              >
+                Отключить бота
+              </Button>
+            )}
+          </div>
+        </section>
+        <div className={`crm-element ${styles.actions}`}>
+          <Title as="h2" className={`crm-element ${styles.title}`}>
+            Направления отправки
+          </Title>
+          <Button
+            variant="primary"
+            disabled={action.busy}
+            onClick={() =>
+              edit({ name: '', destination: '', enabled: false, events: [] })
+            }
+          >
+            Добавить направление
+          </Button>
+        </div>
+        {!data.directions.length && (
+          <Text as="p" className={`crm-element ${styles.notice}`}>
+            Добавьте канал или группу и выберите события для отправки.
+          </Text>
+        )}
+        {data.directions.map((direction) => (
+          <section
+            key={direction.id}
+            className={`crm-element ${styles.panel}`}
+            aria-label={direction.name}
+          >
+            <Title as="h3" className={`crm-element ${styles.title}`}>
+              {direction.name}
+            </Title>
+            <div className={`crm-element ${styles.actions}`}>
+              <span
+                className={`crm-element ${styles.text} ${direction.enabled ? styles.success : ''}`}
+              >
+                {direction.enabled ? 'Включено' : 'Выключено'}
+              </span>
+              <Button
+                variant="secondary"
+                disabled={action.busy}
+                onClick={() => {
+                  const toggle = () =>
                     void action.run(
                       () =>
-                        runtime.services.settings.testDirection(direction.id),
-                      'Тестовое сообщение отправлено',
-                    )
-                  }
-                >
-                  Отправить тест
-                </Button>
-                <Button
-                  variant="dangerSoft"
-                  disabled={action.busy}
-                  onClick={() =>
-                    setConfirmation({
-                      title: 'Удалить направление?',
-                      text: cancelText,
-                      run: () =>
-                        void action.run(
-                          () =>
-                            runtime.services.settings.removeDirection(
-                              direction.id,
-                              data.revision,
-                            ),
-                          'Направление удалено',
+                        runtime.services.settings.saveDirection(
+                          { ...direction, enabled: !direction.enabled },
+                          data.revision,
                         ),
-                    })
+                      direction.enabled
+                        ? 'Направление отключено'
+                        : 'Направление включено',
+                    );
+                  if (direction.enabled) {
+                    setConfirmation({
+                      title: 'Отключить направление?',
+                      text: cancelText,
+                      run: toggle,
+                    });
+                  } else {
+                    toggle();
                   }
-                >
-                  Удалить
-                </Button>
-              </div>
-            </section>
-          ))}
-          <TelegramDeliveryPanel />
-        </>
-      )}
+                }}
+              >
+                {direction.enabled ? 'Отключить' : 'Включить'}
+              </Button>
+            </div>
+            <Text as="p" className={`crm-element ${styles.text}`}>
+              {direction.destination}
+            </Text>
+            <Text as="p" className={`crm-element ${styles.text}`}>
+              {direction.events.map(eventLabel).join(', ') ||
+                'События не выбраны'}
+            </Text>
+            <Text as="p" className={`crm-element ${styles.text}`}>
+              {DELIVERY_LABELS[direction.delivery]}
+              {direction.checkedAt
+                ? ` · Проверено: ${new Date(direction.checkedAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
+                : ''}
+              {direction.lastTestAt
+                ? ` · Последний тест: ${new Date(direction.lastTestAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
+                : ''}
+            </Text>
+            <div className={`crm-element ${styles.actions}`}>
+              <Button
+                variant="secondary"
+                disabled={action.busy}
+                onClick={() => edit(direction)}
+              >
+                Изменить
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={action.busy || !data.bot}
+                onClick={() =>
+                  void action.run(
+                    () => runtime.services.settings.testDirection(direction.id),
+                    'Тестовое сообщение отправлено',
+                  )
+                }
+              >
+                Отправить тест
+              </Button>
+              <Button
+                variant="dangerSoft"
+                disabled={action.busy}
+                onClick={() =>
+                  setConfirmation({
+                    title: 'Удалить направление?',
+                    text: cancelText,
+                    run: () =>
+                      void action.run(
+                        () =>
+                          runtime.services.settings.removeDirection(
+                            direction.id,
+                            data.revision,
+                          ),
+                        'Направление удалено',
+                      ),
+                  })
+                }
+              >
+                Удалить
+              </Button>
+            </div>
+          </section>
+        ))}
+        <TelegramDeliveryPanel />
+      </>
+    );
+  }
+
+  return (
+    <div className={`crm-element ${styles.stack}`}>
+      {renderBotSettings()}
       {action.failure?.conflict && (
         <Button
           variant="secondary"

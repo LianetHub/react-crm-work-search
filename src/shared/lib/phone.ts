@@ -16,11 +16,17 @@ export function formatPhoneInput(value: string): string {
   if (!digits) {
     return '';
   }
-  const groups = digits.startsWith('380')
-    ? [3, 2, 3, 2, 2]
-    : digits.startsWith('1')
-      ? [1, 3, 3, 4]
-      : [3, 3, 3, 3, 3];
+  function getGroups() {
+    if (digits.startsWith('380')) {
+      return [3, 2, 3, 2, 2];
+    }
+    if (digits.startsWith('1')) {
+      return [1, 3, 3, 4];
+    }
+    return [3, 3, 3, 3, 3];
+  }
+
+  const groups = getGroups();
   const parts: string[] = [];
   let offset = 0;
   for (const length of groups) {

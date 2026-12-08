@@ -43,6 +43,11 @@ export interface DialogProps {
 
 const ICON_SIZE = 28;
 const BUTTON_ICON_SIZE = 20;
+const DIALOG_ICONS = {
+  trash: TrashIcon,
+  x: XIcon,
+  warning: WarningIcon,
+};
 
 export const Dialog: FC<DialogProps> = ({
   title,
@@ -70,14 +75,7 @@ export const Dialog: FC<DialogProps> = ({
   const titleId = useId();
   const textId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const SignIcon =
-    icon === 'trash'
-      ? TrashIcon
-      : icon === 'x'
-        ? XIcon
-        : icon === 'warning'
-          ? WarningIcon
-          : null;
+  const SignIcon = icon ? DIALOG_ICONS[icon] : null;
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -114,14 +112,20 @@ export const Dialog: FC<DialogProps> = ({
           return;
         }
         const index = focusable.indexOf(document.activeElement as HTMLElement);
-        focusable[
-          index < 0
-            ? event.shiftKey
-              ? focusable.length - 1
-              : 0
-            : (index + (event.shiftKey ? -1 : 1) + focusable.length) %
-              focusable.length
-        ].focus();
+        function getNextFocusIndex() {
+          if (index < 0) {
+            if (event.shiftKey) {
+              return focusable.length - 1;
+            }
+            return 0;
+          }
+          return (
+            (index + (event.shiftKey ? -1 : 1) + focusable.length) %
+            focusable.length
+          );
+        }
+
+        focusable[getNextFocusIndex()].focus();
         return;
       }
       if (event.key !== 'Escape' || actionsDisabled) {

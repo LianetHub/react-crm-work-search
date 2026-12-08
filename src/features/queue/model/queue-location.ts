@@ -34,11 +34,15 @@ export function queueUrl(location: QueueLocation, id?: number) {
   return '/admin/resumes' + (id ? '/' + id : '') + '?' + params.toString();
 }
 
-export const sourceLabel = (source: Source | 'all' | 'manual') =>
-  source === 'work'
-    ? 'Work.ua'
-    : source === 'robotaua'
-      ? 'Robota.ua'
-      : source === 'manual'
-        ? 'Вручную'
-        : 'Все источники';
+export const sourceLabel = (source: Source | 'all' | 'manual') => {
+  if (source === 'work') {
+    return 'Work.ua';
+  }
+  if (source === 'robotaua') {
+    return 'Robota.ua';
+  }
+  if (source === 'manual') {
+    return 'Вручную';
+  }
+  return 'Все источники';
+};

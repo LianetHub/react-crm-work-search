@@ -23,7 +23,17 @@ export async function carouselNeighbour(
   const old = snapshot.items.findIndex((item) => item.id === selected);
   // Follow surviving neighbours, not a stale array offset: earlier removals
   // can shift the successor into a different slot on this same page.
-  let index = current >= 0 ? current + direction : direction === 1 ? 0 : -1;
+  function getIndex() {
+    if (current >= 0) {
+      return current + direction;
+    }
+    if (direction === 1) {
+      return 0;
+    }
+    return -1;
+  }
+
+  let index = getIndex();
   if (current < 0 && old >= 0) {
     const positions = new Map(
       page.items.map((item, index) => [item.id, index]),

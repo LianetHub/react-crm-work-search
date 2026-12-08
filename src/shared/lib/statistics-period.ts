@@ -154,12 +154,18 @@ export function statisticsPeriod(
 export function statisticsLocation(search: string): StatisticsSelection {
   const params = new URLSearchParams(search);
   const rawSource = params.get('source');
-  const source =
-    rawSource === 'work'
-      ? 'work'
-      : rawSource === 'robotaua'
-        ? 'robotaua'
-        : 'all';
+  function getSource(): 'work' | 'robotaua' | 'all' {
+    switch (rawSource) {
+      case 'work':
+        return 'work';
+      case 'robotaua':
+        return 'robotaua';
+      default:
+        return 'all';
+    }
+  }
+
+  const source = getSource();
 
   if (params.has('from') || params.has('to')) {
     return {

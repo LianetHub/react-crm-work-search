@@ -45,35 +45,60 @@ export function NotificationsPage() {
       groups.push(group);
     }
 
+    function getDatePrefix() {
+      if (isToday) {
+        return '';
+      }
+      if (date.toDateString() === yesterday.toDateString()) {
+        return 'Вчера, ';
+      }
+      return date.toLocaleDateString('ru-RU') + ', ';
+    }
+
     const time = valid
-      ? `${isToday ? '' : date.toDateString() === yesterday.toDateString() ? 'Вчера, ' : date.toLocaleDateString('ru-RU') + ', '}${date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`
+      ? `${getDatePrefix()}${date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`
       : 'Время не указано';
+    function getNotificationActionLabel(): string {
+      if (event.kind === 'subscription') {
+        return 'Посмотреть подписку';
+      }
+      if (event.kind === 'callback') {
+        return 'Открыть кандидата';
+      }
+      if (event.read) {
+        return 'Открыть кандидатов';
+      }
+      return 'Открыть новых кандидатов';
+    }
+
     group.rows.push({
       id: event.id,
       title: event.title,
       source: event.source === 'work' ? 'Work.ua' : 'Robota.ua',
       time: time + (event.read ? '' : ', Не прочитано'),
-      action:
-        event.kind === 'subscription'
-          ? 'Посмотреть подписку'
-          : event.kind === 'callback'
-            ? 'Открыть кандидата'
-            : event.read
-              ? 'Открыть кандидатов'
-              : 'Открыть новых кандидатов',
+      action: getNotificationActionLabel(),
     });
   }
-  const state: NotificationViewState = model.feed.isPending
-    ? 'loading'
-    : model.feed.data?.kind === 'unavailable'
-      ? 'unavailable'
-      : model.feed.data?.kind !== 'ok'
-        ? 'error'
-        : model.events.length === 0
-          ? 'empty'
-          : model.unread && model.count === 0
-            ? 'read'
-            : 'ready';
+  function getState(): NotificationViewState {
+    if (model.feed.isPending) {
+      return 'loading';
+    }
+    if (model.feed.data?.kind === 'unavailable') {
+      return 'unavailable';
+    }
+    if (model.feed.data?.kind !== 'ok') {
+      return 'error';
+    }
+    if (model.events.length === 0) {
+      return 'empty';
+    }
+    if (model.unread && model.count === 0) {
+      return 'read';
+    }
+    return 'ready';
+  }
+
+  const state: NotificationViewState = getState();
   return (
     <NotificationsView
       state={state}

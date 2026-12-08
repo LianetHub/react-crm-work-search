@@ -56,92 +56,49 @@ export function ImportView({
     state,
   );
   const advanced = hasPreview || state === 'duplicate' || state === 'success';
-  const step = ['adding', 'adderror', 'success'].includes(state)
-    ? 2
-    : advanced
-      ? 1
-      : 0;
+  function getStep() {
+    if (['adding', 'adderror', 'success'].includes(state)) {
+      return 2;
+    }
+    if (advanced) {
+      return 1;
+    }
+    return 0;
+  }
+
+  const step = getStep();
   const resultMessage = getImportResultMessage(
     state,
     candidate?.fullName ?? undefined,
     candidate ? sourceLabel(candidate.source) : undefined,
     error,
   );
-  return (
-    <section
-      className={`crm-element crm-section ${styles.page}`}
-      data-import
-      data-state={state}
-    >
-      <div
-        className={`crm-element crm-layout ${styles.steps}`}
-        aria-label={`Шаг ${step + 1} из 3`}
-      >
-        {(narrow
-          ? ['1. Ссылка', '2. Проверка', '3. Добавление']
-          : ['Шаг 1: Ссылка', 'Шаг 2: Проверка данных', 'Шаг 3: Добавление']
-        ).map((label, i) => (
-          <Badge
-            key={label}
-            variant="tag"
-            tone={
-              state === 'success' || (advanced && i < step)
-                ? 'success'
-                : i === step
-                  ? 'accent'
-                  : 'muted'
-            }
-            label={label}
-          />
-        ))}
-      </div>
-      <form
-        className={`crm-element crm-form ${styles.urlPanel} ${state === 'invalid' ? styles.invalid : ''}`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          onLoad();
-        }}
-      >
-        <Title as="h2" className="crm-element crm-section-title">
-          Ссылка на резюме
-        </Title>
-        <div className={`crm-element crm-layout ${styles.urlRow}`}>
-          <div className={`crm-element crm-layout ${styles.urlField}`}>
-            <TextField
-              id="import-url"
-              label="Прямая ссылка на резюме"
-              value={url}
-              onChange={onUrl}
-              placeholder="Вставьте ссылку Work.ua или Robota.ua"
-              disabled={busy}
-              autoComplete="off"
-              invalid={state === 'invalid'}
-            />
-            <Text as="p" className="crm-element crm-text">
-              {stale
-                ? 'Ссылка изменена. Проверьте её заново.'
-                : state === 'invalid'
-                  ? 'Нужна прямая ссылка на резюме Work.ua или Robota.ua'
-                  : narrow
-                    ? 'Work.ua и Robota.ua. Источник определяется по ссылке.'
-                    : 'Вставьте прямую ссылку Work.ua или Robota.ua. Источник определяется автоматически.'}
-            </Text>
-          </div>
-          <Button
-            type="submit"
-            variant="primary"
-            icon={
-              <DownloadSimpleIcon className="crm-element crm-icon" size={20} />
-            }
-            disabled={(!narrow && !url.trim()) || state === 'adding'}
-            pending={state === 'loading'}
-            pendingLabel={narrow ? 'Продолжить' : undefined}
-          >
-            Продолжить
-          </Button>
-        </div>
-      </form>
-      {state === 'loading' ? (
+  function getResultAction() {
+    if (['duplicate', 'success'].includes(state)) {
+      return onOpen;
+    }
+    if (state === 'notfound') {
+      return () => document.getElementById('import-url')?.focus();
+    }
+    return onLoad;
+  }
+
+  function getLinkHint() {
+    if (stale) {
+      return 'Ссылка изменена. Проверьте её заново.';
+    }
+    if (state === 'invalid') {
+      return 'Нужна прямая ссылка на резюме Work.ua или Robota.ua';
+    }
+    if (narrow) {
+      return 'Work.ua и Robota.ua. Источник определяется по ссылке.';
+    }
+    return 'Вставьте прямую ссылку Work.ua или Robota.ua. Источник определяется автоматически.';
+  }
+
+  function renderImportResult() {
+    if (state === 'loading') {
+      return (
         <>
           <div className={`crm-element crm-layout ${styles.desktopLoading}`}>
             <Skeleton variant="card" />
@@ -156,7 +113,10 @@ export function ImportView({
             ))}
           </div>
         </>
-      ) : hasPreview ? (
+      );
+    }
+    if (hasPreview) {
+      return (
         <div className={`crm-element crm-layout ${styles.columns}`}>
           {candidate ? (
             <ImportProfile candidate={candidate} />
@@ -224,34 +184,102 @@ export function ImportView({
             </Button>
           </aside>
         </div>
-      ) : (
-        state !== 'invalid' &&
-        state !== 'link' && (
-          <div className={`crm-element crm-layout ${styles.result}`}>
-            <ResultState
-              title={resultMessage.title}
-              text={resultMessage.text}
-              actionLabel={resultMessage.actionLabel}
-              actionIcon={
-                !narrow && !['duplicate', 'success'].includes(state) ? (
-                  <ArrowClockwiseIcon
-                    className="crm-element crm-icon"
-                    data-refresh-icon
-                    size={20}
-                  />
-                ) : undefined
-              }
-              onAction={
-                ['duplicate', 'success'].includes(state)
-                  ? onOpen
-                  : state === 'notfound'
-                    ? () => document.getElementById('import-url')?.focus()
-                    : onLoad
-              }
+      );
+    }
+    return (
+      state !== 'invalid' &&
+      state !== 'link' && (
+        <div className={`crm-element crm-layout ${styles.result}`}>
+          <ResultState
+            title={resultMessage.title}
+            text={resultMessage.text}
+            actionLabel={resultMessage.actionLabel}
+            actionIcon={
+              !narrow && !['duplicate', 'success'].includes(state) ? (
+                <ArrowClockwiseIcon
+                  className="crm-element crm-icon"
+                  data-refresh-icon
+                  size={20}
+                />
+              ) : undefined
+            }
+            onAction={getResultAction()}
+          />
+        </div>
+      )
+    );
+  }
+
+  return (
+    <section
+      className={`crm-element crm-section ${styles.page}`}
+      data-import
+      data-state={state}
+    >
+      <div
+        className={`crm-element crm-layout ${styles.steps}`}
+        aria-label={`Шаг ${step + 1} из 3`}
+      >
+        {(narrow
+          ? ['1. Ссылка', '2. Проверка', '3. Добавление']
+          : ['Шаг 1: Ссылка', 'Шаг 2: Проверка данных', 'Шаг 3: Добавление']
+        ).map((label, i) => {
+          function getTone(): 'success' | 'accent' | 'muted' {
+            if (state === 'success' || (advanced && i < step)) {
+              return 'success';
+            }
+            if (i === step) {
+              return 'accent';
+            }
+            return 'muted';
+          }
+
+          return (
+            <Badge key={label} variant="tag" tone={getTone()} label={label} />
+          );
+        })}
+      </div>
+      <form
+        className={`crm-element crm-form ${styles.urlPanel} ${state === 'invalid' ? styles.invalid : ''}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onLoad();
+        }}
+      >
+        <Title as="h2" className="crm-element crm-section-title">
+          Ссылка на резюме
+        </Title>
+        <div className={`crm-element crm-layout ${styles.urlRow}`}>
+          <div className={`crm-element crm-layout ${styles.urlField}`}>
+            <TextField
+              id="import-url"
+              label="Прямая ссылка на резюме"
+              value={url}
+              onChange={onUrl}
+              placeholder="Вставьте ссылку Work.ua или Robota.ua"
+              disabled={busy}
+              autoComplete="off"
+              invalid={state === 'invalid'}
             />
+            <Text as="p" className="crm-element crm-text">
+              {getLinkHint()}
+            </Text>
           </div>
-        )
-      )}
+          <Button
+            type="submit"
+            variant="primary"
+            icon={
+              <DownloadSimpleIcon className="crm-element crm-icon" size={20} />
+            }
+            disabled={(!narrow && !url.trim()) || state === 'adding'}
+            pending={state === 'loading'}
+            pendingLabel={narrow ? 'Продолжить' : undefined}
+          >
+            Продолжить
+          </Button>
+        </div>
+      </form>
+      {renderImportResult()}
       {warning && state === 'direct' && (
         <ToastNotice
           key="direct-warning"

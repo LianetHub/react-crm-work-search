@@ -13,13 +13,15 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [state, setState] = useState<LoginState>(() =>
-    params.get('reason') === 'expired' || session.reason === 'expired'
-      ? 'expired'
-      : session.issue
-        ? 'unavailable'
-        : 'default',
-  );
+  const [state, setState] = useState<LoginState>(() => {
+    if (params.get('reason') === 'expired' || session.reason === 'expired') {
+      return 'expired';
+    }
+    if (session.issue) {
+      return 'unavailable';
+    }
+    return 'default';
+  });
   const [validate, setValidate] = useState(false);
   const busy = useRef(false);
   const usernameRef = useRef<HTMLInputElement>(null);

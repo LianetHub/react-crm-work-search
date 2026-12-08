@@ -54,12 +54,18 @@ export function CandidatePage({ id }: { id: number }) {
 
   const access = sourceAccess(subscription, now);
 
-  const accessLabel =
-    access === 'active'
-      ? 'Доступно по подписке'
-      : access === 'history'
-        ? 'Историческая база'
-        : undefined;
+  function getAccessLabel(): string | undefined {
+    switch (access) {
+      case 'active':
+        return 'Доступно по подписке';
+      case 'history':
+        return 'Историческая база';
+      default:
+        return undefined;
+    }
+  }
+
+  const accessLabel = getAccessLabel();
 
   return (
     <>

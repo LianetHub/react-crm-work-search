@@ -114,6 +114,16 @@ for (const [name, schema] of Object.entries(catalog)) {
   schemas[name] = project(schema, 'response');
   schemas[`${name}Request`] = project(schema, 'request');
 }
+function responseType(status, schema) {
+  if (schema) {
+    return typeName(schema);
+  }
+  if (status === '204') {
+    return 'undefined';
+  }
+  return 'unknown';
+}
+
 const operationSchemas = {};
 const operationTypes = [];
 for (const [path, item] of Object.entries(spec.paths)) {
@@ -172,19 +182,13 @@ for (const [path, item] of Object.entries(spec.paths)) {
     const responseTypes = Object.entries(responses)
       .map(
         ([status, schema]) =>
-          `${JSON.stringify(status)}: ${schema ? typeName(schema) : status === '204' ? 'undefined' : 'unknown'}`,
+          `${JSON.stringify(status)}: ${responseType(status, schema)}`,
       )
       .join(';');
     const success =
       Object.entries(responses)
         .filter(([status]) => /^2\d\d$/.test(status))
-        .map(([status, schema]) =>
-          schema
-            ? typeName(schema)
-            : status === '204'
-              ? 'undefined'
-              : 'unknown',
-        )
+        .map(([status, schema]) => responseType(status, schema))
         .join(' | ') || 'never';
     operationTypes.push(
       `${operation.operationId}: { input: ${inputParts.length ? `{${inputParts.join(';')}}` : 'Record<string, never>'}; response: ${success}; responses: {${responseTypes}} };`,

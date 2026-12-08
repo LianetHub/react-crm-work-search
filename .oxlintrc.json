@@ -50,6 +50,7 @@
       }
     ],
     "no-debugger": "error",
+    "no-nested-ternary": "error",
     "eqeqeq": [
       "error",
       "always",

@@ -7,8 +7,15 @@ import type {
 } from '@/widgets/subscriptions-panel';
 export const sourceName = (source: Source) =>
   source === 'work' ? 'Work.ua' : 'Robota.ua';
-const dayNoun = (days: number) =>
-  days === 1 ? 'день' : days >= 2 && days <= 4 ? 'дня' : 'дней';
+const dayNoun = (days: number) => {
+  if (days === 1) {
+    return 'день';
+  }
+  if (days >= 2 && days <= 4) {
+    return 'дня';
+  }
+  return 'дней';
+};
 export function subscriptionsModel(subscriptions: Subscription[], now: string) {
   const records = (['work', 'robotaua'] as const).map(
     (source) =>
@@ -43,46 +50,75 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
         actionKind: 'candidates',
       };
     }
+    function getAccess(): string {
+      if (saved) {
+        return 'Сохранённая база доступна';
+      }
+      if (enabled) {
+        return 'В подписку входит';
+      }
+      return 'Источник не подключён';
+    }
+
+    function getAction(): string {
+      if (saved) {
+        return 'Открыть сохранённую базу';
+      }
+      if (enabled && !timing.expiring) {
+        return 'Перейти к кандидатам';
+      }
+      return 'Связаться с администратором';
+    }
+
+    function getFeatures() {
+      if (saved) {
+        return [
+          'Резюме, статусы и личные заметки',
+          'Новые кандидаты не поступают',
+        ];
+      }
+      if (enabled) {
+        return [
+          'Резюме, статусы и личные заметки',
+          'Уведомления о новых кандидатах',
+        ];
+      }
+      return ['Для доступа к резюме свяжитесь с администратором.'];
+    }
+
+    function getLabel() {
+      if (saved || timing.expired) {
+        return 'Подписка закончилась';
+      }
+      if (!enabled) {
+        return 'Подписка не подключена';
+      }
+      if (timing.expiring) {
+        if (timing.days === 0) {
+          return 'Последний день';
+        }
+        return `Осталось ${timing.days} ${dayNoun(timing.days!)}`;
+      }
+      return 'Подписка активна';
+    }
+
     return {
       source: s.source,
-      label:
-        saved || timing.expired
-          ? 'Подписка закончилась'
-          : !enabled
-            ? 'Подписка не подключена'
-            : timing.expiring
-              ? timing.days === 0
-                ? 'Последний день'
-                : `Осталось ${timing.days} ${dayNoun(timing.days!)}`
-              : 'Подписка активна',
+      label: getLabel(),
       tone: enabled && !timing.expiring ? 'success' : 'warning',
       date: timing.date,
-      access: saved
-        ? 'Сохранённая база доступна'
-        : enabled
-          ? 'В подписку входит'
-          : 'Источник не подключён',
-      features: saved
-        ? ['Резюме, статусы и личные заметки', 'Новые кандидаты не поступают']
-        : enabled
-          ? [
-              'Резюме, статусы и личные заметки',
-              'Уведомления о новых кандидатах',
-            ]
-          : ['Для доступа к резюме свяжитесь с администратором.'],
-      action: saved
-        ? 'Открыть сохранённую базу'
-        : enabled && !timing.expiring
-          ? 'Перейти к кандидатам'
-          : 'Связаться с администратором',
+      access: getAccess(),
+      features: getFeatures(),
+      action: getAction(),
       primary: saved || !enabled || timing.expiring,
       history: saved,
       actionKind:
         saved || (enabled && !timing.expiring) ? 'candidates' : 'contact',
     };
   });
-  const summary: SubscriptionSummaryView = unknown.length
-    ? {
+  function getSummary(): SubscriptionSummaryView {
+    if (unknown.length) {
+      return {
         label: active.length
           ? 'Есть активная подписка'
           : 'Нет активных подписок',
@@ -90,35 +126,37 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
           .map((s) => `${sourceName(s.source)} — новые поступления.`)
           .join(' '),
         hint: 'Отсутствие активной подписки не означает закрытие сохранённой базы. Доступные резюме можно проверить в списке кандидатов.',
-      }
-    : history.length
-      ? {
-          label: 'Доступ к базе сохранён',
-          detail: [
-            ...active.map(
-              (s) => `${sourceName(s.source)} — новые поступления.`,
-            ),
-            ...history.map(
-              (s) => `${sourceName(s.source)} — сохранённая база.`,
-            ),
-          ].join(' '),
-          hint: `Для возобновления поступлений ${history.map((s) => sourceName(s.source)).join(' и ')} свяжитесь с администратором.`,
-          history: true,
-        }
-      : active.length === 2
-        ? {
-            label: 'Все резюме доступны',
-            detail: 'У вас активны подписки на оба источника.',
-            hint: 'Об окончании каждой подписки мы сообщим отдельно — за 7 дней до завершения.',
-          }
-        : {
-            label: `Доступен ${active.map((s) => sourceName(s.source)).join(' и ')}`,
-            detail: `${records
-              .filter((s) => !active.includes(s))
-              .map((s) => sourceName(s.source))
-              .join(' и ')} пока не подключён.`,
-            hint: 'Для подключения другого источника свяжитесь с администратором.',
-          };
+      };
+    }
+    if (history.length) {
+      return {
+        label: 'Доступ к базе сохранён',
+        detail: [
+          ...active.map((s) => `${sourceName(s.source)} — новые поступления.`),
+          ...history.map((s) => `${sourceName(s.source)} — сохранённая база.`),
+        ].join(' '),
+        hint: `Для возобновления поступлений ${history.map((s) => sourceName(s.source)).join(' и ')} свяжитесь с администратором.`,
+        history: true,
+      };
+    }
+    if (active.length === 2) {
+      return {
+        label: 'Все резюме доступны',
+        detail: 'У вас активны подписки на оба источника.',
+        hint: 'Об окончании каждой подписки мы сообщим отдельно — за 7 дней до завершения.',
+      };
+    }
+    return {
+      label: `Доступен ${active.map((s) => sourceName(s.source)).join(' и ')}`,
+      detail: `${records
+        .filter((s) => !active.includes(s))
+        .map((s) => sourceName(s.source))
+        .join(' и ')} пока не подключён.`,
+      hint: 'Для подключения другого источника свяжитесь с администратором.',
+    };
+  }
+
+  const summary: SubscriptionSummaryView = getSummary();
   const warnings = [
     ...history.map((s) => ({
       title: `Подписка ${sourceName(s.source)} закончилась`,
@@ -135,11 +173,16 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
       };
     }),
   ];
-  const state: SubscriptionViewState =
-    active.length || history.length || unknown.length
-      ? 'ready'
-      : records.some((s) => subscriptionTiming(s, now).expired)
-        ? 'expired'
-        : 'none';
+  function getState(): SubscriptionViewState {
+    if (active.length || history.length || unknown.length) {
+      return 'ready';
+    }
+    if (records.some((s) => subscriptionTiming(s, now).expired)) {
+      return 'expired';
+    }
+    return 'none';
+  }
+
+  const state: SubscriptionViewState = getState();
   return { state, cards, summary, warnings };
 }

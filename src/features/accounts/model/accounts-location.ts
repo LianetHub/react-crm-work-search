@@ -4,13 +4,19 @@ export function accountLocation(search: string): { role?: Role; page: number } {
   const params = new URLSearchParams(search),
     raw = params.get('page'),
     page = raw && /^\d+$/.test(raw) ? Number(raw) : 1;
+  function getRole(): 'client' | 'admin' | undefined {
+    switch (params.get('role')) {
+      case 'user':
+        return 'client';
+      case 'admin':
+        return 'admin';
+      default:
+        return undefined;
+    }
+  }
+
   return {
-    role:
-      params.get('role') === 'user'
-        ? 'client'
-        : params.get('role') === 'admin'
-          ? 'admin'
-          : undefined,
+    role: getRole(),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }

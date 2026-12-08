@@ -44,15 +44,33 @@ export function CarouselHeader({
   onFilter: () => void;
 }) {
   const narrow = useNarrowViewport();
-  const countText =
-    count === 1
-      ? 'кандидат'
-      : count !== undefined &&
-          count % 10 >= 2 &&
-          count % 10 <= 4 &&
-          !(count % 100 >= 12 && count % 100 <= 14)
-        ? 'кандидата'
-        : 'кандидатов';
+  function getCountText(): 'кандидат' | 'кандидата' | 'кандидатов' {
+    if (count === 1) {
+      return 'кандидат';
+    }
+    if (
+      count !== undefined &&
+      count % 10 >= 2 &&
+      count % 10 <= 4 &&
+      !(count % 100 >= 12 && count % 100 <= 14)
+    ) {
+      return 'кандидата';
+    }
+    return 'кандидатов';
+  }
+
+  const countText = getCountText();
+  function getSelectionLabel() {
+    switch (state) {
+      case 'loading':
+        return 'Загружаем выборку…';
+      case 'error':
+        return 'Количество не загружено';
+      default:
+        return `${count ?? 0} ${countText} в выборке`;
+    }
+  }
+
   return (
     <>
       <header
@@ -124,11 +142,7 @@ export function CarouselHeader({
           </Button>
         </div>
         <Text as="p" className="crm-element crm-text">
-          {state === 'loading'
-            ? 'Загружаем выборку…'
-            : state === 'error'
-              ? 'Количество не загружено'
-              : `${count ?? 0} ${countText} в выборке`}
+          {getSelectionLabel()}
         </Text>
       </div>
     </>
@@ -266,26 +280,41 @@ export function CarouselPage() {
   const narrow = useNarrowViewport();
   const [filters, setFilters] = useState(false);
   const showSkeleton = usePageLoading(model.moving);
-  const source =
-    model.state.source === 'work'
-      ? 'Work.ua'
-      : model.state.source === 'robotaua'
-        ? 'Robota.ua'
-        : 'Все источники';
+  function getSource(): 'Work.ua' | 'Robota.ua' | 'Все источники' {
+    switch (model.state.source) {
+      case 'work':
+        return 'Work.ua';
+      case 'robotaua':
+        return 'Robota.ua';
+      default:
+        return 'Все источники';
+    }
+  }
+
+  const source = getSource();
   const status =
     model.state.statuses.map((s) => RESUME_STATUS_LABELS[s]).join(', ') ||
     'Все статусы';
-  const state: CarouselState = model.end
-    ? 'end'
-    : model.loading
-      ? 'loading'
-      : model.issue
-        ? 'error'
-        : model.page?.count === 0 && !card.candidate
-          ? 'empty'
-          : card.candidate
-            ? 'ready'
-            : 'loading';
+  function getState(): CarouselState {
+    if (model.end) {
+      return 'end';
+    }
+    if (model.loading) {
+      return 'loading';
+    }
+    if (model.issue) {
+      return 'error';
+    }
+    if (model.page?.count === 0 && !card.candidate) {
+      return 'empty';
+    }
+    if (card.candidate) {
+      return 'ready';
+    }
+    return 'loading';
+  }
+
+  const state: CarouselState = getState();
   const count = model.end ? 0 : model.page?.count;
   const header = (
     <CarouselHeader
@@ -301,6 +330,17 @@ export function CarouselPage() {
   const selectedCity =
     model.cities.find((c) => c.code === model.state.city)?.label ??
     'Выбранный город';
+  function getResultAction() {
+    switch (state) {
+      case 'end':
+        return model.toList;
+      case 'empty':
+        return () => setFilters(true);
+      default:
+        return model.retry;
+    }
+  }
+
   return (
     <>
       {state === 'ready' && candidate ? (
@@ -364,13 +404,7 @@ export function CarouselPage() {
           state={state === 'ready' ? 'loading' : state}
           header={header}
           issue={model.issue}
-          onAction={
-            state === 'end'
-              ? model.toList
-              : state === 'empty'
-                ? () => setFilters(true)
-                : model.retry
-          }
+          onAction={getResultAction()}
         />
       )}
       {filters && (

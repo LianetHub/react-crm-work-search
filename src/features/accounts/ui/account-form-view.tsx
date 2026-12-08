@@ -87,15 +87,20 @@ export function AccountFormView({
   const success = state === 'success',
     busy = state === 'creating',
     admin = draft.role === 'admin';
-  const notice =
-    state === 'error'
-      ? {
-          title: 'Аккаунт не создан',
-          text: message ?? 'Данные формы сохранены. Повторите попытку.',
-        }
-      : success
-        ? { title: 'Аккаунт создан', text: undefined }
-        : undefined;
+  function getNotice() {
+    if (state === 'error') {
+      return {
+        title: 'Аккаунт не создан',
+        text: message ?? 'Данные формы сохранены. Повторите попытку.',
+      };
+    }
+    if (success) {
+      return { title: 'Аккаунт создан', text: undefined };
+    }
+    return undefined;
+  }
+
+  const notice = getNotice();
   return (
     <section className={`crm-element crm-section ${styles.page}`} data-accounts>
       <header className={`crm-element crm-header ${styles.heading}`}>

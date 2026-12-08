@@ -181,34 +181,49 @@ export function Application() {
     );
   }
 
-  const count = counts.isPending
-    ? undefined
-    : counts.data?.kind === 'ok'
-      ? counts.data.data.filter((event) => !event.read).length
-      : null;
+  function getUnreadCount() {
+    if (counts.isPending) {
+      return undefined;
+    }
+    if (counts.data?.kind === 'ok') {
+      return counts.data.data.filter((event) => !event.read).length;
+    }
+    return null;
+  }
+
+  const count = getUnreadCount();
+
+  function renderRoute(currentProfile: Profile) {
+    if (isDevCrash) {
+      return <Crash />;
+    }
+    if (match.kind === 'redirect') {
+      return (
+        <Navigate to={match.to + location.search + location.hash} replace />
+      );
+    }
+    if (match.kind === 'error') {
+      return <RouteError code={match.code} home={home} />;
+    }
+    return (
+      <Shell
+        sourceAvailability={availability}
+        profile={currentProfile}
+        newCount={count}
+        onLogout={() =>
+          guard.request(() => {
+            void logout().then(() => navigate('/login', { replace: true }));
+          })
+        }
+      >
+        {renderPage(match, currentProfile, denied, navigate, location.search)}
+      </Shell>
+    );
+  }
 
   return (
     <ErrorBoundary key={location.pathname} home={home}>
-      {isDevCrash ? (
-        <Crash />
-      ) : match.kind === 'redirect' ? (
-        <Navigate to={match.to + location.search + location.hash} replace />
-      ) : match.kind === 'error' ? (
-        <RouteError code={match.code} home={home} />
-      ) : (
-        <Shell
-          sourceAvailability={availability}
-          profile={profile}
-          newCount={count}
-          onLogout={() =>
-            guard.request(() => {
-              void logout().then(() => navigate('/login', { replace: true }));
-            })
-          }
-        >
-          {renderPage(match, profile, denied, navigate, location.search)}
-        </Shell>
-      )}
+      {renderRoute(profile)}
     </ErrorBoundary>
   );
 }

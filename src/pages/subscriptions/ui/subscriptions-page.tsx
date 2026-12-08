@@ -18,13 +18,20 @@ export function SubscriptionsPage() {
     now,
   );
 
-  const state = query.isPending
-    ? 'loading'
-    : query.isError || query.data?.kind === 'error'
-      ? 'error'
-      : query.data?.kind === 'unavailable'
-        ? 'unavailable'
-        : model.state;
+  function getState() {
+    if (query.isPending) {
+      return 'loading';
+    }
+    if (query.isError || query.data?.kind === 'error') {
+      return 'error';
+    }
+    if (query.data?.kind === 'unavailable') {
+      return 'unavailable';
+    }
+    return model.state;
+  }
+
+  const state = getState();
 
   const contact = () => {
     window.open(SUPPORT_TELEGRAM_URL, '_blank', 'noopener,noreferrer');

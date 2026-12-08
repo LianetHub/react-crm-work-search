@@ -48,6 +48,17 @@ export function CandidatePreview({
 }: CandidatePreviewProps) {
   const original = originalResumeUrl(candidate.originalUrl);
 
+  function getSourceLabel(): string {
+    switch (candidate.source) {
+      case 'work':
+        return 'Work.ua';
+      case 'robotaua':
+        return 'Robota.ua';
+      default:
+        return 'Вручную';
+    }
+  }
+
   return (
     <aside
       className={`crm-element crm-aside ${styles.preview}`}
@@ -109,11 +120,7 @@ export function CandidatePreview({
           )}
         </div>
         <span className={`crm-element crm-content ${styles.source}`}>
-          {candidate.source === 'work'
-            ? 'Work.ua'
-            : candidate.source === 'robotaua'
-              ? 'Robota.ua'
-              : 'Вручную'}
+          {getSourceLabel()}
         </span>
       </div>
 

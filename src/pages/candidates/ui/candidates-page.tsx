@@ -155,12 +155,217 @@ export function CandidateListView({
     : 'Все статусы';
   const reset = () =>
     onFilter({ source: 'all', city: undefined, statuses: [] });
-  const action =
-    status === 'noresults'
-      ? reset
-      : status === 'seen'
-        ? () => onFilter({ statuses: ['viewed'] })
-        : onRetry;
+  function getAction() {
+    switch (status) {
+      case 'noresults':
+        return reset;
+      case 'seen':
+        return () => onFilter({ statuses: ['viewed'] });
+      default:
+        return onRetry;
+    }
+  }
+
+  const action = getAction();
+  function renderCandidatesContent() {
+    if (status === 'loading') {
+      if (narrow) {
+        return (
+          <div
+            className={`crm-element crm-layout ${styles.mobileLoading}`}
+            aria-busy="true"
+            aria-label="Загрузка"
+          >
+            {[0, 1, 2, 3, 4].map((key) => (
+              <div
+                className="crm-element crm-layout"
+                key={key}
+                aria-hidden="true"
+              >
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+              </div>
+            ))}
+          </div>
+        );
+      }
+      return (
+        <div
+          className={`crm-element crm-layout ${styles.results} ${styles.resultsLoading}`}
+          aria-busy="true"
+          aria-label="Загрузка списка кандидатов"
+        >
+          <div className={`crm-element crm-layout ${styles.listLoading}`}>
+            <Skeleton variant="list" />
+          </div>
+          <div className={`crm-element crm-layout ${styles.previewPane}`}>
+            <Skeleton variant="preview" label="Загрузка превью" />
+          </div>
+        </div>
+      );
+    }
+    if (status !== 'ready') {
+      return (
+        <div
+          className={`crm-element crm-layout ${styles.result} ${status === 'error' ? styles.error : ''} ${status === 'seen' ? styles.seen : ''}`}
+        >
+          <ResultState
+            title={messages[status][0]!}
+            text={messages[status][1]}
+            actionLabel={messages[status][2]}
+            onAction={action}
+            actionIcon={
+              !narrow && status === 'error' ? (
+                <ArrowClockwiseIcon
+                  className="crm-element crm-icon"
+                  data-refresh-icon
+                  size={20}
+                />
+              ) : undefined
+            }
+          />
+        </div>
+      );
+    }
+    return (
+      page && (
+        <>
+          {narrow ? (
+            <>
+              <div
+                className={`crm-element crm-layout ${styles.pageRows}`}
+                aria-busy={changingPage || undefined}
+              >
+                <div
+                  className={`crm-element crm-layout ${styles.mobileCards} ${pageSkeleton ? styles.hiddenRows : ''}`}
+                  inert={changingPage || undefined}
+                >
+                  <CandidateRows
+                    items={page.items}
+                    cities={cities}
+                    selected={state.selected}
+                    narrow
+                    onOpen={onOpen}
+                  />
+                </div>
+                {pageSkeleton && <PageSkeleton rows={page.items.length} />}
+              </div>
+              {page.totalPages > 1 && (
+                <div className={`crm-element crm-layout ${styles.mobilePager}`}>
+                  <span className="crm-element crm-content">
+                    {(state.page - 1) * state.pageSize + 1}–
+                    {Math.min(state.page * state.pageSize, page.count)} из{' '}
+                    {page.count}
+                  </span>
+                  <div className="crm-element crm-layout">
+                    {state.page > 1 && (
+                      <Button
+                        variant="secondary"
+                        aria-label="Предыдущие кандидаты"
+                        icon={
+                          <ArrowLeftIcon
+                            className="crm-element crm-icon"
+                            size={20}
+                          />
+                        }
+                        onClick={() => onUpdate({ page: state.page - 1 })}
+                      >
+                        {''}
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      icon={
+                        <ArrowRightIcon
+                          className="crm-element crm-icon"
+                          size={20}
+                        />
+                      }
+                      iconPosition="end"
+                      disabled={changingPage || state.page >= page.totalPages}
+                      onClick={() => onUpdate({ page: state.page + 1 })}
+                    >
+                      Следующие
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className={`crm-element crm-layout ${styles.results}`}>
+              <div
+                className={`crm-element crm-layout ${styles.table}`}
+                data-candidate-table
+              >
+                <DataTable
+                  emptyText=""
+                  header={
+                    <div className={`crm-element crm-layout ${styles.columns}`}>
+                      <span
+                        className={`crm-element crm-content ${styles.columnName}`}
+                      >
+                        Кандидат
+                      </span>
+                      <span className="crm-element crm-content">Должность</span>
+                      <span className="crm-element crm-content">Город</span>
+                      <span className="crm-element crm-content">Источник</span>
+                    </div>
+                  }
+                  rows={
+                    <div
+                      className={`crm-element crm-layout ${styles.rows} ${styles.pageRows}`}
+                      aria-busy={changingPage || undefined}
+                    >
+                      <div
+                        className={`crm-element crm-layout ${pageSkeleton ? styles.hiddenRows : ''}`}
+                        inert={changingPage || undefined}
+                      >
+                        <CandidateRows
+                          items={page.items}
+                          cities={cities}
+                          selected={state.selected}
+                          narrow={false}
+                          onOpen={onOpen}
+                          summaries={summaries}
+                        />
+                      </div>
+                      {pageSkeleton && (
+                        <PageSkeleton rows={page.items.length} />
+                      )}
+                    </div>
+                  }
+                />
+                {page.count > 5 && (
+                  <div
+                    className={`crm-element crm-layout ${styles.pagination}`}
+                  >
+                    <Pagination
+                      disabled={changingPage}
+                      page={state.page}
+                      pageSize={state.pageSize}
+                      pageCount={page.totalPages}
+                      onPageChange={(page) => onUpdate({ page })}
+                      onPageSizeChange={(pageSize) =>
+                        onUpdate({ pageSize, page: 1 })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+              {preview != null && (
+                <div className={`crm-element crm-layout ${styles.previewPane}`}>
+                  {preview}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )
+    );
+  }
+
   return (
     <section
       className={`crm-element crm-section ${styles.page}`}
@@ -309,205 +514,7 @@ export function CandidateListView({
           </div>
         )}
       </header>
-      {status === 'loading' ? (
-        narrow ? (
-          <div
-            className={`crm-element crm-layout ${styles.mobileLoading}`}
-            aria-busy="true"
-            aria-label="Загрузка"
-          >
-            {[0, 1, 2, 3, 4].map((key) => (
-              <div
-                className="crm-element crm-layout"
-                key={key}
-                aria-hidden="true"
-              >
-                <Text as="i" className="crm-element crm-indicator" />
-                <Text as="i" className="crm-element crm-indicator" />
-                <Text as="i" className="crm-element crm-indicator" />
-                <Text as="i" className="crm-element crm-indicator" />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            className={`crm-element crm-layout ${styles.results} ${styles.resultsLoading}`}
-            aria-busy="true"
-            aria-label="Загрузка списка кандидатов"
-          >
-            <div className={`crm-element crm-layout ${styles.listLoading}`}>
-              <Skeleton variant="list" />
-            </div>
-            <div className={`crm-element crm-layout ${styles.previewPane}`}>
-              <Skeleton variant="preview" label="Загрузка превью" />
-            </div>
-          </div>
-        )
-      ) : status !== 'ready' ? (
-        <div
-          className={`crm-element crm-layout ${styles.result} ${status === 'error' ? styles.error : ''} ${status === 'seen' ? styles.seen : ''}`}
-        >
-          <ResultState
-            title={messages[status][0]!}
-            text={messages[status][1]}
-            actionLabel={messages[status][2]}
-            onAction={action}
-            actionIcon={
-              !narrow && status === 'error' ? (
-                <ArrowClockwiseIcon
-                  className="crm-element crm-icon"
-                  data-refresh-icon
-                  size={20}
-                />
-              ) : undefined
-            }
-          />
-        </div>
-      ) : (
-        page && (
-          <>
-            {narrow ? (
-              <>
-                <div
-                  className={`crm-element crm-layout ${styles.pageRows}`}
-                  aria-busy={changingPage || undefined}
-                >
-                  <div
-                    className={`crm-element crm-layout ${styles.mobileCards} ${pageSkeleton ? styles.hiddenRows : ''}`}
-                    inert={changingPage || undefined}
-                  >
-                    <CandidateRows
-                      items={page.items}
-                      cities={cities}
-                      selected={state.selected}
-                      narrow
-                      onOpen={onOpen}
-                    />
-                  </div>
-                  {pageSkeleton && <PageSkeleton rows={page.items.length} />}
-                </div>
-                {page.totalPages > 1 && (
-                  <div
-                    className={`crm-element crm-layout ${styles.mobilePager}`}
-                  >
-                    <span className="crm-element crm-content">
-                      {(state.page - 1) * state.pageSize + 1}–
-                      {Math.min(state.page * state.pageSize, page.count)} из{' '}
-                      {page.count}
-                    </span>
-                    <div className="crm-element crm-layout">
-                      {state.page > 1 && (
-                        <Button
-                          variant="secondary"
-                          aria-label="Предыдущие кандидаты"
-                          icon={
-                            <ArrowLeftIcon
-                              className="crm-element crm-icon"
-                              size={20}
-                            />
-                          }
-                          onClick={() => onUpdate({ page: state.page - 1 })}
-                        >
-                          {''}
-                        </Button>
-                      )}
-                      <Button
-                        variant="secondary"
-                        icon={
-                          <ArrowRightIcon
-                            className="crm-element crm-icon"
-                            size={20}
-                          />
-                        }
-                        iconPosition="end"
-                        disabled={changingPage || state.page >= page.totalPages}
-                        onClick={() => onUpdate({ page: state.page + 1 })}
-                      >
-                        Следующие
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className={`crm-element crm-layout ${styles.results}`}>
-                <div
-                  className={`crm-element crm-layout ${styles.table}`}
-                  data-candidate-table
-                >
-                  <DataTable
-                    emptyText=""
-                    header={
-                      <div
-                        className={`crm-element crm-layout ${styles.columns}`}
-                      >
-                        <span
-                          className={`crm-element crm-content ${styles.columnName}`}
-                        >
-                          Кандидат
-                        </span>
-                        <span className="crm-element crm-content">
-                          Должность
-                        </span>
-                        <span className="crm-element crm-content">Город</span>
-                        <span className="crm-element crm-content">
-                          Источник
-                        </span>
-                      </div>
-                    }
-                    rows={
-                      <div
-                        className={`crm-element crm-layout ${styles.rows} ${styles.pageRows}`}
-                        aria-busy={changingPage || undefined}
-                      >
-                        <div
-                          className={`crm-element crm-layout ${pageSkeleton ? styles.hiddenRows : ''}`}
-                          inert={changingPage || undefined}
-                        >
-                          <CandidateRows
-                            items={page.items}
-                            cities={cities}
-                            selected={state.selected}
-                            narrow={false}
-                            onOpen={onOpen}
-                            summaries={summaries}
-                          />
-                        </div>
-                        {pageSkeleton && (
-                          <PageSkeleton rows={page.items.length} />
-                        )}
-                      </div>
-                    }
-                  />
-                  {page.count > 5 && (
-                    <div
-                      className={`crm-element crm-layout ${styles.pagination}`}
-                    >
-                      <Pagination
-                        disabled={changingPage}
-                        page={state.page}
-                        pageSize={state.pageSize}
-                        pageCount={page.totalPages}
-                        onPageChange={(page) => onUpdate({ page })}
-                        onPageSizeChange={(pageSize) =>
-                          onUpdate({ pageSize, page: 1 })
-                        }
-                      />
-                    </div>
-                  )}
-                </div>
-                {preview != null && (
-                  <div
-                    className={`crm-element crm-layout ${styles.previewPane}`}
-                  >
-                    {preview}
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )
-      )}
+      {renderCandidatesContent()}
       {filters && (
         <CandidateFilters
           state={state}
@@ -541,24 +548,36 @@ export function CandidatesPage() {
     Boolean(model.page?.items.length) &&
     previewId !== undefined &&
     card.loading;
-  const status: ListState =
-    model.pending || waitingForPreview
-      ? 'loading'
-      : model.result?.kind === 'unavailable'
-        ? 'unavailable'
-        : model.failed || model.result?.kind === 'error'
-          ? model.result?.kind === 'error' && model.result.code === 'network'
-            ? 'offline'
-            : 'error'
-          : model.page?.count
-            ? 'ready'
-            : model.baseCount === 0
-              ? 'empty'
-              : model.state.statuses.length === 1 &&
-                  model.state.statuses[0] === 'new' &&
-                  !model.state.city
-                ? 'seen'
-                : 'noresults';
+  function getStatus(): ListState {
+    if (model.pending || waitingForPreview) {
+      return 'loading';
+    }
+    if (model.result?.kind === 'unavailable') {
+      return 'unavailable';
+    }
+    if (model.failed || model.result?.kind === 'error') {
+      if (model.result?.kind === 'error' && model.result.code === 'network') {
+        return 'offline';
+      }
+      return 'error';
+    }
+    if (model.page?.count) {
+      return 'ready';
+    }
+    if (model.baseCount === 0) {
+      return 'empty';
+    }
+    if (
+      model.state.statuses.length === 1 &&
+      model.state.statuses[0] === 'new' &&
+      !model.state.city
+    ) {
+      return 'seen';
+    }
+    return 'noresults';
+  }
+
+  const status: ListState = getStatus();
   return (
     <>
       <CandidateListView

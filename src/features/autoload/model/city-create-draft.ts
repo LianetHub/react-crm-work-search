@@ -29,8 +29,15 @@ export const emptyCityCreateDraft = (): CityCreateDraft => ({
   },
 });
 
-const age = (value: string) =>
-  value.trim() === '' ? null : /^\d+$/.test(value.trim()) ? Number(value) : NaN;
+const age = (value: string) => {
+  if (value.trim() === '') {
+    return null;
+  }
+  if (/^\d+$/.test(value.trim())) {
+    return Number(value);
+  }
+  return NaN;
+};
 
 export function cityCreateInput(draft: CityCreateDraft): CityInput {
   const externalId = citySourceId(draft.name);

@@ -17,12 +17,17 @@ export function parseResumeLink(value: string): ResumeLink | null {
     }
 
     const host = url.hostname.toLowerCase();
-    const source =
-      host === 'work.ua' || host === 'www.work.ua'
-        ? 'work'
-        : host === 'robota.ua' || host === 'www.robota.ua'
-          ? 'robotaua'
-          : null;
+    function getSource(): 'work' | 'robotaua' | null {
+      if (host === 'work.ua' || host === 'www.work.ua') {
+        return 'work';
+      }
+      if (host === 'robota.ua' || host === 'www.robota.ua') {
+        return 'robotaua';
+      }
+      return null;
+    }
+
+    const source = getSource();
 
     if (!source) {
       return null;

@@ -61,13 +61,17 @@ function StatisticsRequest({ search }: { search: string }) {
   const date = selection.date ?? kyivDate(request.now);
   const selectedDateLabel = statisticsDateLabel(selection);
 
-  const periodLabel =
-    'Период: ' +
-    (selectedDateLabel
-      ? selectedDateLabel
-      : (selection.period ?? 'today') === 'today'
-        ? 'сегодня, ' + numericDate(date)
-        : 'последние ' + Number(selection.period) * 24 + ' ч');
+  function getPeriodText() {
+    if (selectedDateLabel) {
+      return selectedDateLabel;
+    }
+    if ((selection.period ?? 'today') === 'today') {
+      return 'сегодня, ' + numericDate(date);
+    }
+    return 'последние ' + Number(selection.period) * 24 + ' ч';
+  }
+
+  const periodLabel = 'Период: ' + getPeriodText();
 
   const zoneLabel = range
     ? STATISTICS_ZONE +
@@ -82,12 +86,18 @@ function StatisticsRequest({ search }: { search: string }) {
           ' ' +
           localTime(range.endAt))
     : STATISTICS_ZONE;
-  const sourceLabel =
-    selection.source === 'work'
-      ? 'Work.ua'
-      : selection.source === 'robotaua'
-        ? 'Robota.ua'
-        : 'Work.ua + Robota.ua';
+  function getSourceLabel(): 'Work.ua' | 'Robota.ua' | 'Work.ua + Robota.ua' {
+    switch (selection.source) {
+      case 'work':
+        return 'Work.ua';
+      case 'robotaua':
+        return 'Robota.ua';
+      default:
+        return 'Work.ua + Robota.ua';
+    }
+  }
+
+  const sourceLabel = getSourceLabel();
   const desktopPeriodLabel = range
     ? periodLabel +
       ', ' +
@@ -134,25 +144,55 @@ function StatisticsRequest({ search }: { search: string }) {
   });
   const result = query.data?.result,
     snapshot = result?.kind === 'ok' ? result.data : undefined;
-  const state =
-    period.kind !== 'ok'
-      ? 'error'
-      : query.isPending
-        ? 'loading'
-        : result?.kind === 'unavailable'
-          ? 'unavailable'
-          : result?.kind === 'error' && result.code === 'network'
-            ? 'offline'
-            : query.isError || result?.kind === 'error'
-              ? 'error'
-              : snapshot &&
-                  snapshot.totals.total === 0 &&
-                  snapshot.totals.pending === 0
-                ? 'empty'
-                : 'ready';
+  function getState():
+    | 'error'
+    | 'loading'
+    | 'unavailable'
+    | 'offline'
+    | 'empty'
+    | 'ready' {
+    if (period.kind !== 'ok') {
+      return 'error';
+    }
+    if (query.isPending) {
+      return 'loading';
+    }
+    if (result?.kind === 'unavailable') {
+      return 'unavailable';
+    }
+    if (result?.kind === 'error' && result.code === 'network') {
+      return 'offline';
+    }
+    if (query.isError || result?.kind === 'error') {
+      return 'error';
+    }
+    if (
+      snapshot &&
+      snapshot.totals.total === 0 &&
+      snapshot.totals.pending === 0
+    ) {
+      return 'empty';
+    }
+    return 'ready';
+  }
+
+  const state = getState();
   const labels = snapshot
     ? query.data!.labels
     : { periodLabel, zoneLabel, desktopPeriodLabel };
+  function getErrorMessage() {
+    if (period.kind === 'error') {
+      return period.message;
+    }
+    if (result?.kind === 'unavailable') {
+      return result.reason;
+    }
+    if (result?.kind === 'error' && result.code === 'contract') {
+      return result.message;
+    }
+    return undefined;
+  }
+
   return (
     <StatisticsView
       state={state}
@@ -161,15 +201,7 @@ function StatisticsRequest({ search }: { search: string }) {
       snapshot={snapshot}
       now={request.now}
       {...labels}
-      message={
-        period.kind === 'error'
-          ? period.message
-          : result?.kind === 'unavailable'
-            ? result.reason
-            : result?.kind === 'error' && result.code === 'contract'
-              ? result.message
-              : undefined
-      }
+      message={getErrorMessage()}
       onSource={(source) => navigate(statisticsUrl({ ...selection, source }))}
       onPeriod={(period) =>
         navigate(statisticsUrl({ source: selection.source, period }))

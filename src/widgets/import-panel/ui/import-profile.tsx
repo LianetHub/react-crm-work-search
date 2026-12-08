@@ -19,14 +19,20 @@ export function ImportProfile({
   readonly = false,
 }: ImportProfileProps) {
   const original = originalResumeUrl(c.originalUrl);
+  function getProfileTitle(): string {
+    if (readonly) {
+      return 'Исходные сведения';
+    }
+    if (c.source === 'robotaua') {
+      return 'Загружено из Robota.ua';
+    }
+    return 'Данные загружены';
+  }
+
   return (
     <article className={`crm-element crm-card ${styles.profile}`}>
       <Title as="h2" className="crm-element crm-section-title">
-        {readonly
-          ? 'Исходные сведения'
-          : c.source === 'robotaua'
-            ? 'Загружено из Robota.ua'
-            : 'Данные загружены'}
+        {getProfileTitle()}
       </Title>
       <div className={`crm-element crm-layout ${styles.identity}`}>
         <CandidateAvatar

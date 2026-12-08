@@ -25,12 +25,18 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
   const source = sourceLabel(candidate.source);
   const arrivedAt = arrival ?? formatModerationDate(candidate.createdAt);
 
-  const duplicateText =
-    review.duplicate.kind === 'unknown'
-      ? 'Данные о проверке совпадений недоступны.'
-      : review.duplicate.kind === 'none'
-        ? 'Совпадений в базе не найдено. Резюме ожидает ручного решения.'
-        : `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
+  function getDuplicateText() {
+    switch (review.duplicate.kind) {
+      case 'unknown':
+        return 'Данные о проверке совпадений недоступны.';
+      case 'none':
+        return 'Совпадений в базе не найдено. Резюме ожидает ручного решения.';
+      default:
+        return `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
+    }
+  }
+
+  const duplicateText = getDuplicateText();
 
   return (
     <article className={`crm-element crm-card ${styles.profilePanel}`}>

@@ -34,19 +34,52 @@ export function PurgeDialog({
 }: PurgeDialogProps) {
   const narrow = useNarrowViewport();
   const busy = state === 'preview' || state === 'purging';
-  const text =
-    message ||
-    (state === 'conflict'
-      ? 'Состав изменился. Проверьте новый объём и подтвердите ещё раз.'
-      : state === 'purge-error'
-        ? 'Не удалось очистить выгрузку. Проверьте объём перед повтором.'
-        : state === 'purging'
-          ? 'Очищаем выгрузку. Дождитесь завершения операции.'
-          : state === 'preview'
-            ? 'Рассчитываем точный объём очистки…'
-            : state === 'unavailable'
-              ? 'Очистка пока не подключена к серверу.'
-              : 'Проверьте объём перед подтверждением.');
+  function getPurgeMessage() {
+    switch (state) {
+      case 'conflict':
+        return 'Состав изменился. Проверьте новый объём и подтвердите ещё раз.';
+      case 'purge-error':
+        return 'Не удалось очистить выгрузку. Проверьте объём перед повтором.';
+      case 'purging':
+        return 'Очищаем выгрузку. Дождитесь завершения операции.';
+      case 'preview':
+        return 'Рассчитываем точный объём очистки…';
+      case 'unavailable':
+        return 'Очистка пока не подключена к серверу.';
+      default:
+        return 'Проверьте объём перед подтверждением.';
+    }
+  }
+
+  const text = message || getPurgeMessage();
+  function getConfirmLabel():
+    | 'Очищаем…'
+    | 'Проверить и повторить'
+    | 'Повторить'
+    | 'Очистить выгрузку' {
+    switch (state) {
+      case 'purging':
+        return 'Очищаем…';
+      case 'purge-error':
+        if (narrow) {
+          return 'Проверить и повторить';
+        }
+        return 'Повторить';
+      default:
+        return 'Очистить выгрузку';
+    }
+  }
+
+  function getJournalText() {
+    if (narrow) {
+      return 'Одобренные резюме и клиентские данные сохранятся. Действие запишется в журнал.';
+    }
+    if (state === 'conflict') {
+      return text;
+    }
+    return 'Действие будет записано в историю с вашим именем и временем выполнения.';
+  }
+
   return (
     <>
       <Dialog
@@ -63,15 +96,7 @@ export function PurgeDialog({
         onClose={onClose}
         confirmVariant="danger"
         confirmPending={state === 'purging'}
-        confirmLabel={
-          state === 'purging'
-            ? 'Очищаем…'
-            : state === 'purge-error'
-              ? narrow
-                ? 'Проверить и повторить'
-                : 'Повторить'
-              : 'Очистить выгрузку'
-        }
+        confirmLabel={getConfirmLabel()}
         onConfirm={onConfirm}
         actionsDisabled={busy}
         confirmDisabled={
@@ -102,11 +127,7 @@ export function PurgeDialog({
             )}
           </div>
           <Text as="p" className={`crm-element crm-text ${styles.journal}`}>
-            {narrow
-              ? 'Одобренные резюме и клиентские данные сохранятся. Действие запишется в журнал.'
-              : state === 'conflict'
-                ? text
-                : 'Действие будет записано в историю с вашим именем и временем выполнения.'}
+            {getJournalText()}
           </Text>
           {(['preview', 'unavailable'].includes(state) ||
             (narrow && state === 'conflict')) && (
@@ -173,13 +194,17 @@ export function PurgeController({
       previewFailed = false,
     ) => {
       setState(result.kind === 'unavailable' ? 'unavailable' : 'purge-error');
-      setMessage(
-        result.kind === 'unavailable'
-          ? result.reason
-          : previewFailed
-            ? 'Не удалось рассчитать объём очистки. Повторите проверку.'
-            : 'Не удалось очистить выгрузку. Проверьте объём перед повтором.',
-      );
+      function getFailureMessage() {
+        if (result.kind === 'unavailable') {
+          return result.reason;
+        }
+        if (previewFailed) {
+          return 'Не удалось рассчитать объём очистки. Повторите проверку.';
+        }
+        return 'Не удалось очистить выгрузку. Проверьте объём перед повтором.';
+      }
+
+      setMessage(getFailureMessage());
     },
     [],
   );

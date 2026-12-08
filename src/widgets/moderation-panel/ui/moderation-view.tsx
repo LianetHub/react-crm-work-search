@@ -54,16 +54,26 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
       const buttonConfig = getResultStateButtonConfig(state, processed);
       const actionKey = getResultStateAction(state, processed);
 
-      const actionIcon =
-        buttonConfig.actionIcon === 'arrow' ? (
-          <ArrowRightIcon className="crm-element crm-icon" size={20} />
-        ) : buttonConfig.actionIcon === 'refresh' ? (
-          <ArrowClockwiseIcon
-            className="crm-element crm-icon"
-            data-refresh-icon
-            size={20}
-          />
-        ) : undefined;
+      function getActionIcon() {
+        switch (buttonConfig.actionIcon) {
+          case 'arrow':
+            return (
+              <ArrowRightIcon className="crm-element crm-icon" size={20} />
+            );
+          case 'refresh':
+            return (
+              <ArrowClockwiseIcon
+                className="crm-element crm-icon"
+                data-refresh-icon
+                size={20}
+              />
+            );
+          default:
+            return undefined;
+        }
+      }
+
+      const actionIcon = getActionIcon();
 
       return (
         <ResultState

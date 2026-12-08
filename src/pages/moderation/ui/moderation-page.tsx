@@ -237,11 +237,20 @@ export function ModerationPage({ id }: { id: number }) {
 
     try {
       const service = runtime.services.moderation;
-      const result = await (kind === 'approve'
-        ? service.approve(id, phone, review.revision)
-        : kind === 'reject'
-          ? service.reject(id, review.revision, comment)
-          : service.skip(id, review.revision));
+      const revision = review.revision;
+
+      function submitDecision() {
+        switch (kind) {
+          case 'approve':
+            return service.approve(id, phone, revision);
+          case 'reject':
+            return service.reject(id, revision, comment);
+          default:
+            return service.skip(id, revision);
+        }
+      }
+
+      const result = await submitDecision();
 
       if (!alive.current) {
         return;
@@ -250,13 +259,19 @@ export function ModerationPage({ id }: { id: number }) {
       lock.current = false;
 
       if (result.kind === 'ok') {
+        function getDecisionTitle(): string {
+          switch (kind) {
+            case 'approve':
+              return 'Резюме одобрено';
+            case 'reject':
+              return 'Резюме отклонено';
+            default:
+              return 'Резюме пропущено';
+          }
+        }
+
         notify({
-          title:
-            kind === 'approve'
-              ? 'Резюме одобрено'
-              : kind === 'reject'
-                ? 'Резюме отклонено'
-                : 'Резюме пропущено',
+          title: getDecisionTitle(),
           tone: 'success',
         });
         completed.current = true;

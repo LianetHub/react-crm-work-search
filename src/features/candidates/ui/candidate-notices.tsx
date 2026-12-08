@@ -45,14 +45,21 @@ export function CandidateNotices({
   const incomingCity = source?.cities.find((item) => item.count > 0);
   const city = cities.find((item) => item.residenceCity === incomingCity?.city);
   const count = incomingCity?.count ?? source?.count ?? 0;
-  const noun =
-    count % 10 === 1 && count % 100 !== 11
-      ? 'новый кандидат'
-      : count % 10 >= 2 &&
-          count % 10 <= 4 &&
-          !(count % 100 >= 12 && count % 100 <= 14)
-        ? 'новых кандидата'
-        : 'новых кандидатов';
+  function getNoun(): string {
+    if (count % 10 === 1 && count % 100 !== 11) {
+      return 'новый кандидат';
+    }
+    if (
+      count % 10 >= 2 &&
+      count % 10 <= 4 &&
+      !(count % 100 >= 12 && count % 100 <= 14)
+    ) {
+      return 'новых кандидата';
+    }
+    return 'новых кандидатов';
+  }
+
+  const noun = getNoun();
   const expiring =
     subscriptions.data?.kind === 'ok'
       ? subscriptions.data.data.find(

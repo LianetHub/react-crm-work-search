@@ -106,137 +106,157 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
       setSaving(false);
     }
   }
+  function getUnsavedChangesText() {
+    switch (subject) {
+      case 'application-settings':
+        return 'Настройки не сохранены. Сохраните изменения перед уходом или продолжите без сохранения.';
+      case 'changes':
+        return 'Статус или заметка не сохранены. Сохраните изменения перед уходом или продолжите без сохранения.';
+      default:
+        return 'Заметка не сохранена. Сохраните её перед уходом или продолжите без сохранения.';
+    }
+  }
+
+  function getDecisionLeaveText() {
+    if (subject === 'import') {
+      if (busy) {
+        return 'Операция выполняется. Дождитесь её завершения.';
+      }
+      return 'Данные резюме ещё не сохранены. Если уйти, введённые данные будут потеряны.';
+    }
+    if (busy) {
+      return 'Решение сохраняется. Дождитесь завершения операции.';
+    }
+    return 'Телефон или комментарий изменены. При уходе несохранённый текст будет потерян; решение по резюме не изменится.';
+  }
+
+  function renderLeaveDialog() {
+    if (subject === 'account') {
+      return (
+        <AccountLeaveDialog
+          busy={busy}
+          onClose={stay}
+          onLeave={() => {
+            active.current?.discard();
+            proceed();
+          }}
+        />
+      );
+    }
+    if (subject === 'settings') {
+      return (
+        <Dialog
+          backdrop
+          panelClassName={styles.settings}
+          title={busy ? 'Дождитесь сохранения' : 'Уйти без сохранения?'}
+          text={
+            busy
+              ? 'Операция выполняется. Дождитесь её завершения.'
+              : 'Изменения возраста и источников ещё не сохранены.'
+          }
+          cancelLabel="Остаться"
+          onClose={stay}
+          confirmLabel="Уйти без сохранения"
+          confirmVariant="dangerSoft"
+          confirmIcon={<TrashIcon className="crm-element crm-icon" size={20} />}
+          confirmDisabled={busy}
+          onConfirm={() => {
+            active.current?.discard();
+            proceed();
+          }}
+        >
+          <Text as="p" className="crm-element crm-text">
+            Остаться — продолжить редактирование. Уйти — сбросить несохранённое.
+          </Text>
+        </Dialog>
+      );
+    }
+    if (subject === 'moderation' || subject === 'import') {
+      return (
+        <Dialog
+          backdrop
+          mobileLayout="stacked"
+          icon="warning"
+          title={busy ? 'Дождитесь сохранения' : 'Выйти без сохранения?'}
+          text={getDecisionLeaveText()}
+          cancelLabel="Остаться"
+          onClose={stay}
+          confirmLabel="Выйти без сохранения"
+          confirmVariant="dangerSoft"
+          confirmDisabled={busy}
+          onConfirm={() => {
+            active.current?.discard();
+            proceed();
+          }}
+        />
+      );
+    }
+    if (clearConfirmation) {
+      return (
+        <Dialog
+          backdrop
+          mobileLayout="stacked"
+          icon="warning"
+          title={
+            subject === 'application-settings'
+              ? 'Подтвердить изменение настроек?'
+              : 'Очистить личную заметку?'
+          }
+          text={
+            subject === 'application-settings'
+              ? 'Удаление контакта отключит обращения в поддержку. Изменение назначения или отключение Telegram отменит ожидающие отправки. Уже начатый запрос может завершиться.'
+              : 'Текст заметки будет удалён, затем откроется выбранная страница.'
+          }
+          cancelLabel="Отмена"
+          onClose={() => setClearConfirmation(false)}
+          confirmLabel={
+            subject === 'application-settings'
+              ? 'Сохранить и перейти'
+              : 'Очистить и перейти'
+          }
+          confirmVariant="dangerSoft"
+          confirmIcon={<TrashIcon className="crm-element crm-icon" size={20} />}
+          actionsDisabled={saving}
+          onConfirm={() => void saveAndProceed(true)}
+        >
+          {error && <ToastNotice title={error} tone="danger" />}
+        </Dialog>
+      );
+    }
+    return (
+      <Dialog
+        backdrop
+        mobileLayout="stacked"
+        panelClassName={styles.unsaved}
+        title="Сохранить изменения?"
+        icon="warning"
+        text={getUnsavedChangesText()}
+        cancelLabel="Остаться"
+        onClose={stay}
+        confirmLabel="Сохранить и перейти"
+        confirmIcon={
+          <FloppyDiskIcon className="crm-element crm-icon" size={20} />
+        }
+        onConfirm={() => void saveAndProceed()}
+        actionsDisabled={saving || busy}
+        confirmDisabled={busy}
+        extraAction={{
+          label: 'Не сохранять',
+          onClick: () => {
+            active.current?.discard();
+            proceed();
+          },
+        }}
+      >
+        {error && <ToastNotice title={error} tone="danger" />}
+      </Dialog>
+    );
+  }
+
   return (
     <Context.Provider value={{ register, request }}>
       {children}
-      {(action || blocker.state === 'blocked') &&
-        (subject === 'account' ? (
-          <AccountLeaveDialog
-            busy={busy}
-            onClose={stay}
-            onLeave={() => {
-              active.current?.discard();
-              proceed();
-            }}
-          />
-        ) : subject === 'settings' ? (
-          <Dialog
-            backdrop
-            panelClassName={styles.settings}
-            title={busy ? 'Дождитесь сохранения' : 'Уйти без сохранения?'}
-            text={
-              busy
-                ? 'Операция выполняется. Дождитесь её завершения.'
-                : 'Изменения возраста и источников ещё не сохранены.'
-            }
-            cancelLabel="Остаться"
-            onClose={stay}
-            confirmLabel="Уйти без сохранения"
-            confirmVariant="dangerSoft"
-            confirmIcon={
-              <TrashIcon className="crm-element crm-icon" size={20} />
-            }
-            confirmDisabled={busy}
-            onConfirm={() => {
-              active.current?.discard();
-              proceed();
-            }}
-          >
-            <Text as="p" className="crm-element crm-text">
-              Остаться — продолжить редактирование. Уйти — сбросить
-              несохранённое.
-            </Text>
-          </Dialog>
-        ) : subject === 'moderation' || subject === 'import' ? (
-          <Dialog
-            backdrop
-            mobileLayout="stacked"
-            icon="warning"
-            title={busy ? 'Дождитесь сохранения' : 'Выйти без сохранения?'}
-            text={
-              subject === 'import'
-                ? busy
-                  ? 'Операция выполняется. Дождитесь её завершения.'
-                  : 'Данные резюме ещё не сохранены. Если уйти, введённые данные будут потеряны.'
-                : busy
-                  ? 'Решение сохраняется. Дождитесь завершения операции.'
-                  : 'Телефон или комментарий изменены. При уходе несохранённый текст будет потерян; решение по резюме не изменится.'
-            }
-            cancelLabel="Остаться"
-            onClose={stay}
-            confirmLabel="Выйти без сохранения"
-            confirmVariant="dangerSoft"
-            confirmDisabled={busy}
-            onConfirm={() => {
-              active.current?.discard();
-              proceed();
-            }}
-          />
-        ) : clearConfirmation ? (
-          <Dialog
-            backdrop
-            mobileLayout="stacked"
-            icon="warning"
-            title={
-              subject === 'application-settings'
-                ? 'Подтвердить изменение настроек?'
-                : 'Очистить личную заметку?'
-            }
-            text={
-              subject === 'application-settings'
-                ? 'Удаление контакта отключит обращения в поддержку. Изменение назначения или отключение Telegram отменит ожидающие отправки. Уже начатый запрос может завершиться.'
-                : 'Текст заметки будет удалён, затем откроется выбранная страница.'
-            }
-            cancelLabel="Отмена"
-            onClose={() => setClearConfirmation(false)}
-            confirmLabel={
-              subject === 'application-settings'
-                ? 'Сохранить и перейти'
-                : 'Очистить и перейти'
-            }
-            confirmVariant="dangerSoft"
-            confirmIcon={
-              <TrashIcon className="crm-element crm-icon" size={20} />
-            }
-            actionsDisabled={saving}
-            onConfirm={() => void saveAndProceed(true)}
-          >
-            {error && <ToastNotice title={error} tone="danger" />}
-          </Dialog>
-        ) : (
-          <Dialog
-            backdrop
-            mobileLayout="stacked"
-            panelClassName={styles.unsaved}
-            title="Сохранить изменения?"
-            icon="warning"
-            text={
-              subject === 'application-settings'
-                ? 'Настройки не сохранены. Сохраните изменения перед уходом или продолжите без сохранения.'
-                : subject === 'changes'
-                  ? 'Статус или заметка не сохранены. Сохраните изменения перед уходом или продолжите без сохранения.'
-                  : 'Заметка не сохранена. Сохраните её перед уходом или продолжите без сохранения.'
-            }
-            cancelLabel="Остаться"
-            onClose={stay}
-            confirmLabel="Сохранить и перейти"
-            confirmIcon={
-              <FloppyDiskIcon className="crm-element crm-icon" size={20} />
-            }
-            onConfirm={() => void saveAndProceed()}
-            actionsDisabled={saving || busy}
-            confirmDisabled={busy}
-            extraAction={{
-              label: 'Не сохранять',
-              onClick: () => {
-                active.current?.discard();
-                proceed();
-              },
-            }}
-          >
-            {error && <ToastNotice title={error} tone="danger" />}
-          </Dialog>
-        ))}
+      {(action || blocker.state === 'blocked') && renderLeaveDialog()}
     </Context.Provider>
   );
 }

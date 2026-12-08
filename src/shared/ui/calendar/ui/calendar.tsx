@@ -171,14 +171,20 @@ export const Calendar: FC<CalendarProps> = (props) => {
     }
     const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(input.value);
     const iso = match ? match[3] + '-' + match[2] + '-' + match[1] : '';
-    const message =
-      !iso || iso.startsWith('0000-') || toIso(parseIso(iso)) !== iso
-        ? 'Введите существующую дату в формате ДД.ММ.ГГГГ'
-        : props.minDate && iso < props.minDate
-          ? 'Прошедшую дату выбрать нельзя'
-          : props.maxDate && iso > props.maxDate
-            ? 'Будущую дату выбрать нельзя'
-            : undefined;
+    function getDateError() {
+      if (!iso || iso.startsWith('0000-') || toIso(parseIso(iso)) !== iso) {
+        return 'Введите существующую дату в формате ДД.ММ.ГГГГ';
+      }
+      if (props.minDate && iso < props.minDate) {
+        return 'Прошедшую дату выбрать нельзя';
+      }
+      if (props.maxDate && iso > props.maxDate) {
+        return 'Будущую дату выбрать нельзя';
+      }
+      return undefined;
+    }
+
+    const message = getDateError();
     input.setCustomValidity(message ?? '');
     inputMessage(message);
     if (message) {

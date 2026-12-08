@@ -164,25 +164,29 @@ export function SelectField({
                 const index = enabled.findIndex(
                   (option) => option.value === active,
                 );
-                const next =
-                  event.key === 'Home'
-                    ? 0
-                    : event.key === 'End'
-                      ? enabled.length - 1
-                      : !open
-                        ? Math.max(
-                            0,
-                            enabled.findIndex(
-                              (option) => option.value === value,
-                            ),
-                          )
-                        : Math.max(
-                            0,
-                            Math.min(
-                              enabled.length - 1,
-                              index + (event.key === 'ArrowDown' ? 1 : -1),
-                            ),
-                          );
+                function getNext() {
+                  if (event.key === 'Home') {
+                    return 0;
+                  }
+                  if (event.key === 'End') {
+                    return enabled.length - 1;
+                  }
+                  if (!open) {
+                    return Math.max(
+                      0,
+                      enabled.findIndex((option) => option.value === value),
+                    );
+                  }
+                  return Math.max(
+                    0,
+                    Math.min(
+                      enabled.length - 1,
+                      index + (event.key === 'ArrowDown' ? 1 : -1),
+                    ),
+                  );
+                }
+
+                const next = getNext();
                 setActive(enabled[next]?.value ?? '');
                 setOpen(true);
               } else if (open && ['Enter', ' '].includes(event.key)) {

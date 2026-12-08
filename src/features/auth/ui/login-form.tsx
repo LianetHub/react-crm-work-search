@@ -6,14 +6,11 @@ import { Logo } from '@/shared/ui/logo';
 import { TextField } from '@/shared/ui/text-field';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { loginPageStyles as styles } from '@/pages/login/styles';
-export type LoginState =
-  | 'default'
-  | 'loading'
-  | 'credentials'
-  | 'invalid'
-  | 'server'
-  | 'expired'
-  | 'unavailable';
+import {
+  loginNotice,
+  loginButtonLabel,
+  type LoginState,
+} from '../model/login-state';
 export type LoginCredentials = { username: string; password: string };
 interface Props {
   username: string;
@@ -40,16 +37,7 @@ export function LoginForm({
   passwordRef,
 }: Props) {
   const pending = state === 'loading';
-  const notice =
-    state === 'credentials'
-      ? 'Неверный логин или пароль'
-      : state === 'server'
-        ? 'Сервис временно недоступен. Повторите попытку.'
-        : state === 'expired'
-          ? 'Войдите снова, чтобы продолжить работу.'
-          : state === 'unavailable'
-            ? 'Вход пока недоступен. Обратитесь к администратору.'
-            : null;
+  const notice = loginNotice(state);
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) {
@@ -136,11 +124,7 @@ export function LoginForm({
               ) : undefined
             }
           >
-            {state === 'server'
-              ? 'Повторить вход'
-              : state === 'expired'
-                ? 'Войти снова'
-                : 'Войти в кабинет'}
+            {loginButtonLabel(state)}
           </Button>
           <Text as="p" className={`crm-element crm-text ${styles.hint}`}>
             Логин и пароль выдаёт администратор.
