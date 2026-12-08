@@ -12,14 +12,40 @@ const setup = async () => {
   return m;
 };
 describe('D41–D43 city settings', () => {
-  it('selects canonical demo catalog IDs and rejects arbitrary names and duplicate selection', async () => {
+  it('creates from catalog key or free-form payload and rejects duplicates', async () => {
     const { services: s } = await setup();
     const options = data(await s.cities.search('Хар'));
     expect(options).toHaveLength(1);
     expect(options[0].sources.work).toMatch(/^demo-/);
-    expect(await s.cities.create({ name: 'Invented' })).toMatchObject({
-      kind: 'error',
-      code: 'validation',
+    const free = data(
+      await s.cities.create({
+        name: 'Invented',
+        sources: {
+          work: {
+            externalId: 'inv-work',
+            ageFrom: 18,
+            ageTo: 60,
+            enabled: true,
+          },
+          robotaua: {
+            externalId: 'inv-robota',
+            ageFrom: 18,
+            ageTo: 60,
+            enabled: false,
+          },
+        },
+      }),
+    );
+    expect(free).toMatchObject({
+      name: 'Invented',
+      sources: {
+        work: {
+          externalId: 'inv-work',
+          ageFrom: 18,
+          ageTo: 60,
+          enabled: true,
+        },
+      },
     });
     const c = data(
       await s.cities.create({
@@ -44,8 +70,10 @@ describe('D41–D43 city settings', () => {
     const { services: s } = await setup(),
       before = data(await s.cities.detail(1));
     for (const patch of [
+      { ageFrom: -1 },
       { ageFrom: 13 },
       { ageFrom: 66 },
+      { ageTo: -1 },
       { ageTo: 28 },
       { ageTo: 66 },
       { ageFrom: 40, ageTo: 30 },
@@ -70,10 +98,12 @@ describe('D41–D43 city settings', () => {
     });
     expect(next.sources.robotaua).toEqual(before.sources.robotaua);
     expect(
-      await s.cities.update(1, {
-        sources: { work: { externalId: '', enabled: true } },
-      }),
-    ).toMatchObject({ kind: 'error', code: 'validation' });
+      data(
+        await s.cities.update(1, {
+          sources: { work: { externalId: '', enabled: true } },
+        }),
+      ).sources.work,
+    ).toMatchObject({ enabled: true, externalId: '' });
   });
   it('disables and deletes only settings, keeps resumes/subscriptions and records city audit events', async () => {
     const { services: s } = await setup();
@@ -161,23 +191,73 @@ describe('D41–D43 city settings', () => {
     next.reset();
     expect(values.has('crm-demo-cities-v1')).toBe(false);
   });
-  it('does not fabricate catalog or removal endpoints in the real adapter', async () => {
-    const fetcher = vi.fn(),
-      s = createApiServices(fetcher);
-    expect(await s.cities.search('Киев')).toMatchObject({
-      kind: 'unavailable',
-      capability: 'A10',
+  it('posts a full CityWrite body from the create form and keeps delete unavailable', async () => {
+    const fetcher = vi.fn(async (path: string, init?: RequestInit) => {
+      expect(path).toBe('/api/v1/admin/cities/');
+      expect(init?.method).toBe('POST');
+      expect(JSON.parse(String(init?.body))).toEqual({
+        name: 'Киев',
+        work_ua_id: 'kyiv',
+        work_ua_age_from: 18,
+        work_ua_age_to: 60,
+        work_ua_enabled: true,
+        robota_ua_id: '1',
+        robota_ua_age_from: 18,
+        robota_ua_age_to: 60,
+        robota_ua_enabled: true,
+      });
+      return new Response(
+        JSON.stringify({
+          id: 77,
+          name: 'Киев',
+          work_ua_id: 'kyiv',
+          work_ua_age_from: 18,
+          work_ua_age_to: 60,
+          work_ua_enabled: true,
+          robota_ua_id: '1',
+          robota_ua_age_from: 18,
+          robota_ua_age_to: 60,
+          robota_ua_enabled: true,
+          work_ua_processed_at: null,
+          robota_ua_processed_at: null,
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } },
+      );
     });
+    const s = createApiServices(fetcher);
     expect(
-      await s.cities.create({ name: 'Киев', catalogKey: 'demo-kyiv' }),
+      data(
+        await s.cities.create({
+          name: 'Киев',
+          sources: {
+            work: {
+              externalId: 'kyiv',
+              ageFrom: 18,
+              ageTo: 60,
+              enabled: true,
+            },
+            robotaua: {
+              externalId: '1',
+              ageFrom: 18,
+              ageTo: 60,
+              enabled: true,
+            },
+          },
+        }),
+      ),
     ).toMatchObject({
-      kind: 'unavailable',
-      capability: 'A10',
+      id: 77,
+      name: 'Киев',
+      sources: {
+        work: { externalId: 'kyiv', enabled: true, ageFrom: 18, ageTo: 60 },
+        robotaua: { externalId: '1', enabled: true, ageFrom: 18, ageTo: 60 },
+      },
     });
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(await s.cities.remove(1)).toMatchObject({
       kind: 'unavailable',
       capability: 'A09',
     });
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

@@ -11,7 +11,7 @@
 }
 
 .matrix {
-  padding: 1.5rem;
+  padding: 1.5rem 0;
   border: 1px solid var(--color-border);
   border-radius: 1.25rem;
   background: var(--color-surface);
@@ -39,45 +39,123 @@
   border-radius: 1.25rem;
   width: 22.5rem;
   max-width: 100%;
+  max-height: 22.5rem;
+  overflow: auto;
 }
 
-.tableHead {
-  margin-bottom: 1rem;
-  height: 1.5rem;
-  align-items: center;
+.table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
 
+.thead {
+  display: table-header-group;
+}
+
+.tbody {
+  display: table-row-group;
+}
+
+.headRow,
 .city {
-  min-height: 6.25rem;
+  display: table-row;
+}
+
+.headCity,
+.headSource,
+.headActions,
+.cityName,
+.sourceCell,
+.actionsCell {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: left;
+  font-weight: 400;
+}
+
+.headCity,
+.headSource,
+.headActions {
+  padding: 0 0.75rem 1rem 0;
   border-bottom: 1px solid var(--color-border);
-  padding: 0 0 1rem;
-  align-items: center;
+}
+
+.headCity {
+  width: 22%;
+  padding-left: 1.5rem;
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.headSource {
+  width: 32%;
+  font: 400 1.25rem/1.5rem var(--font-family);
+  color: var(--color-text);
+}
+
+.headActions {
+  width: 14%;
+  padding-right: 1.5rem;
+}
+
+.cityName,
+.sourceCell,
+.actionsCell {
+  padding: 1rem 0.75rem 1rem 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.cityName {
+  padding-top: 1.25rem;
+  padding-left: 1.5rem;
+  font: 400 1rem/1.5rem var(--font-family);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.actionsCell {
+  padding-right: 1.5rem;
+  vertical-align: middle;
+}
+
+.city:last-child > .cityName,
+.city:last-child > .sourceCell,
+.city:last-child > .actionsCell {
+  border-bottom: 0;
 }
 
 .source {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
 .ages {
   display: flex;
-  gap: 1rem;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.75rem;
+  width: auto;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .toggle {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  padding-top: 1.75rem;
+  align-self: center;
   font: 400 1rem/1.25rem var(--font-family);
   color: var(--color-text-muted);
 }
 
 .helper {
   margin: 1rem 0 0;
+  padding-inline: 1.5rem;
   font: 400 1rem/1.25rem var(--font-family);
   color: var(--color-text-muted);
 }
@@ -104,7 +182,6 @@
 }
 
 .loading {
-  height: 24.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -112,7 +189,6 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 1.25rem;
-  overflow: hidden;
 }
 
 .dialog {
@@ -120,6 +196,60 @@
   padding: 1.5rem;
   border-radius: 1.25rem;
   box-shadow: none;
+}
+
+.createDialog {
+  width: min(40rem, 100%);
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  box-shadow: none;
+}
+
+.createForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-height: min(28rem, 60vh);
+  overflow: auto;
+}
+
+.createSource {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.createSource > :global(.crm-subheading) {
+  margin: 0;
+  font: 500 1rem/1.5rem var(--font-family);
+}
+
+.createAges {
+  display: flex;
+  flex-direction: row;
+  gap: 0.75rem;
+}
+
+.createAges > :global(.crm-layout) {
+  width: 4.75rem;
+  max-width: 4.75rem;
+  flex: 0 0 4.75rem;
+}
+
+.createAges :global(.crm-input) {
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+.createToggle {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--color-text-muted);
 }
 
 .heading :global(.crm-title) {
@@ -142,6 +272,11 @@
 .page :global(.crm-section-title) {
   margin: 0;
   font: 500 1.25rem/1.75rem var(--font-family);
+}
+
+.matrix > :global(.crm-section-title),
+.desktopSearch {
+  padding-inline: 1.5rem;
 }
 
 .matrix > :global(.crm-section-title) {
@@ -199,54 +334,33 @@
   outline-offset: 0.25rem;
 }
 
-.tableHead,
-.city {
-  display: grid;
-  grid-template-columns: 146fr 390fr 390fr 214fr;
-  column-gap: 1.25rem;
-}
-
-.tableHead > :global(.crm-content) {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.tableHead :global(.crm-emphasis) {
-  font: 400 1.25rem/1.5rem var(--font-family);
-}
-
-.city + .city {
-  padding-top: 0.5rem;
-}
-
-.city:last-child {
-  border: 0;
-}
-
-.city > :global(.crm-section-title) {
-  font: 400 1rem/1.5rem var(--font-family);
-  padding-top: 1.75rem;
-}
-
-.city > :global(.crm-action) {
-  margin-top: 1.75rem;
-  justify-self: start;
-  width: auto;
-  max-width: 100%;
-  max-width: 100%;
-}
-
 .source > :global(.crm-subheading) {
   display: none;
 }
 
 .ages > :global(.crm-layout) {
-  width: 5.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 4.75rem;
+  max-width: 4.75rem;
   min-width: 0;
+  flex: 0 0 4.75rem;
+}
+
+.ages :global(.crm-label) {
+  white-space: nowrap;
 }
 
 .ages :global(.crm-input) {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0.5rem;
+  width: 100%;
+  text-align: center;
+}
+
+.actionsCell > :global(.crm-action) {
+  width: auto;
+  max-width: 100%;
 }
 
 .toggle :global(.crm-action) {
@@ -400,47 +514,40 @@
   max-width: 100%;
 }
 
-.ages > :global(.crm-layout):has(> :where(:global(.crm-element))[aria-hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* Content-sized controls: D55. */
+/* Mid desktop: icon-only delete, tighter source column. */
 @media (min-width: 1024px) and (max-width: 1350px) {
-  .tableHead,
-  .city {
-    grid-template-columns:
-      6.25rem minmax(13.75rem, 1fr) minmax(13.75rem, 1fr)
-      9.5rem;
-    gap: 0.75rem;
+  .headCity {
+    width: 24%;
+  }
+  .headSource {
+    width: 31%;
+  }
+  .headActions {
+    width: 3.5rem;
   }
   .source {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .toggle {
-    padding-top: 0;
-  }
-  .city > :global(.crm-action) {
-    width: auto;
-    max-width: 100%;
+    gap: 0.75rem;
   }
   .ages {
     gap: 0.5rem;
   }
   .ages > :global(.crm-layout) {
-    width: 5.75rem;
+    width: 4.25rem;
+    max-width: 4.25rem;
+    flex-basis: 4.25rem;
   }
-  .city {
-    padding-block: 0.75rem;
+  .remove :global(.crm-slot-button__label) {
+    display: none;
+  }
+  .actionsCell > :global(.crm-action) {
+    min-width: 2.75rem;
+    padding-inline: 0.75rem;
   }
 }
 
 @media (max-width: 1023px) {
   .desktopIntro,
   .desktopSearch,
-  .tableHead,
   .helper {
     display: none !important;
   }
@@ -489,16 +596,29 @@
     border: 0;
     background: transparent;
   }
-  .matrix:has(.rows:empty) {
+  .matrix:has(.tbody:empty) {
     display: none;
   }
-  .rows {
+  .table,
+  .thead,
+  .tbody,
+  .headRow,
+  .city,
+  .cityName,
+  .sourceCell,
+  .actionsCell {
+    display: block;
+    width: 100%;
+  }
+  .thead {
+    display: none;
+  }
+  .tbody {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
   }
-  .city,
-  .city + .city {
+  .city {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -506,19 +626,21 @@
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     background: var(--color-surface);
-    align-items: stretch;
   }
-  .city:last-child {
-    border: 1px solid var(--color-border);
-  }
-  .city > :global(.crm-section-title) {
-    font: 500 1.25rem/1.75rem var(--font-family);
+  .cityName,
+  .sourceCell,
+  .actionsCell {
     padding: 0;
+    border: 0;
+  }
+  .cityName {
+    font: 500 1.25rem/1.75rem var(--font-family);
   }
   .source {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.75rem 0.5rem;
+    width: 100%;
   }
   .source > :global(.crm-subheading) {
     display: block;
@@ -537,14 +659,17 @@
   }
   .ages {
     grid-row: 2;
-    grid-column: 1/-1;
-    gap: 1rem;
+    grid-column: 1 / -1;
+    gap: 0.75rem;
+    width: auto;
+    max-width: none;
   }
   .ages > :global(.crm-layout) {
-    width: calc((100% - 1rem) / 2);
+    width: 4.75rem;
+    max-width: 4.75rem;
+    flex-basis: 4.75rem;
   }
-  .city > :global(.crm-action) {
-    margin: 0;
+  .actionsCell > :global(.crm-action) {
     width: 100%;
     max-width: 100%;
   }
@@ -592,7 +717,7 @@
 
 @media (min-width: 1351px) {
   .matrix {
-    padding: 1.5rem 1.5rem 1rem;
+    padding: 1.5rem 0 1rem;
   }
   .matrix > :global(.crm-section-title) {
     font-weight: 400;
@@ -601,68 +726,25 @@
   .desktopSearch {
     margin-bottom: 1.25rem;
   }
-  .tableHead {
-    margin-bottom: 1.25rem;
-  }
-  .tableHead,
-  .city {
-    grid-template-columns: 146fr 390fr 410fr 214fr;
-  }
-  .tableHead > :global(.crm-content) {
+  .headCity {
+    width: 24%;
     line-height: 1.5rem;
   }
-  .city,
-  .city + .city {
-    height: 6.25rem;
-    min-height: 6.25rem;
-    padding: 0;
-    border: 0;
-    align-items: start;
-    position: relative;
-  }
-  .city:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 5.75rem;
-    height: 1px;
-    background: var(--color-border);
-  }
-  .city > :global(.crm-section-title) {
-    padding: 0;
-    margin-top: 2.25rem;
-  }
-  .city > :global(.crm-action) {
-    margin-top: 2rem;
+  .headSource {
+    width: 31%;
   }
   .source {
-    height: 5.25rem;
-    align-items: start;
+    align-items: center;
   }
   .toggle {
     padding: 0;
-    margin-top: 2.25rem;
   }
   .helper {
     margin-top: 0.75rem;
     line-height: 1.5rem;
   }
-  .matrix:has(.rows:empty) {
+  .matrix:has(.tbody:empty) {
     min-height: 12.5rem;
-  }
-}
-
-@media (max-width: 1023px) {
-  .mobileAdd,
-  .city,
-  .city + .city,
-  .choices {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-  .choices {
-    min-height: 11.75rem;
   }
 }
 
@@ -675,10 +757,12 @@
 @media (max-width: 1023px) {
   .mobileAdd,
   .city,
-  .city + .city,
   .choices {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
+  }
+  .choices {
+    min-height: 11.75rem;
   }
   .source {
     width: 100%;
@@ -691,26 +775,6 @@
   }
   .page :global(.crm-label) {
     font-weight: 500;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1350px) {
-  .tableHead,
-  .city {
-    grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1fr) 8.5rem;
-  }
-  .city > :global(.crm-action) {
-    width: 100%;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    gap: 0.5rem;
-  }
-  .city > :global(.crm-action) :global(.crm-icon) {
-    width: 1rem;
-    height: 1rem;
-  }
-  .ages > :global(.crm-layout) {
-    width: 5rem;
   }
 }
 

@@ -89,14 +89,31 @@ test('unsupported capabilities cannot produce requests or mock success', async (
   const api = createApiServices(async () => {
     throw Error('Must not call transport');
   });
-  assert.equal((await api.auth.profile()).kind, 'unavailable');
   assert.equal((await api.candidates.detail(1)).kind, 'unavailable');
   assert.equal(
     (await api.candidates.list({ q: 'sales', page: 1, pageSize: 5 })).kind,
     'unavailable',
   );
+  const statusCounts = await api.candidates.statusCounts({
+    page: 1,
+    pageSize: 1,
+  });
+  assert.equal(statusCounts.kind, 'unavailable');
+  if (statusCounts.kind === 'unavailable') {
+    assert.equal(statusCounts.capability, 'A04');
+  }
   assert.equal(
     (await api.moderation.list({ source: 'work', page: 1, pageSize: 9 })).kind,
+    'unavailable',
+  );
+  assert.equal(
+    (
+      await api.moderation.list({
+        page: 1,
+        pageSize: 9,
+        skipped: true,
+      })
+    ).kind,
     'unavailable',
   );
   assert.equal(

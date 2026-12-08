@@ -139,26 +139,31 @@ export function SubscriptionsView({
                 className={`crm-element crm-card ${styles.card}`}
                 aria-label={card.source === 'work' ? 'Work.ua' : 'Robota.ua'}
               >
-                <h2
-                  className={`crm-element crm-section-title ${styles.cardTitle}`}
-                >
-                  {card.source === 'work' ? 'Work.ua' : 'Robota.ua'}
-                </h2>
-                <div className={`crm-element crm-layout ${styles.badgeWrap}`}>
-                  <Badge
-                    className={`${styles.subscriptionBadge} ${card.tone === 'warning' ? styles.subscriptionBadgeWarning : ''}`}
-                    variant="tag"
-                    tone={card.tone}
-                    label={card.label}
-                  />
+                <div className={`crm-element crm-layout ${styles.cardHeader}`}>
+                  <h2
+                    className={`crm-element crm-section-title ${styles.cardTitle}`}
+                  >
+                    {card.source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                  </h2>
+                  <div className={`crm-element crm-layout ${styles.badgeWrap}`}>
+                    <Badge
+                      className={`${styles.subscriptionBadge} ${card.tone === 'warning' ? styles.subscriptionBadgeWarning : ''}`}
+                      variant="tag"
+                      tone={card.tone}
+                      label={card.label}
+                    />
+                  </div>
                 </div>
                 {card.date && (
                   <>
                     <p className={`crm-element crm-text ${styles.date}`}>
-                      {card.date}
-                    </p>
-                    <p className={`crm-element crm-text ${styles.caption}`}>
-                      Дата окончания подписки
+                      <span className={styles.dateValue}>{card.date}</span>
+                      <span className={styles.dateSeparator} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={styles.dateCaption}>
+                        Дата окончания подписки
+                      </span>
                     </p>
                     <hr
                       className={`crm-element crm-divider ${styles.divider}`}
@@ -240,11 +245,15 @@ function SubscriptionLoading() {
             key={source}
             className={`crm-element crm-card ${styles.card}`}
           >
-            <h2 className={`crm-element crm-section-title ${styles.cardTitle}`}>
-              {source}
-            </h2>
-            <SkeletonBar height={32} width={112} />
-            <SkeletonBar height={40} />
+            <div className={`crm-element crm-layout ${styles.cardHeader}`}>
+              <h2
+                className={`crm-element crm-section-title ${styles.cardTitle}`}
+              >
+                {source}
+              </h2>
+              <SkeletonBar height={32} width={112} />
+            </div>
+            <SkeletonBar height={28} />
             <SkeletonBar height={20} />
             <SkeletonBar height={20} />
             <SkeletonBar height={44} width="100%" />

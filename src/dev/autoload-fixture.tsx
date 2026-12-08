@@ -6,7 +6,7 @@ import { AutoloadView, type AutoloadState } from '@/widgets/autoload-panel';
 import { cityDraft } from '@/features/autoload';
 import { autoloadPanelStyles as styles } from '@/widgets/autoload-panel/styles';
 import { seed } from '@/shared/mocks/seed';
-import { DEMO_CITY_CATALOG } from '@/shared/mocks/city-catalog';
+
 export function AutoloadFixture() {
   const [params] = useSearchParams(),
     state = (params.get('state') ?? 'ready') as AutoloadState,
@@ -14,7 +14,7 @@ export function AutoloadFixture() {
   const cities = state === 'empty' ? [] : seed().cities,
     drafts = Object.fromEntries(cities.map((c) => [c.id, cityDraft(c)]));
   if (state === 'invalid' && drafts[1]) {
-    drafts[1].work.ageFrom = '70';
+    drafts[1].work.ageFrom = '10';
   }
   return (
     <Shell
@@ -30,28 +30,24 @@ export function AutoloadFixture() {
     >
       <AutoloadView
         state={state}
-        cities={cities}
+        cities={state === 'search-empty' ? [] : state === 'empty' ? [] : cities}
+        hasCities={state !== 'empty'}
         drafts={drafts}
         query={
-          [
-            'search',
-            'search-empty',
-            'search-error',
-            'adding',
-            'adderror',
-          ].includes(state)
+          ['search-empty', 'adding', 'adderror', 'duplicate'].includes(state)
             ? 'Хар'
             : ''
         }
-        options={state === 'search' ? [DEMO_CITY_CATALOG[4]] : []}
+        addOpen={['adding', 'adderror', 'duplicate'].includes(state)}
         removeCity={
           ['delete', 'deleting', 'deleteerror'].includes(state)
             ? cities[1]
             : undefined
         }
         onQuery={noop}
-        onSelect={noop}
-        onAdd={noop}
+        onOpenAdd={noop}
+        onCloseAdd={noop}
+        onSubmitAdd={noop}
         onChange={noop}
         onSave={noop}
         onReset={noop}

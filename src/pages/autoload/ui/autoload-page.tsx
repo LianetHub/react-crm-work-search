@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/use-service-session';
@@ -7,7 +7,7 @@ import { citySettingsErrors } from '@/entities/city-settings';
 import {
   ok,
   type City,
-  type CatalogCityOption,
+  type CityInput,
   type CityPatch,
   type Result,
   type Source,
@@ -18,8 +18,10 @@ import {
   type CityDraft,
   type SourceDraft,
 } from '@/features/autoload';
+
 const age = (value: string) =>
   value.trim() === '' ? null : /^\d+$/.test(value.trim()) ? Number(value) : NaN;
+
 const patched = (city: City, draft: CityDraft): City => ({
   ...city,
   sources: {
@@ -37,18 +39,24 @@ const patched = (city: City, draft: CityDraft): City => ({
     },
   },
 });
+
 async function readCities(): Promise<Result<City[]>> {
   const items: City[] = [];
   let page = 1;
+
   while (true) {
     const result = await runtime.services.cities.list({ page, pageSize: 100 });
+
     if (result.kind !== 'ok') {
       return result;
     }
+
     items.push(...result.data.items);
+
     if (page >= result.data.totalPages) {
       return ok(items);
     }
+
     if (!result.data.items.length) {
       return {
         kind: 'error',
@@ -57,14 +65,31 @@ async function readCities(): Promise<Result<City[]>> {
         message: 'Сервис вернул неполный список городов',
       };
     }
+
     page++;
   }
 }
+
 const failed = (): Result<never> => ({
   kind: 'error',
   code: 'network',
   message: 'Проверьте соединение и повторите попытку',
 });
+
+const EMPTY_CITIES: City[] = [];
+
+function filterCities(cities: City[], query: string): City[] {
+  const needle = query.trim().toLocaleLowerCase('ru-UA');
+
+  if (!needle) {
+    return cities;
+  }
+
+  return cities.filter((city) =>
+    city.name.toLocaleLowerCase('ru-UA').includes(needle),
+  );
+}
+
 export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
   const { profile } = useServiceSession();
   const cache = useQueryClient();
@@ -79,12 +104,11 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
     refetchOnWindowFocus: false,
   });
 
-  const cities = data.data?.kind === 'ok' ? data.data.data : [];
+  const cities = data.data?.kind === 'ok' ? data.data.data : EMPTY_CITIES;
 
   const [drafts, setDrafts] = useState<Record<number, CityDraft>>({});
   const [query, setQuery] = useState('');
-  const [searchText, setSearchText] = useState('');
-  const [selected, setSelected] = useState<CatalogCityOption>();
+  const [addOpen, setAddOpen] = useState(false);
   const [operation, setOperation] = useState<AutoloadState>();
   const [message, setMessage] = useState<string>();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -94,6 +118,8 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
   const alive = useRef(true);
   const discarded = useRef(false);
 
+  const visibleCities = filterCities(cities, query);
+
   useLayoutEffect(() => {
     alive.current = true;
 
@@ -101,24 +127,6 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       alive.current = false;
     };
   }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSearchText(query.trim()), 180);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  const search = useQuery({
-    queryKey: ['autoload-catalog', profile?.id, searchText],
-    queryFn: () => runtime.services.cities.search(searchText),
-    enabled: Boolean(searchText) && !selected,
-    refetchOnWindowFocus: false,
-  });
-
-  const options =
-    searchText === query.trim() && search.data?.kind === 'ok'
-      ? search.data.data
-      : [];
 
   const dirtyCities = cities.filter(
     (c) =>
@@ -146,14 +154,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       }),
     [guard, dirty, busy],
   );
-  const searchError =
-    search.data?.kind === 'unavailable'
-      ? search.data.reason
-      : search.data?.kind === 'error'
-        ? search.data.message
-        : search.isError
-          ? 'Не удалось загрузить справочник'
-          : undefined;
+
   const state: AutoloadState =
     operation ??
     (data.isPending
@@ -166,35 +167,34 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
             ? data.data.code === 'network'
               ? 'offline'
               : 'error'
-            : searchError && query && !selected
-              ? 'search-error'
-              : searchText &&
-                  query === searchText &&
-                  !selected &&
-                  !search.isFetching &&
-                  search.data?.kind === 'ok' &&
-                  !options.length
+            : !cities.length
+              ? 'empty'
+              : query.trim() && !visibleCities.length
                 ? 'search-empty'
-                : !cities.length
-                  ? 'empty'
-                  : 'ready');
+                : 'ready');
+
   function updateCities(fn: (items: City[]) => City[]) {
     cache.setQueryData<Result<City[]>>(key, (old) =>
       old?.kind === 'ok' ? ok(fn(old.data)) : old,
     );
     void cache.invalidateQueries({ queryKey: ['audit'], refetchType: 'none' });
   }
+
   function change(id: number, source: Source, patch: Partial<SourceDraft>) {
     if (lock.current) {
       return;
     }
+
     const city = cities.find((c) => c.id === id);
+
     if (!city) {
       return;
     }
+
     discarded.current = false;
     setDrafts((old) => {
       const before = old[id] ?? cityDraft(city);
+
       return {
         ...old,
         [id]: { ...before, [source]: { ...before[source], ...patch } },
@@ -204,12 +204,15 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
     setMessage(undefined);
     setErrors({});
   }
+
   async function save() {
     if (lock.current || !dirtyCities.length) {
       return;
     }
-    const snapshots = dirtyCities.map((c) => patched(c, drafts[c.id])),
-      invalid: Record<string, string> = {};
+
+    const snapshots = dirtyCities.map((c) => patched(c, drafts[c.id]));
+    const invalid: Record<string, string> = {};
+
     for (const city of snapshots) {
       for (const [field, error] of Object.entries(
         citySettingsErrors(city.sources),
@@ -217,15 +220,18 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
         invalid[`${city.id}.${field}`] = error;
       }
     }
+
     if (Object.keys(invalid).length) {
       setErrors(invalid);
       setOperation('invalid');
       return;
     }
+
     lock.current = true;
     setOperation('saving');
     setMessage(undefined);
     setErrors({});
+
     const outcomes = await Promise.all(
       snapshots.map(async (city) => {
         const patch: CityPatch = {
@@ -242,6 +248,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
             },
           },
         };
+
         try {
           return {
             city,
@@ -252,15 +259,20 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
         }
       }),
     );
+
     lock.current = false;
+
     if (!alive.current) {
       return;
     }
-    const succeeded = outcomes.filter((o) => o.result.kind === 'ok'),
-      failedItems = outcomes.filter((o) => o.result.kind !== 'ok');
+
+    const succeeded = outcomes.filter((o) => o.result.kind === 'ok');
+    const failedItems = outcomes.filter((o) => o.result.kind !== 'ok');
+
     updateCities((items) =>
       items.map((c) => {
         const saved = succeeded.find((o) => o.city.id === c.id);
+
         return saved?.result.kind === 'ok' ? saved.result.data : c;
       }),
     );
@@ -271,6 +283,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
         ),
       ),
     );
+
     for (const { city, result } of failedItems) {
       if (result.kind === 'error' && result.fields) {
         for (const [field, error] of Object.entries(result.fields)) {
@@ -278,6 +291,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
         }
       }
     }
+
     setErrors(invalid);
     setOperation(
       failedItems.length
@@ -286,6 +300,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
           : 'saveerror'
         : 'success',
     );
+
     if (failedItems.length) {
       setMessage(
         (succeeded.length
@@ -296,68 +311,70 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       );
     }
   }
-  async function add() {
+
+  async function add(input: CityInput) {
     if (lock.current) {
       return;
     }
-    if (!selected) {
-      setMessage('Выберите город из результатов поиска.');
-      return;
-    }
+
     lock.current = true;
     setOperation('adding');
-    setMessage('Добавляем ' + selected.name + '… Дождитесь завершения.');
+    setMessage(undefined);
+
     let result: Result<City>;
+
     try {
-      result = await runtime.services.cities.create({
-        name: selected.name,
-        catalogKey: selected.key,
-      });
+      result = await runtime.services.cities.create(input);
     } catch {
       result = failed();
     }
+
     lock.current = false;
+
     if (!alive.current) {
       return;
     }
+
     if (result.kind === 'ok') {
       updateCities((items) => [...items, result.data]);
-      setQuery('');
-      setSearchText('');
-      setSelected(undefined);
+      setAddOpen(false);
       setOperation('success');
-      setMessage(
-        'Город добавлен. Укажите возраст и включите нужные источники, затем сохраните настройки.',
-      );
-    } else {
-      setOperation(
-        result.kind === 'error' && result.status === 409
-          ? 'duplicate'
-          : 'adderror',
-      );
-      setMessage(
-        result.kind === 'unavailable' ? result.reason : result.message,
-      );
+      setMessage('Город добавлен. Настройки уже сохранены на сервере.');
+      return;
     }
+
+    setOperation(
+      result.kind === 'error' && result.status === 409
+        ? 'duplicate'
+        : 'adderror',
+    );
+    setMessage(result.kind === 'unavailable' ? result.reason : result.message);
   }
+
   async function remove() {
     if (lock.current || !removeCity) {
       return;
     }
+
     const target = removeCity;
     lock.current = true;
     setOperation('deleting');
     setMessage(undefined);
+
     let result: Result<void>;
+
     try {
       result = await runtime.services.cities.remove(target.id);
     } catch {
       result = failed();
     }
+
     lock.current = false;
+
     if (!alive.current) {
       return;
     }
+
     if (result.kind === 'ok') {
       updateCities((items) => items.filter((c) => c.id !== target.id));
       setDrafts((old) =>
@@ -367,46 +384,52 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       );
       setRemoveCity(undefined);
       setOperation(undefined);
-    } else {
-      setOperation('deleteerror');
-      setMessage(
-        result.kind === 'unavailable' ? result.reason : result.message,
-      );
+      return;
     }
+
+    setOperation('deleteerror');
+    setMessage(result.kind === 'unavailable' ? result.reason : result.message);
   }
+
   return (
     <AutoloadView
       embedded={embedded}
       state={state}
-      cities={cities}
+      cities={visibleCities}
+      hasCities={cities.length > 0}
       drafts={drafts}
       query={query}
-      options={options}
-      selected={selected}
-      searchPending={Boolean(query) && !selected && search.isFetching}
-      searchError={searchError}
+      addOpen={addOpen}
       message={
         message ??
         (data.data?.kind === 'unavailable' ? data.data.reason : undefined)
       }
       errors={errors}
       removeCity={removeCity}
-      onQuery={(q) => {
+      onQuery={(value) => {
         if (lock.current) {
           return;
         }
-        setQuery(q);
-        setSelected(undefined);
+
+        setQuery(value);
         setOperation(undefined);
         setMessage(undefined);
       }}
-      onSelect={(option) => {
-        setSelected(option);
-        setQuery(option.name);
-        setOperation(undefined);
-        setMessage(undefined);
+      onOpenAdd={() => {
+        if (!lock.current) {
+          setAddOpen(true);
+          setOperation(undefined);
+          setMessage(undefined);
+        }
       }}
-      onAdd={() => void add()}
+      onCloseAdd={() => {
+        if (!lock.current) {
+          setAddOpen(false);
+          setOperation(undefined);
+          setMessage(undefined);
+        }
+      }}
+      onSubmitAdd={(input) => void add(input)}
       onChange={change}
       onSave={() => void save()}
       onReset={() => {

@@ -6,31 +6,6 @@ import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { useToasts } from '@/shared/ui/toasts';
 import type { Result } from '@/shared/api/contracts';
 
-export function useSupportContact(owner?: string) {
-  const cache = useQueryClient();
-  const { notify } = useToasts();
-  const key = ['settings', owner, 'support'];
-  return useQuery({
-    queryKey: key,
-    queryFn: async () => {
-      const result = await runtime.services.settings.support();
-      const previous = cache.getQueryData<typeof result>(key);
-      if (result.kind !== 'ok' && previous?.kind === 'ok') {
-        notify({
-          title:
-            'Не удалось обновить контакт поддержки. Используем ранее загруженный.',
-          tone: 'danger',
-        });
-        throw new Error(
-          result.kind === 'error' ? result.message : result.reason,
-        );
-      }
-      return result;
-    },
-    enabled: Boolean(owner),
-    staleTime: 30_000,
-  });
-}
 export function useTelegramSettings() {
   const { profile } = useServiceSession();
   const cache = useQueryClient();
@@ -60,7 +35,7 @@ export function useTelegramDelivery() {
     refetchInterval: 5000,
   });
 }
-export function useSettingsAction(section: 'support' | 'telegram') {
+export function useSettingsAction(section: 'telegram') {
   const { profile } = useServiceSession();
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);

@@ -6,6 +6,12 @@ export interface ImportResultMessage {
   actionLabel: string;
 }
 
+export const DIRECT_IMPORT_WARNING =
+  'Предпросмотр на сервере недоступен. После добавления резюме сразу станет одобренным.';
+
+export const DIRECT_IMPORT_PHONE_HINT =
+  'Укажите телефон и добавьте резюме. Запись создаётся сразу без предпросмотра.';
+
 /** Контексту candidateName и sourceName нужны только для 'duplicate' и 'success'. */
 export function getImportResultMessage(
   state: ImportState,
@@ -48,7 +54,9 @@ export function getImportResultMessage(
   if (state === 'unavailable') {
     return {
       title: 'Импорт пока недоступен на сервере',
-      text: errorText || 'Предпросмотр и подтверждение ещё не подключены.',
+      text:
+        errorText ||
+        'Нужен серверный предпросмотр по ссылке: сначала загрузка данных резюме, затем добавление в базу. Локальная подстановка данных отключена.',
       actionLabel: 'Повторить загрузку',
     };
   }

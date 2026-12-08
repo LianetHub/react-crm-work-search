@@ -13,12 +13,28 @@ import {
   unavailable,
   type Candidate,
   type City,
+  type CityInput,
   type CityPatch,
   type Page,
+  type Profile,
   type Result,
   type Services,
   type Source,
 } from './contracts.ts';
+import {
+  authWireSchemas,
+  mapActiveSubscriptions,
+  mapCurrentUserProfile,
+  type AuthTokenPair,
+  type CurrentUser,
+} from './auth-wire.ts';
+import {
+  clearRefreshToken,
+  readRefreshToken,
+  refreshAccess,
+  setAccessToken,
+  writeRefreshToken,
+} from './client.ts';
 
 export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
 function source(value: DTO.Source373Enum): Source | 'manual' {
@@ -143,9 +159,10 @@ export function createApiServices(
     if (body !== undefined) {
       body = JSON.parse(JSON.stringify(body));
     }
+    const catalog = { ...schemas, ...authWireSchemas };
     if (
       requestSchema &&
-      !matchesSchema(body, schemas[requestSchema], schemas)
+      !matchesSchema(body, catalog[requestSchema], catalog)
     ) {
       return {
         kind: 'error',
@@ -196,8 +213,8 @@ export function createApiServices(
       };
     }
     if (
-      !schemas[responseSchema] ||
-      !matchesSchema(data, schemas[responseSchema], schemas)
+      !catalog[responseSchema] ||
+      !matchesSchema(data, catalog[responseSchema], catalog)
     ) {
       return {
         kind: 'error',
@@ -218,6 +235,20 @@ export function createApiServices(
     const url = hasParams ? `${path}?${serializeQuery(params)}` : path;
     return send<T>(url, schema);
   };
+
+  async function loadCurrentUser(): Promise<Result<CurrentUser>> {
+    return get<CurrentUser>('/api/v1/users/me/', 'CurrentUser');
+  }
+
+  async function loadProfile(): Promise<Result<Profile>> {
+    const result = await loadCurrentUser();
+    if (result.kind !== 'ok') {
+      return result;
+    }
+
+    return ok(mapCurrentUserProfile(result.data));
+  }
+
   return {
     settings: {
       support: missing('A21', 'Контакт поддержки ещё не доступен через API.'),
@@ -241,15 +272,56 @@ export function createApiServices(
       delivery: missing('A21', 'Сводка Telegram ещё не поддержана API.'),
     },
     auth: {
-      login: missing(
-        'A01/A18',
-        'Не подтверждены ответ входа и явный профиль с ролью.',
-      ),
-      restore: missing(
-        'A01/A18',
-        'Не подтверждён способ восстановления профиля.',
-      ),
-      profile: missing('A01', 'Endpoint профиля отсутствует.'),
+      login: async (username, password) => {
+        const tokens = await send<AuthTokenPair>(
+          '/api/v1/token/',
+          'AuthTokenPair',
+          'POST',
+          { username, password },
+          'Login',
+        );
+        if (tokens.kind !== 'ok') {
+          return tokens;
+        }
+
+        setAccessToken(tokens.data.access);
+        writeRefreshToken(tokens.data.refresh);
+
+        const profile = await loadProfile();
+        if (profile.kind !== 'ok') {
+          setAccessToken(null);
+          clearRefreshToken();
+        }
+
+        return profile;
+      },
+      restore: async () => {
+        if (!readRefreshToken()) {
+          return ok(null);
+        }
+
+        const refreshed = await refreshAccess();
+        if (!refreshed) {
+          setAccessToken(null);
+          clearRefreshToken();
+          return ok(null);
+        }
+
+        const profile = await loadProfile();
+        if (profile.kind === 'ok') {
+          return profile;
+        }
+
+        setAccessToken(null);
+        clearRefreshToken();
+
+        if (profile.kind === 'error' && profile.status === 401) {
+          return ok(null);
+        }
+
+        return profile;
+      },
+      profile: () => loadProfile(),
       logout: async () => {
         logout();
         return ok(undefined);
@@ -325,7 +397,7 @@ export function createApiServices(
       },
       cityOptions: missing('A05', 'Клиентский справочник городов не описан.'),
       statusCounts: missing(
-        'A07',
+        'A04',
         'Счётчики статусов по полной выборке не описаны.',
       ),
     },
@@ -370,7 +442,14 @@ export function createApiServices(
       ),
     },
     subscriptions: {
-      list: missing('A03', 'Endpoint сроков подписок отсутствует.'),
+      list: async () => {
+        const result = await loadCurrentUser();
+        if (result.kind !== 'ok') {
+          return result;
+        }
+
+        return ok(mapActiveSubscriptions(result.data.active_subscriptions));
+      },
     },
     moderation: {
       summary: missing(
@@ -385,7 +464,7 @@ export function createApiServices(
         if (q.source) {
           return unavailable('A17', 'Фильтр source очереди не описан.');
         }
-        if (q.skipped !== undefined) {
+        if (q.skipped === true) {
           return unavailable('A11', 'Выборка пропущенных не описана.');
         }
         return map(
@@ -411,14 +490,25 @@ export function createApiServices(
         'A06/A12',
         'Карточка модерации с версией решения и проверкой дубля не подтверждена сервером.',
       ),
-      approve: missing(
-        'A12',
-        'Ожидается атомарное решение с проверкой версии резюме.',
-      ),
-      reject: missing(
-        'A12',
-        'Корзина D35 выбрана; ожидается атомарность и сохранение необязательного комментария.',
-      ),
+      approve: async (id, phone) =>
+        map(
+          await send<DTO.ResumeRead>(
+            `/api/v1/admin/resumes/${id}/approve/`,
+            'ResumeRead',
+            'POST',
+            { phone },
+            'ResumeApprove',
+          ),
+          candidate,
+        ),
+      reject: async (id) => {
+        const result = await send<DTO.ResumeRead>(
+          `/api/v1/admin/resumes/${id}/trash/`,
+          'ResumeRead',
+          'POST',
+        );
+        return result.kind === 'ok' ? ok(undefined) : result;
+      },
       skip: missing('A11', 'Пропуск не описан серверным контрактом.'),
       purge: missing(
         'A16',
@@ -427,19 +517,42 @@ export function createApiServices(
     },
     import: {
       preview: missing('A08', 'Предпросмотр без записи в базу отсутствует.'),
-      importResume: missing(
-        'A08',
-        'Подтверждение предпросмотра, одобрение и атомарная проверка дубля ещё не описаны.',
-      ),
-      createManual: async (input) =>
-        map(
+      importResume: async (input) => {
+        if (!('source' in input) || !('externalId' in input)) {
+          return unavailable(
+            'A08',
+            'Подтверждение предпросмотра не описано; нужен source и external_id.',
+          );
+        }
+        return map(
+          await send<DTO.ResumeRead>(
+            '/api/v1/admin/resumes/import/',
+            'ResumeRead',
+            'POST',
+            {
+              source: apiSource(input.source),
+              external_id: input.externalId,
+              phone: input.phone,
+            },
+            'ResumeImport',
+          ),
+          (data) => ({ kind: 'created' as const, candidate: candidate(data) }),
+        );
+      },
+      createManual: async (input) => {
+        if (input.source === 'manual') {
+          return unavailable(
+            'A08',
+            'Источник manual не входит в ResumeCreate; укажите work или robotaua.',
+          );
+        }
+        return map(
           await send<DTO.ResumeRead>(
             '/api/v1/admin/resumes/',
             'ResumeRead',
             'POST',
             {
-              source:
-                input.source === 'manual' ? 'manual' : apiSource(input.source),
+              source: apiSource(input.source),
               full_name: input.fullName,
               job_title: input.jobTitle,
               phone: input.phone,
@@ -452,13 +565,11 @@ export function createApiServices(
             'ResumeCreate',
           ),
           candidate,
-        ),
+        );
+      },
     },
     cities: {
-      search: missing(
-        'A10',
-        'Справочник городов и ID площадок ещё не описан в API.',
-      ),
+      search: async () => ok([]),
       list: async (q) =>
         map(
           await get<DTO.PaginatedCityReadList>(
@@ -476,10 +587,46 @@ export function createApiServices(
           await get<DTO.CityRead>(`/api/v1/admin/cities/${id}/`, 'CityRead'),
           city,
         ),
-      create: missing(
-        'A10',
-        'Добавление из справочника требует подтверждённого контракта ID площадок.',
-      ),
+      create: async (input: CityInput) => {
+        const name = input.name.trim();
+        if (!name) {
+          return {
+            kind: 'error',
+            code: 'validation',
+            message: 'Укажите название города',
+            fields: { name: 'Обязательное поле' },
+          };
+        }
+
+        const body = cityBody({
+          name,
+          sources: {
+            work: {
+              externalId: input.sources?.work?.externalId ?? '',
+              ageFrom: input.sources?.work?.ageFrom ?? null,
+              ageTo: input.sources?.work?.ageTo ?? null,
+              enabled: input.sources?.work?.enabled ?? false,
+            },
+            robotaua: {
+              externalId: input.sources?.robotaua?.externalId ?? '',
+              ageFrom: input.sources?.robotaua?.ageFrom ?? null,
+              ageTo: input.sources?.robotaua?.ageTo ?? null,
+              enabled: input.sources?.robotaua?.enabled ?? false,
+            },
+          },
+        });
+
+        return map(
+          await send<DTO.CityRead>(
+            '/api/v1/admin/cities/',
+            'CityRead',
+            'POST',
+            body,
+            'CityWrite',
+          ),
+          city,
+        );
+      },
       update: async (id, input) =>
         map(
           await send<DTO.CityRead>(
@@ -491,7 +638,10 @@ export function createApiServices(
           ),
           city,
         ),
-      remove: missing('A09', 'Удаление города не описано в API.'),
+      remove: missing(
+        'A09',
+        'Удаление города не описано в API (нужен DELETE /api/v1/admin/cities/{id}/).',
+      ),
     },
     accounts: {
       summary: missing('A02', 'Сводка аккаунтов не описана.'),

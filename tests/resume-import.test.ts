@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createMockServices } from '../src/shared/mocks/services';
 import { createApiServices } from '../src/shared/api/services';
 import { parseResumeLink } from '../src/shared/lib/resume-link';
@@ -173,9 +173,35 @@ describe('D38/D39 import', () => {
       status: 403,
     });
   });
-  it('never sends a creating endpoint for preview or an unconfirmed snapshot contract', async () => {
-    const fetcher = vi.fn();
-    const s = createApiServices(fetcher);
+  it('keeps preview unavailable and posts import by source and external_id', async () => {
+    const calls: { path: string; body: unknown }[] = [];
+    const s = createApiServices(async (path, init) => {
+      calls.push({
+        path: `${init?.method ?? 'GET'} ${path}`,
+        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      });
+      return Response.json({
+        id: 9001,
+        source: 'work_ua',
+        external_id: '1234567',
+        full_name: 'Imported',
+        job_title: 'Role',
+        age: null,
+        photo_url: null,
+        phone: '+380671234567',
+        residence_city: null,
+        work_locations: null,
+        work_experience: null,
+        education: null,
+        is_trash: false,
+        created_at: '2026-12-07T00:00:00Z',
+        filled_at: '2026-12-07T00:00:00Z',
+        bumped_at: '2026-12-07T00:00:00Z',
+        claimed_at: null,
+        accepted_at: '2026-12-07T00:00:00Z',
+      });
+    });
+
     expect(await s.import.preview(work)).toMatchObject({
       kind: 'unavailable',
       capability: 'A08',
@@ -186,7 +212,27 @@ describe('D38/D39 import', () => {
         phone: '+380671234567',
       }),
     ).toMatchObject({ kind: 'unavailable', capability: 'A08' });
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+
+    const created = await s.import.importResume({
+      source: 'work',
+      externalId: '1234567',
+      phone: '+380671234567',
+    });
+    expect(created).toMatchObject({
+      kind: 'ok',
+      data: { kind: 'created', candidate: { id: 9001, externalId: '1234567' } },
+    });
+    expect(calls).toEqual([
+      {
+        path: 'POST /api/v1/admin/resumes/import/',
+        body: {
+          source: 'work_ua',
+          external_id: '1234567',
+          phone: '+380671234567',
+        },
+      },
+    ]);
   });
   it('restores synthetic imported records after reload, without persisting preview tokens', async () => {
     const saved = new Map<string, string>(),

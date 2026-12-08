@@ -14,6 +14,7 @@ import {
   QUEUE_PAGE_SIZE,
   queueUrl,
   PurgeController,
+  seedQueueReviews,
 } from '@/features/queue';
 import { QueueView, type QueueViewState } from '@/widgets/queue-panel';
 
@@ -92,12 +93,20 @@ export function QueuePage() {
       return;
     }
 
+    seedQueueReviews(
+      cache,
+      profile?.id,
+      data.items,
+      location.source,
+      location.status,
+    );
+
     const lastPage = Math.max(1, data.totalPages);
 
     if (location.page > lastPage) {
       navigate(queueUrl({ ...location, page: lastPage }), { replace: true });
     }
-  }, [data, location, navigate]);
+  }, [data, location, navigate, cache, profile?.id]);
 
   const refresh = () => {
     void cache.invalidateQueries({ queryKey: ['queue'] });

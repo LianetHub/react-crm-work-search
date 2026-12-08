@@ -2,14 +2,10 @@ import type { FC, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '@/app/use-theme';
 import { Button } from '@/shared/ui/button';
-import {
-  SupportSettingsPanel,
-  TelegramSettingsPanel,
-} from '@/features/settings';
+import { TelegramSettingsPanel } from '@/features/settings';
 import styles from './settings.module.scss';
 
 const SETTINGS_TABS = [
-  ['support', 'Поддержка'],
   ['telegram', 'Telegram'],
   ['autoload', 'Автовыгрузка'],
   ['appearance', 'Оформление'],
@@ -52,7 +48,6 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
         ))}
       </nav>
 
-      {tab === 'support' && <SupportSettingsPanel />}
       {tab === 'telegram' && <TelegramSettingsPanel />}
       {tab === 'autoload' && children}
 

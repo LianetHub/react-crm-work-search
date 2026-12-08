@@ -66,8 +66,11 @@ describe('callback reminder presets', () => {
     expect(normalizeCallbackTime(9, 5)).toBe('09:05');
     expect(normalizeCallbackTime(24, 0)).toBeNull();
 
-    const due = defaultCallbackCustomTime(new Date(2026, 11, 7, 18, 58, 0));
+    const due = defaultCallbackCustomTime(new Date(2026, 11, 7, 18, 45, 0));
     expect(due).toBe('19:00');
+    expect(defaultCallbackCustomTime(new Date(2026, 11, 7, 18, 58, 0))).toBe(
+      '19:15',
+    );
   });
 
   it('formats due labels, chips and titles for the feed', () => {

@@ -9,7 +9,7 @@ import { ToastNotice } from '@/shared/ui/toasts';
 import { PageHeader } from '@/shared/ui/page-header';
 import { sourceLabel } from '@/features/queue';
 import type { Candidate, ImportCandidate } from '@/shared/api/contracts';
-import { getImportResultMessage } from '../model';
+import { DIRECT_IMPORT_PHONE_HINT, getImportResultMessage } from '../model';
 import type { ImportState } from '../model';
 import { ImportProfile } from './import-profile';
 import styles from './import.module.scss';
@@ -22,6 +22,7 @@ export interface ImportViewProps {
   phone: string;
   candidate?: Resume;
   error?: string;
+  warning?: string;
   stale?: boolean;
   onUrl: (value: string) => void;
   onPhone: (value: string) => void;
@@ -36,6 +37,7 @@ export function ImportView({
   phone,
   candidate,
   error,
+  warning,
   stale,
   onUrl,
   onPhone,
@@ -44,17 +46,17 @@ export function ImportView({
   onCancel,
   onOpen,
 }: ImportViewProps) {
-  const narrow = useNarrowViewport(),
-    busy = state === 'loading' || state === 'adding',
-    hasPreview =
-      Boolean(candidate) &&
-      ['preview', 'adding', 'adderror', 'phoneinvalid'].includes(state);
-  const advanced = hasPreview || state === 'duplicate' || state === 'success',
-    step = ['adding', 'adderror', 'success'].includes(state)
-      ? 2
-      : advanced
-        ? 1
-        : 0;
+  const narrow = useNarrowViewport();
+  const busy = state === 'loading' || state === 'adding';
+  const hasPreview =
+    Boolean(candidate) &&
+    ['preview', 'direct', 'adding', 'adderror', 'phoneinvalid'].includes(state);
+  const advanced = hasPreview || state === 'duplicate' || state === 'success';
+  const step = ['adding', 'adderror', 'success'].includes(state)
+    ? 2
+    : advanced
+      ? 1
+      : 0;
   const resultMessage = getImportResultMessage(
     state,
     candidate?.fullName ?? undefined,
@@ -190,7 +192,9 @@ export function ImportView({
             >
               {state === 'phoneinvalid'
                 ? 'Укажите полный международный номер телефона.'
-                : 'Проверьте данные и телефон. Добавление будет записано в историю действий.'}
+                : state === 'direct'
+                  ? DIRECT_IMPORT_PHONE_HINT
+                  : 'Проверьте данные и телефон. Добавление будет записано в историю действий.'}
             </p>
             <Button
               variant="primary"
@@ -245,6 +249,14 @@ export function ImportView({
             />
           </div>
         )
+      )}
+      {warning && state === 'direct' && (
+        <ToastNotice
+          key="direct-warning"
+          title="Без предпросмотра"
+          text={warning}
+          tone="warning"
+        />
       )}
       {['adding', 'adderror'].includes(state) && (
         <ToastNotice

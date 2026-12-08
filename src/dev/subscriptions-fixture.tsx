@@ -19,16 +19,11 @@ export function SubscriptionsFixture() {
       label: history ? 'Подписка закончилась' : 'Осталось 7 дней',
       tone: 'warning',
       date: history ? '03 декабря 2026' : '09 декабря 2026',
-      access: history
-        ? 'Сохранённая база Work.ua доступна'
-        : 'Доступ к резюме Work.ua',
+      access: history ? 'Сохранённая база доступна' : 'В подписку входит',
       features: history
-        ? [
-            'Список и карусель, статусы и личная заметка',
-            'Новые кандидаты не поступают',
-          ]
+        ? ['Резюме, статусы и личные заметки', 'Новые кандидаты не поступают']
         : [
-            'Список и карусель, Статусы и личная заметка',
+            'Резюме, статусы и личные заметки',
             'Уведомления о новых кандидатах',
           ],
       action: history
@@ -42,9 +37,9 @@ export function SubscriptionsFixture() {
       label: 'Подписка активна',
       tone: 'success',
       date: '23 декабря 2026',
-      access: 'Доступ к резюме Robota.ua',
+      access: 'В подписку входит',
       features: [
-        'Список и карусель, Статусы и личная заметка',
+        'Резюме, статусы и личные заметки',
         'Уведомления о новых кандидатах',
       ],
       action: 'Перейти к кандидатам',
@@ -73,11 +68,6 @@ export function SubscriptionsFixture() {
         hint: 'Об окончании каждой подписки мы сообщим отдельно — за 7 дней до завершения.',
       };
 
-  if (narrow) {
-    cards.forEach((c) => {
-      c.features = c.features.map((line) => line.replace('Статусы', 'статусы'));
-    });
-  }
   if (history && narrow) {
     warning!.text =
       'Ранее полученные резюме, статусы и заметки доступны. Новые кандидаты больше не поступают.';
@@ -111,7 +101,7 @@ export function SubscriptionsFixture() {
     Object.assign(cards[1]!, {
       ...cards[0]!,
       source: 'robotaua',
-      access: 'Сохранённая база Robota.ua доступна',
+      access: 'Сохранённая база доступна',
     });
     warning!.title = 'Подписки закончились';
     summary = {

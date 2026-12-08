@@ -24,6 +24,7 @@ export type NotificationViewState =
   | 'loading'
   | 'empty'
   | 'read'
+  | 'unavailable'
   | 'error';
 interface Props {
   state: NotificationViewState;
@@ -54,6 +55,7 @@ export function NotificationsView({
   issue,
 }: Props) {
   const narrow = useNarrowViewport();
+  const blocked = state === 'error' || state === 'unavailable';
   const messages = {
     empty: [
       'Уведомлений пока нет',
@@ -66,6 +68,11 @@ export function NotificationsView({
         ? 'Предыдущие сообщения доступны в разделе «Все».'
         : 'Новых уведомлений нет. Предыдущие сообщения доступны в разделе «Все».',
       'Показать все',
+    ],
+    unavailable: [
+      issue ?? 'Лента уведомлений пока недоступна на сервере',
+      'Раздел и вкладки сохранены. Список событий появится после контракта ленты.',
+      'Повторить загрузку',
     ],
     error: [
       issue ?? 'Не удалось загрузить уведомления',
@@ -237,14 +244,14 @@ export function NotificationsView({
         </>
       ) : (
         <div
-          className={`crm-element crm-layout ${styles.result} ${state === 'error' ? styles.error : ''}`}
+          className={`crm-element crm-layout ${styles.result} ${blocked ? styles.error : ''}`}
         >
           <ResultState
             title={messages[state][0]!}
             text={messages[state][1]}
             actionLabel={messages[state][2]}
             actionIcon={
-              state === 'error' && !narrow ? (
+              blocked && !narrow ? (
                 <ArrowClockwise
                   className="crm-element crm-icon"
                   data-refresh-icon
@@ -253,7 +260,7 @@ export function NotificationsView({
               ) : undefined
             }
             onAction={
-              state === 'error'
+              blocked
                 ? onRetry
                 : state === 'read'
                   ? () => onTab(false)

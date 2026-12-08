@@ -33,9 +33,7 @@ import {
   changeCandidateFilters,
   parseCandidateLocation,
 } from '@/app/candidate-location';
-import { useSupportContact } from '@/features/settings';
-import { supportAddress } from '@/shared/api/settings';
-import { useToasts } from '@/shared/ui/toasts';
+import { SUPPORT_TELEGRAM_URL } from '@/shared/api/settings';
 import styles from './shell.module.scss';
 
 const clientLinks = [
@@ -46,10 +44,10 @@ const clientLinks = [
 const adminLinks = [
   { to: '/admin/resumes', label: 'Обработка резюме', icon: Folder },
   { to: '/admin/resumes/import', label: 'Добавить резюме', icon: Briefcase },
-  { to: '/admin/settings', label: 'Настройки', icon: Gear },
   { to: '/admin/accounts', label: 'Аккаунты', icon: Users },
   { to: '/admin/statistics', label: 'Статистика', icon: House },
   { to: '/admin/activity', label: 'История действий', icon: Bell },
+  { to: '/admin/settings', label: 'Настройки', icon: Gear },
 ];
 
 export interface ShellProps {
@@ -82,11 +80,6 @@ export function Shell({
   const mobileTrigger = useRef<HTMLButtonElement>(null);
   const railTrigger = useRef<HTMLButtonElement>(null);
   const admin = profile.role === 'admin';
-  const support = useSupportContact(profile.id);
-  const { notify } = useToasts();
-  const contact =
-    support.data?.kind === 'ok' ? support.data.data.contact : null;
-  const supportUrl = contact ? supportAddress(contact.address) : undefined;
   const railCompact = !narrow && (overlayMode || collapsed);
   const menuOpen = open && overlayMode;
   const plainMobileHeader =
@@ -187,35 +180,8 @@ export function Shell({
   const help = (
     <a
       className={`crm-element crm-link ${styles.utility}`}
-      href={supportUrl || undefined}
-      title={contact?.name}
-      role={!supportUrl ? 'button' : undefined}
-      tabIndex={!supportUrl ? 0 : undefined}
-      onKeyDown={(event) => {
-        if (!supportUrl && (event.key === 'Enter' || event.key === ' ')) {
-          event.preventDefault();
-          notify({
-            title:
-              support.data?.kind === 'ok'
-                ? 'Контакт поддержки ещё не настроен'
-                : 'Контакт поддержки пока недоступен',
-            tone: 'danger',
-          });
-        }
-      }}
-      aria-disabled={!supportUrl}
-      onClick={(event) => {
-        if (!supportUrl) {
-          event.preventDefault();
-          notify({
-            title:
-              support.data?.kind === 'ok'
-                ? 'Контакт поддержки ещё не настроен'
-                : 'Контакт поддержки пока недоступен',
-            tone: 'danger',
-          });
-        }
-      }}
+      href={SUPPORT_TELEGRAM_URL}
+      title="Поддержка в Telegram"
       target="_blank"
       rel="noopener noreferrer"
     >

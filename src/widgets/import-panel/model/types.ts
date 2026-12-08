@@ -2,6 +2,7 @@ export type ImportState =
   | 'link'
   | 'loading'
   | 'preview'
+  | 'direct'
   | 'invalid'
   | 'error'
   | 'offline'

@@ -15,6 +15,8 @@ npm run dev
 
 Для API заполните `.env` по `.env.example` и запустите `npm run dev:api`. По умолчанию production-сборка использует API; демосборка — `npm run build -- --mode mock`. Неподтверждённые серверные операции показывают недоступность, без подстановки моков.
 
+В API-режиме работают: auth/me, клиентский list/status/note, new-counts/ack, подписки из me, очередь pending (без source), approve/trash, import/create (work/robotaua), cities list/patch, statistics, audit list. Live-приёмка подтверждённого контура — stage 33 (07.12.2026, 29/29). Полная матрица статусов A01–A22 — в локальном `docs/api/gaps.md`. Unavailable без имитации успеха: accounts (A02), поиск/statusCounts (A04), client cities (A05), cold detail (A06), preview импорта (A08), DELETE city / каталог площадок (A09/A10), skip/skipped (A11), лента уведомлений (A13), employees/summary (A14), очистка заметки (A15), purge (A16), source очереди (A17), settings/Telegram (A21), callback reminder (A22).
+
 ## Настройки администратора
 
 `/admin/settings` открывает поддержку; рядом находятся Telegram, автовыгрузка и оформление. Старый `/admin/autoload` перенаправляет в настройки с сохранением query/hash. Контакт поддержки общий для кнопок помощи и обращений по подпискам; тема применяется только к этому браузеру.

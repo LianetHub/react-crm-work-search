@@ -2,6 +2,11 @@ import type { City, SourceSettings } from '@/shared/api/contracts';
 
 export const CITY_SOURCES = ['work', 'robotaua'] as const;
 
+const AGE_FROM_MIN = 14;
+const AGE_FROM_MAX = 65;
+const AGE_TO_MIN = 29;
+const AGE_TO_MAX = 65;
+
 export function citySettingsErrors(
   sources: City['sources'],
 ): Record<string, string> {
@@ -13,19 +18,19 @@ export function citySettingsErrors(
     if (
       settings.ageFrom !== null &&
       (!Number.isInteger(settings.ageFrom) ||
-        settings.ageFrom < 14 ||
-        settings.ageFrom > 65)
+        settings.ageFrom < AGE_FROM_MIN ||
+        settings.ageFrom > AGE_FROM_MAX)
     ) {
-      errors[`${source}.ageFrom`] = 'От 14 до 65 лет';
+      errors[`${source}.ageFrom`] = `От ${AGE_FROM_MIN} до ${AGE_FROM_MAX} лет`;
     }
 
     if (
       settings.ageTo !== null &&
       (!Number.isInteger(settings.ageTo) ||
-        settings.ageTo < 29 ||
-        settings.ageTo > 65)
+        settings.ageTo < AGE_TO_MIN ||
+        settings.ageTo > AGE_TO_MAX)
     ) {
-      errors[`${source}.ageTo`] = 'От 29 до 65 лет';
+      errors[`${source}.ageTo`] = `От ${AGE_TO_MIN} до ${AGE_TO_MAX} лет`;
     }
 
     if (
@@ -34,10 +39,6 @@ export function citySettingsErrors(
       settings.ageFrom > settings.ageTo
     ) {
       errors[`${source}.ageTo`] = 'Не меньше нижней границы';
-    }
-
-    if (settings.enabled && !settings.externalId.trim()) {
-      errors[`${source}.enabled`] = 'Источник не привязан к городу';
     }
   }
 

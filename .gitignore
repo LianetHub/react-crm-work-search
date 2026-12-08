@@ -10,6 +10,7 @@ dist/
 dist-ssr/
 .cache/
 .vite/
+.vitest/
 *.tsbuildinfo
 coverage/
 playwright-report/

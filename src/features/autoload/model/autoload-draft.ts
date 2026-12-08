@@ -1,10 +1,18 @@
 import type { City, Source } from '@/shared/api/contracts';
+
 export interface SourceDraft {
   ageFrom: string;
   ageTo: string;
   enabled: boolean;
 }
+
 export type CityDraft = Record<Source, SourceDraft>;
+
+/** Digits only, up to 3 characters (schema bounds checked on save). */
+export function sanitizeAgeInput(value: string): string {
+  return value.replace(/\D/g, '').slice(0, 3);
+}
+
 export const cityDraft = (c: City): CityDraft => ({
   work: {
     ageFrom: c.sources.work.ageFrom?.toString() ?? '',

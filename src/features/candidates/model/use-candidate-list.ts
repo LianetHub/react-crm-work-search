@@ -21,6 +21,7 @@ import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { usePageLoading } from './use-page-loading';
 import { prefetchCandidate } from './prefetch-candidate';
+import { seedCandidateDetails } from './seed-candidate-detail';
 
 export function useCandidateList() {
   const { search } = useLocation();
@@ -123,6 +124,7 @@ export function useCandidateList() {
     if (!profile || !page || list.isPlaceholderData) {
       return;
     }
+    seedCandidateDetails(cache, profile.id, page.items);
     let cancelled = false;
     const selectedIndex = page.items.findIndex(
       (item) => item.id === state.selected,
@@ -139,7 +141,7 @@ export function useCandidateList() {
         if (cancelled) {
           return;
         }
-        await prefetchCandidate(cache, profile.id, candidate.id);
+        await prefetchCandidate(cache, profile.id, candidate);
       }
     })();
     if (state.page < page.totalPages) {
@@ -207,9 +209,15 @@ export function useCandidateList() {
     },
     [navigate],
   );
+  const searchAvailable = runtime.mode === 'mock';
   const onSearch = useCallback(
-    (value: string) => setSearchEdit({ route: search, value }),
-    [search],
+    (value: string) => {
+      if (!searchAvailable) {
+        return;
+      }
+      setSearchEdit({ route: search, value });
+    },
+    [search, searchAvailable],
   );
   return {
     state,
@@ -224,6 +232,7 @@ export function useCandidateList() {
     cities: cities.data?.kind === 'ok' ? cities.data.data : [],
     citiesUnavailable: cities.data?.kind === 'unavailable',
     searchValue,
+    searchAvailable,
     onSearch,
     update,
     filter,

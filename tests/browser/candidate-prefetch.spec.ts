@@ -45,25 +45,34 @@ test('nearby cards and next page are warmed without marking candidates viewed', 
   await page.evaluate(async () => {
     const path = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ path);
-    const read = runtime.services.candidates.detail;
+    const detail = runtime.services.candidates.detail;
+    const status = runtime.services.candidates.status;
+    const note = runtime.services.candidates.note;
     const write = runtime.services.candidates.setStatus;
     const list = runtime.services.candidates.list;
     const probe = {
-      reads: [] as number[],
+      detailReads: [] as number[],
+      statusReads: [] as number[],
+      noteReads: [] as number[],
       writes: [] as number[],
       pages: [] as number[],
     };
     Object.assign(window, { candidateProbe: probe });
     runtime.services.candidates.detail = async (id: number) => {
-      probe.reads.push(id);
-      return read(id);
+      probe.detailReads.push(id);
+      return detail(id);
     };
-    runtime.services.candidates.setStatus = async (
-      id: number,
-      status: never,
-    ) => {
+    runtime.services.candidates.status = async (id: number) => {
+      probe.statusReads.push(id);
+      return status(id);
+    };
+    runtime.services.candidates.note = async (id: number) => {
+      probe.noteReads.push(id);
+      return note(id);
+    };
+    runtime.services.candidates.setStatus = async (id: number, next: never) => {
       probe.writes.push(id);
-      return write(id, status);
+      return write(id, next);
     };
     runtime.services.candidates.list = async (query: { page: number }) => {
       probe.pages.push(query.page);
@@ -74,20 +83,31 @@ test('nearby cards and next page are warmed without marking candidates viewed', 
   const probe = () =>
     page.evaluate(() => Reflect.get(window, 'candidateProbe'));
   await expect
-    .poll(async () => (await probe()).reads)
+    .poll(async () => (await probe()).statusReads)
+    .toEqual(expect.arrayContaining([1, 2, 3, 4]));
+  await expect
+    .poll(async () => (await probe()).noteReads)
     .toEqual(expect.arrayContaining([1, 2, 3, 4]));
   await expect.poll(async () => (await probe()).pages).toContain(2);
   expect((await probe()).writes.every((id: number) => id === 1)).toBe(true);
   const preview = page.getByRole('complementary', { name: 'Превью кандидата' });
   await expect(preview).toBeVisible();
-  const before = (await probe()).reads.filter((id: number) => id === 2).length;
+  const beforeDetail = (await probe()).detailReads.filter(
+    (id: number) => id === 2,
+  ).length;
+  const beforeStatus = (await probe()).statusReads.filter(
+    (id: number) => id === 2,
+  ).length;
   await page.locator('[data-candidate-row]').nth(1).getByRole('button').click();
   await expect(preview.getByRole('heading', { level: 2 })).toContainText(
     'Богдан Мельник',
   );
-  expect((await probe()).reads.filter((id: number) => id === 2)).toHaveLength(
-    before,
-  );
+  expect(
+    (await probe()).detailReads.filter((id: number) => id === 2),
+  ).toHaveLength(beforeDetail);
+  expect(
+    (await probe()).statusReads.filter((id: number) => id === 2).length,
+  ).toBeGreaterThanOrEqual(beforeStatus);
   await expect(page.getByLabel('Загрузка', { exact: true })).toHaveCount(0);
 });
 

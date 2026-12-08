@@ -5,9 +5,10 @@ import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/use-service-session';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { messengerTarget, type Messenger } from '@/entities/candidate';
-import type { Status } from '@/shared/api/contracts';
+import { ok, type Status } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { formatCallbackReminderDue } from './callback-reminder';
+import { findCachedCandidate } from './find-cached-candidate';
 import { usePageLoading } from './use-page-loading';
 
 export function useCandidateCard(id: number | undefined) {
@@ -19,7 +20,13 @@ export function useCandidateCard(id: number | undefined) {
   const enabled = id !== undefined;
   const detail = useQuery({
     queryKey: [...scope, 'detail', id],
-    queryFn: () => runtime.services.candidates.detail(id!),
+    queryFn: async () => {
+      const cached = findCachedCandidate(cache, profile?.id, id!);
+      if (cached) {
+        return ok(cached);
+      }
+      return runtime.services.candidates.detail(id!);
+    },
     staleTime: 30_000,
     enabled,
   });
@@ -374,8 +381,8 @@ export function useCandidateCard(id: number | undefined) {
       tab.location.href = target.url;
     }
     setToast({
-      title: 'Открываем мессенджер',
-      text: 'Если чат не открылся, скопируйте номер и найдите контакт в приложении.',
+      title: 'Пытаемся открыть мессенджер',
+      text: 'Регистрация номера не проверяется. Если чат не открылся, скопируйте номер и найдите контакт в приложении.',
       tone: 'warning',
       duration: 5000,
     });

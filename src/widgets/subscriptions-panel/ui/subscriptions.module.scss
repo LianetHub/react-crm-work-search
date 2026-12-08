@@ -43,8 +43,17 @@
   min-height: 25.75rem;
 }
 
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
 .badgeWrap {
-  min-height: 2rem;
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -57,12 +66,24 @@
 }
 
 .date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
   margin: 0;
   font: 600 2rem/2.75rem var(--font-family);
 }
 
-.caption {
-  margin: 0;
+.dateValue {
+  min-width: 0;
+}
+
+.dateSeparator {
+  font: 400 1rem/1.25rem var(--font-family);
+  color: var(--color-text-muted);
+}
+
+.dateCaption {
   font: 400 1rem/1.25rem var(--font-family);
   color: var(--color-text-muted);
 }
@@ -192,8 +213,14 @@
     top: 0rem;
   }
   .date {
+    gap: 0.25rem;
     font-size: 1.75rem;
     line-height: 2.25rem;
+  }
+  .dateCaption,
+  .dateSeparator {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
   }
   .card .primary,
   .card .secondary {

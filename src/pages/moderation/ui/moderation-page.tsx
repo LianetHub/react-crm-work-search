@@ -6,14 +6,20 @@ import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/use-service-session';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { normalizedPhone } from '@/shared/lib/phone';
-import { parseQueueLocation, queueUrl, sourceLabel } from '@/features/queue';
+import {
+  buildQueueReview,
+  findCachedQueueCandidate,
+  parseQueueLocation,
+  queueUrl,
+  sourceLabel,
+} from '@/features/queue';
 import {
   ModerationView,
   RejectDialog,
   type ReviewState,
   type RejectState,
 } from '@/widgets/moderation-panel';
-import type { ModerationReview, Result } from '@/shared/api/contracts';
+import { ok, type ModerationReview, type Result } from '@/shared/api/contracts';
 
 function resolveBaseReviewState(
   isPending: boolean,
@@ -82,7 +88,15 @@ export function ModerationPage({ id }: { id: number }) {
       selection.source,
       selection.status,
     ],
-    queryFn: () => runtime.services.moderation.review(id, selection),
+    queryFn: async () => {
+      const cached = findCachedQueueCandidate(cache, profile?.id, id);
+
+      if (cached) {
+        return ok(buildQueueReview(cached.candidate, cached.items));
+      }
+
+      return runtime.services.moderation.review(id, selection);
+    },
     enabled: profile?.role === 'admin',
     refetchOnWindowFocus: false,
   });

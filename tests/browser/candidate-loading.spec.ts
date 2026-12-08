@@ -15,18 +15,24 @@ test('a visible candidate skeleton completes a full loading cycle', async ({
   await page.evaluate(async () => {
     const path = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ path);
-    const detail = runtime.services.candidates.detail;
-    runtime.services.candidates.detail = async (id: number) => {
+    const status = runtime.services.candidates.status;
+    const note = runtime.services.candidates.note;
+    runtime.services.candidates.status = async (id: number) => {
       await new Promise((resolve) => setTimeout(resolve, 350));
-      return detail(id);
+      return status(id);
+    };
+    runtime.services.candidates.note = async (id: number) => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      return note(id);
     };
   });
-  await page.locator('[data-candidate-row]').nth(1).getByRole('button').click();
+  // Nearby warm covers the first three rows when nothing is selected on mobile.
+  await page.locator('[data-candidate-row]').nth(3).getByRole('button').click();
   const skeleton = page.locator('[aria-busy="true"][aria-label="Загрузка"]');
   await expect(skeleton).toBeVisible();
   const shown = Date.now();
   await expect(
-    page.getByRole('heading', { name: 'Богдан Мельник', exact: true }),
+    page.getByRole('heading', { name: 'Алексей Бондарь', exact: true }),
   ).toBeVisible();
   expect(Date.now() - shown).toBeGreaterThanOrEqual(1300);
 });
@@ -49,27 +55,31 @@ test('candidate panels size to their content instead of fixed minimum heights', 
 test('carousel preloads its neighbour without marking it viewed and keeps the current card during a slow move', async ({
   page,
 }) => {
-  await page.goto('/app/candidates?selected=1');
-  await expect(page.locator('[data-candidate-preview]')).toBeVisible();
+  await page.goto('/app/subscriptions');
+  await expect(
+    page.getByRole('heading', { name: 'Мои подписки', exact: true }),
+  ).toBeVisible();
   await page.evaluate(async () => {
     const path = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ path);
-    const detail = runtime.services.candidates.detail;
+    const status = runtime.services.candidates.status;
     const setStatus = runtime.services.candidates.setStatus;
     document.documentElement.dataset.prefetched = '';
     document.documentElement.dataset.statusWrites = '';
-    runtime.services.candidates.detail = async (id: number) => {
+    runtime.services.candidates.status = async (id: number) => {
       document.documentElement.dataset.prefetched += `,${id}`;
-      return detail(id);
+      return status(id);
     };
     runtime.services.candidates.setStatus = async (
       id: number,
-      status: string,
+      next: string,
     ) => {
       document.documentElement.dataset.statusWrites += `,${id}`;
-      return setStatus(id, status);
+      return setStatus(id, next);
     };
   });
+  await page.getByRole('link', { name: 'Кандидаты', exact: true }).click();
+  await expect(page.locator('[data-candidate-preview]')).toBeVisible();
   await page.getByRole('radio', { name: 'Карусель', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Анна Коваленко', exact: true }),
@@ -127,21 +137,25 @@ test('carousel preloads its neighbour without marking it viewed and keeps the cu
 test('table pagination keeps its geometry while the loading bar completes its cycle', async ({
   page,
 }) => {
-  await page.goto('/app/candidates');
-  const table = page.locator('[data-candidate-table]');
-  await expect(page.locator('[data-candidate-row]').first()).toBeVisible();
-  const before = await table.boundingBox();
+  await page.goto('/app/subscriptions');
+  await expect(
+    page.getByRole('heading', { name: 'Мои подписки', exact: true }),
+  ).toBeVisible();
   await page.evaluate(async () => {
     const path = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ path);
     const list = runtime.services.candidates.list;
     runtime.services.candidates.list = async (query: { page: number }) => {
-      if (query.page === 2) {
-        await new Promise((resolve) => setTimeout(resolve, 350));
+      if (query.page >= 2) {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
       }
       return list(query);
     };
   });
+  await page.getByRole('link', { name: 'Кандидаты', exact: true }).click();
+  const table = page.locator('[data-candidate-table]');
+  await expect(page.locator('[data-candidate-row]').first()).toBeVisible();
+  const before = await table.boundingBox();
   await page.getByRole('button', { name: 'Страница 2', exact: true }).click();
   const skeleton = page.locator('[data-page-skeleton]');
   await expect(skeleton).toBeVisible();

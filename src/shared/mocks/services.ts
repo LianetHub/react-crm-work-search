@@ -1195,6 +1195,9 @@ export function createMockServices(
         ),
       importResume: (input) =>
         run<ImportOutcome>('import.importResume', 'admin', () => {
+          if (!('previewToken' in input)) {
+            return failure(409, 'Загрузите предпросмотр заново');
+          }
           const preview = importPreviews.get(input.previewToken);
           if (!preview || preview.actor !== user!.id) {
             return failure(409, 'Загрузите предпросмотр заново');
@@ -1282,10 +1285,19 @@ export function createMockServices(
         }),
       create: (input) =>
         run('cities.create', 'admin', () => {
-          const option = DEMO_CITY_CATALOG.find(
-            (c) => c.key === input.catalogKey,
-          );
-          if (!option) {
+          const option = input.catalogKey
+            ? DEMO_CITY_CATALOG.find((c) => c.key === input.catalogKey)
+            : undefined;
+          const name = (option?.name ?? input.name).trim();
+          if (!name) {
+            return {
+              kind: 'error',
+              code: 'validation',
+              message: 'Укажите название города',
+              fields: { name: 'Обязательное поле' },
+            };
+          }
+          if (input.catalogKey && !option) {
             return {
               kind: 'error',
               code: 'validation',
@@ -1293,22 +1305,35 @@ export function createMockServices(
               fields: { city: 'Нужен выбор из справочника' },
             };
           }
-          if (data.cities.some((c) => c.name === option.name)) {
+          if (data.cities.some((c) => c.name === name)) {
             return failure(409, 'Этот город уже добавлен');
           }
           const sources = Object.fromEntries(
-            (['work', 'robotaua'] as const).map((source) => [
-              source,
-              {
-                externalId: option.sources[source] ?? '',
-                ageFrom: null,
-                ageTo: null,
-                enabled: false,
-                processedAt: null,
-              },
-            ]),
+            (['work', 'robotaua'] as const).map((source) => {
+              const patch = input.sources?.[source];
+              return [
+                source,
+                {
+                  externalId:
+                    patch?.externalId ?? option?.sources[source] ?? '',
+                  ageFrom: patch?.ageFrom ?? null,
+                  ageTo: patch?.ageTo ?? null,
+                  enabled: patch?.enabled ?? false,
+                  processedAt: null,
+                },
+              ];
+            }),
           ) as (typeof data.cities)[number]['sources'];
-          const city = { id: nextCityId++, name: option.name, sources };
+          const fields = citySettingsErrors(sources);
+          if (Object.keys(fields).length) {
+            return {
+              kind: 'error',
+              code: 'validation',
+              message: 'Проверьте настройки города',
+              fields,
+            };
+          }
+          const city = { id: nextCityId++, name, sources };
           data.cities.push(city);
           record('city.create', city.id, city, 'city');
           persistCities();

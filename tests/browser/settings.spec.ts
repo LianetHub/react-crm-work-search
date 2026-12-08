@@ -8,111 +8,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('support persists, conflicts keep drafts, and navigation guards changes', async ({
-  page,
-}) => {
-  await page.goto('/admin/settings');
-  await expect(page).toHaveURL(/\/admin\/settings\/support$/);
-  await page.getByLabel('Название контакта').fill('Новая поддержка');
-  await page.getByLabel('Адрес', { exact: true }).fill('@crm_help');
-  await page.getByRole('button', { name: 'Telegram', exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Остаться', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toHaveValue(
-    'Новая поддержка',
-  );
-  await page.evaluate(async () => {
-    const path = '/src/app/runtime.ts';
-    const { runtime } = await import(/* @vite-ignore */ path);
-    await runtime.services.settings.saveSupport(
-      { name: 'Другой администратор', address: '@other_help' },
-      0,
-    );
-  });
-  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'Загрузить актуальные данные' }),
-  ).toBeVisible();
-  await expect(page.getByLabel('Название контакта')).toHaveValue(
-    'Новая поддержка',
-  );
-  await page
-    .getByRole('button', { name: 'Загрузить актуальные данные' })
-    .click();
-  await page.getByRole('button', { name: 'Подтвердить', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toHaveValue(
-    'Другой администратор',
-  );
-  await page.getByLabel('Адрес', { exact: true }).fill('@crm_help');
-  await page.getByRole('button', { name: 'Telegram', exact: true }).click();
-  await page.getByRole('button', { name: 'Сохранить и перейти' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Бот не подключён' }),
-  ).toBeVisible();
-  await page.reload();
-  await page.goto('/admin/settings/support');
-  await expect(page.getByLabel('Адрес', { exact: true })).toHaveValue(
-    'https://t.me/crm_help',
-  );
-  await page.evaluate(() =>
-    sessionStorage.setItem('crm-demo-session', 'client'),
-  );
-  await page.goto('/app/subscriptions');
-  await expect(
-    page.getByRole('link', { name: 'Помощь', exact: true }),
-  ).toHaveAttribute('href', 'https://t.me/crm_help');
-});
-
-test('failed refresh and pending writes keep the settings draft', async ({
-  page,
-}) => {
-  await page.goto('/admin/settings/support');
-  await page.getByLabel('Название контакта').fill('Сохранённая поддержка');
-  await page.evaluate(async () => {
-    const path = '/src/app/runtime.ts';
-    const { runtime } = await import(/* @vite-ignore */ path);
-    runtime.mock.setScenario('settings.support', 'offline');
-    runtime.mock.setScenario('settings.saveSupport', 'loading');
-  });
-  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toBeDisabled();
-  await page.getByRole('button', { name: 'Telegram', exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Сохранить и перейти' }),
-  ).toBeDisabled();
-  await page.evaluate(async () => {
-    const path = '/src/app/runtime.ts';
-    const { runtime } = await import(/* @vite-ignore */ path);
-    runtime.mock.release('settings.saveSupport');
-  });
-  await expect(page.getByLabel('Название контакта')).toBeEnabled();
-  await page.getByRole('button', { name: 'Остаться', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toHaveValue(
-    'Сохранённая поддержка',
-  );
-  await expect(
-    page.getByRole('button', { name: 'Сохранить', exact: true }),
-  ).toBeDisabled();
-  await page.getByLabel('Название контакта').fill('Черновик');
-  await page.evaluate(async () => {
-    const path = '/src/app/runtime.ts';
-    const { runtime } = await import(/* @vite-ignore */ path);
-    runtime.mock.setScenario('settings.saveSupport', 'conflict');
-  });
-  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Загрузить актуальные данные' })
-    .click();
-  await page.getByRole('button', { name: 'Подтвердить', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toHaveValue('Черновик');
-  await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
-  await expect(page.getByLabel('Название контакта')).toHaveValue(
-    'Сохранённая поддержка',
-  );
-});
-
-test('Telegram connects safely, edits directions, tests and cancels queue', async ({
+test('Telegram connects safely, edits directions, tests and cancels void', async ({
   page,
 }) => {
   const external: string[] = [];
@@ -121,7 +17,8 @@ test('Telegram connects safely, edits directions, tests and cancels queue', asyn
       external.push(request.url());
     }
   });
-  await page.goto('/admin/settings/telegram');
+  await page.goto('/admin/settings');
+  await expect(page).toHaveURL(/\/admin\/settings\/telegram$/);
   await page
     .getByRole('button', { name: 'Подключить бота', exact: true })
     .click();
@@ -195,7 +92,7 @@ for (const theme of ['light', 'dark']) {
       await expect(page).toHaveURL(/\/admin\/settings\/autoload\?city=1#form$/);
       for (const width of [360, 390, 768, 1586, 1920]) {
         await page.setViewportSize({ width, height: 992 });
-        for (const tab of ['Поддержка', 'Telegram', 'Оформление']) {
+        for (const tab of ['Telegram', 'Оформление']) {
           await page.getByRole('button', { name: tab, exact: true }).click();
           await expect(
             page.getByRole('heading', { name: 'Настройки', exact: true }),
@@ -205,11 +102,9 @@ for (const theme of ['light', 'dark']) {
           ).toBeLessThanOrEqual(width);
         }
       }
-      await page
-        .getByRole('button', { name: 'Поддержка', exact: true })
-        .click();
+      await page.getByRole('button', { name: 'Telegram', exact: true }).click();
       await page.screenshot({
-        path: testInfo.outputPath('support-' + theme + '.png'),
+        path: testInfo.outputPath('telegram-' + theme + '.png'),
         fullPage: true,
       });
       await page.setViewportSize({ width: 390, height: 844 });

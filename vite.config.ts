@@ -11,7 +11,12 @@ export default defineConfig(({ mode }) => ({
         : (loadEnv(mode, process.cwd(), '').VITE_DATA_MODE ?? 'api'),
     ),
   },
-  test: { include: ['tests/**/*.test.ts'], restoreMocks: true },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    restoreMocks: true,
+    // Node 26 + default forks/threads leave suite context undefined on this host.
+    pool: 'vmForks',
+  },
   // Local documentation lives beside the app after the move; it is not an entry point.
   optimizeDeps: { entries: ['index.html'] },
   server: {

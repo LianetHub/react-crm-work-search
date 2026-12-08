@@ -61,9 +61,13 @@ describe('application settings', () => {
     );
     expect(resolveRoute('/admin/settings', 'admin')).toEqual({
       kind: 'redirect',
-      to: '/admin/settings/support',
+      to: '/admin/settings/telegram',
     });
-    for (const tab of ['support', 'telegram', 'autoload', 'appearance']) {
+    expect(resolveRoute('/admin/settings/support', 'admin')).toEqual({
+      kind: 'redirect',
+      to: '/admin/settings/telegram',
+    });
+    for (const tab of ['telegram', 'autoload', 'appearance']) {
       expect(resolveRoute('/admin/settings/' + tab, 'client')).toEqual({
         kind: 'error',
         code: 403,

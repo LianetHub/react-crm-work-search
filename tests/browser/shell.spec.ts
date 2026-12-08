@@ -42,7 +42,7 @@ test('role routes, aliases, reload and safe home', async ({ page }) => {
   await login(page, 'admin');
   for (const [label, url] of [
     ['Аккаунты', 'accounts'],
-    ['Настройки', 'settings/support'],
+    ['Настройки', 'settings/telegram'],
     ['Статистика', 'statistics'],
     ['История действий', 'activity'],
     ['Добавить резюме', 'resumes/import'],

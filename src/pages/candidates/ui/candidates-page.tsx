@@ -122,6 +122,7 @@ export interface CandidateListViewProps {
   cities: CityOption[];
   counts?: Record<Status, number>;
   search: string;
+  searchAvailable?: boolean;
   onSearch: (value: string) => void;
   onUpdate: (patch: Partial<CandidateLocation>) => void;
   onFilter: (patch: Partial<CandidateLocation>) => void;
@@ -140,6 +141,7 @@ export function CandidateListView({
   cities,
   counts,
   search,
+  searchAvailable = true,
   onSearch,
   onUpdate,
   onFilter,
@@ -256,10 +258,19 @@ export function CandidateListView({
                 />
                 <TextField
                   id="candidate-search"
-                  clearable
-                  label="Поиск кандидатов"
-                  placeholder="Имя или должность"
-                  value={search}
+                  clearable={searchAvailable}
+                  disabled={!searchAvailable}
+                  label={
+                    searchAvailable
+                      ? 'Поиск кандидатов'
+                      : 'Поиск пока недоступен'
+                  }
+                  placeholder={
+                    searchAvailable
+                      ? 'Имя или должность'
+                      : 'Сервер не поддерживает текстовый поиск'
+                  }
+                  value={searchAvailable ? search : ''}
                   onChange={onSearch}
                 />
               </div>
@@ -588,6 +599,7 @@ export function CandidatesPage() {
         cities={model.cities}
         counts={model.counts}
         search={model.searchValue}
+        searchAvailable={model.searchAvailable}
         onSearch={model.onSearch}
         onUpdate={model.update}
         onFilter={model.filter}

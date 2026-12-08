@@ -23,11 +23,10 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
     history = records.filter((s) => sourceAccess(s, now) === 'history');
   const expiring = active.filter((s) => subscriptionTiming(s, now).expiring);
   const cards: SubscriptionCardView[] = records.map((s) => {
-    const access = sourceAccess(s, now),
-      timing = subscriptionTiming(s, now),
-      name = sourceName(s.source),
-      saved = access === 'history',
-      enabled = access === 'active';
+    const access = sourceAccess(s, now);
+    const timing = subscriptionTiming(s, now);
+    const saved = access === 'history';
+    const enabled = access === 'active';
     return {
       source: s.source,
       label:
@@ -43,18 +42,15 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
       tone: enabled && !timing.expiring ? 'success' : 'warning',
       date: timing.date,
       access: saved
-        ? `Сохранённая база ${name} доступна`
+        ? 'Сохранённая база доступна'
         : enabled
-          ? `Доступ к резюме ${name}`
+          ? 'В подписку входит'
           : 'Источник не подключён',
       features: saved
-        ? [
-            'Список и карусель, статусы и личная заметка',
-            'Новые кандидаты не поступают',
-          ]
+        ? ['Резюме, статусы и личные заметки', 'Новые кандидаты не поступают']
         : enabled
           ? [
-              'Список и карусель, статусы и личная заметка',
+              'Резюме, статусы и личные заметки',
               'Уведомления о новых кандидатах',
             ]
           : ['Для доступа к резюме свяжитесь с администратором.'],

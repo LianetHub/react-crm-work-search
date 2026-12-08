@@ -72,13 +72,15 @@ export function NotificationsPage() {
   }
   const state: NotificationViewState = model.feed.isPending
     ? 'loading'
-    : model.feed.data?.kind !== 'ok'
-      ? 'error'
-      : model.events.length === 0
-        ? 'empty'
-        : model.unread && model.count === 0
-          ? 'read'
-          : 'ready';
+    : model.feed.data?.kind === 'unavailable'
+      ? 'unavailable'
+      : model.feed.data?.kind !== 'ok'
+        ? 'error'
+        : model.events.length === 0
+          ? 'empty'
+          : model.unread && model.count === 0
+            ? 'read'
+            : 'ready';
   return (
     <NotificationsView
       state={state}
@@ -93,7 +95,7 @@ export function NotificationsPage() {
       pending={model.pending}
       issue={
         model.feed.data?.kind === 'unavailable'
-          ? 'Лента уведомлений пока недоступна на сервере'
+          ? model.feed.data.reason
           : undefined
       }
     />

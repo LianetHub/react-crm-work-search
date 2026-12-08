@@ -10,7 +10,7 @@ test('validates age bounds and saves null/false independently for each source af
   await page.goto('/admin/autoload');
   const from = page.getByLabel('Днепр Work.ua От, лет', { exact: true }),
     to = page.getByLabel('Днепр Work.ua До, лет', { exact: true });
-  await from.fill('70');
+  await from.fill('101');
   await page
     .getByRole('button', { name: 'Сохранить настройки', exact: true })
     .click();
@@ -74,39 +74,48 @@ test('partial save preserves only failed drafts and retry does not repeat succes
   await expect(page.getByRole('status')).toContainText('Настройки сохранены');
   expect(await page.evaluate(() => window.__cityUpdates)).toEqual([1, 2, 2]);
 });
-test('catalog selection adds once, survives refresh and duplicate is explicit', async ({
+test('create dialog adds once, survives refresh and duplicate is explicit', async ({
   page,
 }) => {
   await page.goto('/admin/autoload');
-  await page.getByLabel('Город', { exact: true }).fill('Хар');
-  await page
-    .getByRole('button', { name: 'Харьков Work.ua · Robota.ua' })
-    .click();
   await page
     .getByRole('button', { name: 'Добавить город', exact: true })
     .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Название города', { exact: true }).fill('Харьков');
+  await dialog.getByLabel('ID площадки').nth(0).fill('demo-work-kharkiv');
+  await dialog.getByLabel('От', { exact: true }).nth(0).fill('18');
+  await dialog.getByLabel('До', { exact: true }).nth(0).fill('60');
+  await dialog.getByLabel('ID площадки').nth(1).fill('demo-robota-kharkiv');
+  await dialog.getByLabel('От', { exact: true }).nth(1).fill('18');
+  await dialog.getByLabel('До', { exact: true }).nth(1).fill('60');
+  await dialog
+    .getByRole('button', { name: 'Добавить город', exact: true })
+    .click();
+  await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole('heading', { name: 'Харьков', exact: true }),
+    page.getByRole('rowheader', { name: 'Харьков', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('switch', { name: 'Харьков Work.ua', exact: true }),
   ).toHaveAttribute('aria-checked', 'false');
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Харьков', exact: true }),
+    page.getByRole('rowheader', { name: 'Харьков', exact: true }),
   ).toBeVisible();
-  await page.getByLabel('Город', { exact: true }).fill('Хар');
   await page
-    .getByRole('button', { name: 'Харьков Work.ua · Robota.ua' })
+    .getByRole('button', { name: 'Добавить город', exact: true })
     .click();
+  await page.getByLabel('Название города', { exact: true }).fill('Харьков');
   await page
+    .getByRole('dialog')
     .getByRole('button', { name: 'Добавить город', exact: true })
     .click();
   await expect(page.getByRole('alert')).toContainText(
     'Этот город уже добавлен',
   );
   expect(
-    await page.getByRole('heading', { name: 'Харьков', exact: true }).count(),
+    await page.getByRole('rowheader', { name: 'Харьков', exact: true }).count(),
   ).toBe(1);
 });
 test('delete confirms the scope, preserves settings on error and removes only on success', async ({
@@ -114,8 +123,7 @@ test('delete confirms the scope, preserves settings on error and removes only on
 }) => {
   await page.goto('/admin/autoload');
   await page
-    .locator('article')
-    .filter({ has: page.getByRole('heading', { name: 'Киев', exact: true }) })
+    .getByRole('row', { name: /Киев/ })
     .getByRole('button', { name: 'Удалить город' })
     .click();
   const dialog = page.getByRole('dialog');
@@ -139,14 +147,14 @@ test('delete confirms the scope, preserves settings on error and removes only on
   await dialog.getByRole('button', { name: 'Повторить удаление' }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole('heading', { name: 'Киев', exact: true }),
+    page.getByRole('rowheader', { name: 'Киев', exact: true }),
   ).toHaveCount(0);
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Днепр', exact: true }),
+    page.getByRole('rowheader', { name: 'Днепр', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Киев', exact: true }),
+    page.getByRole('rowheader', { name: 'Киев', exact: true }),
   ).toHaveCount(0);
 });
 test('draft guard protects navigation and pending blocks duplicate saving and logout', async ({
@@ -188,7 +196,7 @@ test('both themes remain usable across widths and mobile search has one labelled
 }) => {
   await page.goto('/admin/autoload');
   await expect(
-    page.getByRole('heading', { name: 'Днепр', exact: true }),
+    page.getByRole('rowheader', { name: 'Днепр', exact: true }),
   ).toBeVisible();
   for (const theme of ['light', 'dark']) {
     await page.evaluate(
@@ -233,7 +241,7 @@ test('loading, failed read, offline and empty are distinct with a working retry'
     runtime.mock.release('cities.list');
   });
   await expect(
-    page.getByRole('heading', { name: 'Днепр', exact: true }),
+    page.getByRole('rowheader', { name: 'Днепр', exact: true }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Обработка резюме' }).click();
   await scenario('error');
@@ -264,10 +272,10 @@ test('loading, failed read, offline and empty are distinct with a working retry'
   });
   await openAutoload();
   await expect(
-    page.getByRole('heading', { name: 'Днепр', exact: true }),
+    page.getByRole('rowheader', { name: 'Днепр', exact: true }),
   ).toBeVisible();
 });
-test('catalog and write failures keep selection and draft, reset restores the last save', async ({
+test('filter and write failures keep draft, reset restores the last save, create retries in dialog', async ({
   page,
 }) => {
   await page.goto('/admin/autoload');
@@ -275,12 +283,12 @@ test('catalog and write failures keep selection and draft, reset restores the la
   await page.evaluate(async () => {
     const p = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ p);
-    runtime.mock.setScenario('cities.search', 'error');
     runtime.mock.setScenario('cities.create', 'error');
     runtime.mock.setScenario('cities.update', 'error');
   });
-  await page.getByLabel('Город', { exact: true }).fill('Хар');
-  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByLabel('Город', { exact: true }).fill('zzz');
+  await expect(page.getByRole('status')).toContainText('Города не найдены');
+  await page.getByLabel('Город', { exact: true }).fill('');
   await expect(
     page.getByLabel('Киев Work.ua До, лет', { exact: true }),
   ).toBeEnabled();
@@ -293,34 +301,28 @@ test('catalog and write failures keep selection and draft, reset restores the la
   await expect(
     page.getByLabel('Киев Work.ua До, лет', { exact: true }),
   ).toHaveValue('45');
-  await page.evaluate(async () => {
-    const p = '/src/app/runtime.ts';
-    const { runtime } = await import(/* @vite-ignore */ p);
-    runtime.mock.setScenario('cities.search', 'success');
-  });
-  await page.getByLabel('Город', { exact: true }).fill('Харь');
-  await page
-    .getByRole('button', { name: 'Харьков Work.ua · Robota.ua' })
-    .click();
   await page
     .getByRole('button', { name: 'Добавить город', exact: true })
     .click();
-  await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByLabel('Город', { exact: true })).toHaveValue(
-    'Харьков',
-  );
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Название города', { exact: true }).fill('Харьков');
+  await dialog
+    .getByRole('button', { name: 'Добавить город', exact: true })
+    .click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Харьков', exact: true }),
+    page.getByRole('rowheader', { name: 'Харьков', exact: true }),
   ).toHaveCount(0);
   await page.evaluate(async () => {
     const p = '/src/app/runtime.ts';
     const { runtime } = await import(/* @vite-ignore */ p);
     runtime.mock.setScenario('cities.create', 'success');
   });
-  await page
+  await dialog
     .getByRole('button', { name: 'Добавить город', exact: true })
     .click();
+  await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole('heading', { name: 'Харьков', exact: true }),
+    page.getByRole('rowheader', { name: 'Харьков', exact: true }),
   ).toBeVisible();
 });

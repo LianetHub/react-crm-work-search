@@ -159,10 +159,9 @@ export type ImportCandidate = Omit<
 export type ImportPreview =
   | { kind: 'ready'; token: string; candidate: ImportCandidate }
   | { kind: 'duplicate'; candidate: Candidate };
-export interface ImportInput {
-  previewToken: string;
-  phone: string;
-}
+export type ImportInput =
+  | { phone: string; previewToken: string }
+  | { phone: string; source: Source; externalId: string };
 export interface ImportOutcome {
   kind: 'created' | 'existing';
   candidate: Candidate;

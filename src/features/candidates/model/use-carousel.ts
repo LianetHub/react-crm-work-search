@@ -19,6 +19,7 @@ import { runtime } from '@/app/runtime';
 import { carouselNeighbour } from './carousel-navigation';
 import { useCandidateCard } from './use-candidate-card';
 import { prefetchCandidate } from './prefetch-candidate';
+import { seedCandidateDetails } from './seed-candidate-detail';
 import { usePageLoading } from './use-page-loading';
 import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
@@ -81,17 +82,22 @@ export function useCarousel() {
   const retryDirection = useRef<1 | -1>(1);
   const neighbourIndex =
     page?.items.findIndex((item) => item.id === state.selected) ?? -1;
-  const nextId = page?.items[neighbourIndex + 1]?.id;
+  const nextCandidate = page?.items[neighbourIndex + 1];
   useEffect(() => {
-    if (!end && nextId !== undefined && nextId !== state.selected) {
-      void prefetchCandidate(cache, profile?.id, nextId);
+    if (!end && page) {
+      seedCandidateDetails(cache, profile?.id, page.items);
     }
-  }, [cache, profile?.id, nextId, state.selected, end]);
+  }, [cache, profile?.id, page, end]);
+  useEffect(() => {
+    if (!end && nextCandidate && nextCandidate.id !== state.selected) {
+      void prefetchCandidate(cache, profile?.id, nextCandidate);
+    }
+  }, [cache, profile?.id, nextCandidate, state.selected, end]);
   useEffect(() => {
     if (
       end ||
       !page ||
-      nextId !== undefined ||
+      nextCandidate ||
       neighbourIndex < 0 ||
       page.page >= page.totalPages
     ) {
@@ -114,7 +120,7 @@ export function useCarousel() {
       .then((result) => {
         const first = result.kind === 'ok' ? result.data.items[0] : undefined;
         if (active && first) {
-          return prefetchCandidate(cache, profile?.id, first.id);
+          return prefetchCandidate(cache, profile?.id, first);
         }
       })
       .catch(() => {
@@ -129,7 +135,7 @@ export function useCarousel() {
     query,
     access.key,
     page,
-    nextId,
+    nextCandidate,
     neighbourIndex,
     end,
   ]);
@@ -183,7 +189,7 @@ export function useCarousel() {
       }
       const next = result.data.candidate;
       if (next) {
-        await prefetchCandidate(cache, profile?.id, next.id);
+        await prefetchCandidate(cache, profile?.id, next);
         const elapsed = Date.now() - started;
         // Fast/cache hits stay instant. Once the delayed indicator appears,
         // retain the current card until its full 1.5-second cycle has played.
