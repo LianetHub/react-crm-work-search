@@ -1,4 +1,5 @@
 import { useAnchoredPanel } from '@/app/use-anchored-panel';
+import { ArrowClockwise } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -203,12 +204,20 @@ function ActivityRequest({ search }: { search: string }) {
           ? 'Загружаем активность…'
           : 'Последняя активность недоступна'}
       </p>
-      <button
-        className={`crm-element crm-action crm-control ${styles.summaryRetry}`}
+      <Button
+        variant="primary"
+        disabled={summary.isFetching}
+        icon={
+          <ArrowClockwise
+            className="crm-element crm-icon"
+            data-refresh-icon
+            size={20}
+          />
+        }
         onClick={() => void summary.refetch()}
       >
         Обновить статус
-      </button>
+      </Button>
     </>
   );
   const delivery = <TelegramDeliveryPanel link compact />;

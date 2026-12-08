@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react';
-import { Link } from 'react-router-dom';
+import { ArrowClockwise } from '@phosphor-icons/react';
 import { runtime } from '@/app/runtime';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
 import { AUDIT_EVENT_LABELS } from '@/shared/api/activity';
@@ -9,7 +9,7 @@ import {
   type DirectionInput,
   type TelegramSettings,
 } from '@/shared/api/settings';
-import { Button } from '@/shared/ui/button';
+import { Button, ButtonLink } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { Switch } from '@/shared/ui/switch';
 import { Dialog } from '@/shared/ui/dialog';
@@ -64,7 +64,14 @@ export const TelegramDeliveryPanel: FC<{
       )}
       <div className={`crm-element ${styles.actions}`}>
         <Button
-          variant="secondary"
+          variant="primary"
+          icon={
+            <ArrowClockwise
+              className="crm-element crm-icon"
+              data-refresh-icon
+              size={20}
+            />
+          }
           disabled={query.isFetching}
           pending={action.busy}
           onClick={() =>
@@ -77,9 +84,9 @@ export const TelegramDeliveryPanel: FC<{
           Проверить доставку
         </Button>
         {link && (
-          <Link className="crm-element crm-link" to="/admin/settings/telegram">
+          <ButtonLink variant="secondary" to="/admin/settings/telegram">
             Настроить Telegram
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <p className={`crm-element ${styles.text}`}>
