@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+import { login } from '../support/live-session';
+
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() =>
-    sessionStorage.setItem('crm-demo-session', 'admin'),
-  );
+  await login(page, 'admin');
 });
 
 test('activity filter grows with its label and popovers follow wrapped triggers', async ({

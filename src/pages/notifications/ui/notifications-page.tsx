@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { runtime } from '@/app/runtime';
 import {
   NotificationsView,
   type NotificationGroupView,
@@ -10,15 +9,9 @@ import { useNotifications } from '@/features/notifications';
 export function NotificationsPage() {
   const model = useNotifications();
 
-  const [now, setNow] = useState(
-    () => runtime.mock?.now() ?? new Date().toISOString(),
-  );
+  const [now, setNow] = useState(() => new Date().toISOString());
 
   useEffect(() => {
-    if (runtime.mock) {
-      return;
-    }
-
     const timer = window.setInterval(
       () => setNow(new Date().toISOString()),
       60000,

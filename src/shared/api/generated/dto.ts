@@ -1,253 +1,933 @@
-// Generated from docs/api/redoc.html; do not edit.
-// SHA256: c8e1fe9446d87482eb239821aa9514a3ab94ba9fa457b69f2dc43fa7099a58b6
+// Generated from scripts/contracts/openapi.json; do not edit.
+// SHA256: 24ea3aa031062accbafdc656091e617ff974545d6d944aeb80d62b6b2dab94ca
+export type ActiveSubscription = {
+  id: number;
+  source: Source45dEnum;
+  /** Format: date-time */
+  starts_at: string;
+  /** Format: date-time */
+  ends_at: string;
+  /** Format: date-time */
+  created_at: string;
+};
+export type ActiveSubscriptionRequest = {
+  source: Source45dEnumRequest;
+  /** Format: date-time */
+  starts_at: string;
+  /** Format: date-time */
+  ends_at: string;
+};
 export type AdminAuditLog = {
-  "id": number;
-  "occurred_at": string;
-  "user": AdminAuditLogUser;
-  "event": string;
-  "object_type": string;
-  "object_id": number;
-  "request_id": string;
-  "body": unknown;
+  id: number;
+  /** Format: date-time */
+  occurred_at: string;
+  user: AdminAuditLogUser;
+  event: string;
+  object_type: string;
+  object_id: number;
+  request_id: string;
+  body: unknown;
 };
-export type AdminAuditLogDetailError = {
-  "detail": string;
-};
-export type AdminAuditLogUser = {
-  "id": number;
-  "username": string;
-};
-export type CityNotFound = {
-  "detail": string;
-};
+export type AdminAuditLogRequest = Record<string, unknown>;
+export type AdminAuditLogDetailError = { detail: string };
+export type AdminAuditLogDetailErrorRequest = { detail: string };
+export type AdminAuditLogUser = { id: number; username: string };
+export type AdminAuditLogUserRequest = { id: number; username: string };
+export type CityNotFound = { detail: string };
+export type CityNotFoundRequest = { detail: string };
 export type CityRead = {
-  "id": number;
-  "name": string;
-  "work_ua_id": string;
-  "work_ua_age_from": number | null;
-  "work_ua_age_to": number | null;
-  "work_ua_enabled": boolean;
-  "robota_ua_id": string;
-  "robota_ua_age_from": number | null;
-  "robota_ua_age_to": number | null;
-  "robota_ua_enabled": boolean;
-  "work_ua_processed_at": string | null;
-  "robota_ua_processed_at": string | null;
+  id: number;
+  name: string;
+  work_ua_id: string;
+  work_ua_age_from: number | null;
+  work_ua_age_to: number | null;
+  work_ua_enabled: boolean;
+  robota_ua_id: string;
+  robota_ua_age_from: number | null;
+  robota_ua_age_to: number | null;
+  robota_ua_enabled: boolean;
+  /** Format: date-time */
+  work_ua_processed_at: string | null;
+  /** Format: date-time */
+  robota_ua_processed_at: string | null;
 };
+export type CityReadRequest = Record<string, unknown>;
 export type CityWrite = {
-  "name": string;
-  "work_ua_id"?: string;
-  "work_ua_age_from"?: number | null;
-  "work_ua_age_to"?: number | null;
-  "work_ua_enabled"?: boolean;
-  "robota_ua_id"?: string;
-  "robota_ua_age_from"?: number | null;
-  "robota_ua_age_to"?: number | null;
-  "robota_ua_enabled"?: boolean;
+  name: string;
+  work_ua_id?: string;
+  work_ua_age_from?: number | null;
+  work_ua_age_to?: number | null;
+  work_ua_enabled?: boolean;
+  robota_ua_id?: string;
+  robota_ua_age_from?: number | null;
+  robota_ua_age_to?: number | null;
+  robota_ua_enabled?: boolean;
+};
+export type CityWriteRequest = {
+  name: string;
+  work_ua_id?: string;
+  work_ua_age_from?: number | null;
+  work_ua_age_to?: number | null;
+  work_ua_enabled?: boolean;
+  robota_ua_id?: string;
+  robota_ua_age_from?: number | null;
+  robota_ua_age_to?: number | null;
+  robota_ua_enabled?: boolean;
 };
 export type ClientResumeRead = {
-  "id": number;
-  "source": Source373Enum;
-  "external_id": string;
-  "full_name": string | null;
-  "job_title": string | null;
-  "age": number | null;
-  "photo_url": string | null;
-  "phone": string | null;
-  "residence_city": string | null;
-  "work_locations": string | null;
-  "work_experience": string | null;
-  "education": string | null;
-  "is_trash": boolean;
-  "created_at": string;
-  "filled_at": string | null;
-  "bumped_at": string | null;
-  "claimed_at": string | null;
-  "accepted_at": string | null;
-  "visible_at": string;
+  id: number;
+  source: Source373Enum;
+  external_id: string;
+  full_name: string | null;
+  job_title: string | null;
+  age: number | null;
+  /** Format: uri */
+  photo_url: string | null;
+  phone: string | null;
+  residence_city: string | null;
+  work_locations: string | null;
+  work_experience: string | null;
+  education: string | null;
+  is_trash: boolean;
+  /** Format: date-time */
+  created_at: string;
+  /** Format: date-time */
+  filled_at: string | null;
+  /** Последнее поднятие в период подписки на источник резюме. Format: date-time */
+  bumped_at: string | null;
+  /** Format: date-time */
+  claimed_at: string | null;
+  /** Format: date-time */
+  accepted_at: string | null;
+  /** Дата последней доступной публикации или поднятия для сортировки. Format: date-time */
+  visible_at: string;
 };
-export type ImportedResumeConflict = {
-  "detail": string;
+export type ClientResumeReadRequest = Record<string, unknown>;
+export type CurrentUser = {
+  id: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  /** Format: date-time */
+  date_joined?: string;
+  /** Format: date-time */
+  last_login?: string | null;
+  groups: Array<string>;
+  user_permissions: Array<string>;
+  active_subscriptions: Array<ActiveSubscription>;
 };
-export type ImportedResumeNotFound = {
-  "detail": string;
+export type CurrentUserRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  /** Format: date-time */
+  date_joined?: string;
+  /** Format: date-time */
+  last_login?: string | null;
 };
-export type ImportedResumeSourceError = {
-  "detail": string;
-};
-export type Login = {
-  "username": string;
-  "password": string;
-};
+export type ImportedResumeConflict = { detail: string };
+export type ImportedResumeConflictRequest = { detail: string };
+export type ImportedResumeNotFound = { detail: string };
+export type ImportedResumeNotFoundRequest = { detail: string };
+export type ImportedResumeSourceError = { detail: string };
+export type ImportedResumeSourceErrorRequest = { detail: string };
+export type Login = Record<string, unknown>;
+export type LoginRequest = { username: string; password: string };
 export type NullEnum = null;
+export type NullEnumRequest = null;
 export type PaginatedAdminAuditLogList = {
-  "count": number;
-  "next"?: string | null;
-  "previous"?: string | null;
-  "results": Array<AdminAuditLog>;
-  "total_pages": number;
-  "current_page": number;
-  "page_size": number;
-  "items_on_page": number;
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<AdminAuditLog>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedAdminAuditLogListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<AdminAuditLogRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
 };
 export type PaginatedCityReadList = {
-  "count": number;
-  "next"?: string | null;
-  "previous"?: string | null;
-  "results": Array<CityRead>;
-  "total_pages": number;
-  "current_page": number;
-  "page_size": number;
-  "items_on_page": number;
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<CityRead>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedCityReadListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<CityReadRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
 };
 export type PaginatedClientResumeReadList = {
-  "count": number;
-  "next"?: string | null;
-  "previous"?: string | null;
-  "results": Array<ClientResumeRead>;
-  "total_pages": number;
-  "current_page": number;
-  "page_size": number;
-  "items_on_page": number;
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<ClientResumeRead>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedClientResumeReadListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<ClientResumeReadRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
 };
 export type PaginatedResumeReadList = {
-  "count": number;
-  "next"?: string | null;
-  "previous"?: string | null;
-  "results": Array<ResumeRead>;
-  "total_pages": number;
-  "current_page": number;
-  "page_size": number;
-  "items_on_page": number;
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<ResumeRead>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedResumeReadListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<ResumeReadRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
 };
 export type PatchedCityWrite = {
-  "name"?: string;
-  "work_ua_id"?: string;
-  "work_ua_age_from"?: number | null;
-  "work_ua_age_to"?: number | null;
-  "work_ua_enabled"?: boolean;
-  "robota_ua_id"?: string;
-  "robota_ua_age_from"?: number | null;
-  "robota_ua_age_to"?: number | null;
-  "robota_ua_enabled"?: boolean;
+  name?: string;
+  work_ua_id?: string;
+  work_ua_age_from?: number | null;
+  work_ua_age_to?: number | null;
+  work_ua_enabled?: boolean;
+  robota_ua_id?: string;
+  robota_ua_age_from?: number | null;
+  robota_ua_age_to?: number | null;
+  robota_ua_enabled?: boolean;
+};
+export type PatchedCityWriteRequest = {
+  name?: string;
+  work_ua_id?: string;
+  work_ua_age_from?: number | null;
+  work_ua_age_to?: number | null;
+  work_ua_enabled?: boolean;
+  robota_ua_id?: string;
+  robota_ua_age_from?: number | null;
+  robota_ua_age_to?: number | null;
+  robota_ua_enabled?: boolean;
 };
 export type PatchedResumeNote = {
-  "comment"?: string;
+  /** Полный текст личной заметки. */
+  comment?: string;
+};
+export type PatchedResumeNoteRequest = {
+  /** Полный текст личной заметки. */
+  comment?: string;
 };
 export type PatchedResumeStatus = {
-  "status"?: StatusEnum | NullEnum | null;
+  /** Передайте null, чтобы сбросить статус.
+
+* `new` - Новый
+* `viewed` - Просмотрен
+* `no_answer` - Недозвон
+* `callback` - Перезвон
+* `call` - Созвон
+* `considering` - Думает
+* `waiting` - Ожидание
+* `interview` - Интервью
+* `no_show` - Неявка
+* `rescheduled` - Перенос
+* `polygraph` - Полиграф
+* `screening` - Проверка
+* `approved` - Одобрен
+* `reserve` - Резерв
+* `offer` - Оффер
+* `hired` - Принят
+* `internship` - Стажировка
+* `working` - Работает
+* `rejected` - Отклонён
+* `declined` - Отказался
+* `dismissed` - Уволен
+* `archived` - Архив */
+  status?: (StatusEnum | NullEnum) | null;
+};
+export type PatchedResumeStatusRequest = {
+  /** Передайте null, чтобы сбросить статус.
+
+* `new` - Новый
+* `viewed` - Просмотрен
+* `no_answer` - Недозвон
+* `callback` - Перезвон
+* `call` - Созвон
+* `considering` - Думает
+* `waiting` - Ожидание
+* `interview` - Интервью
+* `no_show` - Неявка
+* `rescheduled` - Перенос
+* `polygraph` - Полиграф
+* `screening` - Проверка
+* `approved` - Одобрен
+* `reserve` - Резерв
+* `offer` - Оффер
+* `hired` - Принят
+* `internship` - Стажировка
+* `working` - Работает
+* `rejected` - Отклонён
+* `declined` - Отказался
+* `dismissed` - Уволен
+* `archived` - Архив */
+  status?: (StatusEnumRequest | NullEnumRequest) | null;
 };
 export type ResumeApprove = {
-  "phone": string;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
+};
+export type ResumeApproveRequest = {
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
 };
 export type ResumeCityCount = {
-  "residence_city": string | null;
-  "new_count": number;
+  residence_city: string | null;
+  new_count: number;
+};
+export type ResumeCityCountRequest = {
+  residence_city: string | null;
+  new_count: number;
 };
 export type ResumeCountsAck = {
-  "source": Source45dEnum;
-  "as_of": string;
+  source: Source45dEnum;
+  /** Format: date-time */
+  as_of: string;
+};
+export type ResumeCountsAckRequest = {
+  source: Source45dEnumRequest;
+  /** Format: date-time */
+  as_of: string;
 };
 export type ResumeCountsCheckpoint = {
-  "source": Source45dEnum;
-  "seen_through_at": string;
+  source: Source45dEnum;
+  /** Format: date-time */
+  seen_through_at: string;
+};
+export type ResumeCountsCheckpointRequest = {
+  source: Source45dEnumRequest;
+  /** Format: date-time */
+  seen_through_at: string;
 };
 export type ResumeCreate = {
-  "source": Source49cEnum;
-  "full_name": string;
-  "job_title": string;
-  "phone": string;
-  "age"?: number | null;
-  "residence_city"?: string | null;
-  "work_locations"?: string | null;
-  "work_experience"?: string | null;
-  "education"?: string | null;
+  source: Source49cEnum;
+  full_name: string;
+  job_title: string;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
+  age?: number | null;
+  residence_city?: string | null;
+  work_locations?: string | null;
+  work_experience?: string | null;
+  education?: string | null;
+};
+export type ResumeCreateRequest = {
+  source: Source49cEnumRequest;
+  full_name: string;
+  job_title: string;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
+  age?: number | null;
+  residence_city?: string | null;
+  work_locations?: string | null;
+  work_experience?: string | null;
+  education?: string | null;
 };
 export type ResumeImport = {
-  "source": Source49cEnum;
-  "external_id": string;
-  "phone": string;
+  source: Source49cEnum;
+  external_id: string;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
+};
+export type ResumeImportRequest = {
+  source: Source49cEnumRequest;
+  external_id: string;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone: string;
 };
 export type ResumeNewCounts = {
-  "as_of": string;
-  "sources": Array<ResumeSourceCount>;
+  /** Format: date-time */
+  as_of: string;
+  sources: Array<ResumeSourceCount>;
 };
-export type ResumeNotFound = {
-  "detail": string;
+export type ResumeNewCountsRequest = {
+  /** Format: date-time */
+  as_of: string;
+  sources: Array<ResumeSourceCountRequest>;
 };
+export type ResumeNotFound = { detail: string };
+export type ResumeNotFoundRequest = { detail: string };
 export type ResumeNote = {
-  "comment": string;
+  /** Полный текст личной заметки. */
+  comment: string;
 };
-export type ResumeNoteDetail = {
-  "detail": string;
+export type ResumeNoteRequest = {
+  /** Полный текст личной заметки. */
+  comment: string;
 };
-export type ResumeNoteValidationErrors = {
-  "comment": Array<string>;
-};
-export type ResumePageNotFound = {
-  "detail": string;
-};
+export type ResumeNoteDetail = { detail: string };
+export type ResumeNoteDetailRequest = { detail: string };
+export type ResumeNoteValidationErrors = { comment: Array<string> };
+export type ResumeNoteValidationErrorsRequest = { comment: Array<string> };
+export type ResumePageNotFound = { detail: string };
+export type ResumePageNotFoundRequest = { detail: string };
 export type ResumePurgeResult = {
-  "source": Array<Source49cEnum>;
-  "created_from": string | null;
-  "created_until": string;
-  "deleted": number;
+  source: Array<Source49cEnum>;
+  /** Format: date-time */
+  created_from: string | null;
+  /** Format: date-time */
+  created_until: string;
+  deleted: number;
+};
+export type ResumePurgeResultRequest = {
+  source: Array<Source49cEnumRequest>;
+  /** Format: date-time */
+  created_from: string | null;
+  /** Format: date-time */
+  created_until: string;
+  deleted: number;
 };
 export type ResumeRead = {
-  "id": number;
-  "source": Source373Enum;
-  "external_id": string;
-  "full_name": string | null;
-  "job_title": string | null;
-  "age": number | null;
-  "photo_url": string | null;
-  "phone": string | null;
-  "residence_city": string | null;
-  "work_locations": string | null;
-  "work_experience": string | null;
-  "education": string | null;
-  "is_trash": boolean;
-  "created_at": string;
-  "filled_at": string | null;
-  "bumped_at": string | null;
-  "claimed_at": string | null;
-  "accepted_at": string | null;
+  id: number;
+  source: Source373Enum;
+  external_id: string;
+  full_name: string | null;
+  job_title: string | null;
+  age: number | null;
+  /** Format: uri */
+  photo_url: string | null;
+  phone: string | null;
+  residence_city: string | null;
+  work_locations: string | null;
+  work_experience: string | null;
+  education: string | null;
+  is_trash: boolean;
+  /** Format: date-time */
+  created_at: string;
+  /** Format: date-time */
+  filled_at: string | null;
+  /** Format: date-time */
+  bumped_at: string | null;
+  /** Format: date-time */
+  claimed_at: string | null;
+  /** Format: date-time */
+  accepted_at: string | null;
 };
-export type ResumeRejectConflict = {
-  "detail": string;
-};
+export type ResumeReadRequest = Record<string, unknown>;
+export type ResumeRejectConflict = { detail: string };
+export type ResumeRejectConflictRequest = { detail: string };
 export type ResumeSourceCount = {
-  "source": Source45dEnum;
-  "new_count": number;
-  "cities": Array<ResumeCityCount>;
+  source: Source45dEnum;
+  new_count: number;
+  cities: Array<ResumeCityCount>;
+};
+export type ResumeSourceCountRequest = {
+  source: Source45dEnumRequest;
+  new_count: number;
+  cities: Array<ResumeCityCountRequest>;
 };
 export type ResumeStatistics = {
-  "source": ResumeStatisticsSourceEnum;
-  "start_at": string;
-  "end_at": string;
-  "manually_approved": number;
-  "automatically_approved": number;
-  "pending_approval": number;
-  "total_approved": number;
+  source: ResumeStatisticsSourceEnum;
+  /** Format: date-time */
+  start_at: string;
+  /** Format: date-time */
+  end_at: string;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Повторные поднятия за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
 };
-export type ResumeStatisticsSourceEnum = "all" | "work_ua" | "robota_ua";
+export type ResumeStatisticsRequest = {
+  source: ResumeStatisticsSourceEnumRequest;
+  /** Format: date-time */
+  start_at: string;
+  /** Format: date-time */
+  end_at: string;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Повторные поднятия за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
+};
+export type ResumeStatisticsSourceEnum = 'all' | 'work_ua' | 'robota_ua';
+export type ResumeStatisticsSourceEnumRequest = 'all' | 'work_ua' | 'robota_ua';
 export type ResumeStatus = {
-  "status": StatusEnum | NullEnum | null;
+  /** Передайте null, чтобы сбросить статус.
+
+* `new` - Новый
+* `viewed` - Просмотрен
+* `no_answer` - Недозвон
+* `callback` - Перезвон
+* `call` - Созвон
+* `considering` - Думает
+* `waiting` - Ожидание
+* `interview` - Интервью
+* `no_show` - Неявка
+* `rescheduled` - Перенос
+* `polygraph` - Полиграф
+* `screening` - Проверка
+* `approved` - Одобрен
+* `reserve` - Резерв
+* `offer` - Оффер
+* `hired` - Принят
+* `internship` - Стажировка
+* `working` - Работает
+* `rejected` - Отклонён
+* `declined` - Отказался
+* `dismissed` - Уволен
+* `archived` - Архив */
+  status: (StatusEnum | NullEnum) | null;
 };
-export type ResumeStatusValidationErrors = {
-  "status": Array<string>;
+export type ResumeStatusRequest = {
+  /** Передайте null, чтобы сбросить статус.
+
+* `new` - Новый
+* `viewed` - Просмотрен
+* `no_answer` - Недозвон
+* `callback` - Перезвон
+* `call` - Созвон
+* `considering` - Думает
+* `waiting` - Ожидание
+* `interview` - Интервью
+* `no_show` - Неявка
+* `rescheduled` - Перенос
+* `polygraph` - Полиграф
+* `screening` - Проверка
+* `approved` - Одобрен
+* `reserve` - Резерв
+* `offer` - Оффер
+* `hired` - Принят
+* `internship` - Стажировка
+* `working` - Работает
+* `rejected` - Отклонён
+* `declined` - Отказался
+* `dismissed` - Уволен
+* `archived` - Архив */
+  status: (StatusEnumRequest | NullEnumRequest) | null;
 };
-export type ResumeTrashConflict = {
-  "detail": string;
-};
-export type Source373Enum = "work_ua" | "robota_ua" | "manual";
-export type Source45dEnum = "work_ua" | "robota_ua";
-export type Source49cEnum = "work_ua" | "robota_ua";
-export type StatusEnum = "new" | "viewed" | "no_answer" | "callback" | "call" | "considering" | "waiting" | "interview" | "no_show" | "rescheduled" | "polygraph" | "screening" | "approved" | "reserve" | "offer" | "hired" | "internship" | "working" | "rejected" | "declined" | "dismissed" | "archived";
-export type TokenRefresh = {
-  "access": string;
-  "refresh": string;
-};
-export type TokenVerify = {
-  "token": string;
-};
+export type ResumeStatusValidationErrors = { status: Array<string> };
+export type ResumeStatusValidationErrorsRequest = { status: Array<string> };
+export type ResumeTrashConflict = { detail: string };
+export type ResumeTrashConflictRequest = { detail: string };
+export type Source373Enum = 'work_ua' | 'robota_ua' | 'manual';
+export type Source373EnumRequest = 'work_ua' | 'robota_ua' | 'manual';
+export type Source45dEnum = 'work_ua' | 'robota_ua';
+export type Source45dEnumRequest = 'work_ua' | 'robota_ua';
+export type Source49cEnum = 'work_ua' | 'robota_ua';
+export type Source49cEnumRequest = 'work_ua' | 'robota_ua';
+export type StatusEnum =
+  | 'new'
+  | 'viewed'
+  | 'no_answer'
+  | 'callback'
+  | 'call'
+  | 'considering'
+  | 'waiting'
+  | 'interview'
+  | 'no_show'
+  | 'rescheduled'
+  | 'polygraph'
+  | 'screening'
+  | 'approved'
+  | 'reserve'
+  | 'offer'
+  | 'hired'
+  | 'internship'
+  | 'working'
+  | 'rejected'
+  | 'declined'
+  | 'dismissed'
+  | 'archived';
+export type StatusEnumRequest =
+  | 'new'
+  | 'viewed'
+  | 'no_answer'
+  | 'callback'
+  | 'call'
+  | 'considering'
+  | 'waiting'
+  | 'interview'
+  | 'no_show'
+  | 'rescheduled'
+  | 'polygraph'
+  | 'screening'
+  | 'approved'
+  | 'reserve'
+  | 'offer'
+  | 'hired'
+  | 'internship'
+  | 'working'
+  | 'rejected'
+  | 'declined'
+  | 'dismissed'
+  | 'archived';
+export type TokenRefresh = { access: string };
+export type TokenRefreshRequest = { refresh: string };
+export type TokenVerify = Record<string, unknown>;
+export type TokenVerifyRequest = { token: string };
+export type AuthTokenPair = { access: string; refresh: string };
+export type AuthTokenPairRequest = { access: string; refresh: string };
+export interface Operations {
+  admin_audit_logs_list: {
+    input: {
+      query?: {
+        /** Format: date-time */
+        end_at?: string;
+        event?:
+          | 'resume.created'
+          | 'resume.imported'
+          | 'resume.pending_deleted'
+          | 'resume.approved'
+          | 'resume.rejected'
+          | 'resume.trashed'
+          | 'city.created'
+          | 'city.updated';
+        object_id?: number;
+        object_type?: 'resume' | 'resume_collection' | 'city';
+        page?: number;
+        page_size?: number;
+        request_id?: string;
+        /** Format: date-time */
+        start_at?: string;
+        user_id?: number;
+        username?: string;
+      };
+    };
+    response: PaginatedAdminAuditLogList;
+    responses: {
+      '200': PaginatedAdminAuditLogList;
+      '400': { [key: string]: Array<string> };
+      '401': AdminAuditLogDetailError;
+      '403': AdminAuditLogDetailError;
+      '404': AdminAuditLogDetailError;
+    };
+  };
+  admin_cities_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedCityReadList;
+    responses: {
+      '200': PaginatedCityReadList;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+    };
+  };
+  admin_cities_create: {
+    input: { body: CityWriteRequest };
+    response: CityRead;
+    responses: {
+      '201': CityRead;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  admin_cities_retrieve: {
+    input: { path: { id: number } };
+    response: CityRead;
+    responses: {
+      '200': CityRead;
+      '401': unknown;
+      '403': unknown;
+      '404': CityNotFound;
+    };
+  };
+  admin_cities_partial_update: {
+    input: { path: { id: number }; body?: PatchedCityWriteRequest };
+    response: CityRead;
+    responses: {
+      '200': CityRead;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': CityNotFound;
+    };
+  };
+  admin_resumes_list: {
+    input: {
+      query?: {
+        accepted?: boolean;
+        filled?: boolean;
+        is_trash?: boolean;
+        page?: number;
+        page_size?: number;
+      };
+    };
+    response: PaginatedResumeReadList;
+    responses: {
+      '200': PaginatedResumeReadList;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': ResumePageNotFound;
+    };
+  };
+  admin_resumes_create: {
+    input: { body: ResumeCreateRequest };
+    response: ResumeRead;
+    responses: {
+      '201': ResumeRead;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  admin_resumes_destroy: {
+    input: { path: { id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '401': unknown;
+      '403': unknown;
+      '404': ResumeNotFound;
+      '409': ResumeRejectConflict;
+    };
+  };
+  admin_resumes_approve_create: {
+    input: { path: { id: number }; body: ResumeApproveRequest };
+    response: ResumeRead;
+    responses: {
+      '200': ResumeRead;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': ResumeNotFound;
+    };
+  };
+  admin_resumes_trash_create: {
+    input: { path: { id: number } };
+    response: ResumeRead;
+    responses: {
+      '200': ResumeRead;
+      '401': unknown;
+      '403': unknown;
+      '404': ResumeNotFound;
+      '409': ResumeTrashConflict;
+    };
+  };
+  admin_resumes_import_create: {
+    input: { body: ResumeImportRequest };
+    response: ResumeRead;
+    responses: {
+      '201': ResumeRead;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': ImportedResumeNotFound;
+      '409': ImportedResumeConflict;
+      '502': ImportedResumeSourceError;
+    };
+  };
+  admin_resumes_purge_destroy: {
+    input: Record<string, never>;
+    response: ResumePurgeResult;
+    responses: {
+      '200': ResumePurgeResult;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  admin_resumes_statistics_retrieve: {
+    input: {
+      query: {
+        /** Format: date-time */
+        end_at: string;
+        source?: 'all' | 'work_ua' | 'robota_ua';
+        /** Format: date-time */
+        start_at: string;
+      };
+    };
+    response: ResumeStatistics;
+    responses: {
+      '200': ResumeStatistics;
+      '400': { [key: string]: Array<string> };
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  client_resumes_list: {
+    input: {
+      query?: {
+        /** Format: date-time */
+        end_at?: string;
+        has_note?: boolean;
+        ordering?: 'newest' | 'oldest';
+        page?: number;
+        page_size?: number;
+        residence_city?: string;
+        source?: Array<'work_ua' | 'robota_ua'>;
+        /** Format: date-time */
+        start_at?: string;
+        status?: Array<
+          | 'new'
+          | 'viewed'
+          | 'no_answer'
+          | 'callback'
+          | 'call'
+          | 'considering'
+          | 'waiting'
+          | 'interview'
+          | 'no_show'
+          | 'rescheduled'
+          | 'polygraph'
+          | 'screening'
+          | 'approved'
+          | 'reserve'
+          | 'offer'
+          | 'hired'
+          | 'internship'
+          | 'working'
+          | 'rejected'
+          | 'declined'
+          | 'dismissed'
+          | 'archived'
+        >;
+      };
+    };
+    response: PaginatedClientResumeReadList;
+    responses: {
+      '200': PaginatedClientResumeReadList;
+      '400': { [key: string]: unknown };
+      '401': unknown;
+      '404': unknown;
+    };
+  };
+  client_resumes_note_retrieve: {
+    input: { path: { id: number } };
+    response: ResumeNote;
+    responses: {
+      '200': ResumeNote;
+      '401': ResumeNoteDetail;
+      '404': ResumeNoteDetail;
+    };
+  };
+  client_resumes_note_partial_update: {
+    input: { path: { id: number }; body?: PatchedResumeNoteRequest };
+    response: ResumeNote;
+    responses: {
+      '200': ResumeNote;
+      '400': ResumeNoteValidationErrors;
+      '401': ResumeNoteDetail;
+      '404': ResumeNoteDetail;
+    };
+  };
+  client_resumes_status_retrieve: {
+    input: { path: { id: number } };
+    response: ResumeStatus;
+    responses: {
+      '200': ResumeStatus;
+      '401': ResumeNoteDetail;
+      '404': ResumeNoteDetail;
+    };
+  };
+  client_resumes_status_partial_update: {
+    input: { path: { id: number }; body?: PatchedResumeStatusRequest };
+    response: ResumeStatus;
+    responses: {
+      '200': ResumeStatus;
+      '400': ResumeStatusValidationErrors;
+      '401': ResumeNoteDetail;
+      '404': ResumeNoteDetail;
+    };
+  };
+  client_resumes_new_counts_retrieve: {
+    input: Record<string, never>;
+    response: ResumeNewCounts;
+    responses: { '200': ResumeNewCounts; '401': unknown };
+  };
+  client_resumes_new_counts_ack_create: {
+    input: { body: ResumeCountsAckRequest };
+    response: ResumeCountsCheckpoint;
+    responses: {
+      '200': ResumeCountsCheckpoint;
+      '400': unknown;
+      '401': unknown;
+    };
+  };
+  token_create: {
+    input: { body: LoginRequest };
+    response: AuthTokenPair;
+    responses: { '200': AuthTokenPair };
+  };
+  token_refresh_create: {
+    input: { body: TokenRefreshRequest };
+    response: TokenRefresh;
+    responses: { '200': TokenRefresh };
+  };
+  token_verify_create: {
+    input: { body: TokenVerifyRequest };
+    response: TokenVerify;
+    responses: { '200': TokenVerify };
+  };
+  users_me_retrieve: {
+    input: Record<string, never>;
+    response: CurrentUser;
+    responses: { '200': CurrentUser; '401': unknown };
+  };
+}

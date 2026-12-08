@@ -1,4 +1,5 @@
 import { apiBaseUrl } from './env';
+import { createWireClient } from './wire';
 
 const REFRESH_STORAGE_KEY = 'crm-refresh';
 const TOKEN_PATH = '/api/v1/token/';
@@ -22,27 +23,19 @@ export function setSessionLostHandler(handler: (() => void) | null): void {
   onSessionLost = handler;
 }
 
-export function readRefreshToken(): string | null {
-  if (import.meta.env.VITE_DATA_MODE === 'mock') {
-    return null;
-  }
+export function getSessionGeneration(): number {
+  return sessionGeneration;
+}
 
+export function readRefreshToken(): string | null {
   return localStorage.getItem(REFRESH_STORAGE_KEY);
 }
 
 export function writeRefreshToken(token: string): void {
-  if (import.meta.env.VITE_DATA_MODE === 'mock') {
-    throw new Error('В деморежиме настоящая сессия недоступна');
-  }
-
   localStorage.setItem(REFRESH_STORAGE_KEY, token);
 }
 
 export function clearRefreshToken(): void {
-  if (import.meta.env.VITE_DATA_MODE === 'mock') {
-    return;
-  }
-
   localStorage.removeItem(REFRESH_STORAGE_KEY);
 }
 
@@ -63,10 +56,6 @@ export async function apiFetch(
   path: string,
   init?: RequestInit,
 ): Promise<Response> {
-  if (import.meta.env.VITE_DATA_MODE === 'mock') {
-    throw new Error('HTTP отключён в деморежиме: используйте сервисы');
-  }
-
   return request(path, init, false);
 }
 
@@ -132,29 +121,11 @@ async function requestNewAccess(generation: number): Promise<boolean> {
     return false;
   }
 
-  const response = await fetch(`${apiBaseUrl}${REFRESH_PATH}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh }),
-  });
-
-  if (!response.ok) {
-    return false;
-  }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return false;
-  }
-
-  if (typeof body !== 'object' || body === null) {
-    return false;
-  }
-
-  const access = (body as Record<string, unknown>).access;
-  if (typeof access !== 'string' || access === '') {
+  const wire = createWireClient((path, init) =>
+    fetch(`${apiBaseUrl}${path}`, init),
+  );
+  const result = await wire('token_refresh_create', { body: { refresh } });
+  if (result.kind !== 'ok' || !result.data.access) {
     return false;
   }
 
@@ -162,7 +133,7 @@ async function requestNewAccess(generation: number): Promise<boolean> {
     return false;
   }
 
-  accessToken = access;
+  accessToken = result.data.access;
   return true;
 }
 

@@ -6,9 +6,9 @@
   "scripts": {
     "prepare": "node .husky/install.mjs",
     "typecheck": "tsc -b",
-    "check": "npm run lint && npm run typecheck && npm test",
-    "dev": "vite --mode mock",
-    "dev:api": "vite --mode api",
+    "check": "npm run contracts:check && npm run lint && npm run typecheck && npm test",
+    "dev": "vite",
+    "dev:api": "vite",
     "build": "tsc -b && vite build",
     "lint": "npm run styles:check && npm run fsd:check && npm run format:check && oxlint .",
     "styles:check": "node scripts/check-styles.mjs",
@@ -21,7 +21,8 @@
     "test:e2e": "playwright test --grep-invert @visual",
     "test:visual": "playwright test --grep @visual",
     "test:install": "playwright install chromium",
-    "contracts:check": "node scripts/extract-openapi.mjs --check"
+    "contracts:check": "node scripts/generate-openapi.mjs --check",
+    "contracts:generate": "node scripts/generate-openapi.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

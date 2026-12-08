@@ -5,6 +5,11 @@ import {
   type Result,
   type Source,
 } from './contracts.ts';
+import type { Operations } from './generated/dto';
+
+type CandidateParameters = NonNullable<
+  Operations['client_resumes_list']['input']['query']
+>;
 
 export type QueryValue =
   | string
@@ -37,7 +42,7 @@ export function serializeQuery(values: Record<string, QueryValue>): string {
 export function candidateRequest(
   query: CandidateQuery,
   cities: Readonly<Record<string, string>>,
-): Result<Record<string, QueryValue>> {
+): Result<CandidateParameters> {
   if (query.q?.trim()) {
     return unavailable('A04', 'Поиск по тексту не описан в текущем API.');
   }
@@ -63,7 +68,7 @@ export function candidateRequest(
     };
   }
 
-  const data: Record<string, QueryValue> = {
+  const data: CandidateParameters = {
     page: query.page,
     page_size: query.pageSize,
   };
@@ -75,7 +80,7 @@ export function candidateRequest(
     data.residence_city = cities[query.city];
   }
   if (query.statuses?.length) {
-    data.status = query.statuses;
+    data.status = [...query.statuses];
   }
   if (query.startAt !== undefined) {
     data.start_at = query.startAt;

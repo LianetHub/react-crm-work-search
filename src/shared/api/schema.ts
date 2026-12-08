@@ -1,4 +1,5 @@
 export interface Schema {
+  [metadata: string]: unknown;
   $ref?: string;
   type?: string;
   nullable?: boolean;
@@ -15,6 +16,18 @@ export interface Schema {
   minLength?: number;
   maxLength?: number;
   pattern?: string;
+  format?: string;
+}
+
+export interface OperationSchema {
+  method: string;
+  path: string;
+  query: Schema;
+  pathParams: Schema;
+  body: Schema | null;
+  bodyRequired: boolean;
+  responses: Record<string, Schema | null>;
+  unavailable: boolean;
 }
 
 /** Validate the subset of OpenAPI 3.0 used by the checked-in contract. */
@@ -40,10 +53,14 @@ export function matchesSchema(
     return false;
   }
   if (
-    (schema.oneOf || schema.anyOf) &&
-    !(schema.oneOf || schema.anyOf)!.some((s) =>
-      matchesSchema(value, s, schemas),
-    )
+    schema.oneOf &&
+    schema.oneOf.filter((s) => matchesSchema(value, s, schemas)).length !== 1
+  ) {
+    return false;
+  }
+  if (
+    schema.anyOf &&
+    !schema.anyOf.some((s) => matchesSchema(value, s, schemas))
   ) {
     return false;
   }
@@ -53,7 +70,8 @@ export function matchesSchema(
         typeof value === 'string' &&
         (schema.minLength === undefined || value.length >= schema.minLength) &&
         (schema.maxLength === undefined || value.length <= schema.maxLength) &&
-        (!schema.pattern || new RegExp(schema.pattern).test(value))
+        (!schema.pattern || new RegExp(schema.pattern, 'u').test(value)) &&
+        matchesFormat(value, schema.format)
       );
     case 'integer':
     case 'number':
@@ -96,4 +114,44 @@ export function matchesSchema(
     default:
       return true;
   }
+}
+
+function matchesFormat(value: string, format: string | undefined): boolean {
+  if (format === 'date-time') {
+    // API also accepts timestamps without an offset as UTC. Never use browser local time.
+    const match =
+      /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$/i.exec(
+        value,
+      );
+    if (!match) {
+      return false;
+    }
+    const [, year, month, day, hour, minute, second] = match.map(Number);
+    const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const timestamp = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
+      ? value
+      : `${value}Z`;
+    return (
+      month >= 1 &&
+      month <= 12 &&
+      day >= 1 &&
+      day <= days &&
+      hour < 24 &&
+      minute < 60 &&
+      second < 60 &&
+      Number.isFinite(Date.parse(timestamp))
+    );
+  }
+  if (format === 'email') {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+  if (format === 'uri') {
+    try {
+      new URL(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }

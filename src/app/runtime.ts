@@ -3,26 +3,11 @@ import {
   clearRefreshToken,
   setAccessToken,
 } from '@/shared/api/client';
-import { createServices } from '@/shared/api/create';
+import { createApiServices } from '@/shared/api/services';
 
-function demoStorage():
-  | Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-  | undefined {
-  try {
-    return sessionStorage;
-  } catch {
-    return undefined;
-  }
-}
-
-/** One selection at startup; never switch on HTTP failure. City IDs await Q13. */
-export const runtime = createServices(
-  import.meta.env.VITE_DATA_MODE,
-  apiFetch,
-  {},
-  () => {
+export const runtime = {
+  services: createApiServices(apiFetch, {}, () => {
     setAccessToken(null);
     clearRefreshToken();
-  },
-  demoStorage(),
-);
+  }),
+};

@@ -19,7 +19,7 @@ export function PublishedResumeView({
   actionTime,
 }: PublishedResumeViewProps) {
   const c = review.candidate,
-    when = actionTime ?? formatShortDateTime(review.lastAction.occurredAt);
+    when = actionTime ?? formatShortDateTime(c.acceptedAt ?? c.createdAt);
   return (
     <section
       className={`crm-element crm-section ${styles.page} ${styles.published}`}
@@ -46,9 +46,10 @@ export function PublishedResumeView({
             {c.phone || 'Не указан'}
           </strong>
           <p className="crm-element crm-text">
-            {when} · {review.lastAction.actor}
+            {when}
+            {review.lastAction ? ` · ${review.lastAction.actor}` : ''}
             <br className="crm-element crm-line-break" />
-            {review.lastAction.event === 'resume.import'
+            {review.lastAction?.event === 'resume.imported'
               ? 'Резюме добавлено вручную'
               : 'Резюме одобрено'}
           </p>

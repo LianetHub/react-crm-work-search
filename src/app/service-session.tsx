@@ -20,7 +20,6 @@ export type Session = {
   logout: () => Promise<void>;
   expire: () => void;
 };
-const DEMO_SESSION = 'crm-demo-session';
 const stale: Result<never> = {
   kind: 'error',
   code: 'http',
@@ -44,9 +43,6 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
       queries.clear();
       resetToasts();
       setProfile(null);
-      if (runtime.mode === 'mock') {
-        sessionStorage.removeItem(DEMO_SESSION);
-      }
       setReason(expired ? 'expired' : null);
       setIssue(null);
       setPending(false);
@@ -76,9 +72,6 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
     void finishLogout();
   }, [clear, finishLogout]);
   useEffect(() => {
-    if (runtime.mode !== 'api') {
-      return;
-    }
     setSessionLostHandler(expire);
     return () => setSessionLostHandler(null);
   }, [expire]);
@@ -86,12 +79,7 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
     let active = true;
     const generation = revision.current;
     async function restore() {
-      const demoUser =
-        runtime.mode === 'mock' ? sessionStorage.getItem(DEMO_SESSION) : null;
-      const result =
-        demoUser === 'client' || demoUser === 'admin'
-          ? await runtime.services.auth.login(demoUser, 'demo')
-          : await runtime.services.auth.restore();
+      const result = await runtime.services.auth.restore();
       if (!active || generation !== revision.current) {
         return;
       }
@@ -143,9 +131,6 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
         resetToasts();
         setProfile(result.data);
         setReason(null);
-        if (runtime.mode === 'mock') {
-          sessionStorage.setItem(DEMO_SESSION, result.data.username);
-        }
       } else {
         setIssue(
           result.kind === 'unavailable' ? result.reason : result.message,

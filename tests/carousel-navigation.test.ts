@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { carouselNeighbour } from '@/features/candidates';
-import { seed } from '../src/shared/mocks/seed';
+import { candidateExample } from './support/contract-examples';
 import { ok, type Candidate, type Page } from '../src/shared/api/contracts';
-const candidates = seed().candidates;
+const candidates = Array.from({ length: 10 }, (_, index) => ({
+  ...candidateExample,
+  id: index + 1,
+}));
 const page = (ids: number[], count = ids.length): Page<Candidate> => ({
   items: ids.map((id) => candidates[id - 1]!),
   page: 1,

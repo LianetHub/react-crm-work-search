@@ -16,17 +16,33 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
         source,
         state: 'none' as const,
         endsAt: null,
-        hasHistory: false,
+        hasHistory: null,
       },
   );
   const active = records.filter((s) => sourceAccess(s, now) === 'active'),
     history = records.filter((s) => sourceAccess(s, now) === 'history');
   const expiring = active.filter((s) => subscriptionTiming(s, now).expiring);
+  const unknown = records.filter((s) => sourceAccess(s, now) === 'unknown');
   const cards: SubscriptionCardView[] = records.map((s) => {
     const access = sourceAccess(s, now);
     const timing = subscriptionTiming(s, now);
     const saved = access === 'history';
     const enabled = access === 'active';
+    if (access === 'unknown') {
+      return {
+        source: s.source,
+        label: 'Нет активной подписки',
+        tone: 'warning',
+        date: timing.date,
+        access: 'Доступ к сохранённой базе не указан',
+        features: [
+          'Откройте список кандидатов, чтобы проверить доступные резюме.',
+        ],
+        action: 'Открыть кандидатов',
+        primary: false,
+        actionKind: 'candidates',
+      };
+    }
     return {
       source: s.source,
       label:
@@ -65,30 +81,44 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
         saved || (enabled && !timing.expiring) ? 'candidates' : 'contact',
     };
   });
-  const summary: SubscriptionSummaryView = history.length
+  const summary: SubscriptionSummaryView = unknown.length
     ? {
-        label: 'Доступ к базе сохранён',
-        detail: [
-          ...active.map((s) => `${sourceName(s.source)} — новые поступления.`),
-          ...history.map((s) => `${sourceName(s.source)} — сохранённая база.`),
-        ].join(' '),
-        hint: `Для возобновления поступлений ${history.map((s) => sourceName(s.source)).join(' и ')} свяжитесь с администратором.`,
-        history: true,
+        label: active.length
+          ? 'Есть активная подписка'
+          : 'Нет активных подписок',
+        detail: active
+          .map((s) => `${sourceName(s.source)} — новые поступления.`)
+          .join(' '),
+        hint: 'Отсутствие активной подписки не означает закрытие сохранённой базы. Доступные резюме можно проверить в списке кандидатов.',
       }
-    : active.length === 2
+    : history.length
       ? {
-          label: 'Все резюме доступны',
-          detail: 'У вас активны подписки на оба источника.',
-          hint: 'Об окончании каждой подписки мы сообщим отдельно — за 7 дней до завершения.',
+          label: 'Доступ к базе сохранён',
+          detail: [
+            ...active.map(
+              (s) => `${sourceName(s.source)} — новые поступления.`,
+            ),
+            ...history.map(
+              (s) => `${sourceName(s.source)} — сохранённая база.`,
+            ),
+          ].join(' '),
+          hint: `Для возобновления поступлений ${history.map((s) => sourceName(s.source)).join(' и ')} свяжитесь с администратором.`,
+          history: true,
         }
-      : {
-          label: `Доступен ${active.map((s) => sourceName(s.source)).join(' и ')}`,
-          detail: `${records
-            .filter((s) => !active.includes(s))
-            .map((s) => sourceName(s.source))
-            .join(' и ')} пока не подключён.`,
-          hint: 'Для подключения другого источника свяжитесь с администратором.',
-        };
+      : active.length === 2
+        ? {
+            label: 'Все резюме доступны',
+            detail: 'У вас активны подписки на оба источника.',
+            hint: 'Об окончании каждой подписки мы сообщим отдельно — за 7 дней до завершения.',
+          }
+        : {
+            label: `Доступен ${active.map((s) => sourceName(s.source)).join(' и ')}`,
+            detail: `${records
+              .filter((s) => !active.includes(s))
+              .map((s) => sourceName(s.source))
+              .join(' и ')} пока не подключён.`,
+            hint: 'Для подключения другого источника свяжитесь с администратором.',
+          };
   const warnings = [
     ...history.map((s) => ({
       title: `Подписка ${sourceName(s.source)} закончилась`,
@@ -101,12 +131,12 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
           t.days === 0
             ? `Подписка ${sourceName(s.source)} заканчивается сегодня`
             : `${sourceName(s.source)} заканчивается через ${t.days} ${dayNoun(t.days!)}`,
-        text: `Доступ активен до ${t.date.replace(/ \d{4}$/, '')} включительно. Для продления свяжитесь с администратором.`,
+        text: `Дата окончания доступа — ${t.date.replace(/ \d{4}$/, '')}. Для продления свяжитесь с администратором.`,
       };
     }),
   ];
   const state: SubscriptionViewState =
-    active.length || history.length
+    active.length || history.length || unknown.length
       ? 'ready'
       : records.some((s) => subscriptionTiming(s, now).expired)
         ? 'expired'

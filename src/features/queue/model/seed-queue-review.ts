@@ -26,12 +26,8 @@ export function buildQueueReview(
     position: null,
     total: items.length,
     nextId: nextIdInPage(items, candidate.id),
-    duplicate: { kind: 'none' },
-    lastAction: {
-      actor: 'Очередь',
-      occurredAt: candidate.createdAt,
-      event: 'resume.arrived',
-    },
+    duplicate: { kind: 'unknown' },
+    lastAction: null,
   };
 }
 

@@ -8,3 +8,4 @@ docs
 stages
 *.min.js
 package-lock.json
+scripts/contracts/openapi.json

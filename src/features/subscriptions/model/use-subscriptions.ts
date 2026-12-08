@@ -14,7 +14,7 @@ export function useSubscriptions() {
   });
 }
 export function useSubscriptionClock() {
-  const read = () => runtime.mock?.now() ?? new Date().toISOString();
+  const read = () => new Date().toISOString();
   const [now, setNow] = useState(read);
   useEffect(() => {
     const update = () => setNow(read());
@@ -53,6 +53,6 @@ export function useSourceAccess() {
     denied: (source: Source | 'manual') =>
       source !== 'manual' &&
       subscriptions !== undefined &&
-      !['active', 'history'].includes(access(source)),
+      access(source) === 'none',
   };
 }

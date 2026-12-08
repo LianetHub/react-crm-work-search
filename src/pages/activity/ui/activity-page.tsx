@@ -21,11 +21,7 @@ import {
 import { kyivDate } from '@/shared/lib/statistics-period';
 import { ActivityDesktopView } from '@/widgets/activity-desktop';
 import { activityDesktopStyles as styles } from '@/widgets/activity-desktop/styles';
-// A mock snapshot is taken one logical tick after the frozen event clock; real mode uses actual time.
-const snapshotTime = () =>
-  runtime.mock
-    ? new Date(Date.parse(runtime.mock.now()) + 1).toISOString()
-    : new Date().toISOString();
+const snapshotTime = () => new Date().toISOString();
 export function ActivityPage() {
   const { search } = useLocation();
   return <ActivityRequest key={search} search={search} />;

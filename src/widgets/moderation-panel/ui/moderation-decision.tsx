@@ -51,10 +51,14 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
   const skipLabel = state === 'skiperror' ? 'Повторить' : 'Пропустить';
 
   const lastActionTime =
-    actionTime ?? formatModerationDate(review.lastAction.occurredAt);
+    actionTime ??
+    (review.lastAction
+      ? formatModerationDate(review.lastAction.occurredAt)
+      : '');
 
-  const lastActionLabel =
-    ACTION_LABELS[review.lastAction.event] ?? review.lastAction.event;
+  const lastActionLabel = review.lastAction
+    ? (ACTION_LABELS[review.lastAction.event] ?? review.lastAction.event)
+    : 'Данные о последнем действии недоступны';
 
   return (
     <aside
@@ -119,13 +123,14 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
       <hr className="crm-element crm-divider" />
       <h4 className="crm-element crm-detail-heading">Последнее действие</h4>
       <p className={`crm-element crm-text ${styles.lastAction}`}>
-        {lastActionTime}, {review.lastAction.actor}
+        {lastActionTime}
+        {review.lastAction ? `, ${review.lastAction.actor}` : ''}
         <br className="crm-element crm-line-break" />
         {lastActionLabel}
       </p>
       <p className={`crm-element crm-text ${styles.hint}`}>
-        Пропущенное резюме останется доступно в отдельной выборке для
-        последующей обработки.
+        Пропуск пока недоступен. Одобрение и отправка в корзину сохраняются на
+        сервере.
       </p>
     </aside>
   );

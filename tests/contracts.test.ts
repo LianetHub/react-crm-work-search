@@ -59,6 +59,7 @@ test('status PATCH preserves explicit null, note 404 remains an error', async ()
   assert.deepEqual(await api.candidates.setStatus(12, null), {
     kind: 'ok',
     data: null,
+    status: 200,
   });
   assert.equal(requests[0].path, '/api/v1/client/resumes/12/status/');
   assert.equal(requests[0].init?.body, '{"status":null}');

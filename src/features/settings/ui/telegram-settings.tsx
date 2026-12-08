@@ -78,9 +78,7 @@ export const TelegramDeliveryPanel: FC<{
         )}
       </div>
       <p className={`crm-element ${styles.text}`}>
-        {runtime.mode === 'mock'
-          ? 'Демонстрационные результаты. Сообщения в Telegram не отправляются.'
-          : 'Полный журнал сохраняется в CRM независимо от доставки.'}
+        {'Полный журнал сохраняется в CRM независимо от доставки.'}
       </p>
     </section>
   );
@@ -135,9 +133,7 @@ const TelegramEditor: FC<{
       setToken('');
       return action.run(
         () => runtime.services.settings.connectBot(submitted, tokenRevision),
-        runtime.mode === 'mock'
-          ? 'Демонстрационный бот подключён'
-          : 'Бот подключён',
+        'Бот подключён',
         () => setTokenOpen(false),
       );
     }
@@ -344,9 +340,7 @@ const TelegramEditor: FC<{
                 void action.run(
                   () =>
                     runtime.services.settings.checkDirection(value.destination),
-                  runtime.mode === 'mock'
-                    ? 'Демонстрационная проверка пройдена'
-                    : 'Адрес и права проверены',
+                  'Адрес и права проверены',
                 )
               }
             >
@@ -593,9 +587,7 @@ const TelegramEditor: FC<{
                     void action.run(
                       () =>
                         runtime.services.settings.testDirection(direction.id),
-                      runtime.mode === 'mock'
-                        ? 'Демонстрационный тест выполнен. Сообщение не отправлялось.'
-                        : 'Тестовое сообщение отправлено',
+                      'Тестовое сообщение отправлено',
                     )
                   }
                 >

@@ -8,13 +8,13 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { PageHeader } from '@/shared/ui/page-header';
 import { sourceLabel } from '@/features/queue';
-import type { Candidate, ImportCandidate } from '@/shared/api/contracts';
+import type { Candidate } from '@/shared/api/contracts';
 import { DIRECT_IMPORT_PHONE_HINT, getImportResultMessage } from '../model';
 import type { ImportState } from '../model';
 import { ImportProfile } from './import-profile';
 import styles from './import.module.scss';
 
-type Resume = Candidate | ImportCandidate;
+type Resume = Candidate;
 export type { ImportState };
 export interface ImportViewProps {
   state: ImportState;
@@ -48,9 +48,9 @@ export function ImportView({
 }: ImportViewProps) {
   const narrow = useNarrowViewport();
   const busy = state === 'loading' || state === 'adding';
-  const hasPreview =
-    Boolean(candidate) &&
-    ['preview', 'direct', 'adding', 'adderror', 'phoneinvalid'].includes(state);
+  const hasPreview = ['direct', 'adding', 'adderror', 'phoneinvalid'].includes(
+    state,
+  );
   const advanced = hasPreview || state === 'duplicate' || state === 'success';
   const step = ['adding', 'adderror', 'success'].includes(state)
     ? 2
@@ -122,7 +122,7 @@ export function ImportView({
             />
             <p className="crm-element crm-text">
               {stale
-                ? 'Ссылка изменена. Загрузите данные заново.'
+                ? 'Ссылка изменена. Проверьте её заново.'
                 : state === 'invalid'
                   ? 'Нужна прямая ссылка на резюме Work.ua или Robota.ua'
                   : narrow
@@ -136,9 +136,9 @@ export function ImportView({
             icon={<DownloadSimple className="crm-element crm-icon" size={20} />}
             disabled={(!narrow && !url.trim()) || state === 'adding'}
             pending={state === 'loading'}
-            pendingLabel={narrow ? 'Загрузить данные' : undefined}
+            pendingLabel={narrow ? 'Продолжить' : undefined}
           >
-            Загрузить данные
+            Продолжить
           </Button>
         </div>
       </form>
@@ -149,11 +149,11 @@ export function ImportView({
           </h2>
           <p className="crm-element crm-text">
             {narrow
-              ? 'Вставьте прямую ссылку и загрузите данные'
-              : 'Вставьте прямую ссылку Work.ua или Robota.ua и загрузите данные'}
+              ? 'Вставьте прямую ссылку и укажите телефон'
+              : 'Вставьте прямую ссылку Work.ua или Robota.ua и укажите телефон'}
           </p>
           <small className="crm-element crm-metadata">
-            Перед добавлением вы сможете проверить резюме и контакт
+            После подтверждения резюме будет загружено и сразу добавлено в базу
           </small>
         </div>
       ) : state === 'loading' ? (
@@ -173,7 +173,20 @@ export function ImportView({
         </>
       ) : hasPreview ? (
         <div className={`crm-element crm-layout ${styles.columns}`}>
-          <ImportProfile candidate={candidate!} />
+          {candidate ? (
+            <ImportProfile candidate={candidate} />
+          ) : (
+            <div className={`crm-element crm-layout ${styles.urlPanel}`}>
+              <h2 className="crm-element crm-section-title">
+                Ссылка на резюме проверена
+              </h2>
+              <p className="crm-element crm-text">{url}</p>
+              <p className="crm-element crm-text">
+                После подтверждения резюме будет загружено из источника и
+                опубликовано с указанным телефоном.
+              </p>
+            </div>
+          )}
           <aside className={`crm-element crm-aside ${styles.confirm}`}>
             <h2 className="crm-element crm-section-title">Добавление в базу</h2>
             <TextField
@@ -192,9 +205,7 @@ export function ImportView({
             >
               {state === 'phoneinvalid'
                 ? 'Укажите полный международный номер телефона.'
-                : state === 'direct'
-                  ? DIRECT_IMPORT_PHONE_HINT
-                  : 'Проверьте данные и телефон. Добавление будет записано в историю действий.'}
+                : DIRECT_IMPORT_PHONE_HINT}
             </p>
             <Button
               variant="primary"

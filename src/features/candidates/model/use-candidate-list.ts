@@ -209,7 +209,7 @@ export function useCandidateList() {
     },
     [navigate],
   );
-  const searchAvailable = runtime.mode === 'mock';
+  const searchAvailable = false;
   const onSearch = useCallback(
     (value: string) => {
       if (!searchAvailable) {

@@ -10,16 +10,19 @@ const STATUS_MESSAGES: Record<number, string> = {
 export class ApiError extends Error {
   readonly status: number;
   readonly fields: Readonly<Record<string, string>>;
+  readonly details: unknown;
 
   constructor(
     status: number,
     message: string,
     fields: Record<string, string> = {},
+    details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fields = fields;
+    this.details = details;
   }
 }
 
@@ -44,26 +47,31 @@ export async function readApiError(
   }
 
   if (typeof body === 'string' && body.trim() !== '') {
-    return new ApiError(response.status, body);
+    return new ApiError(response.status, body, {}, body);
   }
 
   if (Array.isArray(body)) {
-    return new ApiError(response.status, firstArrayText(body) ?? fallback);
+    return new ApiError(
+      response.status,
+      firstArrayText(body) ?? fallback,
+      {},
+      body,
+    );
   }
 
   if (typeof body !== 'object' || body === null) {
-    return new ApiError(response.status, fallback);
+    return new ApiError(response.status, fallback, {}, body);
   }
 
   const record = body as Record<string, unknown>;
   const detail = readDetail(record.detail);
   const fields = readFields(record);
   if (detail) {
-    return new ApiError(response.status, detail, fields);
+    return new ApiError(response.status, detail, fields, body);
   }
 
   const firstField = Object.values(fields)[0];
-  return new ApiError(response.status, firstField ?? fallback, fields);
+  return new ApiError(response.status, firstField ?? fallback, fields, body);
 }
 
 export async function readErrorMessage(response: Response): Promise<string> {

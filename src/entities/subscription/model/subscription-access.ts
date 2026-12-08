@@ -24,12 +24,12 @@ function calendarDay(time: number): number {
   return Date.UTC(part('year'), part('month') - 1, part('day')) / 86400000;
 }
 
-/** endsAt is the last included instant supplied by the service, never extended by the UI. */
+/** The API subscription interval has an exclusive end. */
 export function subscriptionTiming(subscription: Subscription, now: string) {
   const end = Date.parse(subscription.endsAt ?? '');
   const current = Date.parse(now);
   const valid = Number.isFinite(end) && Number.isFinite(current);
-  const expired = subscription.state === 'expired' || (valid && current > end);
+  const expired = subscription.state === 'expired' || (valid && current >= end);
   const days = valid ? calendarDay(end) - calendarDay(current) : null;
   const isLiveState =
     subscription.state === 'active' || subscription.state === 'expiring';
@@ -62,6 +62,9 @@ export function sourceAccess(
     return 'active';
   }
 
+  if (subscription.hasHistory === null) {
+    return 'unknown';
+  }
   return subscription.hasHistory ? 'history' : 'none';
 }
 
@@ -75,7 +78,7 @@ export function deniedSource(
   }
 
   const allowed = (candidate: Source) =>
-    ['active', 'history'].includes(
+    ['active', 'history', 'unknown'].includes(
       sourceAccess(
         subscriptions.find((entry) => entry.source === candidate),
         now,

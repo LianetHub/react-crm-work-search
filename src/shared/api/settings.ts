@@ -58,12 +58,8 @@ export interface SettingsService {
     revision: number,
   ): Task<TelegramSettings>;
   removeDirection(id: string, revision: number): Task<TelegramSettings>;
-  checkDirection(
-    destination: string,
-  ): Task<{ verified: boolean; demonstration: boolean }>;
-  testDirection(
-    id: string,
-  ): Task<{ demonstration: boolean; checkedAt: string }>;
+  checkDirection(destination: string): Task<{ verified: boolean }>;
+  testDirection(id: string): Task<{ checkedAt: string }>;
   delivery(): Task<DeliverySummary>;
 }
 

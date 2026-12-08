@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+
+if (existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -6,19 +11,22 @@ export default defineConfig({
   workers: 1,
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://localhost:5173',
     viewport: { width: 1586, height: 992 },
     deviceScaleFactor: 1,
     locale: 'ru-RU',
     timezoneId: 'UTC',
-    trace: 'retain-on-failure',
+    // Live credentials and personal data must not enter Playwright traces.
+    trace: 'off',
+    video: 'off',
+    screenshot: 'off',
     launchOptions: {
       args: ['--disable-lcd-text', '--font-render-hinting=none'],
     },
   },
   webServer: {
-    command: `${process.platform === 'win32' ? 'npm.cmd' : 'npm'} run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock`,
-    url: 'http://127.0.0.1:4173',
+    command: `${process.platform === 'win32' ? 'npm.cmd' : 'npm'} run dev -- --host localhost --port 5173 --strictPort --bypass-lock`,
+    url: 'http://localhost:5173',
     reuseExistingServer: false,
   },
   reporter: [['list'], ['html', { open: 'never' }]],

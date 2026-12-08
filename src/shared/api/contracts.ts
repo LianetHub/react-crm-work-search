@@ -5,7 +5,7 @@ export type Source = 'work' | 'robotaua';
 export type Status = StatusEnum;
 export type Role = 'client' | 'admin';
 export type Result<T> =
-  | { kind: 'ok'; data: T }
+  | { kind: 'ok'; data: T; status?: number; requestId?: string }
   | { kind: 'unavailable'; capability: string; reason: string }
   | {
       kind: 'error';
@@ -14,6 +14,7 @@ export type Result<T> =
       status?: number;
       fields?: Readonly<Record<string, string>>;
       requestId?: string;
+      details?: unknown;
     };
 export type Task<T> = Promise<Result<T>>;
 export interface PageQuery {
@@ -26,6 +27,9 @@ export interface Page<T> {
   page: number;
   pageSize: number;
   totalPages: number;
+  itemsOnPage?: number;
+  next?: string | null;
+  previous?: string | null;
 }
 export interface Profile {
   id: string;
@@ -100,7 +104,7 @@ export interface Subscription {
   source: Source;
   state: 'active' | 'expiring' | 'expired' | 'none';
   endsAt: string | null;
-  hasHistory: boolean;
+  hasHistory: boolean | null;
 }
 export interface ModerationQuery extends PageQuery {
   accepted?: boolean;
@@ -121,9 +125,10 @@ export interface ModerationReview {
   total: number;
   nextId: number | null;
   duplicate:
+    | { kind: 'unknown' }
     | { kind: 'none' }
     | { kind: 'exact'; candidateId: number; automatic: boolean };
-  lastAction: { actor: string; occurredAt: string; event: string };
+  lastAction: { actor: string; occurredAt: string; event: string } | null;
 }
 export interface PurgeScope {
   sources: readonly Source[];
@@ -152,16 +157,11 @@ export interface ResumeInput {
   experience?: string | null;
   education?: string | null;
 }
-export type ImportCandidate = Omit<
-  Candidate,
-  'id' | 'createdAt' | 'acceptedAt' | 'claimedAt' | 'isTrash'
-> & { source: Source };
-export type ImportPreview =
-  | { kind: 'ready'; token: string; candidate: ImportCandidate }
-  | { kind: 'duplicate'; candidate: Candidate };
-export type ImportInput =
-  | { phone: string; previewToken: string }
-  | { phone: string; source: Source; externalId: string };
+export interface ImportInput {
+  phone: string;
+  source: Source;
+  externalId: string;
+}
 export interface ImportOutcome {
   kind: 'created' | 'existing';
   candidate: Candidate;
@@ -295,7 +295,6 @@ export interface Services {
     purge(input: PurgeInput): Task<{ deleted: number }>;
   };
   import: {
-    preview(url: string): Task<ImportPreview>;
     importResume(input: ImportInput): Task<ImportOutcome>;
     createManual(input: ResumeInput): Task<Candidate>;
   };

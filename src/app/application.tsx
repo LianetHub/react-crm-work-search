@@ -131,7 +131,7 @@ export function Application() {
         (entry) => entry.source === src,
       );
       const access = sourceAccess(subscription, subscriptionNow);
-      availability[src] = ['active', 'history'].includes(access);
+      availability[src] = access !== 'none';
     }
   }
   const denied = deniedSource(

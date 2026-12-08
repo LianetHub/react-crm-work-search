@@ -25,9 +25,11 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
   const arrivedAt = arrival ?? formatModerationDate(candidate.createdAt);
 
   const duplicateText =
-    review.duplicate.kind === 'none'
-      ? 'Совпадений в базе не найдено. Резюме ожидает ручного решения.'
-      : `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
+    review.duplicate.kind === 'unknown'
+      ? 'Данные о проверке совпадений недоступны.'
+      : review.duplicate.kind === 'none'
+        ? 'Совпадений в базе не найдено. Резюме ожидает ручного решения.'
+        : `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
 
   return (
     <article className={`crm-element crm-card ${styles.profilePanel}`}>

@@ -4,6 +4,7 @@ import {
   clearRefreshToken,
   readRefreshToken,
   setAccessToken,
+  writeRefreshToken,
 } from '../src/shared/api/client.ts';
 import { createApiServices } from '../src/shared/api/services.ts';
 import {
@@ -20,6 +21,43 @@ beforeEach(() => {
     setItem: (key: string, value: string) => items.set(key, value),
     removeItem: (key: string) => items.delete(key),
   });
+});
+
+test('a login response arriving after logout cannot restore token storage', async () => {
+  let resolve!: (response: Response) => void;
+  const pending = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  const api = createApiServices(
+    async (path) =>
+      path.endsWith('/token/') ? pending : Response.json(sampleUser()),
+    {},
+    () => {
+      setAccessToken(null);
+      clearRefreshToken();
+    },
+  );
+  const login = api.auth.login('test', 'test');
+  await api.auth.logout();
+  resolve(Response.json({ access: 'late-access', refresh: 'late-refresh' }));
+  await login;
+  assert.equal(readRefreshToken(), null);
+});
+
+test('a stale restore cannot clear credentials from a newer login', async () => {
+  let resolve!: (response: Response) => void;
+  const pending = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  writeRefreshToken('old-refresh');
+  vi.stubGlobal('fetch', () => pending);
+  const api = createApiServices(async () => Response.json(sampleUser()));
+  const restore = api.auth.restore();
+  setAccessToken('new-access');
+  writeRefreshToken('new-refresh');
+  resolve(Response.json({ access: 'old-access' }));
+  await restore;
+  assert.equal(readRefreshToken(), 'new-refresh');
 });
 
 afterEach(() => {
@@ -172,13 +210,13 @@ test('maps active_subscriptions without inventing hasHistory', () => {
         source: 'work',
         state: 'active',
         endsAt: '2027-01-01T00:00:00Z',
-        hasHistory: false,
+        hasHistory: null,
       },
       {
         source: 'robotaua',
         state: 'expired',
         endsAt: '2020-01-01T00:00:00Z',
-        hasHistory: false,
+        hasHistory: null,
       },
     ],
   );
@@ -212,7 +250,7 @@ test('api subscriptions.list reads active_subscriptions from me', async () => {
         source: 'robotaua',
         state: 'active',
         endsAt: '2027-12-07T00:00:00Z',
-        hasHistory: false,
+        hasHistory: null,
       },
     ]);
   }

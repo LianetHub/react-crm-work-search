@@ -3,10 +3,10 @@ import { ArrowSquareOut } from '@phosphor-icons/react';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { originalResumeUrl } from '@/entities/candidate';
-import type { Candidate, ImportCandidate } from '@/shared/api/contracts';
+import type { Candidate } from '@/shared/api/contracts';
 import styles from './import.module.scss';
 
-type Resume = Candidate | ImportCandidate;
+type Resume = Candidate;
 
 interface ImportProfileProps {
   candidate: Resume;

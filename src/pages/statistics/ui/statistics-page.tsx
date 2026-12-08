@@ -12,7 +12,7 @@ import {
   statisticsUrl,
 } from '@/shared/lib/statistics-period';
 import { StatisticsView } from '@/widgets/statistics-panel';
-const readNow = () => runtime.mock?.now() ?? new Date().toISOString();
+const readNow = () => new Date().toISOString();
 const numericDate = (date: string) => date.split('-').reverse().join('.');
 const localTime = (instant: string) =>
   new Intl.DateTimeFormat('ru-RU', {
