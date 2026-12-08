@@ -27,6 +27,24 @@ for (const theme of ['light', 'dark']) {
       const changed = original === '21' ? '22' : '21';
       await page.getByLabel('Город', { exact: true }).fill('Нет такого города');
       await expect(actions).toHaveCount(0);
+      const search = page.getByLabel('Город', { exact: true });
+      await expect(search).toHaveAttribute(
+        'placeholder',
+        'Введите название города',
+      );
+      const empty = page.getByText('Город не найден', { exact: true });
+      await expect(empty).toBeVisible();
+      const searchBox = (await search.boundingBox())!;
+      const emptyBox = (await empty.boundingBox())!;
+      expect(emptyBox.y).toBeGreaterThanOrEqual(searchBox.y + searchBox.height);
+      expect(emptyBox.y - searchBox.y - searchBox.height).toBeLessThanOrEqual(
+        20,
+      );
+      expect(emptyBox.x).toBeCloseTo(searchBox.x, 0);
+      await page.screenshot({
+        path: info.outputPath('search-empty.png'),
+        fullPage: false,
+      });
       await page.getByLabel('Город', { exact: true }).fill('');
       await age.fill(changed);
       await expect(actions).toBeVisible();
@@ -60,6 +78,54 @@ for (const theme of ['light', 'dark']) {
       await toggle.click();
       await expect(actions).toBeVisible();
       await toggle.click();
+      await expect(actions).toHaveCount(0);
+
+      // Hold and fail only the test's PATCH transport; no server settings are changed.
+      let releaseRequest!: () => void;
+      let requestStarted!: () => void;
+      const held = new Promise<void>((resolve) => {
+        releaseRequest = resolve;
+      });
+      const started = new Promise<void>((resolve) => {
+        requestStarted = resolve;
+      });
+      await page.route('**/api/v1/admin/cities/*/', async (route) => {
+        if (route.request().method() !== 'PATCH') {
+          await route.continue();
+          return;
+        }
+        requestStarted();
+        await held;
+        await route.abort('failed');
+      });
+      const fields = page
+        .getByRole('row')
+        .filter({ has: age })
+        .getByRole('textbox');
+      for (const [index, value] of ['14', '65', '14', '65'].entries()) {
+        await fields.nth(index).fill(value);
+      }
+      await toggle.click();
+      const save = page.getByRole('button', {
+        name: 'Сохранить настройки',
+        exact: true,
+      });
+      await save.click();
+      await started;
+      try {
+        await expect(save).toHaveAttribute('aria-busy', 'true');
+        await expect(save).toBeDisabled();
+        await expect(page.locator('[data-toast-viewport]')).toHaveCount(0);
+      } finally {
+        releaseRequest();
+      }
+      await expect(
+        page.getByText('Не удалось сохранить настройки. Попробуйте позже.', {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(save).not.toHaveAttribute('aria-busy', 'true');
+      await actions.getByRole('button', { name: 'Сбросить изменения' }).click();
       await expect(actions).toHaveCount(0);
     });
   }

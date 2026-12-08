@@ -300,16 +300,6 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
           : 'saveerror'
         : 'success',
     );
-
-    if (failedItems.length) {
-      setMessage(
-        (succeeded.length
-          ? succeeded.map((o) => o.city.name).join(', ') + ' — сохранено. '
-          : '') +
-          failedItems.map((o) => o.city.name).join(', ') +
-          ' — не сохранено. Изменения остались для повтора.',
-      );
-    }
   }
 
   async function add(input: CityInput) {
@@ -339,7 +329,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       updateCities((items) => [...items, result.data]);
       setAddOpen(false);
       setOperation('success');
-      setMessage('Город добавлен. Настройки уже сохранены на сервере.');
+      setMessage('Город добавлен.');
       return;
     }
 

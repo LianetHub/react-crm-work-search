@@ -61,11 +61,19 @@ export function AutoloadView(p: AutoloadViewProps) {
         label="Город"
         value={p.query}
         onChange={p.onQuery}
-        placeholder="Фильтр по названию"
+        placeholder="Введите название города"
         disabled={busy}
         autoComplete="off"
         clearable={Boolean(p.query)}
       />
+      {p.state === 'search-empty' && (
+        <p
+          className={`crm-element crm-text ${styles.searchEmpty}`}
+          role="status"
+        >
+          Город не найден
+        </p>
+      )}
       <Button
         variant="secondary"
         icon={<Plus className="crm-element crm-icon" size={20} />}
@@ -116,25 +124,21 @@ export function AutoloadView(p: AutoloadViewProps) {
             </div>
           )}
           {notice &&
+            !busy &&
+            p.state !== 'search-empty' &&
             !p.removeCity &&
             !p.addOpen &&
-            (['invalid', 'search-empty'].includes(p.state) ? (
+            (p.state === 'invalid' ? (
               <p
                 className={`crm-element crm-text ${styles.notice}`}
-                role={p.state === 'search-empty' ? 'status' : 'alert'}
+                role="alert"
               >
                 {notice}
               </p>
             ) : (
               <ToastNotice
                 title={notice}
-                tone={
-                  p.state === 'success'
-                    ? 'success'
-                    : ['saving', 'adding'].includes(p.state)
-                      ? 'warning'
-                      : 'danger'
-                }
+                tone={p.state === 'success' ? 'success' : 'danger'}
               />
             ))}
           <div className={`crm-element crm-layout ${styles.matrix}`}>
@@ -323,13 +327,10 @@ export function AutoloadView(p: AutoloadViewProps) {
                 variant="primary"
                 icon={<FloppyDisk className="crm-element crm-icon" size={20} />}
                 disabled={busy}
+                pending={p.state === 'saving'}
                 onClick={p.onSave}
               >
-                {p.state === 'saving'
-                  ? 'Сохраняем…'
-                  : p.state === 'partial'
-                    ? 'Повторить несохранённое'
-                    : 'Сохранить настройки'}
+                Сохранить настройки
               </Button>
               <Button
                 variant="secondary"
@@ -371,12 +372,9 @@ export function AutoloadView(p: AutoloadViewProps) {
             ' исчезнет из настроек обеих площадок. Резюме и подписки сохранятся.'
           }
           confirmLabel={
-            p.state === 'deleting'
-              ? 'Удаляем…'
-              : p.state === 'deleteerror'
-                ? 'Повторить удаление'
-                : 'Удалить город'
+            p.state === 'deleteerror' ? 'Повторить удаление' : 'Удалить город'
           }
+          confirmPending={p.state === 'deleting'}
           confirmVariant="dangerSoft"
           confirmIcon={<Trash className="crm-element crm-icon" size={20} />}
           cancelLabel="Оставить город"
@@ -387,15 +385,10 @@ export function AutoloadView(p: AutoloadViewProps) {
           <p className="crm-element crm-text">
             Если это временно, выключите источники вместо удаления.
           </p>
-          {['deleting', 'deleteerror'].includes(p.state) && (
+          {p.state === 'deleteerror' && (
             <ToastNotice
-              title={
-                p.state === 'deleting'
-                  ? 'Удаляем город'
-                  : p.message ||
-                    'Город не удалён. Настройки сохранились. Повторите попытку.'
-              }
-              tone={p.state === 'deleting' ? 'warning' : 'danger'}
+              title={p.message || 'Не удалось удалить город. Попробуйте позже.'}
+              tone="danger"
             />
           )}
         </Dialog>

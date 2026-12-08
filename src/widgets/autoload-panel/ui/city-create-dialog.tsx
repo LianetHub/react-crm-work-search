@@ -93,7 +93,8 @@ export function CityCreateDialog({
       panelClassName={styles.createDialog}
       title="Добавить город"
       text="Укажите название, ID площадок, возраст и включение источников."
-      confirmLabel={busy ? 'Добавляем…' : 'Добавить город'}
+      confirmLabel="Добавить город"
+      confirmPending={busy}
       confirmIcon={<Plus className="crm-element crm-icon" size={20} />}
       cancelLabel="Отмена"
       actionsDisabled={busy}
