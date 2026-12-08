@@ -17,6 +17,7 @@ import styles from './accounts.module.scss';
 
 export interface AccountsViewProps {
   state: AccountsViewState;
+  refreshing?: boolean;
   role?: Role;
   accounts: Account[];
   summary?: AccountSummary;
@@ -34,6 +35,7 @@ export interface AccountsViewProps {
 }
 export function AccountsView({
   state,
+  refreshing = false,
   role,
   accounts,
   summary,
@@ -60,7 +62,11 @@ export function AccountsView({
   );
   const resultMessage = getAccountsResultMessage({ state, role, narrow });
   return (
-    <section className={`crm-element crm-section ${styles.page}`} data-accounts>
+    <section
+      className={`crm-element crm-section ${styles.page}`}
+      data-accounts
+      aria-busy={refreshing || undefined}
+    >
       <PageHeader
         title="Аккаунты"
         subtitle={
@@ -244,14 +250,14 @@ export function AccountsView({
               <div className="crm-element crm-layout">
                 <Button
                   variant="secondary"
-                  disabled={page <= 1}
+                  disabled={refreshing || page <= 1}
                   onClick={() => onPage?.(page - 1)}
                 >
                   Предыдущие
                 </Button>
                 <Button
                   variant="secondary"
-                  disabled={page * 4 >= count}
+                  disabled={refreshing || page * 4 >= count}
                   onClick={() => onPage?.(page + 1)}
                 >
                   Следующие

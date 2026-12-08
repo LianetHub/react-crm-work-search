@@ -67,6 +67,9 @@ export function AccountsPage() {
         role,
       }),
     enabled: profile?.role === 'admin',
+    // Changing a filter must not replace settled content with the initial skeleton.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === profile?.id ? previous : undefined,
   });
 
   const summary = useQuery({
@@ -78,7 +81,7 @@ export function AccountsPage() {
   const data = list.data?.kind === 'ok' ? list.data.data : undefined;
 
   useEffect(() => {
-    if (!data) {
+    if (!data || list.isPlaceholderData) {
       return;
     }
 
@@ -87,7 +90,7 @@ export function AccountsPage() {
     if (page > lastPage) {
       navigate(accountsUrl({ role, page: lastPage }), { replace: true });
     }
-  }, [data, page, role, navigate]);
+  }, [data, page, role, navigate, list.isPlaceholderData]);
 
   const alive = useRef(true);
 
@@ -131,7 +134,8 @@ export function AccountsPage() {
       accounts={data?.items ?? []}
       summary={summary.data?.kind === 'ok' ? summary.data.data : undefined}
       count={data?.count ?? 0}
-      page={page}
+      page={data?.page ?? page}
+      refreshing={list.isPlaceholderData}
       message={list.data?.kind === 'unavailable' ? list.data.reason : undefined}
       activity={(account) =>
         account.lastActiveAt
