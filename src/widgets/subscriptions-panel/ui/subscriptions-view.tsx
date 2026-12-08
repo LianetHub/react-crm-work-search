@@ -1,4 +1,4 @@
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { ArrowClockwise, CalendarBlank } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { SkeletonBar } from '@/shared/ui/skeleton';
@@ -157,12 +157,16 @@ export function SubscriptionsView({
                 {card.date && (
                   <>
                     <p className={`crm-element crm-text ${styles.date}`}>
-                      <span className={styles.dateValue}>{card.date}</span>
-                      <span className={styles.dateSeparator} aria-hidden="true">
-                        ·
-                      </span>
                       <span className={styles.dateCaption}>
-                        Дата окончания подписки
+                        Дата окончания подписки:
+                      </span>
+                      <span className={styles.dateValue}>
+                        <CalendarBlank
+                          className={`crm-element crm-icon ${styles.dateIcon}`}
+                          size={20}
+                          aria-hidden="true"
+                        />
+                        {card.date}
                       </span>
                     </p>
                     <hr
