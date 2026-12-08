@@ -117,12 +117,11 @@ export function NotificationsView({
             )}
           </Button>
         </div>
-        {state !== 'empty' && state !== 'read' && (
+        {state === 'ready' && (count ?? 0) > 0 && (
           <Button
             className={styles.readAll}
             variant="secondary"
             icon={<Check className="crm-element crm-icon" size={20} />}
-            disabled={state !== 'ready' || count === 0}
             pending={pending}
             pendingLabel={narrow ? 'Отмечаем прочитанными…' : undefined}
             onClick={onReadAll}
