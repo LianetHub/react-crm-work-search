@@ -32,6 +32,9 @@
 .legend {
   margin-bottom: 0.75rem;
 }
+.required {
+  color: var(--color-danger);
+}
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

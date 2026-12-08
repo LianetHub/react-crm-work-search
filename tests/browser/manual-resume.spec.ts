@@ -75,6 +75,7 @@ for (const theme of ['light', 'dark']) {
       await page
         .getByRole('link', { name: 'Добавить резюме', exact: true })
         .click();
+      await expect(page.getByText('Здесь появится резюме')).toHaveCount(0);
       await page.getByRole('radio', { name: 'Вручную', exact: true }).click();
       const submit = page.getByRole('button', {
         name: 'Добавить резюме',
@@ -86,10 +87,58 @@ for (const theme of ['light', 'dark']) {
       ).toBeVisible();
       expect(bodies).toHaveLength(0);
       await page.getByRole('radio', { name: 'Robota.ua', exact: true }).click();
-      await page.getByLabel('ФИО *', { exact: true }).fill('Олена Приклад');
-      await page.getByLabel('Должность *', { exact: true }).fill('Менеджер');
-      await page.getByLabel('Телефон *', { exact: true }).fill('+12025550123');
+      await page
+        .getByRole('textbox', { name: 'ФИО', exact: true })
+        .fill('Олена Приклад');
+      await page
+        .getByRole('textbox', { name: 'Должность', exact: true })
+        .fill('Менеджер');
+      const phone = page.getByRole('textbox', { name: 'Телефон', exact: true });
+      await expect(phone).toHaveAttribute('required', '');
+      await phone.fill('+380 50');
+      await submit.click();
+      await expect(
+        page.getByText('Укажите полный номер с кодом страны'),
+      ).toBeVisible();
+      expect(bodies).toHaveLength(0);
+      await phone.fill('');
+      await phone.pressSequentially('380501234567');
+      await expect(phone).toHaveValue('+380 50 123 45 67');
+      await phone.evaluate((element: HTMLInputElement) =>
+        element.setSelectionRange(8, 8),
+      );
+      await phone.press('Backspace');
+      await expect(phone).toHaveValue('+380 51 234 56 7');
+      await page
+        .getByRole('textbox', { name: 'Телефон', exact: true })
+        .fill('+12025550123');
+      await expect(phone).toHaveValue('+1 202 555 0123');
+      await expect(page.getByLabel('Возраст', { exact: true })).toHaveAttribute(
+        'type',
+        'number',
+      );
+      await page.getByLabel('Возраст', { exact: true }).fill('-1');
+      await submit.click();
+      await expect(
+        page.getByText('Укажите возраст целым неотрицательным числом'),
+      ).toBeVisible();
+      expect(bodies).toHaveLength(0);
       await page.getByLabel('Возраст', { exact: true }).fill('30');
+      const hint = page.getByRole('button', {
+        name: 'Подсказка: Желаемые места работы',
+        exact: true,
+      });
+      await hint.click();
+      await expect(page.getByRole('tooltip')).toContainText(
+        'Города или районы, где кандидат готов работать',
+      );
+      await page.screenshot({
+        path: info.outputPath('work-locations-hint.png'),
+        fullPage: true,
+        animations: 'disabled',
+      });
+      await hint.press('Escape');
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
       await page.getByLabel('Город проживания', { exact: true }).fill('Киев');
       await page
         .getByLabel('Желаемые места работы', { exact: true })
@@ -105,9 +154,9 @@ for (const theme of ['light', 'dark']) {
         'Данные резюме ещё не сохранены',
       );
       await page.getByRole('button', { name: 'Остаться', exact: true }).click();
-      await expect(page.getByLabel('ФИО *', { exact: true })).toHaveValue(
-        'Олена Приклад',
-      );
+      await expect(
+        page.getByRole('textbox', { name: 'ФИО', exact: true }),
+      ).toHaveValue('Олена Приклад');
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: info.outputPath('manual-form.png'),
@@ -123,15 +172,17 @@ for (const theme of ['light', 'dark']) {
       await expect(
         page.getByText('Проверьте ФИО кандидата', { exact: true }),
       ).toBeVisible();
-      await expect(page.getByLabel('ФИО *', { exact: true })).toHaveValue(
-        'Олена Приклад',
-      );
+      await expect(
+        page.getByRole('textbox', { name: 'ФИО', exact: true }),
+      ).toHaveValue('Олена Приклад');
       await expect(submit).toBeEnabled();
-      await page.getByLabel('ФИО *', { exact: true }).fill('Олена Приклад');
+      await page
+        .getByRole('textbox', { name: 'ФИО', exact: true })
+        .fill('Олена Приклад');
       await submit.click();
       await expect(submit).toHaveAttribute('aria-busy', 'true');
       await expect(
-        page.getByLabel('Телефон *', { exact: true }),
+        page.getByRole('textbox', { name: 'Телефон', exact: true }),
       ).toBeDisabled();
       await expect.poll(() => bodies.length).toBe(2);
       expect(bodies[1]).toEqual({
@@ -149,7 +200,9 @@ for (const theme of ['light', 'dark']) {
       await expect(
         page.getByRole('region', { name: 'Уведомления действий' }),
       ).toContainText('Резюме добавлено');
-      await expect(page.getByLabel('ФИО *', { exact: true })).toHaveValue('');
+      await expect(
+        page.getByRole('textbox', { name: 'ФИО', exact: true }),
+      ).toHaveValue('');
       await expect(page.getByLabel('Опыт работы', { exact: true })).toHaveValue(
         '',
       );

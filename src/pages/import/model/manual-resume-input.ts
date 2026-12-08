@@ -1,4 +1,5 @@
 import type { ResumeInput, Source } from '@/shared/api/contracts';
+import { normalizedPhone } from '@/shared/lib/phone';
 import type {
   ManualResumeValues,
   ManualResumeErrors,
@@ -27,13 +28,9 @@ export function manualResumeInput(
   if (!values.jobTitle.trim()) {
     errors.jobTitle = 'Укажите должность';
   }
-  const phone = values.phone.trim();
-  if (
-    !phone ||
-    phone.length > 32 ||
-    !/^\+?\(?[0-9][0-9 ().-]*[0-9]\)?$/.test(phone)
-  ) {
-    errors.phone = 'Укажите корректный номер телефона';
+  const phone = normalizedPhone(values.phone);
+  if (!phone) {
+    errors.phone = 'Укажите полный номер с кодом страны';
   }
   const ageText = values.age.trim();
   const age = ageText ? Number(ageText) : null;
@@ -43,7 +40,7 @@ export function manualResumeInput(
   ) {
     errors.age = 'Укажите возраст целым неотрицательным числом';
   }
-  if (Object.keys(errors).length) {
+  if (Object.keys(errors).length || !phone) {
     return { errors };
   }
   return {

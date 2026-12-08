@@ -146,21 +146,7 @@ export function ImportView({
           </Button>
         </div>
       </form>
-      {state === 'link' ? (
-        <div className={`crm-element crm-layout ${styles.empty}`}>
-          <h2 className="crm-element crm-section-title">
-            Здесь появится резюме
-          </h2>
-          <p className="crm-element crm-text">
-            {narrow
-              ? 'Вставьте прямую ссылку и укажите телефон'
-              : 'Вставьте прямую ссылку Work.ua или Robota.ua и укажите телефон'}
-          </p>
-          <small className="crm-element crm-metadata">
-            После подтверждения резюме будет загружено и сразу добавлено в базу
-          </small>
-        </div>
-      ) : state === 'loading' ? (
+      {state === 'loading' ? (
         <>
           <div className={`crm-element crm-layout ${styles.desktopLoading}`}>
             <Skeleton variant="card" />
@@ -239,7 +225,8 @@ export function ImportView({
           </aside>
         </div>
       ) : (
-        state !== 'invalid' && (
+        state !== 'invalid' &&
+        state !== 'link' && (
           <div className={`crm-element crm-layout ${styles.result}`}>
             <ResultState
               title={resultMessage.title}

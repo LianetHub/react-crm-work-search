@@ -4,6 +4,7 @@ import {
   manualResumeInput,
 } from '../src/pages/import/model/manual-resume-input';
 import { createApiServices } from '../src/shared/api/services';
+import { formatPhoneInput, normalizedPhone } from '../src/shared/lib/phone';
 import spec from '../scripts/contracts/openapi.json' with { type: 'json' };
 
 const operation = spec.paths['/api/v1/admin/resumes/'].post;
@@ -93,4 +94,17 @@ it('validates required fields and age without losing nullable fields or zero', (
       manualResumeInput({ ...values, age }, 'work').errors.age,
     ).toBeTruthy();
   }
+});
+
+it('masks phone numbers without losing digits and rejects incomplete input', () => {
+  expect(formatPhoneInput('+380 (50) 123-45-67')).toBe('+380 50 123 45 67');
+  expect(formatPhoneInput('+1 (202) 555-0123')).toBe('+1 202 555 0123');
+  expect(normalizedPhone(formatPhoneInput('+380 (50) 123-45-67'))).toBe(
+    '+380501234567',
+  );
+  expect(normalizedPhone(formatPhoneInput('38050'))).toBeNull();
+  expect(formatPhoneInput('1234567890123456').replace(/\D/g, '')).toBe(
+    '1234567890123456',
+  );
+  expect(normalizedPhone(formatPhoneInput('1234567890123456'))).toBeNull();
 });

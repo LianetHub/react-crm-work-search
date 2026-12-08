@@ -4,6 +4,7 @@ import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
 import { CommentField } from '@/shared/ui/comment-field';
 import { Button } from '@/shared/ui/button';
+import { ManualPhoneField } from './manual-phone-field';
 import type {
   ManualResumeField,
   ManualResumeViewProps,
@@ -13,21 +14,38 @@ import styles from './manual-resume.module.scss';
 const fields: {
   key: ManualResumeField;
   label: string;
-  type?: 'tel';
+  type?: 'tel' | 'number';
+  required?: boolean;
+  hint?: string;
   numeric?: boolean;
   placeholder?: string;
 }[] = [
-  { key: 'fullName', label: 'ФИО *', placeholder: 'Фамилия, имя и отчество' },
-  { key: 'jobTitle', label: 'Должность *', placeholder: 'Например, менеджер' },
+  {
+    key: 'fullName',
+    label: 'ФИО',
+    required: true,
+    placeholder: 'Фамилия, имя и отчество',
+  },
+  {
+    key: 'jobTitle',
+    label: 'Должность',
+    required: true,
+    placeholder: 'Например, менеджер',
+  },
   {
     key: 'phone',
-    label: 'Телефон *',
+    label: 'Телефон',
+    required: true,
     type: 'tel',
     placeholder: '+380 __ ___ __ __',
   },
-  { key: 'age', label: 'Возраст', numeric: true },
+  { key: 'age', label: 'Возраст', type: 'number', numeric: true },
   { key: 'city', label: 'Город проживания' },
-  { key: 'workLocations', label: 'Желаемые места работы' },
+  {
+    key: 'workLocations',
+    label: 'Желаемые места работы',
+    hint: 'Города или районы, где кандидат готов работать. Например: Киев, Бровары. Можно указать несколько через запятую.',
+  },
 ];
 
 export const ManualResumeView: FC<ManualResumeViewProps> = ({
@@ -67,7 +85,10 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
       </p>
       <fieldset className={`crm-element ${styles.source}`} disabled={pending}>
         <legend className={`crm-element crm-label ${styles.legend}`}>
-          Источник *
+          Источник{' '}
+          <span className={`crm-element ${styles.required}`} aria-hidden="true">
+            *
+          </span>
         </legend>
         <Segmented
           label="Источник резюме"
@@ -89,20 +110,28 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
         )}
       </fieldset>
       <div className={`crm-element crm-layout ${styles.fields}`}>
-        {fields.map((field) => (
-          <TextField
-            key={field.key}
-            id={`manual-${field.key}`}
-            label={field.label}
-            value={values[field.key]}
-            onChange={(value) => onField(field.key, value)}
-            type={field.type}
-            inputMode={field.numeric ? 'numeric' : undefined}
-            placeholder={field.placeholder}
-            error={errors[field.key]}
-            disabled={pending}
-          />
-        ))}
+        {fields.map((field) => {
+          const Field = field.key === 'phone' ? ManualPhoneField : TextField;
+          return (
+            <Field
+              key={field.key}
+              id={`manual-${field.key}`}
+              label={field.label}
+              required={field.required}
+              hint={field.hint}
+              min={field.numeric ? 0 : undefined}
+              max={field.numeric ? 2147483647 : undefined}
+              step={field.numeric ? 1 : undefined}
+              value={values[field.key]}
+              onChange={(value) => onField(field.key, value)}
+              type={field.type}
+              inputMode={field.numeric ? 'numeric' : undefined}
+              placeholder={field.placeholder}
+              error={errors[field.key]}
+              disabled={pending}
+            />
+          );
+        })}
       </div>
       {(
         [

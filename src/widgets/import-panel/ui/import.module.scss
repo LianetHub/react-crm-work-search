@@ -74,20 +74,6 @@
   text-decoration: none;
 }
 
-.empty {
-  height: 13.25rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  text-align: center;
-}
-
 .mobileLoading {
   display: none;
 }
@@ -201,20 +187,6 @@
 .original:focus-visible {
   outline: 0.125rem solid var(--color-accent);
   outline-offset: 0.25rem;
-}
-
-.empty :global(.crm-section-title) {
-  font: 600 1.5rem/2.25rem var(--font-family);
-}
-
-.empty :global(.crm-text) {
-  font: 400 1rem/1.5rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.empty :global(.crm-metadata) {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
 }
 
 .result > :global(.crm-layout) {
@@ -353,14 +325,6 @@
   }
   .profile > :global(.crm-text) {
     min-height: 0;
-  }
-  .empty {
-    height: 17rem;
-    padding: 1.25rem;
-  }
-  .empty > :where(:global(.crm-element)) {
-    width: 100%;
-    max-width: 100%;
   }
   .result > :global(.crm-layout) {
     height: 24.5rem;
