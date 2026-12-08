@@ -1,5 +1,5 @@
 import { ArrowClockwise } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ResultState } from '@/shared/ui/result-state';
 import { CandidateCardSkeleton } from './candidate-card-skeleton';
 import { CandidateCardHeader } from './candidate-card-header';

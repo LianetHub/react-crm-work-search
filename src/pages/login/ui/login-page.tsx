@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import { safeReturnTo } from '@/app/route-map';
 import {
   LoginForm,

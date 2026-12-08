@@ -4,7 +4,7 @@ import { Calendar } from '@/shared/ui/calendar';
 import { ResultState } from '@/shared/ui/result-state';
 import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { sourceLabel as baseSourceLabel } from '@/features/queue';
 import {
   kyivDate,

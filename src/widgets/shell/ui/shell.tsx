@@ -25,9 +25,12 @@ import { Topbar } from '@/shared/ui/topbar';
 import { ThemeSwitch } from '@/shared/ui/theme-switch';
 import { Badge } from '@/shared/ui/badge';
 import type { Profile } from '@/shared/api/contracts';
-import { useSidebarCollapsed, useSidebarOverlayMode } from '@/app/use-sidebar';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
-import { useTheme } from '@/app/use-theme';
+import {
+  useSidebarCollapsed,
+  useSidebarOverlayMode,
+} from '../model/use-sidebar';
+import { useNarrowViewport } from '@/shared/lib/hooks';
+import { useTheme } from '@/app/hooks';
 import {
   candidateUrl,
   changeCandidateFilters,

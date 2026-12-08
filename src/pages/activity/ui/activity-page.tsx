@@ -1,10 +1,9 @@
-import { useAnchoredPanel } from '@/app/use-anchored-panel';
+import { useAnchoredPanel, useNarrowViewport } from '@/shared/lib/hooks';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useServiceSession } from '@/app/hooks';
 import { Button } from '@/shared/ui/button';
 import { Calendar, type CalendarRange } from '@/shared/ui/calendar';
 import { TelegramDeliveryPanel } from '@/features/settings';

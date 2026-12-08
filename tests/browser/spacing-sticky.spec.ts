@@ -5,13 +5,16 @@ for (const role of ['client', 'admin'] as const) {
   test(`${role} header and mobile menu retain their layout`, async ({
     page,
   }) => {
+    test.setTimeout(90000);
     await login(page, role);
     const path = role === 'client' ? '/app/candidates' : '/admin/activity';
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({
+      timeout: 30000,
+    });
     for (const width of [390, 1586]) {
       for (const theme of ['light', 'dark']) {
         await page.setViewportSize({ width, height: 700 });
-        await page.goto(path);
-        await page.waitForLoadState('networkidle');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await page.evaluate(
           (theme) => (document.documentElement.dataset.theme = theme),

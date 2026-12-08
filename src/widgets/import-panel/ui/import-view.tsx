@@ -1,5 +1,5 @@
 import { ArrowClockwise, DownloadSimple, Plus } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { TextField } from '@/shared/ui/text-field';

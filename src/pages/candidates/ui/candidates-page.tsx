@@ -16,7 +16,7 @@ import { Pagination } from '@/shared/ui/pagination';
 import { ResultState } from '@/shared/ui/result-state';
 import { Segmented } from '@/shared/ui/segmented';
 import { LoadingProgress, Skeleton, SkeletonBar } from '@/shared/ui/skeleton';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import {
   RESUME_STATUS_LABELS,
   resumeStatusEntries,

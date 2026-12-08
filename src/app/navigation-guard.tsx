@@ -14,7 +14,7 @@ import { Dialog } from '@/shared/ui/dialog';
 import {
   NavigationGuardContext as Context,
   type DraftGuard,
-} from './use-navigation-guard';
+} from './hooks/use-navigation-guard';
 import styles from './navigation-guard.module.scss';
 
 /** One active editor; router navigation and explicit session actions share its guard. */

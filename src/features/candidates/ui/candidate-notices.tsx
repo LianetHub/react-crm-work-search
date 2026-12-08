@@ -7,7 +7,7 @@ import {
 } from '@/features/subscriptions';
 import { sourceAccess, subscriptionTiming } from '@/entities/subscription';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import type { CandidateLocation } from '@/app/candidate-location';
 import type { CityOption } from '@/shared/api/contracts';
 import styles from './candidate-notices.module.scss';

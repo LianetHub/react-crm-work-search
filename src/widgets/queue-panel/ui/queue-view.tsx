@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowClockwise, Plus, Trash } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/chip';
 import { Metric } from '@/shared/ui/metric';

@@ -2,7 +2,7 @@ import { ToastNotice } from '@/shared/ui/toasts';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import type { ReactNode } from 'react';
 import { ArrowClockwise, FloppyDisk, Plus, Trash } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { Switch } from '@/shared/ui/switch';

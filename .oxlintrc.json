@@ -71,12 +71,6 @@
       }
     },
     {
-      "files": ["src/dev/**/*.{ts,tsx}"],
-      "rules": {
-        "no-console": "off"
-      }
-    },
-    {
       "files": ["src/shared/api/generated/**/*"],
       "rules": {
         "typescript/consistent-type-imports": "off",

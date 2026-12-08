@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import { candidateUrl, parseCandidateLocation } from '@/app/candidate-location';
 import type { Notification, Result } from '@/shared/api/contracts';
 import { useToasts } from '@/shared/ui/toasts';

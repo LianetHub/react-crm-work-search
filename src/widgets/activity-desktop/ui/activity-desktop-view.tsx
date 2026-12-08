@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { ReactNode } from 'react';
 import {
   ArrowClockwise,

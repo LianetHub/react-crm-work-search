@@ -6,7 +6,7 @@ import {
   type FC,
   type ReactNode,
 } from 'react';
-import { ThemeContext, type Theme } from './use-theme';
+import { ThemeContext, type Theme } from './hooks/use-theme';
 
 const THEME_KEY = 'crm-theme';
 

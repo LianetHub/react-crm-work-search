@@ -22,12 +22,12 @@ import { LoginPage } from '@/pages/login';
 import { CandidatePage } from '@/pages/candidate';
 import { CarouselPage } from '@/pages/carousel';
 import { CandidatesPage } from '@/pages/candidates';
-import { useNavigationGuard } from './use-navigation-guard';
+import { useNavigationGuard } from './hooks/use-navigation-guard';
 import { Shell } from '@/widgets/shell';
 import { RouteError } from './route-error';
 import { ErrorBoundary } from './error-boundary';
 import { homeFor, resolveRoute, safeReturnTo, type PageId } from './route-map';
-import { useServiceSession } from './use-service-session';
+import { useServiceSession } from './hooks/use-service-session';
 import type { ReactNode } from 'react';
 import type { Profile } from '@/shared/api/contracts';
 

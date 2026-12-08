@@ -4,7 +4,7 @@ import { Badge } from '@/shared/ui/badge';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import { ResultState } from '@/shared/ui/result-state';
 import type { Source } from '@/shared/api/contracts';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import styles from './subscriptions.module.scss';
 export interface SubscriptionCardView {
   source: Source;

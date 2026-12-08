@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { ArrowClockwise, X } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { Dialog } from '@/shared/ui/dialog';
 import { CommentField } from '@/shared/ui/comment-field';

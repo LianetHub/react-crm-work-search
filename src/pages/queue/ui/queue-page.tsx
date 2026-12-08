@@ -6,7 +6,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import { formatShortDateTime, kyivDate, localMidnight } from '@/shared/lib';
 import type { Candidate, Page, Result, Source } from '@/shared/api/contracts';
 import {

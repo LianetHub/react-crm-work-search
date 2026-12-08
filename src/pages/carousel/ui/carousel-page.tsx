@@ -23,7 +23,7 @@ import {
   useCarousel,
 } from '@/features/candidates';
 import { RESUME_STATUS_LABELS } from '@/entities/candidate';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import styles from './carousel.module.scss';
 
 export type CarouselState = 'ready' | 'loading' | 'empty' | 'end' | 'error';

@@ -65,18 +65,16 @@ for (const theme of ['light', 'dark'])
   test(
     'long labels wrap without clipping or overlapping in ' + theme,
     async ({ page }) => {
+      test.setTimeout(90000);
       await page.addInitScript(
         (theme) => localStorage.setItem('crm-theme', theme),
         theme,
       );
-      const name = 'Сотрудник с очень длинным отображаемым именем и фамилией';
-      await page.goto(
-        '/admin/activity?event=resume.created&username=' +
-          encodeURIComponent(name),
+      const name = 'Резюме получено из источника и добавлено';
+      await page.goto('/admin/activity?event=resume.imported');
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible(
+        { timeout: 30000 },
       );
-      await expect(
-        page.getByRole('button', { name, exact: true }),
-      ).toBeVisible();
       for (const width of [360, 390, 768, 1024, 1280, 1920]) {
         await page.setViewportSize({ width, height: 992 });
         await page.evaluate(

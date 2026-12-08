@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import { sourceAccess } from '@/entities/subscription';
 import type { Source } from '@/shared/api/contracts';
 export function useSubscriptions() {

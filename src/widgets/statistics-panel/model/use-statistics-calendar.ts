@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAnchoredPanel } from '@/app/use-anchored-panel';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useAnchoredPanel, useNarrowViewport } from '@/shared/lib/hooks';
 import type { CalendarRange } from '@/shared/ui/calendar';
 
 export interface UseStatisticsCalendarResult {

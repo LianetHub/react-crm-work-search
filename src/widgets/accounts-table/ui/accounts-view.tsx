@@ -1,6 +1,6 @@
 import { ToastNotice } from '@/shared/ui/toasts';
 import { ArrowClockwise, UserPlus } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { ResultState } from '@/shared/ui/result-state';
 import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';

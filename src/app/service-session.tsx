@@ -8,7 +8,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import type { Profile, Result } from '@/shared/api/contracts';
 import { setSessionLostHandler } from '@/shared/api/client';
-import { ServiceSessionContext as Context } from './use-service-session';
+import { ServiceSessionContext as Context } from './hooks/use-service-session';
 import { runtime } from './runtime';
 import { useToasts } from '@/shared/ui/toasts';
 export type Session = {

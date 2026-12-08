@@ -1,7 +1,7 @@
 import { useState, type FC } from 'react';
 import { ArrowClockwise } from '@phosphor-icons/react';
 import { runtime } from '@/app/runtime';
-import { useNavigationGuard } from '@/app/use-navigation-guard';
+import { useNavigationGuard } from '@/app/hooks';
 import { AUDIT_EVENT_LABELS, eventLabel } from '@/shared/api/activity';
 import {
   DELIVERY_LABELS,

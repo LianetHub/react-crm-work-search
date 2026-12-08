@@ -5,7 +5,7 @@ import { DataTable, TableRow } from '@/shared/ui/data-table';
 import { ResultState } from '@/shared/ui/result-state';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import styles from './notifications.module.scss';
 
 export interface NotificationRowView {

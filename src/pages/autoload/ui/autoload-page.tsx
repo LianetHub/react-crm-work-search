@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
-import { useNavigationGuard } from '@/app/use-navigation-guard';
+import { useServiceSession, useNavigationGuard } from '@/app/hooks';
 import { citySettingsErrors } from '@/entities/city-settings';
 import {
   ok,

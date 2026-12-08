@@ -1,6 +1,6 @@
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import type { ReactNode } from 'react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ArrowSquareOut, Copy, FloppyDisk } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';

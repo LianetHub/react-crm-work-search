@@ -1,5 +1,5 @@
 import { useSlidingIndicator } from '@/shared/ui/sliding-indicator';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { UserPlus } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';

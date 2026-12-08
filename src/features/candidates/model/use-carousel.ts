@@ -13,8 +13,7 @@ import {
   parseCandidateLocation,
   type CandidateLocation,
 } from '@/app/candidate-location';
-import { useServiceSession } from '@/app/use-service-session';
-import { useNavigationGuard } from '@/app/use-navigation-guard';
+import { useServiceSession, useNavigationGuard } from '@/app/hooks';
 import { runtime } from '@/app/runtime';
 import { carouselNeighbour } from './carousel-navigation';
 import { useCandidateCard } from './use-candidate-card';

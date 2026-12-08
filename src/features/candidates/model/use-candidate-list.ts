@@ -12,9 +12,9 @@ import {
   parseCandidateLocation,
   type CandidateLocation,
 } from '@/app/candidate-location';
-import { useServiceSession } from '@/app/use-service-session';
+import { useServiceSession } from '@/app/hooks';
 import { runtime } from '@/app/runtime';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { usePageLoading } from './use-page-loading';

@@ -3,8 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/use-service-session';
-import { useNavigationGuard } from '@/app/use-navigation-guard';
+import { useServiceSession, useNavigationGuard } from '@/app/hooks';
 import { normalizedPhone } from '@/shared/lib/phone';
 import { useToasts } from '@/shared/ui/toasts';
 import {

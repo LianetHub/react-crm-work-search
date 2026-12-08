@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { Dialog } from '@/shared/ui/dialog';
 import { runtime } from '@/app/runtime';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { PurgePreview, Result, Source } from '@/shared/api/contracts';
 import { sourceLabel } from '../model/queue-location';
 import { queuePanelStyles as styles } from '@/widgets/queue-panel/styles';

@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { ArrowClockwise, ArrowRight, Check, X } from '@phosphor-icons/react';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import type { ModerationReview } from '@/shared/api/contracts';

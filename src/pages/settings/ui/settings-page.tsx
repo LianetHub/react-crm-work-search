@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useTheme } from '@/app/use-theme';
+import { useTheme } from '@/app/hooks';
 import { Button } from '@/shared/ui/button';
 import { TelegramSettingsPanel } from '@/features/settings';
 import styles from './settings.module.scss';

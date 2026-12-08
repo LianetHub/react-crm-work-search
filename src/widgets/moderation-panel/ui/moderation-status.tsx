@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { ToastNotice } from '@/shared/ui/toasts';
-import { useNarrowViewport } from '@/app/use-narrow-viewport';
+import { useNarrowViewport } from '@/shared/lib/hooks';
 import { getToastConfig } from '../model/moderation-view-state';
 import type { ReviewState } from '../model/types';
 
