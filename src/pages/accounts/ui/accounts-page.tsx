@@ -179,7 +179,6 @@ export function AccountCreatePage() {
 
   const [draft, setDraft] = useState(emptyDraft);
   const [state, setState] = useState<AccountFormState>('new');
-  const [created, setCreated] = useState<Account>();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string>();
   const [confirm, setConfirm] = useState(false);
@@ -229,7 +228,7 @@ export function AccountCreatePage() {
     [guard, dirty, state],
   );
   function change(patch: Partial<AccountInput>) {
-    if (locked.current || state === 'success') {
+    if (locked.current) {
       return;
     }
     discarded.current = false;
@@ -257,7 +256,7 @@ export function AccountCreatePage() {
     return true;
   }
   async function create() {
-    if (locked.current || state === 'success' || !validate()) {
+    if (locked.current || !validate()) {
       return;
     }
     const owner = profile?.id,
@@ -266,6 +265,10 @@ export function AccountCreatePage() {
     setConfirm(false);
     setState('creating');
     setMessage(undefined);
+    // Let the spinner remain visible even when an unsupported API fails immediately.
+    const pendingFeedback = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 300);
+    });
     let result: Result<Account>;
     try {
       result = await runtime.services.accounts.create(snapshot);
@@ -277,19 +280,15 @@ export function AccountCreatePage() {
       };
     } finally {
       snapshot.password = '';
+      await pendingFeedback;
     }
     locked.current = false;
     if (!alive.current || owner !== actor.current) {
       return;
     }
     if (result.kind === 'ok') {
-      setDraft({
-        displayName: result.data.displayName,
-        username: result.data.username,
-        password: '',
-        role: result.data.role,
-      });
-      setCreated(result.data);
+      setDraft(emptyDraft());
+      setErrors({});
       setState('success');
       discarded.current = true;
       void cache.invalidateQueries({ queryKey: ['accounts'] });
@@ -313,7 +312,7 @@ export function AccountCreatePage() {
     }
   }
   function submit() {
-    if (locked.current || state === 'success' || !validate()) {
+    if (locked.current || !validate()) {
       return;
     }
     if (draft.role === 'admin') {
@@ -334,7 +333,6 @@ export function AccountCreatePage() {
     <AccountFormView
       state={state}
       draft={draft}
-      created={created}
       errors={errors}
       message={message}
       confirmAdmin={confirm}
@@ -343,14 +341,6 @@ export function AccountCreatePage() {
       onConfirm={() => void create()}
       onCloseConfirm={() => setConfirm(false)}
       onCancel={() => navigate(back)}
-      onAnother={() => {
-        discarded.current = false;
-        setDraft(emptyDraft());
-        setCreated(undefined);
-        setErrors({});
-        setMessage(undefined);
-        setState('new');
-      }}
     />
   );
 }

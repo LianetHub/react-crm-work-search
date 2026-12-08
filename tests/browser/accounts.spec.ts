@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { login } from '../support/live-session';
+import type { AccountInput } from '../../src/shared/api/contracts';
 
 for (const theme of ['light', 'dark']) {
   for (const width of [390, 1440]) {
@@ -12,6 +13,12 @@ for (const theme of ['light', 'dark']) {
         (theme) => localStorage.setItem('crm-theme', theme),
         theme,
       );
+      let runtimeModuleUrl: string | undefined;
+      page.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/src/app/runtime.ts') {
+          runtimeModuleUrl = request.url();
+        }
+      });
       await login(page, 'admin');
       const writes: string[] = [];
       page.on('request', (request) => {
@@ -74,9 +81,24 @@ for (const theme of ['light', 'dark']) {
       });
       await expect(dialog).toBeVisible();
       await expect(notices).toHaveCount(0);
+      await page.clock.install();
+      await page.clock.pauseAt(new Date());
       await dialog
         .getByRole('button', { name: 'Создать администратора', exact: true })
         .click();
+      const create = page.getByRole('button', {
+        name: 'Создать аккаунт',
+        exact: true,
+      });
+      await expect(create).toHaveAttribute('aria-busy', 'true');
+      await expect(create).toBeDisabled();
+      await expect(create.locator('.crm-slot-button__content')).toHaveCSS(
+        'visibility',
+        'hidden',
+      );
+      await expect(notices).toHaveCount(0);
+      await page.clock.runFor(350);
+      await page.clock.resume();
       await expect(notices).toContainText('Аккаунт не создан');
       await expect(notices).toContainText(
         'Создание аккаунтов пока недоступно. Попробуйте позже.',
@@ -91,9 +113,7 @@ for (const theme of ['light', 'dark']) {
       ).toHaveAttribute('aria-pressed', 'true');
       await expect(name).toBeEditable();
       await expect(password).toBeEditable();
-      await expect(
-        page.getByRole('button', { name: 'Повторить создание', exact: true }),
-      ).toBeEnabled();
+      await expect(create).toBeEnabled();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -117,6 +137,61 @@ for (const theme of ['light', 'dark']) {
       await expect(notices).toContainText(
         'Создание аккаунтов пока недоступно. Попробуйте позже.',
       );
+
+      // Exercise the future success response in this browser test only.
+      // The application keeps its unavailable real-API service unchanged.
+      await page.evaluate(async (modulePath) => {
+        if (!modulePath) {
+          throw new Error('The application runtime module was not loaded');
+        }
+        const { runtime } = await import(modulePath);
+        runtime.services.accounts.create = async (input: AccountInput) => {
+          await new Promise<void>((resolve) => {
+            window.addEventListener('test:account-created', () => resolve(), {
+              once: true,
+            });
+          });
+          return {
+            kind: 'ok',
+            data: {
+              id: 'test-account',
+              displayName: input.displayName,
+              username: input.username,
+              role: input.role,
+              createdAt: '2026-12-08T12:00:00Z',
+              lastActiveAt: null,
+            },
+          };
+        };
+      }, runtimeModuleUrl);
+      await create.click();
+      await expect(create).toHaveAttribute('aria-busy', 'true');
+      await expect(create).toBeDisabled();
+      await expect(create.locator('.crm-slot-button__content')).toHaveCSS(
+        'visibility',
+        'hidden',
+      );
+      await expect(notices).toHaveCount(0);
+      await page.screenshot({
+        path: info.outputPath('account-pending.png'),
+        fullPage: true,
+      });
+      await page.evaluate(() =>
+        window.dispatchEvent(new Event('test:account-created')),
+      );
+      await expect(notices).toContainText('Аккаунт создан');
+      for (const field of [name, username, password]) {
+        await expect(field).toHaveValue('');
+        await expect(field).toBeEditable();
+      }
+      await expect(create).toBeEnabled();
+      await expect(create).not.toHaveAttribute('aria-busy');
+      await page.screenshot({
+        path: info.outputPath('account-success.png'),
+        fullPage: true,
+      });
+      await name.fill('Следующий аккаунт');
+      await expect(name).toHaveValue('Следующий аккаунт');
       expect(writes).toEqual([]);
     });
   }

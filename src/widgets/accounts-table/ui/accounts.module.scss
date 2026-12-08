@@ -265,14 +265,6 @@
   color: var(--color-text);
 }
 
-.created :global(.crm-input) {
-  height: 3rem;
-}
-
-.created .identityRow :global(.crm-input) {
-  height: 3rem;
-}
-
 .permissions > :global(.crm-text) {
   font: 400 1rem/1.25rem var(--font-family);
   color: var(--color-text-muted);
@@ -477,10 +469,6 @@
 .invalid .form,
 .invalid .permissions {
   min-height: 34.25rem;
-}
-
-.created .roles {
-  opacity: 0.65;
 }
 
 .dialogIdentity :global(.crm-content) {
@@ -766,13 +754,6 @@
   }
   .form :global(.crm-input)[readonly] {
     border: 1px solid var(--color-border);
-  }
-  .created :global(.crm-input),
-  .created .identityRow :global(.crm-input) {
-    height: 3rem;
-  }
-  .created .roles {
-    opacity: 1;
   }
   .formActions {
     display: flex;

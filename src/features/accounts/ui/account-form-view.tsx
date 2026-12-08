@@ -6,7 +6,7 @@ import { TextField } from '@/shared/ui/text-field';
 import { Badge } from '@/shared/ui/badge';
 import { Dialog } from '@/shared/ui/dialog';
 import { ToastNotice } from '@/shared/ui/toasts';
-import type { Account, AccountInput } from '@/shared/api/contracts';
+import type { AccountInput } from '@/shared/api/contracts';
 import { accountsTableStyles as styles } from '@/widgets/accounts-table/styles';
 
 export type AccountFormState =
@@ -18,14 +18,12 @@ export type AccountFormState =
 export interface AccountFormViewProps {
   state: AccountFormState;
   draft: AccountInput;
-  created?: Account;
   errors?: Record<string, string>;
   message?: string;
   confirmAdmin?: boolean;
   onChange: (patch: Partial<AccountInput>) => void;
   onSubmit: () => void;
   onCancel: () => void;
-  onAnother: () => void;
   onConfirm: () => void;
   onCloseConfirm: () => void;
 }
@@ -74,14 +72,12 @@ export function AdminAccountConfirmation({
 export function AccountFormView({
   state,
   draft,
-  created,
   errors = {},
   message,
   confirmAdmin,
   onChange,
   onSubmit,
   onCancel,
-  onAnother,
   onConfirm,
   onCloseConfirm,
 }: AccountFormViewProps) {
@@ -92,34 +88,29 @@ export function AccountFormView({
     admin = draft.role === 'admin';
   const notice =
     state === 'error'
-      ? [
-          'Аккаунт не создан',
-          message ?? 'Данные формы сохранены. Повторите попытку.',
-        ]
+      ? {
+          title: 'Аккаунт не создан',
+          text: message ?? 'Данные формы сохранены. Повторите попытку.',
+        }
       : success
-        ? [
-            'Аккаунт создан',
-            `${created?.displayName ?? draft.displayName}${created?.id != null ? ', ID ' + created.id : ''}. Данные доступны в списке аккаунтов.`,
-          ]
+        ? { title: 'Аккаунт создан', text: undefined }
         : undefined;
   return (
     <section className={`crm-element crm-section ${styles.page}`} data-accounts>
       <header className={`crm-element crm-header ${styles.heading}`}>
-        <h1 className="crm-element crm-title">
-          {success ? 'Аккаунт создан' : 'Создание аккаунта'}
-        </h1>
+        <h1 className="crm-element crm-title">Создание аккаунта</h1>
         <p className="crm-element crm-text">Аккаунты / Новый аккаунт</p>
       </header>
       <div
         className={`crm-element crm-layout ${styles.columns} ${state === 'invalid' ? styles.invalid : ''}`}
       >
         <form
-          className={`crm-element crm-form ${styles.form} ${success ? styles.created : ''}`}
+          className={`crm-element crm-form ${styles.form}`}
           noValidate
           aria-busy={busy || undefined}
           onSubmit={(event) => {
             event.preventDefault();
-            if (!busy && !success) {
+            if (!busy) {
               onSubmit();
             }
           }}
@@ -147,7 +138,7 @@ export function AccountFormView({
                   key={role}
                   type="button"
                   aria-pressed={draft.role === role}
-                  disabled={busy || success}
+                  disabled={busy}
                   onClick={() => onChange({ role })}
                 >
                   <span className="crm-element crm-content">
@@ -166,7 +157,6 @@ export function AccountFormView({
               error={errors.displayName}
               invalid={Boolean(errors.displayName)}
               disabled={busy}
-              readOnly={success}
               autoComplete="off"
               onChange={(displayName) => onChange({ displayName })}
             />
@@ -174,10 +164,10 @@ export function AccountFormView({
               <span className="crm-element crm-content">ID аккаунта</span>
               <div className="crm-element crm-layout">
                 <strong className="crm-element crm-emphasis">
-                  {success ? created?.id : 'Назначается автоматически'}
+                  Назначается автоматически
                 </strong>
                 <small className="crm-element crm-metadata">
-                  {success ? 'Присвоен системой' : 'После создания аккаунта'}
+                  После создания аккаунта
                 </small>
               </div>
             </div>
@@ -190,20 +180,18 @@ export function AccountFormView({
             error={errors.username}
             invalid={Boolean(errors.username)}
             disabled={busy}
-            readOnly={success}
             autoComplete="off"
             onChange={(username) => onChange({ username })}
           />
           <TextField
             id="account-password"
             label="Пароль"
-            type={success ? 'text' : 'password'}
-            value={success ? 'Скрыт после создания' : draft.password}
+            type="password"
+            value={draft.password}
             placeholder="Задайте пароль"
             error={errors.password}
             invalid={Boolean(errors.password)}
             disabled={busy}
-            readOnly={success}
             autoComplete="new-password"
             onChange={(password) => onChange({ password })}
           />
@@ -211,36 +199,22 @@ export function AccountFormView({
             <p className={`crm-element crm-text ${styles.helper}`}>
               {state === 'invalid' && narrow
                 ? (errors.username ?? Object.values(errors)[0])
-                : success
-                  ? 'Аккаунт создан. Для нового аккаунта нажмите «Создать ещё».'
-                  : 'Запишите пароль перед созданием. После сохранения он будет недоступен для просмотра.'}
+                : 'Запишите пароль перед созданием. После сохранения он будет недоступен для просмотра.'}
             </p>
           )}
           <div className={`crm-element crm-layout ${styles.formActions}`}>
             <Button
               variant="primary"
-              type={success ? 'button' : 'submit'}
+              type="submit"
               pending={busy}
-              pendingLabel={narrow ? 'Создаём…' : undefined}
               aria-busy={busy || undefined}
               disabled={busy}
               icon={<UserPlus className="crm-element crm-icon" size={20} />}
-              onClick={success ? onCancel : undefined}
             >
-              {busy && narrow
-                ? 'Создаём…'
-                : success
-                  ? 'К списку аккаунтов'
-                  : state === 'error'
-                    ? 'Повторить создание'
-                    : 'Создать аккаунт'}
+              Создать аккаунт
             </Button>
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={success ? onAnother : onCancel}
-            >
-              {success ? 'Создать ещё' : 'Отмена'}
+            <Button variant="secondary" disabled={busy} onClick={onCancel}>
+              Отмена
             </Button>
           </div>
         </form>
@@ -282,8 +256,8 @@ export function AccountFormView({
       </div>
       {notice && (
         <ToastNotice
-          title={notice[0]}
-          text={notice[1]}
+          title={notice.title}
+          text={notice.text}
           key={state}
           tone={state === 'error' ? 'danger' : 'success'}
         />
