@@ -3,13 +3,19 @@ import { LoadingProgress } from '@/shared/ui/skeleton';
 import styles from './candidate-card.module.scss';
 import loading from './candidate-card-skeleton.module.scss';
 
-export const CandidateCardSkeleton: FC = () => (
+interface CandidateCardSkeletonProps {
+  showProgress?: boolean;
+}
+
+export const CandidateCardSkeleton: FC<CandidateCardSkeletonProps> = ({
+  showProgress = true,
+}) => (
   <div
     className={`crm-element crm-layout ${styles.columns} ${loading.skeleton}`}
     aria-busy="true"
     aria-label="Загрузка"
   >
-    <LoadingProgress />
+    {showProgress && <LoadingProgress />}
     <div className={`crm-element ${styles.details}`} aria-hidden="true">
       <div className={`crm-element ${styles.profile}`}>
         <span className={`crm-element ${styles.avatar} ${loading.portrait}`} />

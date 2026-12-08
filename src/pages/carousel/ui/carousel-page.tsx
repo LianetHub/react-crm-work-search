@@ -233,7 +233,7 @@ export function CarouselResult({
     <section className={`crm-element crm-section ${styles.page}`}>
       {header}
       {state === 'loading' ? (
-        <CandidateCardSkeleton />
+        <CandidateCardSkeleton showProgress={false} />
       ) : (
         <div
           className={`crm-element crm-layout ${styles.result} ${state === 'error' ? styles.error : ''}`}
@@ -263,7 +263,7 @@ export function CarouselPage() {
     card = model.card;
   const narrow = useNarrowViewport();
   const [filters, setFilters] = useState(false);
-  const progress = usePageLoading(model.moving);
+  const showSkeleton = usePageLoading(model.moving);
   const source =
     model.state.source === 'work'
       ? 'Work.ua'
@@ -305,7 +305,7 @@ export function CarouselPage() {
         <CandidateCard
           key={candidate.id}
           loadingNext={model.moving}
-          showProgress={progress}
+          showSkeleton={showSkeleton}
           variant="carousel"
           header={header}
           context={`Источник ${source}, статус ${status}${model.state.city ? `, город ${selectedCity}` : ''}`}
@@ -321,7 +321,7 @@ export function CarouselPage() {
                 count={count ?? 0}
                 onPrevious={model.previous}
                 onNext={model.next}
-                busy={model.moving || card.saving}
+                busy={model.moving || showSkeleton || card.saving}
               />
             </>
           }
