@@ -1,5 +1,4 @@
 import { useAnchoredPanel } from '@/app/use-anchored-panel';
-import { ArrowClockwise } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -34,9 +33,7 @@ function ActivityRequest({ search }: { search: string }) {
   const mobile = useNarrowViewport();
 
   const [now, setNow] = useState(snapshotTime);
-  const [popup, setPopup] = useState<'employee' | 'event' | 'calendar' | null>(
-    null,
-  );
+  const [popup, setPopup] = useState<'event' | 'calendar' | null>(null);
   const [draft, setDraft] = useState<CalendarRange>({ from: null, to: null });
   const [draftError, setDraftError] = useState<string>();
 
@@ -65,24 +62,11 @@ function ActivityRequest({ search }: { search: string }) {
         pageSize: 6,
       }),
   });
-  const employees = useQuery({
-    queryKey: ['audit-employees', profile?.id],
-    enabled: profile?.role === 'admin',
-    queryFn: () => runtime.services.audit.employees(),
-    retry: false,
-  });
-  const summary = useQuery({
-    queryKey: ['audit-summary', profile?.id],
-    enabled: profile?.role === 'admin',
-    queryFn: () => runtime.services.audit.summary(),
-    retry: false,
-  });
   const change = (patch: ActivitySelection) =>
     navigate(activityUrl({ ...selection, ...patch, page: patch.page ?? 1 }));
   const refresh = () => {
     setNow(snapshotTime());
     void list.refetch();
-    void summary.refetch();
   };
   function close() {
     setPopup(null);
@@ -132,7 +116,7 @@ function ActivityRequest({ search }: { search: string }) {
     if (popup && popup !== 'calendar') {
       area.current?.querySelector<HTMLButtonElement>('[role=option]')?.focus();
     }
-  }, [popup, employees.data]);
+  }, [popup]);
   useEffect(() => {
     const focus = () => setNow(snapshotTime());
     const timer = window.setInterval(() => {
@@ -147,8 +131,6 @@ function ActivityRequest({ search }: { search: string }) {
       window.clearInterval(timer);
     };
   }, [now]);
-  const staff = employees.data?.kind === 'ok' ? employees.data.data : [],
-    details = summary.data?.kind === 'ok' ? summary.data.data : undefined;
   const data = list.data?.kind === 'ok' ? list.data.data : undefined;
   const state =
     period.kind !== 'ok'
@@ -167,10 +149,7 @@ function ActivityRequest({ search }: { search: string }) {
   const rows = (data?.items ?? []).map((e) => ({
     id: e.id,
     time: auditTime(e.occurredAt),
-    actor: e.user
-      ? (staff.find((a) => a.username === e.user!.username)?.displayName ??
-        e.user.username)
-      : 'Система',
+    actor: e.user?.username ?? '',
     event: eventLabel(e.event),
     object: auditObject(e),
     requestId: e.requestId,
@@ -183,43 +162,6 @@ function ActivityRequest({ search }: { search: string }) {
       : list.data?.kind === 'unavailable'
         ? list.data.reason
         : undefined;
-  const recent = details ? (
-    <>
-      {details.recent.length ? (
-        details.recent.slice(0, 2).map((r) => (
-          <p className="crm-element crm-text" key={r.user.id}>
-            {r.user.displayName}, {auditTime(r.occurredAt)}
-          </p>
-        ))
-      ) : (
-        <p className="crm-element crm-text">
-          Активность пока не зарегистрирована
-        </p>
-      )}
-    </>
-  ) : (
-    <>
-      <p className="crm-element crm-text">
-        {summary.isPending
-          ? 'Загружаем активность…'
-          : 'Последняя активность недоступна'}
-      </p>
-      <Button
-        variant="primary"
-        disabled={summary.isFetching}
-        icon={
-          <ArrowClockwise
-            className="crm-element crm-icon"
-            data-refresh-icon
-            size={20}
-          />
-        }
-        onClick={() => void summary.refetch()}
-      >
-        Обновить статус
-      </Button>
-    </>
-  );
   const delivery = <TelegramDeliveryPanel link compact />;
   const popover =
     popup === 'calendar' ? (
@@ -272,7 +214,7 @@ function ActivityRequest({ search }: { search: string }) {
         style={popupStyle}
         className={`crm-element crm-layout ${styles.popover}`}
         role="listbox"
-        aria-label={popup === 'event' ? 'Тип действия' : 'Сотрудник'}
+        aria-label="Тип действия"
         onKeyDown={(e) => {
           if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
             return;
@@ -294,75 +236,21 @@ function ActivityRequest({ search }: { search: string }) {
           ]?.focus();
         }}
       >
-        {popup === 'event' ? (
-          [['', 'Все действия'], ...Object.entries(AUDIT_EVENT_LABELS)].map(
-            ([value, label]) => (
-              <Button
-                key={value}
-                role="option"
-                aria-selected={(selection.event ?? '') === value}
-                variant="secondary"
-                onClick={() => {
-                  change({ event: value || undefined });
-                  close();
-                }}
-              >
-                {label}
-              </Button>
-            ),
-          )
-        ) : (
-          <>
+        {[['', 'Все действия'], ...Object.entries(AUDIT_EVENT_LABELS)].map(
+          ([value, label]) => (
             <Button
+              key={value}
               role="option"
-              aria-selected={!selection.username && !selection.system}
+              aria-selected={(selection.event ?? '') === value}
               variant="secondary"
               onClick={() => {
-                change({ username: undefined, system: undefined });
+                change({ event: value || undefined });
                 close();
               }}
             >
-              Все сотрудники
+              {label}
             </Button>
-            {staff.map((a) => (
-              <Button
-                role="option"
-                aria-selected={selection.username === a.username}
-                key={a.id}
-                variant="secondary"
-                onClick={() => {
-                  change({ username: a.username, system: undefined });
-                  close();
-                }}
-              >
-                {a.displayName}
-              </Button>
-            ))}
-            <Button
-              role="option"
-              aria-selected={Boolean(selection.system)}
-              variant="secondary"
-              onClick={() => {
-                change({ username: undefined, system: true });
-                close();
-              }}
-            >
-              Система
-            </Button>
-            {employees.data?.kind !== 'ok' && (
-              <p className="crm-element crm-text">
-                {employees.isPending
-                  ? 'Загружаем сотрудников…'
-                  : 'Справочник сотрудников недоступен'}{' '}
-                <button
-                  className="crm-element crm-action crm-control"
-                  onClick={() => void employees.refetch()}
-                >
-                  Повторить
-                </button>
-              </p>
-            )}
-          </>
+          ),
         )}
       </div>
     ) : undefined;
@@ -380,14 +268,6 @@ function ActivityRequest({ search }: { search: string }) {
             data.count +
             ' событий'
           : '0 событий'
-      }
-      employeeLabel={
-        selection.system
-          ? 'Система'
-          : (staff.find((s) => s.username === selection.username)
-              ?.displayName ??
-            selection.username ??
-            'Все сотрудники')
       }
       eventLabel={
         selection.event ? eventLabel(selection.event) : 'Все действия'
@@ -409,11 +289,9 @@ function ActivityRequest({ search }: { search: string }) {
             ' · Europe/Kyiv'
           : 'Сегодня · Europe/Kyiv'
       }
-      recentActivity={recent}
       delivery={delivery}
       errorText={errorText}
       popover={popover}
-      onEmployee={() => open('employee')}
       onEvent={() => open('event')}
       onPeriod={() => open('calendar')}
       onToday={() => open('calendar')}

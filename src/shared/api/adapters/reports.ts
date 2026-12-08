@@ -1,7 +1,8 @@
+import { isAuditEvent } from '../activity';
 import type { WireClient } from '../wire';
 import { unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
-import { map, missing, page, knownSource } from '../mappers';
+import { map, page, knownSource } from '../mappers';
 
 export function createReportsServices(
   wire: WireClient,
@@ -41,28 +42,13 @@ export function createReportsServices(
       },
     },
     audit: {
-      employees: missing('A14', 'Справочник сотрудников ещё не описан.'),
-      summary: missing(
-        'A14',
-        'Сводка активности и статус доставки ещё не описаны.',
-      ),
       list: async (q) => {
-        const SUPPORTED_EVENTS = [
-          'resume.created',
-          'resume.imported',
-          'resume.pending_deleted',
-          'resume.approved',
-          'resume.rejected',
-          'resume.trashed',
-          'city.created',
-          'city.updated',
-        ] as const;
-        const event = SUPPORTED_EVENTS.find((event) => event === q.event);
+        const event = isAuditEvent(q.event) ? q.event : undefined;
         const objectType = (
           ['resume', 'resume_collection', 'city'] as const
         ).find((value) => value === q.objectType);
         const hasUnsupportedFilter =
-          q.system || (q.event && !event) || (q.objectType && !objectType);
+          (q.event && !event) || (q.objectType && !objectType);
         if (hasUnsupportedFilter) {
           return unavailable('A14', 'Этот фильтр журнала ещё не описан в API.');
         }

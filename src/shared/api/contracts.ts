@@ -222,7 +222,6 @@ export interface Statistics {
   total: number;
 }
 export interface AuditQuery extends PageQuery {
-  system?: boolean;
   startAt?: string;
   endAt?: string;
   event?: string;
@@ -245,18 +244,6 @@ export interface AuditEntry {
   target?: { kind: 'resume'; id: number };
 }
 
-export interface AuditEmployee {
-  id: number;
-  username: string;
-  displayName: string;
-}
-export interface AuditSummary {
-  recent: { user: AuditEmployee; occurredAt: string }[];
-  delivery: {
-    state: 'not-configured' | 'unknown' | 'delivered' | 'error';
-    checkedAt: string;
-  };
-}
 export interface Services {
   settings: SettingsService;
   auth: {
@@ -314,8 +301,6 @@ export interface Services {
   statistics: { read(query: StatisticsQuery): Task<Statistics> };
   audit: {
     list(query: AuditQuery): Task<Page<AuditEntry>>;
-    employees(): Task<AuditEmployee[]>;
-    summary(): Task<AuditSummary>;
   };
 }
 

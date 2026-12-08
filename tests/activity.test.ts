@@ -5,7 +5,9 @@ import {
   activityLocation,
   activityUrl,
   eventLabel,
+  AUDIT_EVENT_LABELS,
 } from '../src/shared/api/activity';
+import spec from '../scripts/contracts/openapi.json';
 
 it('never sends unsupported filters or invents delivery in API mode', async () => {
   let calls = 0;
@@ -14,13 +16,27 @@ it('never sends unsupported filters or invents delivery in API mode', async () =
     throw Error('unexpected request');
   });
   for (const result of [
-    await api.audit.employees(),
-    await api.audit.summary(),
-    await api.audit.list({ page: 1, pageSize: 6, system: true }),
     await api.audit.list({ page: 1, pageSize: 6, event: 'resume.skip' }),
+    await api.audit.list({ page: 1, pageSize: 6, objectType: 'settings' }),
   ])
     expect(result.kind).toBe('unavailable');
   expect(calls).toBe(0);
+});
+
+it('offers exactly the published audit events and ignores retired UI filters', () => {
+  const parameter = spec.paths['/api/v1/admin/audit-logs/'].get.parameters.find(
+    (item) => item.name === 'event',
+  );
+  expect(Object.keys(AUDIT_EVENT_LABELS)).toEqual(parameter?.schema.enum);
+  const selection = activityLocation(
+    '?actor=system&username=admin&event=settings.bot',
+  );
+  expect(selection).not.toHaveProperty('system');
+  expect(selection).not.toHaveProperty('username');
+  expect(selection.event).toBeUndefined();
+  expect(activityUrl(selection)).toBe('/admin/activity');
+  expect(eventLabel('resume.trashed')).toBe('Резюме помещено в корзину');
+  expect(eventLabel('city.updated')).toBe('Город изменён');
 });
 
 it('uses inclusive Kyiv dates with exclusive UTC end and preserves invalid URLs', () => {

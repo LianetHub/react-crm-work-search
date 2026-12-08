@@ -33,12 +33,9 @@ export interface ActivityDesktopProps {
   periodButtonLabel?: string;
   rows: ActivityRowView[];
   rangeLabel: string;
-  employeeLabel: string;
   eventLabel: string;
   today: boolean;
-  recentActivity: ReactNode;
   delivery: ReactNode;
-  onEmployee: () => void;
   onEvent: () => void;
   onToday: () => void;
   onPeriod: () => void;
@@ -60,13 +57,6 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
         className={styles.heading}
       />
       <div className={`crm-element crm-layout ${styles.filters}`}>
-        <Button
-          variant="secondary"
-          onClick={p.onEmployee}
-          aria-haspopup="listbox"
-        >
-          {p.employeeLabel}
-        </Button>
         <Button variant="secondary" onClick={p.onEvent} aria-haspopup="listbox">
           {p.eventLabel}
         </Button>
@@ -244,12 +234,6 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
           <div className={`crm-element crm-layout ${styles.summaries}`}>
             <section className="crm-element crm-section">
               <h2 className="crm-element crm-section-title">
-                Последняя активность
-              </h2>
-              {p.recentActivity}
-            </section>
-            <section className="crm-element crm-section">
-              <h2 className="crm-element crm-section-title">
                 Дублирование в Telegram
               </h2>
               {p.delivery}
@@ -334,19 +318,6 @@ function ActivityLoading({ mobile }: { mobile: boolean }) {
           </div>
         </div>
       )}
-      <div className={`crm-element crm-layout ${styles.summaries}`}>
-        {['Последняя активность', 'Дублирование в Telegram'].map((label) => (
-          <section
-            className="crm-element crm-section"
-            key={label}
-            aria-busy="true"
-          >
-            <h2 className="crm-element crm-section-title">{label}</h2>
-            <SkeletonBar height={24} />
-            <SkeletonBar height={20} />
-          </section>
-        ))}
-      </div>
     </>
   );
 }

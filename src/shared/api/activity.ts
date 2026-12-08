@@ -1,55 +1,41 @@
 import { ok, type Result, type AuditEntry } from './contracts';
+import type { Operations } from './generated/dto';
 import {
   kyivDate,
   validCalendarDate,
   localMidnight,
 } from '../lib/statistics-period';
 
-export const AUDIT_EVENT_LABELS: Record<string, string> = {
-  'settings.support': 'Изменён контакт поддержки',
-  'settings.bot': 'Изменено подключение Telegram',
-  'settings.direction': 'Изменено направление Telegram',
-  'resume.created': 'Резюме добавлено вручную',
-  'resume.imported': 'Резюме импортировано',
-  'resume.pending_deleted': 'Очищена выгрузка',
-  'resume.approved': 'Одобрено вручную',
-  'resume.rejected': 'Резюме отклонено и удалено',
-  'resume.trashed': 'Резюме отклонено',
-  'resume.skip': 'Резюме пропущено',
-  'resume.autoapprove': 'Автоодобрение дубля',
-  'resume.phone': 'Добавлен телефон',
-  'city.created': 'Город добавлен',
-  'city.updated': 'Изменены настройки',
-  'city.delete': 'Город удалён',
-  'account.create': 'Аккаунт создан',
-};
+type AuditEvent = NonNullable<
+  NonNullable<Operations['admin_audit_logs_list']['input']['query']>['event']
+>;
 
-const aliases: Record<string, string> = {
-  'resume.approve': 'resume.approved',
-  'resume.reject': 'resume.trashed',
-  'resume.import': 'resume.imported',
-  'resume.purge': 'resume.pending_deleted',
-  'city.create': 'city.created',
-  'city.update': 'city.updated',
-};
+export const AUDIT_EVENT_LABELS = {
+  'resume.created': 'Резюме добавлено вручную',
+  'resume.imported': 'Резюме получено из источника и добавлено',
+  'resume.pending_deleted': 'Неодобренные резюме удалены',
+  'resume.approved': 'Резюме одобрено',
+  'resume.rejected': 'Резюме отклонено и удалено',
+  'resume.trashed': 'Резюме помещено в корзину',
+  'city.created': 'Город создан',
+  'city.updated': 'Город изменён',
+} satisfies Record<AuditEvent, string>;
+
+export function isAuditEvent(event: string | undefined): event is AuditEvent {
+  return Boolean(event && Object.hasOwn(AUDIT_EVENT_LABELS, event));
+}
 
 const OBJECT_LABELS: Record<string, string> = {
-  settings: 'Настройки приложения',
   resume: 'Резюме',
   city: 'Город',
-  account: 'Аккаунт',
   resume_collection: 'Набор резюме',
 };
 
-export const canonicalEvent = (event: string) => aliases[event] ?? event;
-
 export const eventLabel = (event: string) =>
-  AUDIT_EVENT_LABELS[canonicalEvent(event)] ?? event;
+  isAuditEvent(event) ? AUDIT_EVENT_LABELS[event] : event;
 
 export interface ActivitySelection {
-  username?: string;
   event?: string;
-  system?: boolean;
   from?: string;
   to?: string;
   page?: number;
@@ -60,9 +46,9 @@ export function activityLocation(search: string): ActivitySelection {
   const page = Number(params.get('page'));
 
   return {
-    username: params.get('username') || undefined,
-    event: params.get('event') || undefined,
-    system: params.get('actor') === 'system' || undefined,
+    event: isAuditEvent(params.get('event') ?? undefined)
+      ? params.get('event')!
+      : undefined,
     from: params.has('from') ? params.get('from')! : undefined,
     to: params.has('to') ? params.get('to')! : undefined,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
@@ -72,14 +58,10 @@ export function activityLocation(search: string): ActivitySelection {
 export function activityUrl(selection: ActivitySelection): string {
   const params = new URLSearchParams();
 
-  for (const key of ['username', 'event', 'from', 'to'] as const) {
+  for (const key of ['event', 'from', 'to'] as const) {
     if (selection[key] !== undefined) {
       params.set(key, selection[key]!);
     }
-  }
-
-  if (selection.system) {
-    params.set('actor', 'system');
   }
 
   if (selection.page && selection.page > 1) {

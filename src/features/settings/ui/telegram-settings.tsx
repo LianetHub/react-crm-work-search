@@ -2,7 +2,7 @@ import { useState, type FC } from 'react';
 import { ArrowClockwise } from '@phosphor-icons/react';
 import { runtime } from '@/app/runtime';
 import { useNavigationGuard } from '@/app/use-navigation-guard';
-import { AUDIT_EVENT_LABELS } from '@/shared/api/activity';
+import { AUDIT_EVENT_LABELS, eventLabel } from '@/shared/api/activity';
 import {
   DELIVERY_LABELS,
   telegramDestination,
@@ -575,9 +575,8 @@ const TelegramEditor: FC<{
                 {direction.destination}
               </p>
               <p className={`crm-element ${styles.text}`}>
-                {direction.events
-                  .map((event) => AUDIT_EVENT_LABELS[event] ?? event)
-                  .join(', ') || 'События не выбраны'}
+                {direction.events.map(eventLabel).join(', ') ||
+                  'События не выбраны'}
               </p>
               <p className={`crm-element ${styles.text}`}>
                 {DELIVERY_LABELS[direction.delivery]}
