@@ -54,18 +54,28 @@ const pages: Readonly<Record<string, PageId>> = {
   '/admin/activity': 'activity',
 };
 
-export function resolveRoute(pathname: string, role: Role): RouteMatch {
+/** Recognize paths before session restoration; check role access once it is known. */
+export function resolveRoute(pathname: string, role?: Role): RouteMatch {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 
   if (path === '/') {
-    return { kind: 'redirect', to: homeFor(role) };
+    return { kind: 'redirect', to: role ? homeFor(role) : '/login' };
   }
 
   const target = aliases[path] ?? path;
   const isAdminPath = /^\/admin(?:\/|$)/.test(target);
   const isAppPath = /^\/app(?:\/|$)/.test(target);
+  const detail = /^\/(app\/candidates|admin\/resumes)\/([1-9]\d*)$/.exec(path);
+  const validDetail = detail && Number.isSafeInteger(Number(detail[2]));
 
-  if ((isAdminPath && role !== 'admin') || (isAppPath && role !== 'client')) {
+  if (!aliases[path] && !pages[path] && !validDetail) {
+    return { kind: 'error', code: 404 };
+  }
+
+  if (
+    role &&
+    ((isAdminPath && role !== 'admin') || (isAppPath && role !== 'client'))
+  ) {
     return { kind: 'error', code: 403 };
   }
 
@@ -77,8 +87,7 @@ export function resolveRoute(pathname: string, role: Role): RouteMatch {
     return { kind: 'page', page: pages[path] };
   }
 
-  const detail = /^\/(app\/candidates|admin\/resumes)\/([1-9]\d*)$/.exec(path);
-  if (detail && Number.isSafeInteger(Number(detail[2]))) {
+  if (validDetail) {
     return {
       kind: 'page',
       page: detail[1] === 'app/candidates' ? 'candidate' : 'moderation',

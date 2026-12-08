@@ -140,6 +140,16 @@ export function Application() {
     subscriptionNow,
   );
 
+  const match = resolveRoute(location.pathname, profile?.role);
+  const isLogin = location.pathname === '/login';
+  const isDevCrash =
+    import.meta.env.DEV && location.pathname === '/__dev/crash';
+  if (!isLogin && !isDevCrash && match.kind === 'error' && match.code === 404) {
+    return (
+      <RouteError code={404} home={profile ? homeFor(profile.role) : '/'} />
+    );
+  }
+
   if (pending) {
     return <SessionSkeleton />;
   }
@@ -168,7 +178,6 @@ export function Application() {
     );
   }
 
-  const match = resolveRoute(location.pathname, profile.role);
   const count = counts.isPending
     ? undefined
     : counts.data?.kind === 'ok'
@@ -177,7 +186,7 @@ export function Application() {
 
   return (
     <ErrorBoundary key={location.pathname} home={home}>
-      {import.meta.env.DEV && location.pathname === '/__dev/crash' ? (
+      {isDevCrash ? (
         <Crash />
       ) : match.kind === 'redirect' ? (
         <Navigate to={match.to + location.search + location.hash} replace />

@@ -7,6 +7,33 @@ import {
 } from '../src/app/candidate-location';
 
 describe('role routes and safe return URLs', () => {
+  it('recognizes unknown URLs before the session supplies a role', () => {
+    for (const path of [
+      '/admin/statifdsdf',
+      '/app/missing',
+      '/missing',
+      '/admin/resumes/0',
+      '/app/candidates/9007199254740992',
+    ]) {
+      for (const role of [undefined, 'admin', 'client'] as const) {
+        expect(resolveRoute(path, role)).toEqual({ kind: 'error', code: 404 });
+      }
+    }
+    expect(resolveRoute('/admin/statistics')).toEqual({
+      kind: 'page',
+      page: 'statistics',
+    });
+    expect(resolveRoute('/app/candidates/123')).toEqual({
+      kind: 'page',
+      page: 'candidate',
+      id: 123,
+    });
+    expect(resolveRoute('/admin/queue')).toEqual({
+      kind: 'redirect',
+      to: '/admin/resumes',
+    });
+    expect(resolveRoute('/')).toEqual({ kind: 'redirect', to: '/login' });
+  });
   it('covers both cabinets, static import/new before numeric detail, and legacy aliases', () => {
     expect(resolveRoute('/admin/accounts/new', 'admin')).toEqual({
       kind: 'page',
