@@ -34,6 +34,7 @@ export const TelegramDeliveryPanel: FC<{
   compact?: boolean;
 }> = ({ link = false, compact = false }) => {
   const query = useTelegramDelivery();
+  const action = useSettingsAction('telegram');
   const data = query.data?.kind === 'ok' ? query.data.data : undefined;
   return (
     <section
@@ -50,9 +51,7 @@ export const TelegramDeliveryPanel: FC<{
           ? 'Проверяем доставку…'
           : data
             ? DELIVERY_LABELS[data.state]
-            : query.data?.kind === 'unavailable'
-              ? query.data.reason
-              : 'Статус доставки неизвестен'}
+            : 'Статус доставки неизвестен'}
       </p>
       {data && (
         <p className={`crm-element ${styles.text}`}>
@@ -67,7 +66,13 @@ export const TelegramDeliveryPanel: FC<{
         <Button
           variant="secondary"
           disabled={query.isFetching}
-          onClick={() => void query.refetch()}
+          pending={action.busy}
+          onClick={() =>
+            void action.run(
+              () => runtime.services.settings.delivery(),
+              'Статус доставки обновлён',
+            )
+          }
         >
           Проверить доставку
         </Button>
@@ -86,8 +91,9 @@ export const TelegramDeliveryPanel: FC<{
 
 const TelegramEditor: FC<{
   initial: TelegramSettings;
+  unavailable?: boolean;
   reload: () => Promise<TelegramSettings | undefined>;
-}> = ({ initial, reload }) => {
+}> = ({ initial, unavailable = false, reload }) => {
   const data = initial;
   const action = useSettingsAction('telegram');
   const guard = useNavigationGuard();
@@ -123,7 +129,7 @@ const TelegramEditor: FC<{
     (!value.enabled ||
       (telegramDestination(value.destination) &&
         value.events.length &&
-        data.bot));
+        (unavailable || data.bot)));
   async function save() {
     if (tokenOpen) {
       if (!token.trim()) {
@@ -328,7 +334,7 @@ const TelegramEditor: FC<{
                 права бота при сохранении
               </span>
             </div>
-            {!data.bot && value.enabled && (
+            {!unavailable && !data.bot && value.enabled && (
               <p className={`crm-element ${styles.error}`}>
                 Сначала подключите бота или сохраните направление выключенным.
               </p>
@@ -448,7 +454,11 @@ const TelegramEditor: FC<{
         <>
           <section className={`crm-element ${styles.panel}`}>
             <h2 className={`crm-element ${styles.title}`}>
-              {data.bot ? 'Бот подключён' : 'Бот не подключён'}
+              {unavailable
+                ? 'Подключение бота'
+                : data.bot
+                  ? 'Бот подключён'
+                  : 'Бот не подключён'}
             </h2>
             {data.bot && (
               <p className={`crm-element ${styles.text} ${styles.success}`}>
@@ -507,8 +517,7 @@ const TelegramEditor: FC<{
           </div>
           {!data.directions.length && (
             <p className={`crm-element ${styles.notice}`}>
-              Направлений пока нет. Добавьте канал или группу и выберите
-              события.
+              Добавьте канал или группу и выберите события для отправки.
             </p>
           )}
           {data.directions.map((direction) => (
@@ -652,14 +661,13 @@ export const TelegramSettingsPanel: FC = () => {
   if (query.isPending) {
     return <SettingsSkeleton />;
   }
-  if (query.data?.kind !== 'ok') {
+  const unavailable = query.data?.kind === 'unavailable';
+  if (query.data?.kind !== 'ok' && !unavailable) {
     return (
       <section className={`crm-element ${styles.panel}`}>
         <h2 className={`crm-element ${styles.title}`}>Telegram</h2>
         <p className={`crm-element ${styles.text}`}>
-          {query.data?.kind === 'unavailable'
-            ? query.data.reason
-            : 'Не удалось загрузить настройки Telegram'}
+          Не удалось загрузить настройки Telegram
         </p>
         <Button variant="secondary" onClick={() => void query.refetch()}>
           Повторить
@@ -676,7 +684,13 @@ export const TelegramSettingsPanel: FC = () => {
         </p>
       )}
       <TelegramEditor
-        initial={query.data.data}
+        // Empty form only: never cached or treated as a successful API response.
+        initial={
+          query.data?.kind === 'ok'
+            ? query.data.data
+            : { revision: 0, bot: null, directions: [] }
+        }
+        unavailable={unavailable}
         reload={async () => {
           const result = await query.refetch();
           return !result.isError && result.data?.kind === 'ok'
