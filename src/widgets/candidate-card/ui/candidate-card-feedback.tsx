@@ -11,7 +11,7 @@ export function CandidateToast({
   showSaving?: boolean;
 }) {
   return showSaving && model.saving ? (
-    <ToastNotice title="Сохраняем состояние кандидата" tone="warning" />
+    <ToastNotice title="Сохраняем изменения" tone="warning" />
   ) : null;
 }
 export function CandidateCardFeedback({

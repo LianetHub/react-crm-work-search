@@ -15,7 +15,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
+  min-width: 1.5rem;
+  padding-inline: 0.25rem;
+  flex-shrink: 0;
+  white-space: nowrap;
   height: 1.5rem;
   border-radius: 0.75rem;
   background: var(--color-accent-soft);

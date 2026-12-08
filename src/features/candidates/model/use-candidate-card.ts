@@ -320,7 +320,7 @@ export function useCandidateCard(id: number | undefined) {
       latestStatus.current === submittedStatus;
     if (complete) {
       setToast({
-        title: 'Состояние кандидата сохранено',
+        title: 'Изменения сохранены',
         text: unchanged ? undefined : 'Новые изменения ещё не сохранены.',
         tone: 'success',
       });

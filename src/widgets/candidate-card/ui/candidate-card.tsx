@@ -271,7 +271,7 @@ export function CandidateCard({
             disabled={saveDisabled}
             onClick={onSave}
           >
-            {carousel ? 'Сохранить и продолжить' : 'Сохранить состояние'}
+            {carousel ? 'Сохранить и продолжить' : 'Сохранить изменения'}
           </Button>
           {carousel && (
             <>
