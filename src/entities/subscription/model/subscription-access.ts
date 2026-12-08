@@ -11,7 +11,7 @@ const calendar = new Intl.DateTimeFormat('en-CA', {
 
 const display = new Intl.DateTimeFormat('ru-RU', {
   timeZone: SUBSCRIPTION_TIME_ZONE,
-  day: '2-digit',
+  day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
@@ -37,7 +37,7 @@ export function subscriptionTiming(subscription: Subscription, now: string) {
   return {
     expired,
     days,
-    date: Number.isFinite(end) ? display.format(end).replace(/ г\.$/, '') : '',
+    date: Number.isFinite(end) ? display.format(end) : '',
     expiring:
       !expired && isLiveState && days !== null && days >= 0 && days <= 7,
   };

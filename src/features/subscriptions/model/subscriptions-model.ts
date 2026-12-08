@@ -131,7 +131,7 @@ export function subscriptionsModel(subscriptions: Subscription[], now: string) {
           t.days === 0
             ? `Подписка ${sourceName(s.source)} заканчивается сегодня`
             : `${sourceName(s.source)} заканчивается через ${t.days} ${dayNoun(t.days!)}`,
-        text: `Дата окончания доступа — ${t.date.replace(/ \d{4}$/, '')}. Для продления свяжитесь с администратором.`,
+        text: `Дата окончания доступа — ${t.date.replace(/\s\d{4}\sг\.$/, '')}. Для продления свяжитесь с администратором.`,
       };
     }),
   ];
