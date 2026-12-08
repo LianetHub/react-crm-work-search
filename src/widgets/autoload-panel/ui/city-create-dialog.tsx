@@ -10,7 +10,6 @@ import {
   cityCreateInput,
   emptyCityCreateDraft,
   sanitizeAgeInput,
-  sanitizeCityIdInput,
   type CityCreateDraft,
   type SourceCreateDraft,
 } from '@/features/autoload';
@@ -54,6 +53,8 @@ export function CityCreateDialog({
 
     if (!input.name) {
       nextErrors.name = 'Укажите название города';
+    } else if (!input.sources?.work?.externalId) {
+      nextErrors.name = 'Название должно содержать буквы или цифры';
     }
 
     const sources = {
@@ -92,7 +93,7 @@ export function CityCreateDialog({
       backdrop
       panelClassName={styles.createDialog}
       title="Добавить город"
-      text="Укажите название, ID площадок, возраст и включение источников."
+      text="Укажите город и настройте источники."
       confirmLabel="Добавить город"
       confirmPending={busy}
       confirmIcon={<Plus className="crm-element crm-icon" size={20} />}
@@ -122,16 +123,6 @@ export function CityCreateDialog({
             disabled={busy}
           >
             <legend className="crm-element crm-subheading">{title}</legend>
-            <TextField
-              id={`city-create-${key}-id`}
-              label="ID площадки"
-              value={draft.sources[key].externalId}
-              onChange={(value) =>
-                patchSource(key, { externalId: sanitizeCityIdInput(value) })
-              }
-              disabled={busy}
-              autoComplete="off"
-            />
             <div className={`crm-element crm-layout ${styles.createAges}`}>
               <TextField
                 id={`city-create-${key}-from`}
@@ -161,21 +152,21 @@ export function CityCreateDialog({
                 invalid={Boolean(errors[`${key}.ageTo`])}
                 error={errors[`${key}.ageTo`]}
               />
-            </div>
-            <div className={`crm-element crm-layout ${styles.createToggle}`}>
-              <Switch
-                label={`${title}: включить источник`}
-                checked={draft.sources[key].enabled}
-                onChange={(enabled) => patchSource(key, { enabled })}
-                disabled={busy}
-              />
-              <span
-                className={`crm-element crm-content ${
-                  draft.sources[key].enabled ? styles.enabled : ''
-                }`}
-              >
-                {draft.sources[key].enabled ? 'Включён' : 'Выключен'}
-              </span>
+              <div className={`crm-element crm-layout ${styles.createToggle}`}>
+                <Switch
+                  label={`${title}: включить источник`}
+                  checked={draft.sources[key].enabled}
+                  onChange={(enabled) => patchSource(key, { enabled })}
+                  disabled={busy}
+                />
+                <span
+                  className={`crm-element crm-content ${
+                    draft.sources[key].enabled ? styles.enabled : ''
+                  }`}
+                >
+                  {draft.sources[key].enabled ? 'Включён' : 'Выключен'}
+                </span>
+              </div>
             </div>
           </fieldset>
         ))}

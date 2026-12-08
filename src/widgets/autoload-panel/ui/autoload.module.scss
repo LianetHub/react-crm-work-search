@@ -231,6 +231,15 @@
   padding: 1.5rem;
   border-radius: 1.25rem;
   box-shadow: none;
+  :global(.crm-slot-dialog__actions) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    > :global(.crm-action) {
+      width: 100%;
+      min-width: 0;
+    }
+  }
 }
 
 .createForm {
@@ -257,15 +266,15 @@
 }
 
 .createAges {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 0.75rem;
 }
 
 .createAges > :global(.crm-layout) {
-  width: 4.75rem;
-  max-width: 4.75rem;
-  flex: 0 0 4.75rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .createAges :global(.crm-input) {
@@ -275,9 +284,17 @@
 
 .createToggle {
   display: flex;
-  gap: 0.75rem;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
   align-items: center;
   color: var(--color-text-muted);
+  font: 400 1rem/1.25rem var(--font-family);
+  > :global(.crm-action) {
+    margin-block: 0.5rem;
+  }
+  @media (max-width: 479px) {
+    font-size: 0.75rem;
+  }
 }
 
 .heading :global(.crm-title) {

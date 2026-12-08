@@ -1,12 +1,32 @@
 import { it, expect, vi } from 'vitest';
 import { createApiServices } from '../src/shared/api/services';
 import type { Result } from '../src/shared/api/contracts';
+import { cityCreateInput, emptyCityCreateDraft } from '@/features/autoload';
+
+it.each([
+  ['Київ', 'kyiv'],
+  ['Львів', 'lviv'],
+  ['Біла Церква', 'bila-tserkva'],
+  ['Кам’янець-Подільський', 'kamianets-podilskyi'],
+  ['Запоріжжя', 'zaporizhzhia'],
+  ['  New York  ', 'new-york'],
+  ['Харьков', 'kharkov'],
+])('generates both source IDs from %s', (name, expected) => {
+  const draft = { ...emptyCityCreateDraft(), name };
+  const input = cityCreateInput(draft);
+  expect(input.sources?.work?.externalId).toBe(expected);
+  expect(input.sources?.robotaua?.externalId).toBe(expected);
+  expect(input.name).toBe(name.trim());
+  expect(
+    cityCreateInput({ ...draft, name: 'Одеса' }).sources?.work?.externalId,
+  ).toBe('odesa');
+});
 const data = <T>(r: Result<T>): T => {
   if (r.kind !== 'ok') throw Error(JSON.stringify(r));
   return r.data;
 };
 
-it('posts a full CityWrite body from the create form and keeps delete unavailable', async () => {
+it('serializes explicit CityWrite fields and keeps delete unavailable', async () => {
   const fetcher = vi.fn(async (path: string, init?: RequestInit) => {
     expect(path).toBe('/api/v1/admin/cities/');
     expect(init?.method).toBe('POST');

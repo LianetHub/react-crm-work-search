@@ -1,8 +1,8 @@
 import type { CityInput, Source } from '@/shared/api/contracts';
 import { sanitizeAgeInput } from './autoload-draft';
+import { citySourceId } from '../lib/city-source-id';
 
 export interface SourceCreateDraft {
-  externalId: string;
   ageFrom: string;
   ageTo: string;
   enabled: boolean;
@@ -17,13 +17,11 @@ export const emptyCityCreateDraft = (): CityCreateDraft => ({
   name: '',
   sources: {
     work: {
-      externalId: '',
       ageFrom: '',
       ageTo: '',
       enabled: false,
     },
     robotaua: {
-      externalId: '',
       ageFrom: '',
       ageTo: '',
       enabled: false,
@@ -35,27 +33,24 @@ const age = (value: string) =>
   value.trim() === '' ? null : /^\d+$/.test(value.trim()) ? Number(value) : NaN;
 
 export function cityCreateInput(draft: CityCreateDraft): CityInput {
+  const externalId = citySourceId(draft.name);
   return {
     name: draft.name.trim(),
     sources: {
       work: {
-        externalId: draft.sources.work.externalId.trim(),
+        externalId,
         ageFrom: age(draft.sources.work.ageFrom),
         ageTo: age(draft.sources.work.ageTo),
         enabled: draft.sources.work.enabled,
       },
       robotaua: {
-        externalId: draft.sources.robotaua.externalId.trim(),
+        externalId,
         ageFrom: age(draft.sources.robotaua.ageFrom),
         ageTo: age(draft.sources.robotaua.ageTo),
         enabled: draft.sources.robotaua.enabled,
       },
     },
   };
-}
-
-export function sanitizeCityIdInput(value: string): string {
-  return value.slice(0, 255);
 }
 
 export { sanitizeAgeInput };
