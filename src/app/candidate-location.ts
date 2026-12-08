@@ -5,7 +5,6 @@ export interface CandidateLocation {
   source: Source | 'all';
   statuses: Status[];
   city?: string;
-  q: string;
   page: number;
   pageSize: number;
   selected?: number;
@@ -39,7 +38,6 @@ export function parseCandidateLocation(search: string): CandidateLocation {
       query.getAll('status').includes(status),
     ),
     city,
-    q: query.get('q') ?? '',
     page: positive(query.get('page'), 1)!,
     pageSize,
     selected: positive(query.get('selected')),
@@ -58,9 +56,6 @@ export function candidateUrl(state: CandidateLocation, id?: number): string {
 
   if (state.city) {
     query.set('city', state.city);
-  }
-  if (state.q) {
-    query.set('q', state.q);
   }
   if (state.page !== 1) {
     query.set('page', String(state.page));
@@ -81,7 +76,7 @@ export function candidateUrl(state: CandidateLocation, id?: number): string {
 
 export function changeCandidateFilters(
   state: CandidateLocation,
-  patch: Partial<Pick<CandidateLocation, 'source' | 'statuses' | 'city' | 'q'>>,
+  patch: Partial<Pick<CandidateLocation, 'source' | 'statuses' | 'city'>>,
 ): CandidateLocation {
   return { ...state, ...patch, page: 1 };
 }

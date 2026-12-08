@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Funnel,
   List,
-  MagnifyingGlass,
   MapPin,
   SquaresFour,
 } from '@phosphor-icons/react';
@@ -19,7 +18,6 @@ import { ResultState } from '@/shared/ui/result-state';
 import { SelectField } from '@/shared/ui/select-field';
 import { Segmented } from '@/shared/ui/segmented';
 import { LoadingProgress, Skeleton, SkeletonBar } from '@/shared/ui/skeleton';
-import { TextField } from '@/shared/ui/text-field';
 import { useNarrowViewport } from '@/app/use-narrow-viewport';
 import {
   RESUME_STATUS_LABELS,
@@ -121,9 +119,6 @@ export interface CandidateListViewProps {
   status: ListState;
   cities: CityOption[];
   counts?: Record<Status, number>;
-  search: string;
-  searchAvailable?: boolean;
-  onSearch: (value: string) => void;
   onUpdate: (patch: Partial<CandidateLocation>) => void;
   onFilter: (patch: Partial<CandidateLocation>) => void;
   onOpen: (id: number, full?: boolean) => void;
@@ -140,9 +135,6 @@ export function CandidateListView({
   status,
   cities,
   counts,
-  search,
-  searchAvailable = true,
-  onSearch,
   onUpdate,
   onFilter,
   onOpen,
@@ -168,7 +160,7 @@ export function CandidateListView({
     ? state.statuses.map((item) => RESUME_STATUS_LABELS[item]).join(', ')
     : 'Все статусы';
   const reset = () =>
-    onFilter({ source: 'all', city: undefined, q: '', statuses: [] });
+    onFilter({ source: 'all', city: undefined, statuses: [] });
   const action =
     status === 'noresults'
       ? reset
@@ -249,30 +241,6 @@ export function CandidateListView({
                     }
                   />
                 </div>
-              </div>
-              <div className={`crm-element crm-layout ${styles.search}`}>
-                <MagnifyingGlass
-                  className="crm-element crm-icon"
-                  size={16}
-                  aria-hidden="true"
-                />
-                <TextField
-                  id="candidate-search"
-                  clearable={searchAvailable}
-                  disabled={!searchAvailable}
-                  label={
-                    searchAvailable
-                      ? 'Поиск кандидатов'
-                      : 'Поиск пока недоступен'
-                  }
-                  placeholder={
-                    searchAvailable
-                      ? 'Имя или должность'
-                      : 'Сервер не поддерживает текстовый поиск'
-                  }
-                  value={searchAvailable ? search : ''}
-                  onChange={onSearch}
-                />
               </div>
               <div className={`crm-element crm-layout ${styles.city}`}>
                 <MapPin
@@ -602,7 +570,6 @@ export function CandidatesPage() {
               ? 'empty'
               : model.state.statuses.length === 1 &&
                   model.state.statuses[0] === 'new' &&
-                  !model.state.q &&
                   !model.state.city
                 ? 'seen'
                 : 'noresults';
@@ -616,9 +583,6 @@ export function CandidatesPage() {
         pageSkeleton={model.pageSkeleton}
         cities={model.cities}
         counts={model.counts}
-        search={model.searchValue}
-        searchAvailable={model.searchAvailable}
-        onSearch={model.onSearch}
         onUpdate={model.update}
         onFilter={model.filter}
         onOpen={model.open}

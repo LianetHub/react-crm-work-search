@@ -44,7 +44,6 @@ export function useCarousel() {
       sources: state.source === 'all' ? undefined : [state.source],
       statuses: state.statuses,
       city: state.city,
-      q: state.q,
     }),
     [state],
   );

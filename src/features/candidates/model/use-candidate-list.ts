@@ -4,13 +4,11 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   candidateUrl,
-  changeCandidateFilters,
   parseCandidateLocation,
   type CandidateLocation,
 } from '@/app/candidate-location';
@@ -32,34 +30,10 @@ export function useCandidateList() {
   const access = useSourceAccess();
   const state = useMemo(() => parseCandidateLocation(search), [search]);
   const previousSelection = useRef(state.selected);
-  const [searchEdit, setSearchEdit] = useState<{
-    route: string;
-    value: string;
-  }>();
-  const searchValue = searchEdit?.route === search ? searchEdit.value : state.q;
   const latest = useRef(state);
   useLayoutEffect(() => {
     latest.current = state;
   }, [state]);
-  useEffect(() => {
-    if (
-      !searchEdit ||
-      searchEdit.route !== search ||
-      searchEdit.value === state.q
-    ) {
-      return;
-    }
-    const timer = window.setTimeout(
-      () =>
-        navigate(
-          candidateUrl(
-            changeCandidateFilters(latest.current, { q: searchEdit.value }),
-          ),
-        ),
-      300,
-    );
-    return () => window.clearTimeout(timer);
-  }, [searchEdit, search, state.q, navigate]);
   const query = useMemo<CandidateQuery>(
     () => ({
       page: state.page,
@@ -67,7 +41,6 @@ export function useCandidateList() {
       sources: state.source === 'all' ? undefined : [state.source],
       statuses: state.statuses,
       city: state.city,
-      q: state.q,
     }),
     [state],
   );
@@ -209,16 +182,6 @@ export function useCandidateList() {
     },
     [navigate],
   );
-  const searchAvailable = false;
-  const onSearch = useCallback(
-    (value: string) => {
-      if (!searchAvailable) {
-        return;
-      }
-      setSearchEdit({ route: search, value });
-    },
-    [search, searchAvailable],
-  );
   return {
     state,
     page,
@@ -231,9 +194,6 @@ export function useCandidateList() {
     counts: counts.data?.kind === 'ok' ? counts.data.data : undefined,
     cities: cities.data?.kind === 'ok' ? cities.data.data : [],
     citiesUnavailable: cities.data?.kind === 'unavailable',
-    searchValue,
-    searchAvailable,
-    onSearch,
     update,
     filter,
     retry: () => {

@@ -40,6 +40,7 @@ for (const theme of ['light', 'dark']) {
       await page.route('**/api/v1/client/resumes/**', async (route) => {
         const url = new URL(route.request().url());
         if (url.pathname === '/api/v1/client/resumes/') {
+          expect(url.searchParams.has('q')).toBe(false);
           await route.fulfill({
             json: {
               count: records.length,
@@ -80,10 +81,14 @@ for (const theme of ['light', 'dark']) {
       });
       await login(page, 'client');
       hold = true;
-      await page.goto('/app/candidates');
+      await page.goto('/app/candidates?q=legacy-search');
       await expect(
         page.getByRole('heading', { name: /^Кандидаты/ }),
       ).toBeVisible({ timeout: 45000 });
+      await expect(
+        page.getByPlaceholder('Сервер не поддерживает текстовый поиск'),
+      ).toHaveCount(0);
+      await expect(page.getByPlaceholder('Имя или должность')).toHaveCount(0);
       const table = page.locator('[data-candidate-table]');
       if (width >= 1024) {
         await expect.poll(() => statusRequested && noteRequested).toBe(true);
@@ -161,6 +166,24 @@ for (const theme of ['light', 'dark']) {
         await expect(table).toHaveCount(0);
         releaseStatus();
         releaseNote();
+        await page
+          .getByRole('button', { name: 'Фильтры', exact: true })
+          .click();
+        const filters = page.getByRole('dialog', {
+          name: 'Фильтры',
+          exact: true,
+        });
+        await expect(
+          filters.getByRole('combobox', { name: 'Город', exact: true }),
+        ).toBeVisible();
+        await expect(
+          filters.getByRole('combobox', { name: 'Статус', exact: true }),
+        ).toBeVisible();
+        await expect(filters.getByRole('textbox')).toHaveCount(0);
+        await filters
+          .getByRole('button', { name: 'Применить', exact: true })
+          .click();
+        await expect(filters).toHaveCount(0);
       }
       expect(
         await page.evaluate(

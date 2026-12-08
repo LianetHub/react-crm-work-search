@@ -73,7 +73,7 @@ describe('role routes and safe return URLs', () => {
 });
 
 describe('D14 candidate URL state', () => {
-  it('round-trips multiple statuses, Unicode search and selection without API codes', () => {
+  it('round-trips filters and selection while dropping the retired text search', () => {
     const state = parseCandidateLocation(
       '?source=work&status=new&status=viewed&city=dnipro&q=%D0%90%D0%BD%D0%BD%D0%B0&page=3&pageSize=20&selected=42&view=carousel',
     );
@@ -81,7 +81,6 @@ describe('D14 candidate URL state', () => {
       source: 'work',
       statuses: ['new', 'viewed'],
       city: 'dnipro',
-      q: 'Анна',
       page: 3,
       pageSize: 20,
       selected: 42,
@@ -92,6 +91,8 @@ describe('D14 candidate URL state', () => {
     );
     expect(candidateUrl(state, 42)).toContain('/app/candidates/42?source=work');
     expect(candidateUrl(state, 42)).not.toContain('selected=');
+    expect(candidateUrl(state)).not.toContain('q=');
+    expect(state).not.toHaveProperty('q');
   });
   it('defaults to all statuses and sanitizes invalid values', () => {
     expect(
@@ -101,7 +102,6 @@ describe('D14 candidate URL state', () => {
     ).toEqual({
       source: 'all',
       statuses: [],
-      q: '',
       page: 1,
       pageSize: 5,
       view: 'list',
@@ -120,7 +120,6 @@ describe('D14 candidate URL state', () => {
         page: 1,
         selected: 42,
         city: 'dnipro',
-        q: 'test',
       },
     );
   });

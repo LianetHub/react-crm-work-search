@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Check } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
-import { TextField } from '@/shared/ui/text-field';
 import { SelectField } from '@/shared/ui/select-field';
 import { Segmented } from '@/shared/ui/segmented';
 import { resumeStatusEntries } from '@/entities/candidate';
@@ -42,7 +41,6 @@ export function CandidateFilters({
         setDraft({
           ...draft,
           source: 'all',
-          q: '',
           statuses: [],
           city: undefined,
         })
@@ -53,14 +51,6 @@ export function CandidateFilters({
         <p className="crm-element crm-text">
           Выберите условия и примените их к списку
         </p>
-        <TextField
-          id="filter-search"
-          clearable
-          label="Поиск"
-          placeholder="Имя или должность"
-          value={draft.q}
-          onChange={(q) => setDraft({ ...draft, q })}
-        />
         <div className={`crm-element crm-layout ${styles.filterSources}`}>
           <p className="crm-element crm-text">Источник</p>
           <Segmented

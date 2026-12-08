@@ -35,7 +35,7 @@
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(9.5rem, 1fr) 13.75rem;
+  grid-template-columns: minmax(0, 1fr) 13.75rem;
   gap: 1.25rem;
   align-items: center;
   margin-top: 1.75rem;
@@ -54,10 +54,6 @@
   padding: 0.25rem;
   border-radius: 0.75rem;
   background: var(--color-subtle);
-}
-
-.search {
-  position: relative;
 }
 
 .city {
@@ -333,29 +329,6 @@
   border-color: transparent;
 }
 
-.search :global(.crm-label) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.search :global(.crm-input) {
-  height: 2.75rem;
-  padding-left: 2.5rem;
-  border-radius: 0.75rem;
-}
-
-.search > :global(.crm-icon) {
-  position: absolute;
-  left: 0.75rem;
-  top: 1rem;
-  z-index: 1;
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
 .city > :global(.crm-icon) {
   position: absolute;
   left: 0.75rem;
@@ -612,24 +585,6 @@
   .listLoading {
     min-width: 0;
     overflow: hidden;
-  }
-
-  .controls {
-    grid-template-columns: minmax(0, 1fr) 13.75rem;
-  }
-
-  .primary {
-    grid-column: 1 / -1;
-  }
-
-  .search {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .city {
-    grid-column: 2;
-    grid-row: 2;
   }
 
   .table > :global(.crm-section) > :global(.crm-layout):first-child {
