@@ -35,11 +35,6 @@ export const RejectDialog: FC<RejectDialogProps> = ({
       <X className="crm-element crm-icon" size={20} />
     );
 
-  const toastTitle = busy ? 'Отклоняем резюме' : 'Решение не сохранено';
-  const toastText = busy
-    ? 'Дождитесь завершения операции'
-    : (error ?? 'Попробуйте ещё раз или вернитесь к резюме');
-
   return (
     <>
       <Dialog
@@ -47,7 +42,7 @@ export const RejectDialog: FC<RejectDialogProps> = ({
         panelClassName={styles.rejectPanel}
         icon="x"
         title="Отклонить резюме?"
-        text={`${name}, ${job}, ${source}.\nПосле отклонения резюме не попадёт в клиентскую базу.`}
+        text={`${name}, ${job}, ${source}.\nРезюме будет удалено из базы. Отменить отклонение нельзя.`}
         cancelLabel="Вернуться к резюме"
         onClose={onClose}
         onConfirm={onConfirm}
@@ -55,6 +50,7 @@ export const RejectDialog: FC<RejectDialogProps> = ({
         confirmVariant="danger"
         confirmIcon={confirmIcon}
         confirmPending={busy}
+        confirmDisabled={Boolean(comment.trim())}
         confirmPendingLabel={narrow ? 'Отклоняем резюме' : undefined}
         actionsDisabled={busy}
         disableBackdropClose={busy}
@@ -65,20 +61,23 @@ export const RejectDialog: FC<RejectDialogProps> = ({
             label="Комментарий к решению, необязательно"
             value={comment}
             onChange={onComment}
-            disabled={busy}
-            placeholder="Например, не подходит по условиям"
+            disabled={busy || !comment}
+            placeholder="Комментарии пока недоступны"
           />
           <p className="crm-element crm-text">
-            Решение и комментарий будут записаны в историю действий.
+            {comment
+              ? 'Сервер пока не принимает комментарии. Очистите поле, чтобы отклонить резюме без комментария.'
+              : 'Отклонение сохранится в истории действий. Сервер пока не принимает комментарии.'}
           </p>
         </div>
       </Dialog>
-      {state !== 'confirm' && (
+      {state === 'rejecterror' && (
         <ToastNotice
           key={state}
-          title={toastTitle}
-          text={toastText}
-          tone={busy ? 'warning' : 'danger'}
+          title="Не удалось отклонить резюме"
+          text={error ?? 'Попробуйте ещё раз позже'}
+          tone="danger"
+          duration={5000}
         />
       )}
     </>

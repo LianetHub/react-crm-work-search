@@ -32,8 +32,9 @@ it('keeps review and skip unavailable; approve and reject call live paths', asyn
         phone: JSON.parse(String(init.body)).phone,
       });
     }
-    if (path.endsWith('/trash/') && init?.method === 'POST') {
-      return Response.json({ ...resume, is_trash: true, accepted_at: null });
+    if (path === '/api/v1/admin/resumes/101/' && init?.method === 'DELETE') {
+      expect(init.body).toBeUndefined();
+      return new Response(null, { status: 204 });
     }
     return Response.json({ detail: 'unexpected' }, { status: 500 });
   });
@@ -54,6 +55,22 @@ it('keeps review and skip unavailable; approve and reject call live paths', asyn
   expect(await api.moderation.reject(101, 0)).toMatchObject({ kind: 'ok' });
   expect(calls).toEqual([
     'POST /api/v1/admin/resumes/101/approve/',
-    'POST /api/v1/admin/resumes/101/trash/',
+    'DELETE /api/v1/admin/resumes/101/',
   ]);
+});
+
+it('preserves deletion errors and does not report a rejected resume as successful', async () => {
+  for (const status of [403, 404, 409, 500]) {
+    const api = createApiServices(async (path, init) => {
+      expect(path).toBe('/api/v1/admin/resumes/101/');
+      expect(init?.method).toBe('DELETE');
+      expect(init?.body).toBeUndefined();
+      return Response.json({ detail: 'Отклонение не выполнено' }, { status });
+    });
+    expect(await api.moderation.reject(101, 0)).toMatchObject({
+      kind: 'error',
+      status,
+      message: 'Отклонение не выполнено',
+    });
+  }
 });

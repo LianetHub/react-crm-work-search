@@ -129,8 +129,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
         {lastActionLabel}
       </p>
       <p className={`crm-element crm-text ${styles.hint}`}>
-        Пропуск пока недоступен. Одобрение и отправка в корзину сохраняются на
-        сервере.
+        Пропуск пока недоступен. Одобрение и отклонение сохраняются на сервере.
       </p>
     </aside>
   );

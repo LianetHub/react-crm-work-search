@@ -59,7 +59,7 @@ export function createAdminResumesServices(
             'Комментарий к отклонению не поддерживается сервером. Уберите текст, чтобы продолжить без комментария.',
           );
         }
-        const result = await wire('admin_resumes_trash_create', {
+        const result = await wire('admin_resumes_destroy', {
           path: { id },
         });
         return map(result, () => undefined);
