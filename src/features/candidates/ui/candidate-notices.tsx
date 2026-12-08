@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { MapPin, Warning } from '@phosphor-icons/react';
+import { MapPinIcon, WarningIcon } from '@phosphor-icons/react';
 import {
   useSubscriptionClock,
   useSubscriptions,
@@ -108,7 +108,7 @@ export function CandidateNotices({
           disabled={ackPending}
           onClick={() => void openArrivals()}
         >
-          <MapPin className="crm-element crm-icon" size={16} />
+          <MapPinIcon className="crm-element crm-icon" size={16} />
           {city?.label ??
             incomingCity?.city ??
             (source.source === 'work' ? 'Work.ua' : 'Robota.ua')}
@@ -117,7 +117,7 @@ export function CandidateNotices({
       )}
       {expiring && (
         <span className={`crm-element crm-content ${styles.warning}`}>
-          <Warning className="crm-element crm-icon" size={16} />
+          <WarningIcon className="crm-element crm-icon" size={16} />
           {expiring.source === 'work' ? 'Work.ua' : 'Robota.ua'} — осталось{' '}
           {days} дн.
         </span>

@@ -1,6 +1,7 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { useSlidingIndicator } from '@/shared/ui/sliding-indicator';
 import { useNarrowViewport } from '@/shared/lib/hooks';
-import { UserPlus } from '@phosphor-icons/react';
+import { UserPlusIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { Badge } from '@/shared/ui/badge';
@@ -46,7 +47,7 @@ export function AdminAccountConfirmation({
       text={`${draft.displayName.trim()} получит доступ к обработке резюме, настройкам автовыгрузки и журналу действий.`}
       cancelLabel="Проверить данные"
       confirmLabel="Создать администратора"
-      confirmIcon={<UserPlus className="crm-element crm-icon" size={20} />}
+      confirmIcon={<UserPlusIcon className="crm-element crm-icon" size={20} />}
       onConfirm={onConfirm}
       onClose={onClose}
       actionsDisabled={busy}
@@ -55,17 +56,17 @@ export function AdminAccountConfirmation({
         className={`crm-element crm-content ${styles.dialogSign}`}
         aria-hidden="true"
       >
-        <UserPlus className="crm-element crm-icon" size={28} />
+        <UserPlusIcon className="crm-element crm-icon" size={28} />
       </span>
       <div className={`crm-element crm-layout ${styles.dialogIdentity}`}>
-        <strong className="crm-element crm-emphasis">
+        <Text as="strong" className="crm-element crm-emphasis">
           Логин: {draft.username.trim()}
-        </strong>
+        </Text>
         <span className="crm-element crm-content">Роль: администратор</span>
       </div>
-      <p className="crm-element crm-text">
+      <Text as="p" className="crm-element crm-text">
         Для работы только с кандидатами выберите роль «Пользователь».
-      </p>
+      </Text>
     </Dialog>
   );
 }
@@ -98,8 +99,12 @@ export function AccountFormView({
   return (
     <section className={`crm-element crm-section ${styles.page}`} data-accounts>
       <header className={`crm-element crm-header ${styles.heading}`}>
-        <h1 className="crm-element crm-title">Создание аккаунта</h1>
-        <p className="crm-element crm-text">Аккаунты / Новый аккаунт</p>
+        <Title as="h1" className="crm-element crm-title">
+          Создание аккаунта
+        </Title>
+        <Text as="p" className="crm-element crm-text">
+          Аккаунты / Новый аккаунт
+        </Text>
       </header>
       <div
         className={`crm-element crm-layout ${styles.columns} ${state === 'invalid' ? styles.invalid : ''}`}
@@ -115,16 +120,17 @@ export function AccountFormView({
             }
           }}
         >
-          <h2 className="crm-element crm-section-title">
+          <Title as="h2" className="crm-element crm-section-title">
             Данные нового аккаунта
-          </h2>
+          </Title>
           <div className={`crm-element crm-layout ${styles.roleGroup}`}>
-            <p
+            <Text
+              as="p"
               className={`crm-element crm-text ${styles.roleLabel}`}
               id="account-role-label"
             >
               Роль
-            </p>
+            </Text>
             <div
               ref={roleIndicator.ref}
               className={`crm-element crm-layout ${styles.roles}`}
@@ -163,12 +169,12 @@ export function AccountFormView({
             <div className={`crm-element crm-layout ${styles.assignedId}`}>
               <span className="crm-element crm-content">ID аккаунта</span>
               <div className="crm-element crm-layout">
-                <strong className="crm-element crm-emphasis">
+                <Text as="strong" className="crm-element crm-emphasis">
                   Назначается автоматически
-                </strong>
-                <small className="crm-element crm-metadata">
+                </Text>
+                <Text as="small" className="crm-element crm-metadata">
                   После создания аккаунта
-                </small>
+                </Text>
               </div>
             </div>
           </div>
@@ -196,11 +202,11 @@ export function AccountFormView({
             onChange={(password) => onChange({ password })}
           />
           {(state !== 'invalid' || narrow) && (
-            <p className={`crm-element crm-text ${styles.helper}`}>
+            <Text as="p" className={`crm-element crm-text ${styles.helper}`}>
               {state === 'invalid' && narrow
                 ? (errors.username ?? Object.values(errors)[0])
                 : 'Запишите пароль перед созданием. После сохранения он будет недоступен для просмотра.'}
-            </p>
+            </Text>
           )}
           <div className={`crm-element crm-layout ${styles.formActions}`}>
             <Button
@@ -209,7 +215,7 @@ export function AccountFormView({
               pending={busy}
               aria-busy={busy || undefined}
               disabled={busy}
-              icon={<UserPlus className="crm-element crm-icon" size={20} />}
+              icon={<UserPlusIcon className="crm-element crm-icon" size={20} />}
             >
               Создать аккаунт
             </Button>
@@ -219,38 +225,40 @@ export function AccountFormView({
           </div>
         </form>
         <aside className={`crm-element crm-aside ${styles.permissions}`}>
-          <h2 className="crm-element crm-section-title">
+          <Title as="h2" className="crm-element crm-section-title">
             Права и идентификация
-          </h2>
+          </Title>
           <Badge
             variant="tag"
             tone="accent"
             label={`Роль: ${admin ? 'администратор' : 'пользователь'}`}
           />
-          <h2 className="crm-element crm-section-title">
+          <Title as="h2" className="crm-element crm-section-title">
             {admin
               ? 'Доступ к административной панели'
               : 'Доступ к клиентской CRM'}
-          </h2>
-          <p className="crm-element crm-text">
+          </Title>
+          <Text as="p" className="crm-element crm-text">
             {admin
               ? 'Обработка базы, настройка автовыгрузки и история действий.'
               : 'Работа с доступными резюме, личными статусами и комментариями.'}
-          </p>
+          </Text>
           <hr className="crm-element crm-divider" />
-          <h3 className="crm-element crm-subheading">Подписки на источники</h3>
-          <p className="crm-element crm-text">
+          <Title as="h3" className="crm-element crm-subheading">
+            Подписки на источники
+          </Title>
+          <Text as="p" className="crm-element crm-text">
             {admin
               ? 'Административные действия записываются с личным ID сотрудника.'
               : 'Создание аккаунта само по себе не открывает доступ к источникам.'}
-          </p>
+          </Text>
           <div className={`crm-element crm-layout ${styles.personal}`}>
-            <strong className="crm-element crm-emphasis">
+            <Text as="strong" className="crm-element crm-emphasis">
               Без общих аккаунтов
-            </strong>
-            <p className="crm-element crm-text">
+            </Text>
+            <Text as="p" className="crm-element crm-text">
               Для каждого сотрудника создавайте отдельный логин.
-            </p>
+            </Text>
           </div>
         </aside>
       </div>

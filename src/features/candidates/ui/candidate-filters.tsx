@@ -1,5 +1,6 @@
+import { Text } from '@/shared/ui/typography';
 import { useState } from 'react';
-import { Check } from '@phosphor-icons/react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { SelectField } from '@/shared/ui/select-field';
 import { TextField } from '@/shared/ui/text-field';
@@ -31,7 +32,7 @@ export function CandidateFilters({
       title="Фильтры"
       cancelLabel="Сбросить"
       confirmLabel="Применить"
-      confirmIcon={<Check className="crm-element crm-icon" size={20} />}
+      confirmIcon={<CheckIcon className="crm-element crm-icon" size={20} />}
       onClose={onClose}
       onCancel={() =>
         setDraft({
@@ -51,11 +52,13 @@ export function CandidateFilters({
       }
     >
       <div className={`crm-element crm-layout ${styles.filterFields}`}>
-        <p className="crm-element crm-text">
+        <Text as="p" className="crm-element crm-text">
           Выберите условия и примените их к списку
-        </p>
+        </Text>
         <div className={`crm-element crm-layout ${styles.filterSources}`}>
-          <p className="crm-element crm-text">Источник</p>
+          <Text as="p" className="crm-element crm-text">
+            Источник
+          </Text>
           <Segmented
             label="Источник"
             value={draft.source}

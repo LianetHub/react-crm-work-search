@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 
 interface PageHeaderProps {
@@ -12,7 +13,13 @@ export const PageHeader: FC<PageHeaderProps> = ({
   className = '',
 }) => (
   <header className={`crm-element crm-header ${className}`}>
-    <h1 className="crm-element crm-title">{title}</h1>
-    {subtitle && <p className="crm-element crm-text">{subtitle}</p>}
+    <Title as="h1" className="crm-element crm-title">
+      {title}
+    </Title>
+    {subtitle && (
+      <Text as="p" className="crm-element crm-text">
+        {subtitle}
+      </Text>
+    )}
   </header>
 );

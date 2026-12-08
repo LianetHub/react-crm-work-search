@@ -1,5 +1,6 @@
+import { Text } from '@/shared/ui/typography';
 import { useState, type FC, type MouseEvent } from 'react';
-import { Bell, X } from '@phosphor-icons/react';
+import { BellIcon, XIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import {
   CALLBACK_REMINDER_PRESETS,
@@ -104,7 +105,9 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
         className={styles.trigger}
         variant="secondary"
         size="control"
-        icon={<Bell className="crm-element crm-icon" size={20} weight="fill" />}
+        icon={
+          <BellIcon className="crm-element crm-icon" size={20} weight="fill" />
+        }
         pending={pending}
         pendingLabel="Ставим напоминание…"
         disabled={disabled}
@@ -120,10 +123,10 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
           role="group"
           aria-label="Когда напомнить о перезвоне"
         >
-          <p className={`crm-element crm-text ${styles.hint}`}>
+          <Text as="p" className={`crm-element crm-text ${styles.hint}`}>
             Выберите, когда напомнить о перезвоне. Статус «Перезвон» сохранится
             вместе с напоминанием.
-          </p>
+          </Text>
           <div className={`crm-element crm-layout ${styles.options}`}>
             {CALLBACK_REMINDER_PRESETS.map((preset) => {
               const selected =
@@ -167,7 +170,7 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                     disabled={disabled || pending}
                     onClick={clearCustom}
                   >
-                    <X
+                    <XIcon
                       className="crm-element crm-icon"
                       size={16}
                       weight="bold"
@@ -191,7 +194,9 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
             )}
           </div>
           {error ? (
-            <p className={`crm-element crm-text ${styles.error}`}>{error}</p>
+            <Text as="p" className={`crm-element crm-text ${styles.error}`}>
+              {error}
+            </Text>
           ) : null}
           <Button
             className={styles.schedule}

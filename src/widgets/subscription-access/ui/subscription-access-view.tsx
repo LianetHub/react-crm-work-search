@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { Source } from '@/shared/api/contracts';
 import { ResultState } from '@/shared/ui/result-state';
 import { sourceName } from '@/features/subscriptions';
@@ -15,14 +16,17 @@ export function SubscriptionAccessView({
       data-subscriptions
     >
       <header className="crm-element crm-header">
-        <h1 className={`crm-element crm-title ${styles.headingTitle}`}>
+        <Title
+          as="h1"
+          className={`crm-element crm-title ${styles.headingTitle}`}
+        >
           Доступ по подписке
-        </h1>
-        <p className={`crm-element crm-text ${styles.headingText}`}>
+        </Title>
+        <Text as="p" className={`crm-element crm-text ${styles.headingText}`}>
           {source === 'all'
             ? 'Нет доступных источников'
             : `${sourceName(source)} — подписка не подключена`}
-        </p>
+        </Text>
       </header>
       <div className={`crm-element crm-layout ${styles.result}`}>
         <ResultState

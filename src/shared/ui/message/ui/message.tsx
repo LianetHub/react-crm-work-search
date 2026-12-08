@@ -1,5 +1,6 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC, ReactNode } from 'react';
-import { X } from '@phosphor-icons/react';
+import { XIcon } from '@phosphor-icons/react';
 import styles from './message.module.scss';
 
 export interface MessageProps {
@@ -38,9 +39,13 @@ export const Message: FC<MessageProps> = ({
           {icon}
         </span>
       )}
-      <p className={`crm-element crm-text ${styles.message__title}`}>{title}</p>
+      <Text as="p" className={`crm-element crm-text ${styles.message__title}`}>
+        {title}
+      </Text>
       {text ? (
-        <p className={`crm-element crm-text ${styles.message__text}`}>{text}</p>
+        <Text as="p" className={`crm-element crm-text ${styles.message__text}`}>
+          {text}
+        </Text>
       ) : null}
       {action}
       {onClose && (
@@ -50,7 +55,7 @@ export const Message: FC<MessageProps> = ({
           type="button"
           onClick={onClose}
         >
-          <X className="crm-element crm-icon" size={20} />
+          <XIcon className="crm-element crm-icon" size={20} />
         </button>
       )}
     </div>

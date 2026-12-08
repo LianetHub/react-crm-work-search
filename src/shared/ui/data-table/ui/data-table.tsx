@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC, ReactNode } from 'react';
 import styles from './data-table.module.scss';
 
@@ -69,9 +70,12 @@ export const DataTable: FC<DataTableProps> = ({
           {rows}
         </div>
       ) : (
-        <p className={`crm-element crm-text ${styles['data-table__empty']}`}>
+        <Text
+          as="p"
+          className={`crm-element crm-text ${styles['data-table__empty']}`}
+        >
           {emptyText}
-        </p>
+        </Text>
       )}
     </section>
   );

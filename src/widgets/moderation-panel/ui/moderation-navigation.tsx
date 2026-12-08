@@ -1,5 +1,6 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import {
@@ -38,7 +39,7 @@ export const ModerationNavigation: FC<ModerationNavigationProps> = ({
     <div className={`crm-element crm-layout ${styles.navigation}`}>
       <Button
         variant="secondary"
-        icon={<ArrowLeft className="crm-element crm-icon" size={20} />}
+        icon={<ArrowLeftIcon className="crm-element crm-icon" size={20} />}
         disabled={busy}
         onClick={onBack}
       >
@@ -46,7 +47,9 @@ export const ModerationNavigation: FC<ModerationNavigationProps> = ({
       </Button>
       <div className="crm-element crm-layout">
         <Badge variant="tag" tone="warning" label={badgeLabel} />
-        <p className="crm-element crm-text">{positionText}</p>
+        <Text as="p" className="crm-element crm-text">
+          {positionText}
+        </Text>
       </div>
     </div>
   );

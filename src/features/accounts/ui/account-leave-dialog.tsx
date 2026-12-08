@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { Dialog } from '@/shared/ui/dialog';
 import { accountsTableStyles as styles } from '@/widgets/accounts-table/styles';
 export function AccountLeaveDialog({
@@ -26,9 +27,9 @@ export function AccountLeaveDialog({
       confirmDisabled={busy}
       onConfirm={onLeave}
     >
-      <p className="crm-element crm-text">
+      <Text as="p" className="crm-element crm-text">
         Аккаунт автоматически не создастся.
-      </p>
+      </Text>
     </Dialog>
   );
 }

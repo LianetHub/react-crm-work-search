@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import {
   useEffect,
   useId,
@@ -7,7 +8,12 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowClockwise, Trash, Warning, X } from '@phosphor-icons/react';
+import {
+  ArrowClockwiseIcon,
+  TrashIcon,
+  WarningIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import styles from './dialog.module.scss';
 
@@ -66,11 +72,11 @@ export const Dialog: FC<DialogProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const SignIcon =
     icon === 'trash'
-      ? Trash
+      ? TrashIcon
       : icon === 'x'
-        ? X
+        ? XIcon
         : icon === 'warning'
-          ? Warning
+          ? WarningIcon
           : null;
 
   useEffect(() => {
@@ -165,12 +171,13 @@ export const Dialog: FC<DialogProps> = ({
             <SignIcon size={ICON_SIZE} />
           </span>
         ) : null}
-        <h2
+        <Title
+          as="h2"
           id={titleId}
           className={`crm-element crm-section-title ${styles.dialog__title}`}
         >
           {title}
-        </h2>
+        </Title>
         <button
           className={`crm-element crm-action crm-control ${styles.close}`}
           type="button"
@@ -180,15 +187,16 @@ export const Dialog: FC<DialogProps> = ({
           disabled={actionsDisabled}
           onClick={onClose}
         >
-          <X className="crm-element crm-icon" size={20} />
+          <XIcon className="crm-element crm-icon" size={20} />
         </button>
         {text ? (
-          <p
+          <Text
+            as="p"
             id={textId}
             className={`crm-element crm-text ${styles.dialog__text}`}
           >
             {text}
-          </p>
+          </Text>
         ) : null}
         {children ? (
           <div className={`crm-element crm-layout ${styles.dialog__body}`}>
@@ -204,7 +212,7 @@ export const Dialog: FC<DialogProps> = ({
             onClick={onCancel ?? onClose}
             icon={
               presentation === 'sheet' ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}

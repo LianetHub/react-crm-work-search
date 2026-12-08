@@ -1,5 +1,11 @@
+import { Text } from '@/shared/ui/typography';
 import { useState, type FC, type Ref, type KeyboardEventHandler } from 'react';
-import { Eye, EyeSlash, Question, X } from '@phosphor-icons/react';
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  QuestionIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import styles from './text-field.module.scss';
 
 export interface TextFieldProps {
@@ -102,7 +108,7 @@ export const TextField: FC<TextFieldProps> = ({
                 }
               }}
             >
-              <Question
+              <QuestionIcon
                 className="crm-element crm-icon"
                 size={20}
                 aria-hidden="true"
@@ -162,7 +168,11 @@ export const TextField: FC<TextFieldProps> = ({
                 ?.focus();
             }}
           >
-            <X className="crm-element crm-icon" size={20} aria-hidden="true" />
+            <XIcon
+              className="crm-element crm-icon"
+              size={20}
+              aria-hidden="true"
+            />
           </button>
         )}
         {password && (
@@ -176,20 +186,21 @@ export const TextField: FC<TextFieldProps> = ({
             onClick={() => setVisible((value) => !value)}
           >
             {visible ? (
-              <EyeSlash className="crm-element crm-icon" size={20} />
+              <EyeSlashIcon className="crm-element crm-icon" size={20} />
             ) : (
-              <Eye className="crm-element crm-icon" size={20} />
+              <EyeIcon className="crm-element crm-icon" size={20} />
             )}
           </button>
         )}
       </div>
       {error ? (
-        <p
+        <Text
+          as="p"
           id={errorId}
           className={`crm-element crm-text ${styles['text-field__error']}`}
         >
           {error}
-        </p>
+        </Text>
       ) : null}
     </div>
   );

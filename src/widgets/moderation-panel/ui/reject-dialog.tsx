@@ -1,5 +1,6 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowClockwise, X } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, XIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { Dialog } from '@/shared/ui/dialog';
@@ -26,13 +27,13 @@ export const RejectDialog: FC<RejectDialogProps> = ({
 
   const confirmIcon =
     state === 'rejecterror' ? (
-      <ArrowClockwise
+      <ArrowClockwiseIcon
         className="crm-element crm-icon"
         data-refresh-icon
         size={20}
       />
     ) : (
-      <X className="crm-element crm-icon" size={20} />
+      <XIcon className="crm-element crm-icon" size={20} />
     );
 
   return (
@@ -64,11 +65,11 @@ export const RejectDialog: FC<RejectDialogProps> = ({
             disabled={busy || !comment}
             placeholder="Комментарии пока недоступны"
           />
-          <p className="crm-element crm-text">
+          <Text as="p" className="crm-element crm-text">
             {comment
               ? 'Сервер пока не принимает комментарии. Очистите поле, чтобы отклонить резюме без комментария.'
               : 'Отклонение сохранится в истории действий. Сервер пока не принимает комментарии.'}
-          </p>
+          </Text>
         </div>
       </Dialog>
       {state === 'rejecterror' && (

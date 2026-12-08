@@ -1,4 +1,4 @@
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { AccessScreen } from './access-screen';
 export function RouteError({ code, home }: { code: 403 | 404; home: string }) {
   return (
@@ -13,7 +13,7 @@ export function RouteError({ code, home }: { code: 403 | 404; home: string }) {
           : 'Возможно, ссылка устарела или в адресе есть ошибка. Вернитесь в свой кабинет, чтобы продолжить работу.'
       }
       actionLabel={code === 403 ? 'В мой кабинет' : 'В кабинет'}
-      actionIcon={<ArrowLeft className="crm-element crm-icon" size={20} />}
+      actionIcon={<ArrowLeftIcon className="crm-element crm-icon" size={20} />}
       actionTo={home}
     />
   );

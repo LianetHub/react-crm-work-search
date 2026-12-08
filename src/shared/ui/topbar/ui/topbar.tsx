@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import type { ReactNode } from 'react';
 import styles from './topbar.module.scss';
 export interface TopbarProps {
@@ -43,7 +44,9 @@ export function Topbar({
           <div className={`crm-element crm-layout ${styles.identity}`}>
             <span className="crm-element crm-content">{userLabel}</span>
             {userId && (
-              <small className="crm-element crm-metadata">{userId}</small>
+              <Text as="small" className="crm-element crm-metadata">
+                {userId}
+              </Text>
             )}
           </div>
         </div>

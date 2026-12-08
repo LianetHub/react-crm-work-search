@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { useEffect, useRef, type FC } from 'react';
 import {
   CALLBACK_TIME_MINUTE_STEP,
@@ -49,12 +50,20 @@ export const CallbackTimePicker: FC<CallbackTimePickerProps> = ({
       role="group"
       aria-label="Время перезвона"
     >
-      <p className={`crm-element crm-text ${styles.value}`} aria-live="polite">
+      <Text
+        as="p"
+        className={`crm-element crm-text ${styles.value}`}
+        aria-live="polite"
+      >
         {display}
-      </p>
+      </Text>
       <div className={`crm-element crm-layout ${styles.labels}`} aria-hidden>
-        <span className={`crm-element crm-text ${styles.label}`}>Часы</span>
-        <span className={`crm-element crm-text ${styles.label}`}>Минуты</span>
+        <Text as="span" className={`crm-element crm-text ${styles.label}`}>
+          Часы
+        </Text>
+        <Text as="span" className={`crm-element crm-text ${styles.label}`}>
+          Минуты
+        </Text>
       </div>
       <div className={`crm-element crm-layout ${styles.wheels}`}>
         <div
@@ -83,12 +92,13 @@ export const CallbackTimePicker: FC<CallbackTimePickerProps> = ({
             );
           })}
         </div>
-        <span
+        <Text
+          as="span"
           className={`crm-element crm-text ${styles.separator}`}
           aria-hidden
         >
           :
-        </span>
+        </Text>
         <div
           className={`crm-element crm-layout ${styles.list}`}
           role="listbox"

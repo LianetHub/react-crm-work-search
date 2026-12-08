@@ -1,7 +1,12 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import type { ReactNode } from 'react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
-import { ArrowSquareOut, Copy, FloppyDisk } from '@phosphor-icons/react';
+import {
+  ArrowSquareOutIcon,
+  CopyIcon,
+  FloppyDiskIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
 import {
@@ -100,13 +105,15 @@ export function CandidateCard({
                 src={candidate.photoUrl}
               />
               <div className="crm-element crm-layout">
-                <h2 className="crm-element crm-section-title">
+                <Title as="h2" className="crm-element crm-section-title">
                   {candidate.fullName ?? 'Имя не указано'}
-                </h2>
+                </Title>
                 {candidate.jobTitle && (
-                  <p className="crm-element crm-text">{candidate.jobTitle}</p>
+                  <Text as="p" className="crm-element crm-text">
+                    {candidate.jobTitle}
+                  </Text>
                 )}
-                <small className="crm-element crm-metadata">
+                <Text as="small" className="crm-element crm-metadata">
                   {[
                     city,
                     candidate.age !== null ? candidate.age + ' лет' : '',
@@ -114,7 +121,7 @@ export function CandidateCard({
                   ]
                     .filter(Boolean)
                     .join(', ')}
-                </small>
+                </Text>
               </div>
             </div>
             <hr className="crm-element crm-divider" />
@@ -132,7 +139,7 @@ export function CandidateCard({
                       onClick={onCopy}
                     >
                       {phoneLabel ?? candidate.phone}
-                      <Copy
+                      <CopyIcon
                         className="crm-element crm-icon"
                         size={20}
                         aria-hidden="true"
@@ -145,27 +152,29 @@ export function CandidateCard({
                     <span className="crm-element crm-content">
                       {carousel && !narrow ? 'Источник' : 'Электронная почта'}
                     </span>
-                    <p className="crm-element crm-text">
+                    <Text as="p" className="crm-element crm-text">
                       {carousel && !narrow ? source : email}
-                    </p>
+                    </Text>
                   </div>
                 )}
               </div>
             )}
             {candidate.experience && (
               <>
-                <h3 className="crm-element crm-subheading">
+                <Title as="h3" className="crm-element crm-subheading">
                   {carousel && !narrow
                     ? (experienceTitle ?? 'Опыт работы')
                     : 'Опыт работы'}
-                </h3>
+                </Title>
                 <div className={`crm-element crm-layout ${styles.experience}`}>
                   {experienceTitle && (!carousel || narrow) && (
-                    <h4 className="crm-element crm-detail-heading">
+                    <Title as="h4" className="crm-element crm-detail-heading">
                       {experienceTitle}
-                    </h4>
+                    </Title>
                   )}
-                  <p className="crm-element crm-text">{candidate.experience}</p>
+                  <Text as="p" className="crm-element crm-text">
+                    {candidate.experience}
+                  </Text>
                 </div>
               </>
             )}
@@ -173,20 +182,22 @@ export function CandidateCard({
               <div className={`crm-element crm-layout ${styles.additional}`}>
                 {candidate.education && (
                   <div className="crm-element crm-layout">
-                    <h4 className="crm-element crm-detail-heading">
+                    <Title as="h4" className="crm-element crm-detail-heading">
                       Образование
-                    </h4>
-                    <p className="crm-element crm-text">
+                    </Title>
+                    <Text as="p" className="crm-element crm-text">
                       {candidate.education}
-                    </p>
+                    </Text>
                   </div>
                 )}
                 {skills && (
                   <div className="crm-element crm-layout">
-                    <h4 className="crm-element crm-detail-heading">
+                    <Title as="h4" className="crm-element crm-detail-heading">
                       Языки и навыки
-                    </h4>
-                    <p className="crm-element crm-text">{skills}</p>
+                    </Title>
+                    <Text as="p" className="crm-element crm-text">
+                      {skills}
+                    </Text>
                   </div>
                 )}
               </div>
@@ -200,7 +211,7 @@ export function CandidateCard({
               >
                 {carousel && !narrow ? (
                   <>
-                    <ArrowSquareOut
+                    <ArrowSquareOutIcon
                       className="crm-element crm-icon"
                       size={20}
                     />
@@ -228,9 +239,9 @@ export function CandidateCard({
             className={`crm-element crm-aside ${styles.work}`}
             aria-label="Работа с кандидатом"
           >
-            <h3 className="crm-element crm-subheading">
+            <Title as="h3" className="crm-element crm-subheading">
               {carousel ? 'Результат общения' : 'Работа с кандидатом'}
-            </h3>
+            </Title>
             <div className={`crm-element crm-layout ${styles.status}`}>
               <CandidateStatus
                 id={candidate.id}
@@ -254,11 +265,12 @@ export function CandidateCard({
                   onSchedule={onScheduleReminder}
                 />
               )}
-            <h4
+            <Title
+              as="h4"
               className={`crm-element crm-detail-heading ${styles.noteTitle}`}
             >
               Личная заметка
-            </h4>
+            </Title>
             <div className={`crm-element crm-layout ${styles.note}`}>
               <CommentField
                 appearance="note"
@@ -269,14 +281,16 @@ export function CandidateCard({
                 disabled={noteDisabled}
                 placeholder="Напишите результат общения…"
               />
-              <small className="crm-element crm-metadata">
+              <Text as="small" className="crm-element crm-metadata">
                 Заметка видна только вам. Редактируйте её в этом поле.
-              </small>
+              </Text>
             </div>
             <Button
               className={styles.save}
               variant="primary"
-              icon={<FloppyDisk className="crm-element crm-icon" size={20} />}
+              icon={
+                <FloppyDiskIcon className="crm-element crm-icon" size={20} />
+              }
               pending={saving}
               pendingLabel={narrow ? 'Сохраняем изменения…' : undefined}
               disabled={saveDisabled}
@@ -286,16 +300,21 @@ export function CandidateCard({
             </Button>
             {carousel && (
               <>
-                <p className={`crm-element crm-text ${styles.saveHint}`}>
+                <Text
+                  as="p"
+                  className={`crm-element crm-text ${styles.saveHint}`}
+                >
                   Сохраните выбранный статус и заметку, чтобы перейти к
                   следующему кандидату.
-                </p>
+                </Text>
                 {!narrow && (
                   <div className={`crm-element crm-layout ${styles.selection}`}>
-                    <strong className="crm-element crm-emphasis">
+                    <Text as="strong" className="crm-element crm-emphasis">
                       Текущая выборка
-                    </strong>
-                    <p className="crm-element crm-text">{context}</p>
+                    </Text>
+                    <Text as="p" className="crm-element crm-text">
+                      {context}
+                    </Text>
                   </div>
                 )}
               </>

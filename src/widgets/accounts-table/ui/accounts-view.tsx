@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
-import { ArrowClockwise, UserPlus } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, UserPlusIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { ResultState } from '@/shared/ui/result-state';
@@ -54,11 +55,11 @@ export function AccountsView({
   const narrow = useNarrowViewport(),
     ready = state === 'ready';
   const footer = (
-    <p className={`crm-element crm-text ${styles.footer}`}>
+    <Text as="p" className={`crm-element crm-text ${styles.footer}`}>
       {narrow
         ? 'Уникальный ID присваивается при создании и сохраняется за аккаунтом.'
         : 'Уникальный ID присваивается при создании аккаунта и сохраняется за ним.'}
-    </p>
+    </Text>
   );
   const resultMessage = getAccountsResultMessage({ state, role, narrow });
   return (
@@ -103,7 +104,7 @@ export function AccountsView({
           </div>
           <Button
             variant="primary"
-            icon={<UserPlus className="crm-element crm-icon" size={20} />}
+            icon={<UserPlusIcon className="crm-element crm-icon" size={20} />}
             onClick={onCreate}
           >
             Создать аккаунт
@@ -116,15 +117,19 @@ export function AccountsView({
             (m) => state === 'loading' || summary?.[m.key] != null,
           ).map((m) => (
             <article className="crm-element crm-card" key={m.label}>
-              <h2 className="crm-element crm-section-title">{m.label}</h2>
-              <strong className="crm-element crm-emphasis">
+              <Title as="h2" className="crm-element crm-section-title">
+                {m.label}
+              </Title>
+              <Text as="strong" className="crm-element crm-emphasis">
                 {state === 'loading' ? (
                   <SkeletonBar height={narrow ? 44 : 52} width={92} />
                 ) : (
                   summary?.[m.key]
                 )}
-              </strong>
-              <p className="crm-element crm-text">{m.note}</p>
+              </Text>
+              <Text as="p" className="crm-element crm-text">
+                {m.note}
+              </Text>
             </article>
           ))}
         </div>
@@ -135,19 +140,21 @@ export function AccountsView({
             <div className={`crm-element crm-layout ${styles.cards}`}>
               {accounts.map((account) => (
                 <article className="crm-element crm-card" key={account.id}>
-                  <h2 className="crm-element crm-section-title">
+                  <Title as="h2" className="crm-element crm-section-title">
                     {account.displayName}
-                  </h2>
-                  <p className="crm-element crm-text">{account.username}</p>
-                  <small className="crm-element crm-metadata">
+                  </Title>
+                  <Text as="p" className="crm-element crm-text">
+                    {account.username}
+                  </Text>
+                  <Text as="small" className="crm-element crm-metadata">
                     ID {account.id} ·{' '}
                     {account.role === 'admin'
                       ? 'Администратор'
                       : 'Пользователь'}
-                  </small>
-                  <small className="crm-element crm-metadata">
+                  </Text>
+                  <Text as="small" className="crm-element crm-metadata">
                     {activity(account)}
-                  </small>
+                  </Text>
                   <Button
                     variant="secondary"
                     onClick={() =>
@@ -165,9 +172,9 @@ export function AccountsView({
             </div>
           ) : (
             <div className={`crm-element crm-layout ${styles.list}`}>
-              <h2 className="crm-element crm-section-title">
+              <Title as="h2" className="crm-element crm-section-title">
                 Список аккаунтов
-              </h2>
+              </Title>
               <div className={`crm-element crm-layout ${styles.tableViewport}`}>
                 <table className="crm-element crm-table">
                   <colgroup className="crm-element crm-table-columns">
@@ -243,10 +250,10 @@ export function AccountsView({
               aria-label="Страницы аккаунтов"
               className={`crm-element crm-navigation ${styles.pagination}`}
             >
-              <p className="crm-element crm-text">
+              <Text as="p" className="crm-element crm-text">
                 {(page - 1) * 4 + 1}–{Math.min(page * 4, count)} из {count}{' '}
                 аккаунтов
-              </p>
+              </Text>
               <div className="crm-element crm-layout">
                 <Button
                   variant="secondary"
@@ -286,9 +293,9 @@ export function AccountsView({
               ))
             ) : (
               <>
-                <h2 className="crm-element crm-section-title">
+                <Title as="h2" className="crm-element crm-section-title">
                   Список аккаунтов
-                </h2>
+                </Title>
                 <div
                   className={`crm-element crm-layout ${styles.tableViewport}`}
                 >
@@ -318,9 +325,9 @@ export function AccountsView({
             actionLabel={resultMessage.actionLabel}
             actionIcon={
               narrow ? undefined : state === 'empty' ? (
-                <UserPlus className="crm-element crm-icon" size={20} />
+                <UserPlusIcon className="crm-element crm-icon" size={20} />
               ) : (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}

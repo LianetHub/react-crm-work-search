@@ -1,4 +1,5 @@
-import { Trash } from '@phosphor-icons/react';
+import { Text } from '@/shared/ui/typography';
+import { TrashIcon } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import type { CandidateCardModel } from '@/features/candidates';
@@ -10,20 +11,20 @@ export function CandidateCardFeedback({
   return (
     <>
       {model.noteIssue && (
-        <p className="crm-element crm-text" role="alert">
+        <Text as="p" className="crm-element crm-text" role="alert">
           {model.noteIssue}
           <Button variant="secondary" onClick={model.retryNote}>
             Повторить загрузку заметки
           </Button>
-        </p>
+        </Text>
       )}
       {model.statusIssue && (
-        <p className="crm-element crm-text" role="alert">
+        <Text as="p" className="crm-element crm-text" role="alert">
           {model.statusIssue}
           <Button variant="secondary" onClick={model.retryStatus}>
             Повторить загрузку статуса
           </Button>
-        </p>
+        </Text>
       )}
     </>
   );
@@ -46,7 +47,7 @@ export function CandidateClearDialog({
         cancelLabel="Отмена"
         confirmLabel="Очистить"
         confirmVariant="dangerSoft"
-        confirmIcon={<Trash className="crm-element crm-icon" size={20} />}
+        confirmIcon={<TrashIcon className="crm-element crm-icon" size={20} />}
         onClose={model.cancelClear}
         onConfirm={() =>
           void model

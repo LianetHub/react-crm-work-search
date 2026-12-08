@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { memo, useMemo } from 'react';
-import { MapPin } from '@phosphor-icons/react';
+import { MapPinIcon } from '@phosphor-icons/react';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { Button } from '@/shared/ui/button';
 import type { Candidate, CityOption } from '@/shared/api/contracts';
@@ -51,14 +52,16 @@ const CandidateRow = memo(function CandidateRow({
             name={candidate.fullName}
             src={candidate.photoUrl}
           />
-          <h2 className="crm-element crm-section-title">
+          <Title as="h2" className="crm-element crm-section-title">
             {candidate.fullName ?? 'Имя не указано'}
-          </h2>
+          </Title>
         </div>
-        <p className="crm-element crm-text">{jobTitle}</p>
-        <small className="crm-element crm-metadata">
+        <Text as="p" className="crm-element crm-text">
+          {jobTitle}
+        </Text>
+        <Text as="small" className="crm-element crm-metadata">
           {city}, {source}
-        </small>
+        </Text>
         <Button variant="secondary" onClick={() => onOpen(candidate.id, true)}>
           Открыть карточку
         </Button>
@@ -83,21 +86,23 @@ const CandidateRow = memo(function CandidateRow({
           src={candidate.photoUrl}
         />
         <span className={`crm-element crm-content ${styles.identity}`}>
-          <strong className="crm-element crm-emphasis">
+          <Text as="strong" className="crm-element crm-emphasis">
             {candidate.fullName ?? 'Имя не указано'}
-          </strong>
+          </Text>
           <span className={`crm-element crm-content ${styles.jobTitle}`}>
             {jobTitle}
           </span>
           {summary && (
-            <small className="crm-element crm-metadata">{summary}</small>
+            <Text as="small" className="crm-element crm-metadata">
+              {summary}
+            </Text>
           )}
         </span>
         <span className={`crm-element crm-content ${styles.position}`}>
           {jobTitle}
         </span>
         <span className={`crm-element crm-content ${styles.rowCity}`}>
-          <MapPin className="crm-element crm-icon" size={16} />
+          <MapPinIcon className="crm-element crm-icon" size={16} />
           {city}
         </span>
         <span className={`crm-element crm-content ${styles.source}`}>

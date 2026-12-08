@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User } from '@phosphor-icons/react';
+import { UserIcon } from '@phosphor-icons/react';
 
 /** Use the same fallback in the list, preview and full candidate card. */
 export function CandidateAvatar({
@@ -33,7 +33,7 @@ export function CandidateAvatar({
           onError={() => setFailed(src)}
         />
       ) : (
-        initials || <User className="crm-element crm-icon" size={28} />
+        initials || <UserIcon className="crm-element crm-icon" size={28} />
       )}
     </span>
   );

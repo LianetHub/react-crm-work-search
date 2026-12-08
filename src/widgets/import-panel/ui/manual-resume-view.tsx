@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 import { Segmented } from '@/shared/ui/segmented';
 import { TextField } from '@/shared/ui/text-field';
@@ -70,12 +71,15 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
         onSubmit();
       }}
     >
-      <h2 className={`crm-element crm-section-title ${styles.title}`}>
+      <Title
+        as="h2"
+        className={`crm-element crm-section-title ${styles.title}`}
+      >
         Данные кандидата
-      </h2>
-      <p className={`crm-element crm-text ${styles.hint}`}>
+      </Title>
+      <Text as="p" className={`crm-element crm-text ${styles.hint}`}>
         Поля со звёздочкой обязательны. Резюме сразу появится в клиентской базе.
-      </p>
+      </Text>
       <fieldset className={`crm-element ${styles.source}`} disabled={pending}>
         <legend className={`crm-element crm-label ${styles.legend}`}>
           Источник{' '}
@@ -97,9 +101,13 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
           }}
         />
         {errors.source && (
-          <p className={`crm-element crm-text ${styles.error}`} role="alert">
+          <Text
+            as="p"
+            className={`crm-element crm-text ${styles.error}`}
+            role="alert"
+          >
             {errors.source}
-          </p>
+          </Text>
         )}
       </fieldset>
       <div className={`crm-element crm-layout ${styles.fields}`}>
@@ -144,9 +152,13 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
             disabled={pending}
           />
           {errors[field.key] && (
-            <p className={`crm-element crm-text ${styles.error}`} role="alert">
+            <Text
+              as="p"
+              className={`crm-element crm-text ${styles.error}`}
+              role="alert"
+            >
               {errors[field.key]}
-            </p>
+            </Text>
           )}
         </div>
       ))}

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import { ResultState } from '@/shared/ui/result-state';
 import { sourceLabel } from '@/features/queue';
 import {
@@ -56,9 +56,9 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
 
       const actionIcon =
         buttonConfig.actionIcon === 'arrow' ? (
-          <ArrowRight className="crm-element crm-icon" size={20} />
+          <ArrowRightIcon className="crm-element crm-icon" size={20} />
         ) : buttonConfig.actionIcon === 'refresh' ? (
-          <ArrowClockwise
+          <ArrowClockwiseIcon
             className="crm-element crm-icon"
             data-refresh-icon
             size={20}

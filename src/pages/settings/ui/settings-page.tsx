@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { FC, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '@/app/hooks';
@@ -26,10 +27,12 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
   return (
     <section className={`crm-element ${styles.page}`}>
       <header className={`crm-element ${styles.heading}`}>
-        <h1 className={`crm-element ${styles.title}`}>Настройки</h1>
-        <p className={`crm-element ${styles.text}`}>
+        <Title as="h1" className={`crm-element ${styles.title}`}>
+          Настройки
+        </Title>
+        <Text as="p" className={`crm-element ${styles.text}`}>
           Управление приложением и уведомлениями
-        </p>
+        </Text>
       </header>
 
       <nav
@@ -53,7 +56,9 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
 
       {tab === 'appearance' && (
         <section className={`crm-element ${styles.panel}`}>
-          <h2 className={`crm-element ${styles.subtitle}`}>Цветовая схема</h2>
+          <Title as="h2" className={`crm-element ${styles.subtitle}`}>
+            Цветовая схема
+          </Title>
 
           <div
             className={`crm-element ${styles.tabs}`}

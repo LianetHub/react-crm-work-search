@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
-import { ArrowSquareOut } from '@phosphor-icons/react';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { originalResumeUrl } from '@/entities/candidate';
@@ -20,13 +21,13 @@ export function ImportProfile({
   const original = originalResumeUrl(c.originalUrl);
   return (
     <article className={`crm-element crm-card ${styles.profile}`}>
-      <h2 className="crm-element crm-section-title">
+      <Title as="h2" className="crm-element crm-section-title">
         {readonly
           ? 'Исходные сведения'
           : c.source === 'robotaua'
             ? 'Загружено из Robota.ua'
             : 'Данные загружены'}
-      </h2>
+      </Title>
       <div className={`crm-element crm-layout ${styles.identity}`}>
         <CandidateAvatar
           className={styles.avatar}
@@ -34,22 +35,28 @@ export function ImportProfile({
           src={c.photoUrl}
         />
         <div className="crm-element crm-layout">
-          <h3 className="crm-element crm-subheading">
+          <Title as="h3" className="crm-element crm-subheading">
             {c.fullName || 'Имя не указано'}
-          </h3>
-          <p className="crm-element crm-text">
+          </Title>
+          <Text as="p" className="crm-element crm-text">
             {c.jobTitle || 'Должность не указана'},{' '}
             {c.city || 'Город не указан'}
             {c.age !== null ? `, ${c.age} лет` : ''}
-          </p>
+          </Text>
         </div>
       </div>
-      <p className="crm-element crm-text">{c.experience || 'Опыт не указан'}</p>
+      <Text as="p" className="crm-element crm-text">
+        {c.experience || 'Опыт не указан'}
+      </Text>
       {c.education && (
-        <p className="crm-element crm-text">Образование: {c.education}</p>
+        <Text as="p" className="crm-element crm-text">
+          Образование: {c.education}
+        </Text>
       )}
       {c.workLocations && (
-        <p className="crm-element crm-text">Место работы: {c.workLocations}</p>
+        <Text as="p" className="crm-element crm-text">
+          Место работы: {c.workLocations}
+        </Text>
       )}
       {!readonly && (
         <Badge variant="tag" tone="success" label="Дублей не найдено" />
@@ -61,7 +68,7 @@ export function ImportProfile({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ArrowSquareOut className="crm-element crm-icon" size={20} />
+          <ArrowSquareOutIcon className="crm-element crm-icon" size={20} />
           Открыть оригинал
         </a>
       ) : (

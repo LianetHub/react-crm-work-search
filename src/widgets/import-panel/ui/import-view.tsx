@@ -1,4 +1,9 @@
-import { ArrowClockwise, DownloadSimple, Plus } from '@phosphor-icons/react';
+import { Text, Title } from '@/shared/ui/typography';
+import {
+  ArrowClockwiseIcon,
+  DownloadSimpleIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
@@ -97,7 +102,9 @@ export function ImportView({
           onLoad();
         }}
       >
-        <h2 className="crm-element crm-section-title">Ссылка на резюме</h2>
+        <Title as="h2" className="crm-element crm-section-title">
+          Ссылка на резюме
+        </Title>
         <div className={`crm-element crm-layout ${styles.urlRow}`}>
           <div className={`crm-element crm-layout ${styles.urlField}`}>
             <TextField
@@ -110,7 +117,7 @@ export function ImportView({
               autoComplete="off"
               invalid={state === 'invalid'}
             />
-            <p className="crm-element crm-text">
+            <Text as="p" className="crm-element crm-text">
               {stale
                 ? 'Ссылка изменена. Проверьте её заново.'
                 : state === 'invalid'
@@ -118,12 +125,14 @@ export function ImportView({
                   : narrow
                     ? 'Work.ua и Robota.ua. Источник определяется по ссылке.'
                     : 'Вставьте прямую ссылку Work.ua или Robota.ua. Источник определяется автоматически.'}
-            </p>
+            </Text>
           </div>
           <Button
             type="submit"
             variant="primary"
-            icon={<DownloadSimple className="crm-element crm-icon" size={20} />}
+            icon={
+              <DownloadSimpleIcon className="crm-element crm-icon" size={20} />
+            }
             disabled={(!narrow && !url.trim()) || state === 'adding'}
             pending={state === 'loading'}
             pendingLabel={narrow ? 'Продолжить' : undefined}
@@ -153,18 +162,22 @@ export function ImportView({
             <ImportProfile candidate={candidate} />
           ) : (
             <div className={`crm-element crm-layout ${styles.urlPanel}`}>
-              <h2 className="crm-element crm-section-title">
+              <Title as="h2" className="crm-element crm-section-title">
                 Ссылка на резюме проверена
-              </h2>
-              <p className="crm-element crm-text">{url}</p>
-              <p className="crm-element crm-text">
+              </Title>
+              <Text as="p" className="crm-element crm-text">
+                {url}
+              </Text>
+              <Text as="p" className="crm-element crm-text">
                 После подтверждения резюме будет загружено из источника и
                 опубликовано с указанным телефоном.
-              </p>
+              </Text>
             </div>
           )}
           <aside className={`crm-element crm-aside ${styles.confirm}`}>
-            <h2 className="crm-element crm-section-title">Добавление в базу</h2>
+            <Title as="h2" className="crm-element crm-section-title">
+              Добавление в базу
+            </Title>
             <TextField
               id="import-phone"
               type="tel"
@@ -176,13 +189,14 @@ export function ImportView({
               disabled={busy}
               invalid={state === 'phoneinvalid'}
             />
-            <p
+            <Text
+              as="p"
               className={`crm-element crm-text ${(state === 'phoneinvalid' ? styles.phoneError : undefined) ?? ''}`}
             >
               {state === 'phoneinvalid'
                 ? 'Укажите полный международный номер телефона.'
                 : DIRECT_IMPORT_PHONE_HINT}
-            </p>
+            </Text>
             <Button
               variant="primary"
               disabled={Boolean(stale)}
@@ -190,13 +204,13 @@ export function ImportView({
               pendingLabel={narrow ? 'Добавляем резюме…' : undefined}
               icon={
                 state === 'adderror' && !narrow ? (
-                  <ArrowClockwise
+                  <ArrowClockwiseIcon
                     className="crm-element crm-icon"
                     data-refresh-icon
                     size={20}
                   />
                 ) : (
-                  <Plus className="crm-element crm-icon" size={20} />
+                  <PlusIcon className="crm-element crm-icon" size={20} />
                 )
               }
               onClick={onAdd}
@@ -220,7 +234,7 @@ export function ImportView({
               actionLabel={resultMessage.actionLabel}
               actionIcon={
                 !narrow && !['duplicate', 'success'].includes(state) ? (
-                  <ArrowClockwise
+                  <ArrowClockwiseIcon
                     className="crm-element crm-icon"
                     data-refresh-icon
                     size={20}

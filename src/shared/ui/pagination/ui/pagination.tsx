@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { useId, type FC } from 'react';
 import { SelectField } from '@/shared/ui/select-field';
 import { pageTokens } from '../model/page-tokens';
@@ -68,7 +68,7 @@ export const Pagination: FC<PaginationProps> = ({
               onPageChange(page - 1);
             }}
           >
-            <CaretLeft className="crm-element crm-icon" size={20} />
+            <CaretLeftIcon className="crm-element crm-icon" size={20} />
           </button>
           {tokens.map((token) => {
             if (token.kind === 'gap') {
@@ -113,7 +113,7 @@ export const Pagination: FC<PaginationProps> = ({
               onPageChange(page + 1);
             }}
           >
-            <CaretRight className="crm-element crm-icon" size={20} />
+            <CaretRightIcon className="crm-element crm-icon" size={20} />
           </button>
         </div>
       )}

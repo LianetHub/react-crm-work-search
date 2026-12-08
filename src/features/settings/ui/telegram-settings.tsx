@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { useState, type FC } from 'react';
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { runtime } from '@/app/runtime';
 import { useNavigationGuard } from '@/app/hooks';
 import { AUDIT_EVENT_LABELS, eventLabel } from '@/shared/api/activity';
@@ -42,31 +43,31 @@ export const TelegramDeliveryPanel: FC<{
       aria-label="Доставка Telegram"
     >
       {!compact && (
-        <h2 className={`crm-element ${styles.title}`}>
+        <Title as="h2" className={`crm-element ${styles.title}`}>
           Дублирование журнала в Telegram
-        </h2>
+        </Title>
       )}
-      <p className={`crm-element ${styles.text}`}>
+      <Text as="p" className={`crm-element ${styles.text}`}>
         {query.isPending
           ? 'Проверяем доставку…'
           : data
             ? DELIVERY_LABELS[data.state]
             : 'Статус доставки неизвестен'}
-      </p>
+      </Text>
       {data && (
-        <p className={`crm-element ${styles.text}`}>
+        <Text as="p" className={`crm-element ${styles.text}`}>
           Включено направлений: {data.enabled}. С ошибкой: {data.failed}.
           Проверено:{' '}
           {new Date(data.checkedAt).toLocaleString('ru-RU', {
             timeZone: 'Europe/Kyiv',
           })}
-        </p>
+        </Text>
       )}
       <div className={`crm-element ${styles.actions}`}>
         <Button
           variant="primary"
           icon={
-            <ArrowClockwise
+            <ArrowClockwiseIcon
               className="crm-element crm-icon"
               data-refresh-icon
               size={20}
@@ -89,9 +90,9 @@ export const TelegramDeliveryPanel: FC<{
           </ButtonLink>
         )}
       </div>
-      <p className={`crm-element ${styles.text}`}>
+      <Text as="p" className={`crm-element ${styles.text}`}>
         {'Полный журнал сохраняется в CRM независимо от доставки.'}
-      </p>
+      </Text>
     </section>
   );
 };
@@ -229,9 +230,9 @@ const TelegramEditor: FC<{
     <div className={`crm-element ${styles.stack}`}>
       {tokenOpen ? (
         <section className={`crm-element ${styles.panel}`}>
-          <h2 className={`crm-element ${styles.title}`}>
+          <Title as="h2" className={`crm-element ${styles.title}`}>
             {data.bot ? 'Заменить токен бота' : 'Подключить бота'}
-          </h2>
+          </Title>
           <TextField
             id="telegram-token"
             label="Новый токен бота"
@@ -242,7 +243,7 @@ const TelegramEditor: FC<{
             onChange={setToken}
             disabled={action.busy}
           />
-          <p className={`crm-element ${styles.text}`}>
+          <Text as="p" className={`crm-element ${styles.text}`}>
             Создайте бота командой /newbot в{' '}
             <a
               className="crm-element crm-link"
@@ -254,17 +255,17 @@ const TelegramEditor: FC<{
             </a>{' '}
             и вставьте полученный API-токен. Для существующего бота выберите
             /mybots → API Token.
-          </p>
-          <p className={`crm-element ${styles.text}`}>
+          </Text>
+          <Text as="p" className={`crm-element ${styles.text}`}>
             После подключения добавьте направление отправки: @имя публичного
             канала или числовой Chat ID канала либо группы. Добавьте бота в
             выбранный чат: в канале назначьте его администратором с правом
             публикации сообщений, в группе разрешите отправку сообщений.
-          </p>
-          <p className={`crm-element ${styles.text}`}>
+          </Text>
+          <Text as="p" className={`crm-element ${styles.text}`}>
             Затем выберите события для уведомлений и отправьте тестовое
             сообщение. Номер телефона и пароль Telegram не нужны.
-          </p>
+          </Text>
           <div className={`crm-element ${styles.actions}`}>
             <Button
               variant="primary"
@@ -299,9 +300,9 @@ const TelegramEditor: FC<{
             className={`crm-element ${styles.panel}`}
             aria-label="Редактор направления"
           >
-            <h2 className={`crm-element ${styles.title}`}>
+            <Title as="h2" className={`crm-element ${styles.title}`}>
               {value.id ? 'Изменить направление' : 'Новое направление'}
-            </h2>
+            </Title>
             <TextField
               id="direction-name"
               label="Название"
@@ -324,11 +325,11 @@ const TelegramEditor: FC<{
                   : undefined
               }
             />
-            <p className={`crm-element ${styles.text}`}>
+            <Text as="p" className={`crm-element ${styles.text}`}>
               Для публичного канала укажите @имя, для закрытого канала или
               группы — числовой Chat ID. Бот должен быть добавлен в чат и иметь
               право отправлять сообщения.
-            </p>
+            </Text>
             <div className={`crm-element ${styles.actions}`}>
               <Switch
                 checked={value.enabled}
@@ -342,9 +343,9 @@ const TelegramEditor: FC<{
               </span>
             </div>
             {!unavailable && !data.bot && value.enabled && (
-              <p className={`crm-element ${styles.error}`}>
+              <Text as="p" className={`crm-element ${styles.error}`}>
                 Сначала подключите бота или сохраните направление выключенным.
-              </p>
+              </Text>
             )}
             <Button
               variant="secondary"
@@ -420,9 +421,9 @@ const TelegramEditor: FC<{
               {otherEvents ? 'Скрыть другие события' : 'Другие события'}
             </Button>
             {value.enabled && !value.events.length && (
-              <p className={`crm-element ${styles.error}`}>
+              <Text as="p" className={`crm-element ${styles.error}`}>
                 Выберите хотя бы одно событие.
-              </p>
+              </Text>
             )}
             <div className={`crm-element ${styles.actions}`}>
               <Button
@@ -452,25 +453,28 @@ const TelegramEditor: FC<{
               </Button>
             </div>
           </section>
-          <p className={`crm-element ${styles.notice}`}>
+          <Text as="p" className={`crm-element ${styles.notice}`}>
             Направление получит только новые события после сохранения. Телефоны,
             личные заметки и секреты в сообщения не включаются.
-          </p>
+          </Text>
         </>
       ) : (
         <>
           <section className={`crm-element ${styles.panel}`}>
-            <h2 className={`crm-element ${styles.title}`}>
+            <Title as="h2" className={`crm-element ${styles.title}`}>
               {unavailable
                 ? 'Подключение бота'
                 : data.bot
                   ? 'Бот подключён'
                   : 'Бот не подключён'}
-            </h2>
+            </Title>
             {data.bot && (
-              <p className={`crm-element ${styles.text} ${styles.success}`}>
+              <Text
+                as="p"
+                className={`crm-element ${styles.text} ${styles.success}`}
+              >
                 @{data.bot.username}
-              </p>
+              </Text>
             )}
             <div className={`crm-element ${styles.actions}`}>
               <Button
@@ -509,9 +513,9 @@ const TelegramEditor: FC<{
             </div>
           </section>
           <div className={`crm-element ${styles.actions}`}>
-            <h2 className={`crm-element ${styles.title}`}>
+            <Title as="h2" className={`crm-element ${styles.title}`}>
               Направления отправки
-            </h2>
+            </Title>
             <Button
               variant="primary"
               disabled={action.busy}
@@ -523,9 +527,9 @@ const TelegramEditor: FC<{
             </Button>
           </div>
           {!data.directions.length && (
-            <p className={`crm-element ${styles.notice}`}>
+            <Text as="p" className={`crm-element ${styles.notice}`}>
               Добавьте канал или группу и выберите события для отправки.
-            </p>
+            </Text>
           )}
           {data.directions.map((direction) => (
             <section
@@ -533,9 +537,9 @@ const TelegramEditor: FC<{
               className={`crm-element ${styles.panel}`}
               aria-label={direction.name}
             >
-              <h3 className={`crm-element ${styles.title}`}>
+              <Title as="h3" className={`crm-element ${styles.title}`}>
                 {direction.name}
-              </h3>
+              </Title>
               <div className={`crm-element ${styles.actions}`}>
                 <span
                   className={`crm-element ${styles.text} ${direction.enabled ? styles.success : ''}`}
@@ -571,14 +575,14 @@ const TelegramEditor: FC<{
                   {direction.enabled ? 'Отключить' : 'Включить'}
                 </Button>
               </div>
-              <p className={`crm-element ${styles.text}`}>
+              <Text as="p" className={`crm-element ${styles.text}`}>
                 {direction.destination}
-              </p>
-              <p className={`crm-element ${styles.text}`}>
+              </Text>
+              <Text as="p" className={`crm-element ${styles.text}`}>
                 {direction.events.map(eventLabel).join(', ') ||
                   'События не выбраны'}
-              </p>
-              <p className={`crm-element ${styles.text}`}>
+              </Text>
+              <Text as="p" className={`crm-element ${styles.text}`}>
                 {DELIVERY_LABELS[direction.delivery]}
                 {direction.checkedAt
                   ? ` · Проверено: ${new Date(direction.checkedAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
@@ -586,7 +590,7 @@ const TelegramEditor: FC<{
                 {direction.lastTestAt
                   ? ` · Последний тест: ${new Date(direction.lastTestAt).toLocaleString('ru-RU', { timeZone: 'Europe/Kyiv' })}`
                   : ''}
-              </p>
+              </Text>
               <div className={`crm-element ${styles.actions}`}>
                 <Button
                   variant="secondary"
@@ -671,10 +675,12 @@ export const TelegramSettingsPanel: FC = () => {
   if (query.data?.kind !== 'ok' && !unavailable) {
     return (
       <section className={`crm-element ${styles.panel}`}>
-        <h2 className={`crm-element ${styles.title}`}>Telegram</h2>
-        <p className={`crm-element ${styles.text}`}>
+        <Title as="h2" className={`crm-element ${styles.title}`}>
+          Telegram
+        </Title>
+        <Text as="p" className={`crm-element ${styles.text}`}>
           Не удалось загрузить настройки Telegram
-        </p>
+        </Text>
         <Button variant="secondary" onClick={() => void query.refetch()}>
           Повторить
         </Button>
@@ -684,10 +690,10 @@ export const TelegramSettingsPanel: FC = () => {
   return (
     <>
       {query.isError && (
-        <p className={`crm-element ${styles.error}`} role="alert">
+        <Text as="p" className={`crm-element ${styles.error}`} role="alert">
           Не удалось обновить настройки. Показаны ранее загруженные данные;
           черновик сохранён.
-        </p>
+        </Text>
       )}
       <TelegramEditor
         // Empty form only: never cached or treated as a successful API response.

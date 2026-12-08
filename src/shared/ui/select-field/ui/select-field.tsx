@@ -1,4 +1,5 @@
-import { CaretDown } from '@phosphor-icons/react';
+import { Text } from '@/shared/ui/typography';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import field from '../../text-field/ui/text-field.module.scss';
@@ -195,7 +196,7 @@ export function SelectField({
           >
             {options.find((option) => option.value === value)?.label ?? ''}
           </button>
-          <CaretDown
+          <CaretDownIcon
             className={`crm-element crm-icon ${styles.caret} ${open ? styles.caretOpen : ''}`}
             size={size === 'compact' ? 16 : 20}
             aria-hidden="true"
@@ -253,12 +254,13 @@ export function SelectField({
         </div>
       </div>
       {error && (
-        <p
+        <Text
+          as="p"
           id={`${id}-error`}
           className={`crm-element crm-text ${field['text-field__error']}`}
         >
           {error}
-        </p>
+        </Text>
       )}
     </div>
   );

@@ -1,13 +1,14 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { CandidateRows } from '@/widgets/candidate-rows';
 import { candidateRowsStyles as styles } from '@/widgets/candidate-rows/styles';
 import { useState, type ReactNode } from 'react';
 import {
-  ArrowClockwise,
-  ArrowLeft,
-  ArrowRight,
-  Funnel,
-  List,
-  SquaresFour,
+  ArrowClockwiseIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  FunnelIcon,
+  ListIcon,
+  SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/chip';
@@ -167,7 +168,7 @@ export function CandidateListView({
     >
       <header className={`crm-element crm-header ${styles.header}`}>
         <div className={`crm-element crm-layout ${styles.heading}`}>
-          <h1 className="crm-element crm-title">
+          <Title as="h1" className="crm-element crm-title">
             Кандидаты{' '}
             {total != null && (
               <span
@@ -176,7 +177,7 @@ export function CandidateListView({
                 {total}
               </span>
             )}
-          </h1>
+          </Title>
           {!narrow && (
             <div className={`crm-element crm-layout ${styles.notices}`}>
               {notices}
@@ -185,9 +186,9 @@ export function CandidateListView({
         </div>
         {!narrow && (
           <>
-            <p className={`crm-element crm-text ${styles.subtitle}`}>
+            <Text as="p" className={`crm-element crm-text ${styles.subtitle}`}>
               Кандидаты в выбранной выборке
-            </p>
+            </Text>
             <div className={`crm-element crm-layout ${styles.controls}`}>
               <div className={`crm-element crm-layout ${styles.primary}`}>
                 <div className={`crm-element crm-layout ${styles.sources}`}>
@@ -215,14 +216,17 @@ export function CandidateListView({
                         value: 'list',
                         label: 'Список',
                         icon: (
-                          <List className="crm-element crm-icon" size={16} />
+                          <ListIcon
+                            className="crm-element crm-icon"
+                            size={16}
+                          />
                         ),
                       },
                       {
                         value: 'carousel',
                         label: 'Карусель',
                         icon: (
-                          <SquaresFour
+                          <SquaresFourIcon
                             className="crm-element crm-icon"
                             size={16}
                           />
@@ -285,19 +289,19 @@ export function CandidateListView({
         {narrow && (
           <div className={`crm-element crm-layout ${styles.context}`}>
             <div className="crm-element crm-layout">
-              <p className="crm-element crm-text">
+              <Text as="p" className="crm-element crm-text">
                 {source}
                 {state.city
                   ? ` · ${cities.find((city) => city.code === state.city)?.label ?? state.city}`
                   : ''}
-              </p>
-              <strong className="crm-element crm-emphasis">
+              </Text>
+              <Text as="strong" className="crm-element crm-emphasis">
                 {statusLabel}
-              </strong>
+              </Text>
             </div>
             <Button
               variant="secondary"
-              icon={<Funnel className="crm-element crm-icon" size={20} />}
+              icon={<FunnelIcon className="crm-element crm-icon" size={20} />}
               onClick={() => setFilters(true)}
             >
               Фильтры
@@ -318,10 +322,10 @@ export function CandidateListView({
                 key={key}
                 aria-hidden="true"
               >
-                <i className="crm-element crm-indicator" />
-                <i className="crm-element crm-indicator" />
-                <i className="crm-element crm-indicator" />
-                <i className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
+                <Text as="i" className="crm-element crm-indicator" />
               </div>
             ))}
           </div>
@@ -350,7 +354,7 @@ export function CandidateListView({
             onAction={action}
             actionIcon={
               !narrow && status === 'error' ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}
@@ -397,7 +401,7 @@ export function CandidateListView({
                           variant="secondary"
                           aria-label="Предыдущие кандидаты"
                           icon={
-                            <ArrowLeft
+                            <ArrowLeftIcon
                               className="crm-element crm-icon"
                               size={20}
                             />
@@ -410,7 +414,7 @@ export function CandidateListView({
                       <Button
                         variant="secondary"
                         icon={
-                          <ArrowRight
+                          <ArrowRightIcon
                             className="crm-element crm-icon"
                             size={20}
                           />

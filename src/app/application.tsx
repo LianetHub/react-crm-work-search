@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { SessionSkeleton } from '@/shared/ui/skeleton';
 import { ActivityPage } from '@/pages/activity';
 import { StatisticsPage } from '@/pages/statistics';
@@ -104,10 +105,12 @@ function renderPage(
     default:
       return (
         <>
-          <h1 className="crm-element crm-title">{titles[match.page]}</h1>
-          <p className="crm-element crm-text">
+          <Title as="h1" className="crm-element crm-title">
+            {titles[match.page]}
+          </Title>
+          <Text as="p" className="crm-element crm-text">
             Раздел подключается на следующем этапе разработки.
-          </p>
+          </Text>
         </>
       );
   }

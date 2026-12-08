@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { useState, type FC } from 'react';
 import { Calendar, readToday } from '@/shared/ui/calendar';
 import { Dialog } from '@/shared/ui/dialog';
@@ -107,9 +108,13 @@ export const CallbackReminderDialog: FC<CallbackReminderDialogProps> = ({
           </div>
         </div>
         {error ? (
-          <p role="alert" className={`crm-element crm-text ${styles.error}`}>
+          <Text
+            as="p"
+            role="alert"
+            className={`crm-element crm-text ${styles.error}`}
+          >
             {error}
-          </p>
+          </Text>
         ) : null}
       </div>
     </Dialog>

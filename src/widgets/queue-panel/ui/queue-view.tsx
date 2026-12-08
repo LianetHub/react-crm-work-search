@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { Link } from 'react-router-dom';
-import { ArrowClockwise, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/chip';
@@ -56,11 +57,11 @@ export function QueueView({
 
   const footer = (
     <div className={`crm-element crm-layout ${styles.footer}`}>
-      <p className="crm-element crm-text">
+      <Text as="p" className="crm-element crm-text">
         {(location.page - 1) * location.pageSize + 1}–
         {(location.page - 1) * location.pageSize + rows.length} из {count}{' '}
         {skipped ? 'пропущенных' : 'резюме'}
-      </p>
+      </Text>
       <div className={`crm-element crm-layout ${styles.pagination}`}>
         <Pagination
           page={location.page}
@@ -74,7 +75,7 @@ export function QueueView({
       <Button
         className={styles.add}
         variant="primary"
-        icon={<Plus className="crm-element crm-icon" size={20} />}
+        icon={<PlusIcon className="crm-element crm-icon" size={20} />}
         onClick={onAdd}
       >
         Добавить по ссылке
@@ -83,7 +84,7 @@ export function QueueView({
         <Button
           className={styles.clear}
           variant="dangerSoft"
-          icon={<Trash className="crm-element crm-icon" size={20} />}
+          icon={<TrashIcon className="crm-element crm-icon" size={20} />}
           onClick={onClear}
         >
           Очистить выгрузку
@@ -145,7 +146,9 @@ export function QueueView({
           role="group"
           aria-label="Источник"
         >
-          <p className="crm-element crm-text">Источник</p>
+          <Text as="p" className="crm-element crm-text">
+            Источник
+          </Text>
           <div className={`crm-element crm-layout ${styles.buttons}`}>
             {(['all', 'work', 'robotaua'] as const).map((source) => (
               <Button
@@ -164,7 +167,9 @@ export function QueueView({
           role="group"
           aria-label="Статус"
         >
-          <p className="crm-element crm-text">Статус</p>
+          <Text as="p" className="crm-element crm-text">
+            Статус
+          </Text>
           <div className={`crm-element crm-layout ${styles.buttons}`}>
             <Chip
               appearance="filter"
@@ -190,9 +195,9 @@ export function QueueView({
             aria-busy="true"
             aria-label="Загрузка очереди"
           >
-            <h2 className="crm-element crm-section-title">
+            <Title as="h2" className="crm-element crm-section-title">
               {skipped ? 'Пропущенные резюме' : 'Очередь на обработку'}
-            </h2>
+            </Title>
             <div className={`crm-element crm-layout ${styles.tableViewport}`}>
               <SkeletonTable
                 rows={location.pageSize}
@@ -232,7 +237,7 @@ export function QueueView({
           }
           actionIcon={
             narrow ? undefined : (
-              <ArrowClockwise
+              <ArrowClockwiseIcon
                 className="crm-element crm-icon"
                 data-refresh-icon
                 size={20}
@@ -244,9 +249,9 @@ export function QueueView({
       ) : (
         <>
           <div className={`crm-element crm-layout ${styles.tableCard}`}>
-            <h2 className="crm-element crm-section-title">
+            <Title as="h2" className="crm-element crm-section-title">
               {skipped ? 'Пропущенные резюме' : 'Очередь на обработку'}
-            </h2>
+            </Title>
             <div className={`crm-element crm-layout ${styles.tableViewport}`}>
               <table className="crm-element crm-table">
                 <colgroup className="crm-element crm-table-columns">
@@ -320,16 +325,18 @@ export function QueueView({
                 data-queue-mobile-row={c.id}
                 to={queueUrl(location, c.id)}
               >
-                <h2 className="crm-element crm-section-title">
+                <Title as="h2" className="crm-element crm-section-title">
                   {c.fullName || 'Имя не указано'}
-                </h2>
-                <p className="crm-element crm-text">
+                </Title>
+                <Text as="p" className="crm-element crm-text">
                   {c.jobTitle || 'Должность не указана'}
-                </p>
-                <small className="crm-element crm-metadata">
+                </Text>
+                <Text as="small" className="crm-element crm-metadata">
                   {sourceLabel(c.source)} · {meta}
-                </small>
-                <small className="crm-element crm-metadata">{arrival}</small>
+                </Text>
+                <Text as="small" className="crm-element crm-metadata">
+                  {arrival}
+                </Text>
               </Link>
             ))}
           </div>

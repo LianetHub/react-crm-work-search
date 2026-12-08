@@ -1,7 +1,13 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import type { ReactNode } from 'react';
-import { ArrowClockwise, FloppyDisk, Plus, Trash } from '@phosphor-icons/react';
+import {
+  ArrowClockwiseIcon,
+  FloppyDiskIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
@@ -67,16 +73,17 @@ export function AutoloadView(p: AutoloadViewProps) {
         clearable={Boolean(p.query)}
       />
       {p.state === 'search-empty' && (
-        <p
+        <Text
+          as="p"
           className={`crm-element crm-text ${styles.searchEmpty}`}
           role="status"
         >
           Город не найден
-        </p>
+        </Text>
       )}
       <Button
         variant="secondary"
-        icon={<Plus className="crm-element crm-icon" size={20} />}
+        icon={<PlusIcon className="crm-element crm-icon" size={20} />}
         disabled={busy}
         onClick={p.onOpenAdd}
       >
@@ -93,16 +100,20 @@ export function AutoloadView(p: AutoloadViewProps) {
     >
       <div className={`crm-element crm-header ${styles.heading}`}>
         {p.embedded ? (
-          <h2 className="crm-element crm-subheading">Автовыгрузка</h2>
+          <Title as="h2" className="crm-element crm-subheading">
+            Автовыгрузка
+          </Title>
         ) : (
-          <h1 className="crm-element crm-title">Автовыгрузка</h1>
+          <Title as="h1" className="crm-element crm-title">
+            Автовыгрузка
+          </Title>
         )}
-        <p className={`crm-element crm-text ${styles.desktopIntro}`}>
+        <Text as="p" className={`crm-element crm-text ${styles.desktopIntro}`}>
           Возрастные ограничения и города для автоматического пополнения базы
-        </p>
-        <p className={`crm-element crm-text ${styles.mobileIntro}`}>
+        </Text>
+        <Text as="p" className={`crm-element crm-text ${styles.mobileIntro}`}>
           Возраст и города для новых поступлений
-        </p>
+        </Text>
       </div>
       {p.state === 'loading' ? (
         <AutoloadLoading narrow={narrow} search={search} />
@@ -117,9 +128,9 @@ export function AutoloadView(p: AutoloadViewProps) {
         <>
           {narrow && (
             <div className={`crm-element crm-layout ${styles.mobileAdd}`}>
-              <h2 className="crm-element crm-section-title">
+              <Title as="h2" className="crm-element crm-section-title">
                 Города и источники
-              </h2>
+              </Title>
               {search}
             </div>
           )}
@@ -129,12 +140,13 @@ export function AutoloadView(p: AutoloadViewProps) {
             !p.removeCity &&
             !p.addOpen &&
             (p.state === 'invalid' ? (
-              <p
+              <Text
+                as="p"
                 className={`crm-element crm-text ${styles.notice}`}
                 role="alert"
               >
                 {notice}
-              </p>
+              </Text>
             ) : (
               <ToastNotice
                 title={notice}
@@ -144,9 +156,9 @@ export function AutoloadView(p: AutoloadViewProps) {
           <div className={`crm-element crm-layout ${styles.matrix}`}>
             {!narrow && (
               <>
-                <h2 className="crm-element crm-section-title">
+                <Title as="h2" className="crm-element crm-section-title">
                   Города и источники
-                </h2>
+                </Title>
                 <div
                   className={`crm-element crm-layout ${styles.desktopSearch}`}
                 >
@@ -209,9 +221,12 @@ export function AutoloadView(p: AutoloadViewProps) {
                             <div
                               className={`crm-element crm-layout ${styles.source}`}
                             >
-                              <h3 className="crm-element crm-subheading">
+                              <Title
+                                as="h3"
+                                className="crm-element crm-subheading"
+                              >
                                 {source === 'work' ? 'Work.ua' : 'Robota.ua'}
-                              </h3>
+                              </Title>
                               <div
                                 className={`crm-element crm-layout ${styles.ages}`}
                               >
@@ -290,7 +305,7 @@ export function AutoloadView(p: AutoloadViewProps) {
                             variant="dangerSoft"
                             aria-label="Удалить город"
                             icon={
-                              <Trash
+                              <TrashIcon
                                 className="crm-element crm-icon"
                                 size={20}
                               />
@@ -325,7 +340,9 @@ export function AutoloadView(p: AutoloadViewProps) {
             >
               <Button
                 variant="primary"
-                icon={<FloppyDisk className="crm-element crm-icon" size={20} />}
+                icon={
+                  <FloppyDiskIcon className="crm-element crm-icon" size={20} />
+                }
                 disabled={busy}
                 pending={p.state === 'saving'}
                 onClick={p.onSave}
@@ -335,7 +352,7 @@ export function AutoloadView(p: AutoloadViewProps) {
               <Button
                 variant="secondary"
                 icon={
-                  <ArrowClockwise
+                  <ArrowClockwiseIcon
                     className="crm-element crm-icon"
                     data-refresh-icon
                     size={20}
@@ -376,15 +393,15 @@ export function AutoloadView(p: AutoloadViewProps) {
           }
           confirmPending={p.state === 'deleting'}
           confirmVariant="dangerSoft"
-          confirmIcon={<Trash className="crm-element crm-icon" size={20} />}
+          confirmIcon={<TrashIcon className="crm-element crm-icon" size={20} />}
           cancelLabel="Оставить город"
           actionsDisabled={p.state === 'deleting'}
           onConfirm={p.onConfirmRemove}
           onClose={p.onCancelRemove}
         >
-          <p className="crm-element crm-text">
+          <Text as="p" className="crm-element crm-text">
             Если это временно, выключите источники вместо удаления.
-          </p>
+          </Text>
           {p.state === 'deleteerror' && (
             <ToastNotice
               title={p.message || 'Не удалось удалить город. Попробуйте позже.'}
@@ -408,7 +425,9 @@ function AutoloadLoading({
     <>
       {narrow && (
         <div className={`crm-element crm-layout ${styles.mobileAdd}`}>
-          <h2 className="crm-element crm-section-title">Города и источники</h2>
+          <Title as="h2" className="crm-element crm-section-title">
+            Города и источники
+          </Title>
           {search}
         </div>
       )}
@@ -419,9 +438,9 @@ function AutoloadLoading({
       >
         {!narrow && (
           <>
-            <h2 className="crm-element crm-section-title">
+            <Title as="h2" className="crm-element crm-section-title">
               Города и источники
-            </h2>
+            </Title>
             <div className={`crm-element crm-layout ${styles.desktopSearch}`}>
               {search}
             </div>
@@ -465,9 +484,9 @@ function AutoloadLoading({
                   >
                     <div className={`crm-element crm-layout ${styles.source}`}>
                       {narrow && (
-                        <h3 className="crm-element crm-subheading">
+                        <Title as="h3" className="crm-element crm-subheading">
                           {source === 'work' ? 'Work.ua' : 'Robota.ua'}
-                        </h3>
+                        </Title>
                       )}
                       <div className={`crm-element crm-layout ${styles.ages}`}>
                         {[0, 1].map((n) => (
@@ -491,7 +510,9 @@ function AutoloadLoading({
                     className={styles.remove}
                     variant="dangerSoft"
                     aria-label="Удалить город"
-                    icon={<Trash className="crm-element crm-icon" size={20} />}
+                    icon={
+                      <TrashIcon className="crm-element crm-icon" size={20} />
+                    }
                     disabled
                   >
                     Удалить город

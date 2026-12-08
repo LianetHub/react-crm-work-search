@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC, ReactNode } from 'react';
 import { Button } from '@/shared/ui/button';
 import styles from './result-state.module.scss';
@@ -34,13 +35,19 @@ export const ResultState: FC<ResultStateProps> = ({
           {icon}
         </span>
       ) : null}
-      <p className={`crm-element crm-text ${styles['result-state__title']}`}>
+      <Text
+        as="p"
+        className={`crm-element crm-text ${styles['result-state__title']}`}
+      >
         {title}
-      </p>
+      </Text>
       {text ? (
-        <p className={`crm-element crm-text ${styles['result-state__text']}`}>
+        <Text
+          as="p"
+          className={`crm-element crm-text ${styles['result-state__text']}`}
+        >
           {text}
-        </p>
+        </Text>
       ) : null}
       {actionLabel && onAction ? (
         <Button

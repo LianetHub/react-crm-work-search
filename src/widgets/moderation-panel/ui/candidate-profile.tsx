@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowSquareOut } from '@phosphor-icons/react';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
@@ -40,21 +41,25 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
           src={candidate.photoUrl}
         />
         <div className="crm-element crm-layout">
-          <h2 className="crm-element crm-section-title">{name}</h2>
-          <p className="crm-element crm-text">
+          <Title as="h2" className="crm-element crm-section-title">
+            {name}
+          </Title>
+          <Text as="p" className="crm-element crm-text">
             {candidate.jobTitle ?? 'Должность не указана'}
-          </p>
-          <small className="crm-element crm-metadata">
+          </Text>
+          <Text as="small" className="crm-element crm-metadata">
             {source}, {candidate.city ?? 'Город не указан'}
             {candidate.age !== null ? `, ${candidate.age} лет` : ''}
-          </small>
+          </Text>
         </div>
       </div>
       <hr className="crm-element crm-divider" />
-      <h3 className="crm-element crm-subheading">Опыт и исходные данные</h3>
-      <p className={`crm-element crm-text ${styles.experience}`}>
+      <Title as="h3" className="crm-element crm-subheading">
+        Опыт и исходные данные
+      </Title>
+      <Text as="p" className={`crm-element crm-text ${styles.experience}`}>
         {candidate.experience ?? 'Опыт не указан'}
-      </p>
+      </Text>
       <div className={`crm-element crm-layout ${styles.fields}`}>
         <TextField
           id="moderation-source"
@@ -78,21 +83,27 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ArrowSquareOut className="crm-element crm-icon" size={20} />
+          <ArrowSquareOutIcon className="crm-element crm-icon" size={20} />
           Открыть оригинал
         </a>
       ) : (
         <Button
           variant="secondary"
-          icon={<ArrowSquareOut className="crm-element crm-icon" size={20} />}
+          icon={
+            <ArrowSquareOutIcon className="crm-element crm-icon" size={20} />
+          }
           disabled
         >
           Оригинал недоступен
         </Button>
       )}
       <div className={`crm-element crm-layout ${styles.duplicate}`}>
-        <strong className="crm-element crm-emphasis">Проверка на дубли</strong>
-        <p className="crm-element crm-text">{duplicateText}</p>
+        <Text as="strong" className="crm-element crm-emphasis">
+          Проверка на дубли
+        </Text>
+        <Text as="p" className="crm-element crm-text">
+          {duplicateText}
+        </Text>
       </div>
     </article>
   );

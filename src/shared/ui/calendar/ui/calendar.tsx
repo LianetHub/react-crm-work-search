@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import {
   useEffect,
   useRef,
@@ -5,7 +6,11 @@ import {
   type FC,
   type KeyboardEvent,
 } from 'react';
-import { ArrowLeft, ArrowRight, Check } from '@phosphor-icons/react';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import {
   DAY_STEP,
@@ -230,9 +235,9 @@ export const Calendar: FC<CalendarProps> = (props) => {
       className={`crm-element crm-layout ${styles.calendar}`}
       onKeyDown={handleKeyDown}
     >
-      <p className={`crm-element crm-text ${styles.calendar__title}`}>
+      <Text as="p" className={`crm-element crm-text ${styles.calendar__title}`}>
         {title}
-      </p>
+      </Text>
       <div className={`crm-element crm-layout ${styles.calendar__months}`}>
         <button
           className={`crm-element crm-action crm-control ${styles.calendar__monthButton}`}
@@ -242,7 +247,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
             showMonth(-1);
           }}
         >
-          <ArrowLeft
+          <ArrowLeftIcon
             className="crm-element crm-icon"
             size={20}
             aria-hidden="true"
@@ -258,7 +263,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
           }}
         >
           {nextName}
-          <ArrowRight
+          <ArrowRightIcon
             className="crm-element crm-icon"
             size={20}
             aria-hidden="true"
@@ -345,9 +350,12 @@ export const Calendar: FC<CalendarProps> = (props) => {
         className={`crm-element crm-layout ${styles.calendar__selected}`}
         hidden={props.mode === 'range' && !selectionText(props)}
       >
-        <p className={`crm-element crm-text ${styles.calendar__selectedLabel}`}>
+        <Text
+          as="p"
+          className={`crm-element crm-text ${styles.calendar__selectedLabel}`}
+        >
           {props.mode === 'range' ? 'Период' : 'Дата'}
-        </p>
+        </Text>
         {props.mode === 'day' ? (
           <input
             ref={dateInput}
@@ -375,11 +383,12 @@ export const Calendar: FC<CalendarProps> = (props) => {
         ) : (
           <>
             {selectionText(props) && (
-              <p
+              <Text
+                as="p"
                 className={`crm-element crm-text ${styles.calendar__selectedValue}`}
               >
                 {selectionText(props)}
-              </p>
+              </Text>
             )}
           </>
         )}
@@ -388,7 +397,7 @@ export const Calendar: FC<CalendarProps> = (props) => {
         <div className={`crm-element crm-layout ${styles.calendar__action}`}>
           <Button
             variant="primary"
-            icon={<Check className="crm-element crm-icon" size={20} />}
+            icon={<CheckIcon className="crm-element crm-icon" size={20} />}
             onClick={() => {
               if (props.mode === 'day') {
                 const date = commitInput();

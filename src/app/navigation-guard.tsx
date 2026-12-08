@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import {
   useCallback,
@@ -7,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { FloppyDisk, Trash } from '@phosphor-icons/react';
+import { FloppyDiskIcon, TrashIcon } from '@phosphor-icons/react';
 import { AccountLeaveDialog } from '@/features/accounts';
 import { Dialog } from '@/shared/ui/dialog';
 
@@ -132,17 +133,19 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
             onClose={stay}
             confirmLabel="Уйти без сохранения"
             confirmVariant="dangerSoft"
-            confirmIcon={<Trash className="crm-element crm-icon" size={20} />}
+            confirmIcon={
+              <TrashIcon className="crm-element crm-icon" size={20} />
+            }
             confirmDisabled={busy}
             onConfirm={() => {
               active.current?.discard();
               proceed();
             }}
           >
-            <p className="crm-element crm-text">
+            <Text as="p" className="crm-element crm-text">
               Остаться — продолжить редактирование. Уйти — сбросить
               несохранённое.
-            </p>
+            </Text>
           </Dialog>
         ) : subject === 'moderation' || subject === 'import' ? (
           <Dialog
@@ -192,7 +195,9 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
                 : 'Очистить и перейти'
             }
             confirmVariant="dangerSoft"
-            confirmIcon={<Trash className="crm-element crm-icon" size={20} />}
+            confirmIcon={
+              <TrashIcon className="crm-element crm-icon" size={20} />
+            }
             actionsDisabled={saving}
             onConfirm={() => void saveAndProceed(true)}
           >
@@ -216,7 +221,7 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
             onClose={stay}
             confirmLabel="Сохранить и перейти"
             confirmIcon={
-              <FloppyDisk className="crm-element crm-icon" size={20} />
+              <FloppyDiskIcon className="crm-element crm-icon" size={20} />
             }
             onConfirm={() => void saveAndProceed()}
             actionsDisabled={saving || busy}

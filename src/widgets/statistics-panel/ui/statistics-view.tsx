@@ -1,4 +1,5 @@
-import { ArrowClockwise, CalendarBlank } from '@phosphor-icons/react';
+import { Text, Title } from '@/shared/ui/typography';
+import { ArrowClockwiseIcon, CalendarBlankIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
 import { ResultState } from '@/shared/ui/result-state';
@@ -139,12 +140,13 @@ export function StatisticsView({
         }}
       />
       {calendarError && (
-        <p
+        <Text
+          as="p"
           role="alert"
           className={`crm-element crm-text ${styles.calendarError}`}
         >
           {calendarError}
-        </p>
+        </Text>
       )}
     </div>
   );
@@ -152,21 +154,23 @@ export function StatisticsView({
     <div className={`crm-element crm-layout ${styles.metrics}`}>
       {labels.map((label, i) => (
         <article className="crm-element crm-card" key={label}>
-          <h2 className="crm-element crm-section-title">{label}</h2>
-          <strong className="crm-element crm-emphasis">
+          <Title as="h2" className="crm-element crm-section-title">
+            {label}
+          </Title>
+          <Text as="strong" className="crm-element crm-emphasis">
             {state === 'loading' ? (
               <SkeletonBar height={narrow ? 44 : 52} width={92} />
             ) : (
               (totals?.[keys[i]] ?? 0)
             )}
-          </strong>
-          <p className="crm-element crm-text">
+          </Text>
+          <Text as="p" className="crm-element crm-text">
             {state === 'loading' && i === 3 ? (
               <SkeletonBar height={narrow ? 20 : 16} />
             ) : (
               notes[i]
             )}
-          </p>
+          </Text>
         </article>
       ))}
     </div>
@@ -254,7 +258,7 @@ export function StatisticsView({
             }
           }}
         >
-          <CalendarBlank
+          <CalendarBlankIcon
             className="crm-element crm-icon"
             size={20}
             aria-hidden="true"
@@ -264,8 +268,12 @@ export function StatisticsView({
       </div>
       {narrow && (
         <div className={`crm-element crm-layout ${styles.periodNote}`}>
-          <p className="crm-element crm-text">{periodLabel}</p>
-          <p className="crm-element crm-text">{zoneLabel}</p>
+          <Text as="p" className="crm-element crm-text">
+            {periodLabel}
+          </Text>
+          <Text as="p" className="crm-element crm-text">
+            {zoneLabel}
+          </Text>
         </div>
       )}
       {open && calendar}
@@ -274,11 +282,12 @@ export function StatisticsView({
         <>
           {narrow ? (
             <>
-              <h2
+              <Title
+                as="h2"
                 className={`crm-element crm-section-title ${styles.mobileTitle}`}
               >
                 По источникам
-              </h2>
+              </Title>
               <div className={`crm-element crm-layout ${styles.sourceCards}`}>
                 {rows.map((row) => (
                   <SourceCard key={row.source} row={row} />
@@ -287,7 +296,9 @@ export function StatisticsView({
             </>
           ) : (
             <div className={`crm-element crm-layout ${styles.table}`}>
-              <h2 className="crm-element crm-section-title">По источникам</h2>
+              <Title as="h2" className="crm-element crm-section-title">
+                По источникам
+              </Title>
               <div className={`crm-element crm-layout ${styles.tableViewport}`}>
                 <table className="crm-element crm-table">
                   <colgroup className="crm-element crm-table-columns">
@@ -334,17 +345,19 @@ export function StatisticsView({
                   </tbody>
                 </table>
               </div>
-              <p className="crm-element crm-text">{desktopPeriodLabel}</p>
+              <Text as="p" className="crm-element crm-text">
+                {desktopPeriodLabel}
+              </Text>
             </div>
           )}
           <aside className={`crm-element crm-aside ${styles.definition}`}>
-            <h3 className="crm-element crm-subheading">
+            <Title as="h3" className="crm-element crm-subheading">
               Общее количество одобренных
-            </h3>
-            <p className="crm-element crm-text">
+            </Title>
+            <Text as="p" className="crm-element crm-text">
               Ручные одобрения и повторные поднятия за выбранный период. Одно
               резюме может учитываться несколько раз.
-            </p>
+            </Text>
           </aside>
         </>
       ) : state === 'loading' ? (
@@ -356,11 +369,12 @@ export function StatisticsView({
           >
             {narrow ? (
               <>
-                <h2
+                <Title
+                  as="h2"
                   className={`crm-element crm-section-title ${styles.mobileTitle}`}
                 >
                   По источникам
-                </h2>
+                </Title>
                 {Array.from(
                   {
                     length:
@@ -383,7 +397,9 @@ export function StatisticsView({
               </>
             ) : (
               <>
-                <h2 className="crm-element crm-section-title">По источникам</h2>
+                <Title as="h2" className="crm-element crm-section-title">
+                  По источникам
+                </Title>
                 <div
                   className={`crm-element crm-layout ${styles.tableViewport}`}
                 >
@@ -395,18 +411,20 @@ export function StatisticsView({
                     }
                   />
                 </div>
-                <p className="crm-element crm-text">{desktopPeriodLabel}</p>
+                <Text as="p" className="crm-element crm-text">
+                  {desktopPeriodLabel}
+                </Text>
               </>
             )}
           </div>
           <aside className={`crm-element crm-aside ${styles.definition}`}>
-            <h3 className="crm-element crm-subheading">
+            <Title as="h3" className="crm-element crm-subheading">
               Общее количество одобренных
-            </h3>
-            <p className="crm-element crm-text">
+            </Title>
+            <Text as="p" className="crm-element crm-text">
               Ручные одобрения и повторные поднятия за выбранный период. Одно
               резюме может учитываться несколько раз.
-            </p>
+            </Text>
           </aside>
         </>
       ) : (
@@ -426,7 +444,7 @@ export function StatisticsView({
             }
             actionIcon={
               state === 'empty' || narrow ? undefined : (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}
@@ -443,9 +461,9 @@ export function StatisticsView({
 function SourceCard({ row }: { row: Statistics }) {
   return (
     <article className="crm-element crm-card">
-      <h2 className="crm-element crm-section-title">
+      <Title as="h2" className="crm-element crm-section-title">
         {sourceLabel(row.source)}
-      </h2>
+      </Title>
       <dl className="crm-element crm-definitions">
         {keys.map((key, i) => (
           <div className="crm-element crm-layout" key={key}>

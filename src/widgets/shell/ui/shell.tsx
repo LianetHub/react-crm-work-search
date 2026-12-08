@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import {
   useEffect,
   useRef,
@@ -7,18 +8,18 @@ import {
 } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Bell,
-  Briefcase,
-  CaretDoubleLeft,
-  CaretDoubleRight,
-  Folder,
-  Gear,
-  House,
-  List,
-  SignOut,
-  Stack,
-  Users,
-  X,
+  BellIcon,
+  BriefcaseIcon,
+  CaretDoubleLeftIcon,
+  CaretDoubleRightIcon,
+  FolderIcon,
+  GearIcon,
+  HouseIcon,
+  ListIcon,
+  SignOutIcon,
+  StackIcon,
+  UsersIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import { Sidebar, SidebarItem } from '@/shared/ui/sidebar';
 import { Topbar } from '@/shared/ui/topbar';
@@ -41,17 +42,21 @@ import { SUPPORT_TELEGRAM_URL } from '@/shared/api/settings';
 import styles from './shell.module.scss';
 
 const clientLinks = [
-  { to: '/app/candidates', label: 'Кандидаты', icon: Users },
-  { to: '/app/notifications', label: 'Уведомления', icon: Bell },
-  { to: '/app/subscriptions', label: 'Мои подписки', icon: Stack },
+  { to: '/app/candidates', label: 'Кандидаты', icon: UsersIcon },
+  { to: '/app/notifications', label: 'Уведомления', icon: BellIcon },
+  { to: '/app/subscriptions', label: 'Мои подписки', icon: StackIcon },
 ];
 const adminLinks = [
-  { to: '/admin/resumes', label: 'Обработка резюме', icon: Folder },
-  { to: '/admin/resumes/import', label: 'Добавить резюме', icon: Briefcase },
-  { to: '/admin/accounts', label: 'Аккаунты', icon: Users },
-  { to: '/admin/statistics', label: 'Статистика', icon: House },
-  { to: '/admin/activity', label: 'История действий', icon: Bell },
-  { to: '/admin/settings', label: 'Настройки', icon: Gear },
+  { to: '/admin/resumes', label: 'Обработка резюме', icon: FolderIcon },
+  {
+    to: '/admin/resumes/import',
+    label: 'Добавить резюме',
+    icon: BriefcaseIcon,
+  },
+  { to: '/admin/accounts', label: 'Аккаунты', icon: UsersIcon },
+  { to: '/admin/statistics', label: 'Статистика', icon: HouseIcon },
+  { to: '/admin/activity', label: 'История действий', icon: BellIcon },
+  { to: '/admin/settings', label: 'Настройки', icon: GearIcon },
 ];
 
 export interface ShellProps {
@@ -215,11 +220,14 @@ export function Shell({
             onClick={closeOnly ? close : handleRailToggle}
           >
             {closeOnly ? (
-              <X className="crm-element crm-icon" size={20} />
+              <XIcon className="crm-element crm-icon" size={20} />
             ) : compact ? (
-              <CaretDoubleRight className="crm-element crm-icon" size={20} />
+              <CaretDoubleRightIcon
+                className="crm-element crm-icon"
+                size={20}
+              />
             ) : (
-              <CaretDoubleLeft className="crm-element crm-icon" size={20} />
+              <CaretDoubleLeftIcon className="crm-element crm-icon" size={20} />
             )}
           </button>
         </div>
@@ -227,9 +235,9 @@ export function Shell({
           className={`crm-element crm-layout ${[styles.sections, compact ? styles.compactSections : ''].join(' ') ?? ''}`}
         >
           {!compact && (
-            <p className={`crm-element crm-text ${styles.caption}`}>
+            <Text as="p" className={`crm-element crm-text ${styles.caption}`}>
               {admin ? 'АДМИНИСТРИРОВАНИЕ' : 'КАБИНЕТ КЛИЕНТА'}
-            </p>
+            </Text>
           )}
           {(admin ? adminLinks : clientLinks).map(
             ({ to, label, icon: Icon }) => (
@@ -259,9 +267,9 @@ export function Shell({
           )}
           {!admin && !compact && (
             <div className={`crm-element crm-layout ${styles.sources}`}>
-              <p className={`crm-element crm-text ${styles.caption}`}>
+              <Text as="p" className={`crm-element crm-text ${styles.caption}`}>
                 ИСТОЧНИКИ
-              </p>
+              </Text>
               {(['work', 'robotaua'] as const).map((source) => (
                 <Link
                   className="crm-element crm-link"
@@ -287,10 +295,12 @@ export function Shell({
         >
           {closeOnly && narrow && (
             <div className={`crm-element crm-layout ${styles.mobileProfile}`}>
-              <strong className="crm-element crm-emphasis">
+              <Text as="strong" className="crm-element crm-emphasis">
                 {profile.displayName}
-              </strong>
-              <small className="crm-element crm-metadata">{idLabel}</small>
+              </Text>
+              <Text as="small" className="crm-element crm-metadata">
+                {idLabel}
+              </Text>
               <div
                 className={`crm-element crm-layout ${styles.mobileSettings}`}
               >
@@ -302,7 +312,7 @@ export function Shell({
           <div className={`crm-element crm-layout ${styles.logout}`}>
             <SidebarItem
               label="Выйти"
-              icon={<SignOut className="crm-element crm-icon" size={24} />}
+              icon={<SignOutIcon className="crm-element crm-icon" size={24} />}
               onClick={() => {
                 close();
                 onLogout();
@@ -344,7 +354,7 @@ export function Shell({
               aria-controls="cabinet-menu"
               onClick={() => setOpen(true)}
             >
-              <List
+              <ListIcon
                 className="crm-element crm-icon"
                 size={20}
                 aria-hidden="true"
@@ -385,7 +395,7 @@ export function Shell({
                   aria-label="Уведомления"
                   data-notification-count={newCount ?? undefined}
                 >
-                  <Bell className="crm-element crm-icon" size={24} />
+                  <BellIcon className="crm-element crm-icon" size={24} />
                   <span className="crm-element crm-content">
                     {newCount === 0 || newCount === null ? null : newCount ===
                       undefined ? (

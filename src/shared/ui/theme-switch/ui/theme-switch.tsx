@@ -1,4 +1,4 @@
-import { Moon, Sun } from '@phosphor-icons/react';
+import { MoonIcon, SunIcon } from '@phosphor-icons/react';
 import styles from './theme-switch.module.scss';
 export interface ThemeSwitchProps {
   isDark: boolean;
@@ -14,7 +14,7 @@ export function ThemeSwitch({ isDark, onToggle }: ThemeSwitchProps) {
       aria-label="Тёмная тема"
       onClick={onToggle}
     >
-      <Sun
+      <SunIcon
         size={20}
         weight="fill"
         className={`crm-element crm-icon ${styles.sun}`}
@@ -23,7 +23,7 @@ export function ThemeSwitch({ isDark, onToggle }: ThemeSwitchProps) {
       <span className={`crm-element crm-content ${styles.track}`}>
         <span className={`crm-element crm-content ${styles.knob}`} />
       </span>
-      <Moon
+      <MoonIcon
         size={20}
         weight="fill"
         className={`crm-element crm-icon ${styles.moon}`}

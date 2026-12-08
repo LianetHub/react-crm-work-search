@@ -1,3 +1,4 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/ui/button';
@@ -35,9 +36,15 @@ export function AccessScreen({
     >
       <Logo variant="large" className={styles.brand} />
       <div className={`crm-element crm-layout ${styles.body}`} data-error-body>
-        <p className={`crm-element crm-text ${styles.code}`}>{code}</p>
-        <h1 className={`crm-element crm-title ${styles.title}`}>{title}</h1>
-        <p className={`crm-element crm-text ${styles.text}`}>{text}</p>
+        <Text as="p" className={`crm-element crm-text ${styles.code}`}>
+          {code}
+        </Text>
+        <Title as="h1" className={`crm-element crm-title ${styles.title}`}>
+          {title}
+        </Title>
+        <Text as="p" className={`crm-element crm-text ${styles.text}`}>
+          {text}
+        </Text>
         <div className={`crm-element crm-layout ${styles.actions}`}>
           <Button
             className={styles.primary}
@@ -64,7 +71,9 @@ export function AccessScreen({
           </Button>
         </div>
         {note && (
-          <p className={`crm-element crm-text ${styles.note}`}>{note}</p>
+          <Text as="p" className={`crm-element crm-text ${styles.note}`}>
+            {note}
+          </Text>
         )}
       </div>
     </main>

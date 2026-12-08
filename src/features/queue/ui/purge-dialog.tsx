@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { ToastNotice, useToasts } from '@/shared/ui/toasts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
@@ -81,31 +82,36 @@ export function PurgeDialog({
         <div className={`crm-element crm-layout ${styles.purgeBody}`}>
           <div className={`crm-element crm-layout ${styles.volume}`}>
             <div className="crm-element crm-layout">
-              <small className="crm-element crm-metadata">Источник</small>
-              <p className="crm-element crm-text">
+              <Text as="small" className="crm-element crm-metadata">
+                Источник
+              </Text>
+              <Text as="p" className="crm-element crm-text">
                 {sources.map(sourceLabel).join(' и ')}
-              </p>
+              </Text>
             </div>
             {preview && (
               <div className="crm-element crm-layout">
-                <small className="crm-element crm-metadata">Записей</small>
-                <strong className="crm-element crm-emphasis">
+                <Text as="small" className="crm-element crm-metadata">
+                  Записей
+                </Text>
+                <Text as="strong" className="crm-element crm-emphasis">
                   {preview.count}
                   {narrow && ' резюме'}
-                </strong>
+                </Text>
               </div>
             )}
           </div>
-          <p className={`crm-element crm-text ${styles.journal}`}>
+          <Text as="p" className={`crm-element crm-text ${styles.journal}`}>
             {narrow
               ? 'Одобренные резюме и клиентские данные сохранятся. Действие запишется в журнал.'
               : state === 'conflict'
                 ? text
                 : 'Действие будет записано в историю с вашим именем и временем выполнения.'}
-          </p>
+          </Text>
           {(['preview', 'unavailable'].includes(state) ||
             (narrow && state === 'conflict')) && (
-            <p
+            <Text
+              as="p"
               className={`crm-element crm-text ${styles.message}`}
               role={
                 state === 'purge-error' || state === 'unavailable'
@@ -114,7 +120,7 @@ export function PurgeDialog({
               }
             >
               {text}
-            </p>
+            </Text>
           )}
         </div>
       </Dialog>

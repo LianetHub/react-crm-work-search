@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from '@phosphor-icons/react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { TextField } from '@/shared/ui/text-field';
 import { Switch } from '@/shared/ui/switch';
@@ -96,7 +96,7 @@ export function CityCreateDialog({
       text="Укажите город и настройте источники."
       confirmLabel="Добавить город"
       confirmPending={busy}
-      confirmIcon={<Plus className="crm-element crm-icon" size={20} />}
+      confirmIcon={<PlusIcon className="crm-element crm-icon" size={20} />}
       cancelLabel="Отмена"
       actionsDisabled={busy}
       onConfirm={confirm}

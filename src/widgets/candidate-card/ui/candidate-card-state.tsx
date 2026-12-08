@@ -1,4 +1,4 @@
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ResultState } from '@/shared/ui/result-state';
 import { CandidateCardSkeleton } from './candidate-card-skeleton';
@@ -43,7 +43,7 @@ export function CandidateCardState({
           text="Попробуйте ещё раз. Вы останетесь в текущем разделе."
           actionLabel="Повторить загрузку"
           actionIcon={
-            <ArrowClockwise
+            <ArrowClockwiseIcon
               className="crm-element crm-icon"
               data-refresh-icon
               size={20}

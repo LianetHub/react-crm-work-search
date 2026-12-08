@@ -1,11 +1,12 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { useState, type ReactNode } from 'react';
 import {
-  ArrowClockwise,
-  ArrowLeft,
-  ArrowRight,
-  Funnel,
-  List,
-  SquaresFour,
+  ArrowClockwiseIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  FunnelIcon,
+  ListIcon,
+  SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { Segmented } from '@/shared/ui/segmented';
 import { candidateRowsStyles as candidateStyles } from '@/widgets/candidate-rows/styles';
@@ -58,10 +59,12 @@ export function CarouselHeader({
         className={`crm-element crm-header ${styles.heading}`}
         data-carousel
       >
-        <h1 className="crm-element crm-title">Карусель кандидатов</h1>
-        <p className="crm-element crm-text">
+        <Title as="h1" className="crm-element crm-title">
+          Карусель кандидатов
+        </Title>
+        <Text as="p" className="crm-element crm-text">
           {source} / {status}, Последовательная обработка резюме
-        </p>
+        </Text>
       </header>
       <div className={`crm-element crm-layout ${styles.controls}`}>
         <div className={`crm-element crm-layout ${candidateStyles.view}`}>
@@ -72,13 +75,13 @@ export function CarouselHeader({
               {
                 value: 'list',
                 label: 'Список',
-                icon: <List className="crm-element crm-icon" size={16} />,
+                icon: <ListIcon className="crm-element crm-icon" size={16} />,
               },
               {
                 value: 'carousel',
                 label: 'Карусель',
                 icon: (
-                  <SquaresFour className="crm-element crm-icon" size={16} />
+                  <SquaresFourIcon className="crm-element crm-icon" size={16} />
                 ),
               },
             ]}
@@ -91,9 +94,9 @@ export function CarouselHeader({
         </div>
         <div className={`crm-element crm-layout ${styles.filterContext}`}>
           {narrow && (
-            <p className="crm-element crm-text">
+            <Text as="p" className="crm-element crm-text">
               {source} · {status}
-            </p>
+            </Text>
           )}
           <Button
             className={styles.filter}
@@ -102,7 +105,7 @@ export function CarouselHeader({
             aria-label="Фильтры"
             icon={
               narrow ? (
-                <Funnel className="crm-element crm-icon" size={20} />
+                <FunnelIcon className="crm-element crm-icon" size={20} />
               ) : undefined
             }
           >
@@ -112,7 +115,7 @@ export function CarouselHeader({
               (state === 'loading' || count != null) && (
                 <span className={`crm-element crm-content ${styles.badge}`}>
                   {state === 'loading' ? (
-                    <i className="crm-element crm-indicator" />
+                    <Text as="i" className="crm-element crm-indicator" />
                   ) : (
                     count
                   )}
@@ -120,13 +123,13 @@ export function CarouselHeader({
               )}
           </Button>
         </div>
-        <p className="crm-element crm-text">
+        <Text as="p" className="crm-element crm-text">
           {state === 'loading'
             ? 'Загружаем выборку…'
             : state === 'error'
               ? 'Количество не загружено'
               : `${count ?? 0} ${countText} в выборке`}
-        </p>
+        </Text>
       </div>
     </>
   );
@@ -152,7 +155,7 @@ export function CarouselNavigation({
     >
       <Button
         variant="secondary"
-        icon={<ArrowLeft className="crm-element crm-icon" size={20} />}
+        icon={<ArrowLeftIcon className="crm-element crm-icon" size={20} />}
         disabled={position === 1 || busy}
         onClick={onPrevious}
       >
@@ -160,7 +163,7 @@ export function CarouselNavigation({
       </Button>
       <div className="crm-element crm-layout">
         {position != null && (
-          <p className="crm-element crm-text">
+          <Text as="p" className="crm-element crm-text">
             {narrow ? (
               `Карточка ${position} из ${count}`
             ) : (
@@ -172,7 +175,7 @@ export function CarouselNavigation({
                 из {count}
               </>
             )}
-          </p>
+          </Text>
         )}
         {position != null && !narrow && (
           <progress
@@ -185,7 +188,7 @@ export function CarouselNavigation({
       </div>
       <Button
         variant="primary"
-        icon={<ArrowRight className="crm-element crm-icon" size={20} />}
+        icon={<ArrowRightIcon className="crm-element crm-icon" size={20} />}
         iconPosition="end"
         disabled={busy}
         onClick={onNext}
@@ -243,7 +246,7 @@ export function CarouselResult({
             actionLabel={messages[state][2]}
             actionIcon={
               state === 'error' && !narrow ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}

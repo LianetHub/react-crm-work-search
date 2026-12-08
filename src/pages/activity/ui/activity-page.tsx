@@ -1,3 +1,4 @@
+import { Text } from '@/shared/ui/typography';
 import { useAnchoredPanel, useNarrowViewport } from '@/shared/lib/hooks';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -202,9 +203,9 @@ function ActivityRequest({ search }: { search: string }) {
           }}
         />
         {draftError && (
-          <p className="crm-element crm-text" role="alert">
+          <Text as="p" className="crm-element crm-text" role="alert">
             {draftError}
-          </p>
+          </Text>
         )}
       </div>
     ) : popup ? (

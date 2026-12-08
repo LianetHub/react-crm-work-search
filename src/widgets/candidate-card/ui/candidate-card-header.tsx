@@ -1,4 +1,4 @@
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import type { CandidateCardHeaderProps } from '../model';
@@ -24,7 +24,7 @@ export function CandidateCardHeader({
       <div className={`crm-element crm-layout ${styles.actions}`}>
         <Button
           variant="secondary"
-          icon={<ArrowLeft className="crm-element crm-icon" size={20} />}
+          icon={<ArrowLeftIcon className="crm-element crm-icon" size={20} />}
           onClick={onBack}
         >
           К списку

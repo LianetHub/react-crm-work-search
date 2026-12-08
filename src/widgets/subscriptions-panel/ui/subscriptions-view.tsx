@@ -1,4 +1,5 @@
-import { ArrowClockwise, CalendarBlank } from '@phosphor-icons/react';
+import { Text, Title } from '@/shared/ui/typography';
+import { ArrowClockwiseIcon, CalendarBlankIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { SkeletonBar } from '@/shared/ui/skeleton';
@@ -80,12 +81,15 @@ export function SubscriptionsView({
       data-subscriptions
     >
       <header className="crm-element crm-header">
-        <h1 className={`crm-element crm-title ${styles.headingTitle}`}>
+        <Title
+          as="h1"
+          className={`crm-element crm-title ${styles.headingTitle}`}
+        >
           Мои подписки
-        </h1>
-        <p className={`crm-element crm-text ${styles.headingText}`}>
+        </Title>
+        <Text as="p" className={`crm-element crm-text ${styles.headingText}`}>
           Доступ к источникам и сроки действия
-        </p>
+        </Text>
       </header>
       {state === 'loading' ? (
         <SubscriptionLoading />
@@ -103,7 +107,7 @@ export function SubscriptionsView({
             actionLabel={messages[state][2]}
             actionIcon={
               !narrow && (state === 'error' || state === 'unavailable') ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}
@@ -122,14 +126,18 @@ export function SubscriptionsView({
               key={i}
               className={`crm-element crm-aside ${styles.warning}`}
             >
-              <strong
+              <Text
+                as="strong"
                 className={`crm-element crm-emphasis ${styles.warningTitle}`}
               >
                 {item.title}
-              </strong>
-              <p className={`crm-element crm-text ${styles.warningText}`}>
+              </Text>
+              <Text
+                as="p"
+                className={`crm-element crm-text ${styles.warningText}`}
+              >
                 {item.text}
-              </p>
+              </Text>
             </aside>
           ))}
           <div className={`crm-element crm-layout ${styles.cards}`}>
@@ -140,11 +148,12 @@ export function SubscriptionsView({
                 aria-label={card.source === 'work' ? 'Work.ua' : 'Robota.ua'}
               >
                 <div className={`crm-element crm-layout ${styles.cardHeader}`}>
-                  <h2
+                  <Title
+                    as="h2"
                     className={`crm-element crm-section-title ${styles.cardTitle}`}
                   >
                     {card.source === 'work' ? 'Work.ua' : 'Robota.ua'}
-                  </h2>
+                  </Title>
                   <div className={`crm-element crm-layout ${styles.badgeWrap}`}>
                     <Badge
                       className={`${styles.subscriptionBadge} ${card.tone === 'warning' ? styles.subscriptionBadgeWarning : ''}`}
@@ -156,30 +165,37 @@ export function SubscriptionsView({
                 </div>
                 {card.date && (
                   <>
-                    <p className={`crm-element crm-text ${styles.date}`}>
+                    <Text
+                      as="p"
+                      className={`crm-element crm-text ${styles.date}`}
+                    >
                       <span className={styles.dateCaption}>
                         Дата окончания подписки:
                       </span>
                       <span className={styles.dateValue}>
-                        <CalendarBlank
+                        <CalendarBlankIcon
                           className={`crm-element crm-icon ${styles.dateIcon}`}
                           size={20}
                           aria-hidden="true"
                         />
                         {card.date}
                       </span>
-                    </p>
+                    </Text>
                     <hr
                       className={`crm-element crm-divider ${styles.divider}`}
                     />
                   </>
                 )}
-                <h3
+                <Title
+                  as="h3"
                   className={`crm-element crm-subheading ${styles.accessTitle}`}
                 >
                   {card.access}
-                </h3>
-                <p className={`crm-element crm-text ${styles.features}`}>
+                </Title>
+                <Text
+                  as="p"
+                  className={`crm-element crm-text ${styles.features}`}
+                >
                   {card.features.map((line, i) => (
                     <span
                       className={`crm-element crm-content ${styles.featureLine}`}
@@ -188,7 +204,7 @@ export function SubscriptionsView({
                       {line}
                     </span>
                   ))}
-                </p>
+                </Text>
                 <Button
                   className={card.primary ? styles.primary : styles.secondary}
                   variant={card.primary ? 'primary' : 'secondary'}
@@ -200,18 +216,20 @@ export function SubscriptionsView({
             ))}
           </div>
           <section className={`crm-element crm-section ${styles.summary}`}>
-            <h2
+            <Title
+              as="h2"
               className={`crm-element crm-section-title ${styles.summaryTitle}`}
             >
               Общая база резюме
-            </h2>
+            </Title>
             <div className={`crm-element crm-layout ${styles.summaryAccess}`}>
               {narrow ? (
-                <strong
+                <Text
+                  as="strong"
                   className={`crm-element crm-emphasis ${styles.summaryLabel}`}
                 >
                   {summary.label}
-                </strong>
+                </Text>
               ) : (
                 <div className={`crm-element crm-layout ${styles.badgeWrap}`}>
                   <Badge
@@ -222,13 +240,19 @@ export function SubscriptionsView({
                   />
                 </div>
               )}
-              <p className={`crm-element crm-text ${styles.summaryDetail}`}>
+              <Text
+                as="p"
+                className={`crm-element crm-text ${styles.summaryDetail}`}
+              >
                 {summary.detail}
-              </p>
+              </Text>
             </div>
-            <p className={`crm-element crm-text ${styles.summaryHint}`}>
+            <Text
+              as="p"
+              className={`crm-element crm-text ${styles.summaryHint}`}
+            >
               {summary.hint}
-            </p>
+            </Text>
           </section>
         </>
       )}
@@ -250,11 +274,12 @@ function SubscriptionLoading() {
             className={`crm-element crm-card ${styles.card}`}
           >
             <div className={`crm-element crm-layout ${styles.cardHeader}`}>
-              <h2
+              <Title
+                as="h2"
                 className={`crm-element crm-section-title ${styles.cardTitle}`}
               >
                 {source}
-              </h2>
+              </Title>
               <SkeletonBar height={32} width={112} />
             </div>
             <SkeletonBar height={28} />
@@ -268,9 +293,12 @@ function SubscriptionLoading() {
         className={`crm-element crm-section ${styles.summary}`}
         aria-busy="true"
       >
-        <h2 className={`crm-element crm-section-title ${styles.summaryTitle}`}>
+        <Title
+          as="h2"
+          className={`crm-element crm-section-title ${styles.summaryTitle}`}
+        >
           Ваш доступ к базе
-        </h2>
+        </Title>
         <SkeletonBar height={24} />
         <SkeletonBar height={20} />
       </section>

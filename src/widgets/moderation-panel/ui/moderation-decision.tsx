@@ -1,5 +1,11 @@
+import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowClockwise, ArrowRight, Check, X } from '@phosphor-icons/react';
+import {
+  ArrowClockwiseIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
@@ -36,13 +42,13 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
 
   const approveIcon =
     state === 'saveerror' ? (
-      <ArrowClockwise
+      <ArrowClockwiseIcon
         className="crm-element crm-icon"
         data-refresh-icon
         size={20}
       />
     ) : (
-      <Check className="crm-element crm-icon" size={20} />
+      <CheckIcon className="crm-element crm-icon" size={20} />
     );
 
   const approveLabel =
@@ -61,7 +67,9 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
       className={`crm-element crm-aside ${styles.decision}`}
       aria-label="Решение администратора"
     >
-      <h3 className="crm-element crm-subheading">Решение администратора</h3>
+      <Title as="h3" className="crm-element crm-subheading">
+        Решение администратора
+      </Title>
       <div className={`crm-element crm-layout ${styles.phone}`}>
         <TextField
           id="moderation-phone"
@@ -79,10 +87,10 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
           }
         />
         {state !== 'invalid' && (
-          <small className="crm-element crm-metadata">
+          <Text as="small" className="crm-element crm-metadata">
             Добавьте и проверьте номер перед публикацией резюме в клиентской
             базе.
-          </small>
+          </Text>
         )}
       </div>
       <Button
@@ -100,7 +108,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
         <Button
           variant="dangerSoft"
           disabled={busy}
-          icon={<X className="crm-element crm-icon" size={20} />}
+          icon={<XIcon className="crm-element crm-icon" size={20} />}
           onClick={onReject}
         >
           Отклонить
@@ -109,7 +117,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
           variant="secondary"
           pending={state === 'skipping'}
           disabled={state === 'saving'}
-          icon={<ArrowRight className="crm-element crm-icon" size={20} />}
+          icon={<ArrowRightIcon className="crm-element crm-icon" size={20} />}
           iconPosition="end"
           onClick={onSkip}
         >
@@ -119,13 +127,15 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
       {review.lastAction && (
         <>
           <hr className="crm-element crm-divider" />
-          <h4 className="crm-element crm-detail-heading">Последнее действие</h4>
-          <p className={`crm-element crm-text ${styles.lastAction}`}>
+          <Title as="h4" className="crm-element crm-detail-heading">
+            Последнее действие
+          </Title>
+          <Text as="p" className={`crm-element crm-text ${styles.lastAction}`}>
             {lastActionTime}
             {review.lastAction.actor ? `, ${review.lastAction.actor}` : ''}
             <br className="crm-element crm-line-break" />
             {eventLabel(review.lastAction.event)}
-          </p>
+          </Text>
         </>
       )}
     </aside>

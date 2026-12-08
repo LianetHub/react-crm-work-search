@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react';
-import { MapPin } from '@phosphor-icons/react';
+import { MapPinIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { TextField } from '@/shared/ui/text-field';
@@ -25,7 +25,7 @@ export const CandidateCityFilter: FC<CandidateCityFilterProps> = ({
         variant="secondary"
         aria-label="Город проживания"
         aria-pressed={Boolean(value)}
-        icon={<MapPin className="crm-element crm-icon" size={20} />}
+        icon={<MapPinIcon className="crm-element crm-icon" size={20} />}
         onClick={() => {
           setDraft(value ?? '');
           setOpen(true);

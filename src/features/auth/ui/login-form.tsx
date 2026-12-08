@@ -1,5 +1,6 @@
-import type { FormEvent, Ref } from 'react';
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { Text, Title } from '@/shared/ui/typography';
+import type { SubmitEvent, Ref } from 'react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Logo } from '@/shared/ui/logo';
 import { TextField } from '@/shared/ui/text-field';
@@ -49,7 +50,7 @@ export function LoginForm({
           : state === 'unavailable'
             ? 'Вход пока недоступен. Обратитесь к администратору.'
             : null;
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) {
       return;
@@ -78,14 +79,16 @@ export function LoginForm({
           aria-busy={pending}
         >
           <header className={`crm-element crm-header ${styles.intro}`}>
-            <h1 className="crm-element crm-title">Войдите в рабочий кабинет</h1>
-            <p className="crm-element crm-text">
+            <Title as="h1" className="crm-element crm-title">
+              Войдите в рабочий кабинет
+            </Title>
+            <Text as="p" className="crm-element crm-text">
               Все резюме, контакты и результаты общения
               <br
                 className={`crm-element crm-line-break ${styles.desktopBreak}`}
               />{' '}
               с кандидатами — в одном месте.
-            </p>
+            </Text>
           </header>
           <TextField
             appearance="auth"
@@ -125,7 +128,7 @@ export function LoginForm({
             pending={pending}
             icon={
               state === 'server' ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}
@@ -139,11 +142,11 @@ export function LoginForm({
                 ? 'Войти снова'
                 : 'Войти в кабинет'}
           </Button>
-          <p className={`crm-element crm-text ${styles.hint}`}>
+          <Text as="p" className={`crm-element crm-text ${styles.hint}`}>
             Логин и пароль выдаёт администратор.
             <br className="crm-element crm-line-break" />
             Если не получается войти, обратитесь к нему.
-          </p>
+          </Text>
         </form>
       </div>
     </main>

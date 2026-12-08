@@ -1,5 +1,11 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
-import { ArrowSquareOut, Copy, MapPin, Phone } from '@phosphor-icons/react';
+import {
+  ArrowSquareOutIcon,
+  CopyIcon,
+  MapPinIcon,
+  PhoneIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
 import {
@@ -55,7 +61,7 @@ export function CandidatePreview({
           src={candidate.photoUrl}
         />
         <div className={`crm-element crm-layout ${styles.identity}`}>
-          <h2 className="crm-element crm-section-title">
+          <Title as="h2" className="crm-element crm-section-title">
             {onFull ? (
               <button
                 className="crm-element crm-action crm-control"
@@ -67,29 +73,33 @@ export function CandidatePreview({
             ) : (
               (candidate.fullName ?? 'Имя не указано')
             )}
-          </h2>
+          </Title>
           {candidate.jobTitle && (
-            <p className="crm-element crm-text">{candidate.jobTitle}</p>
+            <Text as="p" className="crm-element crm-text">
+              {candidate.jobTitle}
+            </Text>
           )}
           {(city || candidate.age !== null) && (
-            <small className="crm-element crm-metadata">
-              {city && <MapPin className="crm-element crm-icon" size={16} />}
+            <Text as="small" className="crm-element crm-metadata">
+              {city && (
+                <MapPinIcon className="crm-element crm-icon" size={16} />
+              )}
               {[city, candidate.age !== null ? candidate.age + ' лет' : '']
                 .filter(Boolean)
                 .join(', ')}
-            </small>
+            </Text>
           )}
           {candidate.phone && (
             <Button
               className={styles.phone}
               variant="secondary"
               title="Скопировать телефон"
-              icon={<Phone className="crm-element crm-icon" size={20} />}
+              icon={<PhoneIcon className="crm-element crm-icon" size={20} />}
               onClick={onCopy}
             >
               <span className={`crm-element crm-content ${styles.phoneLabel}`}>
                 {phoneLabel ?? candidate.phone}
-                <Copy
+                <CopyIcon
                   className={`crm-element crm-icon ${styles.copyIcon}`}
                   size={20}
                   aria-hidden="true"
@@ -141,10 +151,14 @@ export function CandidatePreview({
           )}
           <div className={`crm-element crm-layout ${styles.experienceBody}`}>
             {experienceTitle && (
-              <h3 className="crm-element crm-subheading">{experienceTitle}</h3>
+              <Title as="h3" className="crm-element crm-subheading">
+                {experienceTitle}
+              </Title>
             )}
             {candidate.experience && (
-              <p className="crm-element crm-text">{candidate.experience}</p>
+              <Text as="p" className="crm-element crm-text">
+                {candidate.experience}
+              </Text>
             )}
             {original ? (
               <a
@@ -154,7 +168,10 @@ export function CandidatePreview({
                 rel="noopener noreferrer"
               >
                 Оригинал резюме{' '}
-                <ArrowSquareOut className="crm-element crm-icon" size={16} />
+                <ArrowSquareOutIcon
+                  className="crm-element crm-icon"
+                  size={16}
+                />
               </a>
             ) : null}
           </div>
@@ -162,7 +179,9 @@ export function CandidatePreview({
       )}
 
       <div className={`crm-element crm-layout ${styles.note}`}>
-        <h3 className="crm-element crm-subheading">Личная заметка</h3>
+        <Title as="h3" className="crm-element crm-subheading">
+          Личная заметка
+        </Title>
         <div className={`crm-element crm-layout ${styles.noteBody}`}>
           <CommentField
             appearance="note"

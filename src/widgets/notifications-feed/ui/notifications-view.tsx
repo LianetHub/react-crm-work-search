@@ -1,5 +1,6 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
-import { ArrowClockwise, Check } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { DataTable, TableRow } from '@/shared/ui/data-table';
 import { ResultState } from '@/shared/ui/result-state';
@@ -121,7 +122,7 @@ export function NotificationsView({
           <Button
             className={styles.readAll}
             variant="secondary"
-            icon={<Check className="crm-element crm-icon" size={20} />}
+            icon={<CheckIcon className="crm-element crm-icon" size={20} />}
             pending={pending}
             pendingLabel={narrow ? 'Отмечаем прочитанными…' : undefined}
             onClick={onReadAll}
@@ -146,11 +147,13 @@ export function NotificationsView({
                 aria-label={group.label}
               >
                 {index === 0 ? (
-                  <h2 className="crm-element crm-section-title">
+                  <Title as="h2" className="crm-element crm-section-title">
                     {group.label}
-                  </h2>
+                  </Title>
                 ) : (
-                  <h3 className="crm-element crm-subheading">{group.label}</h3>
+                  <Title as="h3" className="crm-element crm-subheading">
+                    {group.label}
+                  </Title>
                 )}
                 {narrow ? (
                   group.rows.map((row) => (
@@ -158,13 +161,13 @@ export function NotificationsView({
                       className={`crm-element crm-card ${styles.event}`}
                       key={row.id}
                     >
-                      <h4 className="crm-element crm-detail-heading">
+                      <Title as="h4" className="crm-element crm-detail-heading">
                         {row.title}
-                      </h4>
-                      <p className="crm-element crm-text">
+                      </Title>
+                      <Text as="p" className="crm-element crm-text">
                         {row.source} ·{' '}
                         {row.time.replace(', Не прочитано', ' · Не прочитано')}
-                      </p>
+                      </Text>
                       <button
                         className={`crm-element crm-action crm-control ${styles.action}`}
                         type="button"
@@ -231,14 +234,14 @@ export function NotificationsView({
             ))}
           </div>
           <aside className={`crm-element crm-aside ${styles.access}`}>
-            <strong className="crm-element crm-emphasis">
+            <Text as="strong" className="crm-element crm-emphasis">
               Только доступные вам источники
-            </strong>
-            <p className="crm-element crm-text">
+            </Text>
+            <Text as="p" className="crm-element crm-text">
               {narrow
                 ? 'Новые резюме появляются с учётом активных подписок.'
                 : 'Новые резюме появляются в уведомлениях с учётом активных подписок.'}
-            </p>
+            </Text>
           </aside>
         </>
       ) : (
@@ -251,7 +254,7 @@ export function NotificationsView({
             actionLabel={messages[state][2]}
             actionIcon={
               blocked && !narrow ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}

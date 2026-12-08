@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { AccessScreen } from './access-screen';
 interface Props {
   children: ReactNode;
@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
           note="Если ошибка повторяется, обратитесь к администратору"
           actionLabel="Попробовать снова"
           actionIcon={
-            <ArrowClockwise
+            <ArrowClockwiseIcon
               className="crm-element crm-icon"
               data-refresh-icon
               size={20}

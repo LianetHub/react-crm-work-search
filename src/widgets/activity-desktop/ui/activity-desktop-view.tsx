@@ -1,11 +1,12 @@
+import { Text, Title } from '@/shared/ui/typography';
 import { Link } from 'react-router-dom';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { ReactNode } from 'react';
 import {
-  ArrowClockwise,
-  ArrowLeft,
-  ArrowRight,
-  CalendarBlank,
+  ArrowClockwiseIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CalendarBlankIcon,
 } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';
@@ -69,7 +70,9 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
         </Button>
         <Button
           variant="secondary"
-          icon={<CalendarBlank className="crm-element crm-icon" size={20} />}
+          icon={
+            <CalendarBlankIcon className="crm-element crm-icon" size={20} />
+          }
           onClick={p.onPeriod}
           aria-haspopup="dialog"
         >
@@ -77,25 +80,37 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
         </Button>
       </div>
       {mobile && (
-        <p className={`crm-element crm-text ${styles.periodLabel}`}>
+        <Text as="p" className={`crm-element crm-text ${styles.periodLabel}`}>
           {p.periodLabel ?? 'Сегодня · Europe/Kyiv'}
-        </p>
+        </Text>
       )}
       {p.popover}
       {p.state === 'ready' ? (
         <>
           {mobile ? (
             <>
-              <h2 className="crm-element crm-section-title">Журнал операций</h2>
+              <Title as="h2" className="crm-element crm-section-title">
+                Журнал операций
+              </Title>
               <div className={`crm-element crm-layout ${styles.cards}`}>
                 {p.rows.map((r) => (
                   <article className="crm-element crm-card" key={r.id}>
-                    <p className={`crm-element crm-text ${styles.time}`}>
+                    <Text
+                      as="p"
+                      className={`crm-element crm-text ${styles.time}`}
+                    >
                       {r.time}
-                    </p>
-                    <p className="crm-element crm-text">{r.actor}</p>
-                    <h3 className="crm-element crm-subheading">{r.event}</h3>
-                    <p className={`crm-element crm-text ${styles.object}`}>
+                    </Text>
+                    <Text as="p" className="crm-element crm-text">
+                      {r.actor}
+                    </Text>
+                    <Title as="h3" className="crm-element crm-subheading">
+                      {r.event}
+                    </Title>
+                    <Text
+                      as="p"
+                      className={`crm-element crm-text ${styles.object}`}
+                    >
                       {r.target ? (
                         <Link className="crm-element crm-link" to={r.target}>
                           {r.object}
@@ -103,18 +118,21 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
                       ) : (
                         r.object
                       )}
-                    </p>
+                    </Text>
                     {r.requestId && (
-                      <p className={`crm-element crm-text ${styles.request}`}>
+                      <Text
+                        as="p"
+                        className={`crm-element crm-text ${styles.request}`}
+                      >
                         Request ID: {r.requestId}
-                      </p>
+                      </Text>
                     )}
                   </article>
                 ))}
               </div>
-              <p className={`crm-element crm-text ${styles.range}`}>
+              <Text as="p" className={`crm-element crm-text ${styles.range}`}>
                 {p.rangeLabel}
-              </p>
+              </Text>
               {p.onPrevious && (
                 <Button variant="secondary" onClick={p.onPrevious}>
                   Предыдущие события
@@ -124,7 +142,10 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
                 <Button
                   variant="secondary"
                   icon={
-                    <ArrowRight className="crm-element crm-icon" size={20} />
+                    <ArrowRightIcon
+                      className="crm-element crm-icon"
+                      size={20}
+                    />
                   }
                   iconPosition="end"
                   onClick={p.onNext}
@@ -135,7 +156,9 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
             </>
           ) : (
             <div className={`crm-element crm-layout ${styles.panel}`}>
-              <h2 className="crm-element crm-section-title">Журнал операций</h2>
+              <Title as="h2" className="crm-element crm-section-title">
+                Журнал операций
+              </Title>
               <div className={`crm-element crm-layout ${styles.tableViewport}`}>
                 <table className="crm-element crm-table">
                   <colgroup className="crm-element crm-table-columns">
@@ -204,12 +227,17 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
                 </table>
               </div>
               <div className={`crm-element crm-layout ${styles.pagination}`}>
-                <p className="crm-element crm-text">{p.rangeLabel}</p>
+                <Text as="p" className="crm-element crm-text">
+                  {p.rangeLabel}
+                </Text>
                 {p.onPrevious && (
                   <Button
                     variant="secondary"
                     icon={
-                      <ArrowLeft className="crm-element crm-icon" size={20} />
+                      <ArrowLeftIcon
+                        className="crm-element crm-icon"
+                        size={20}
+                      />
                     }
                     onClick={p.onPrevious}
                   >
@@ -220,7 +248,10 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
                   <Button
                     variant="secondary"
                     icon={
-                      <ArrowRight className="crm-element crm-icon" size={20} />
+                      <ArrowRightIcon
+                        className="crm-element crm-icon"
+                        size={20}
+                      />
                     }
                     iconPosition="end"
                     onClick={p.onNext}
@@ -233,9 +264,9 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
           )}
           <div className={`crm-element crm-layout ${styles.summaries}`}>
             <section className="crm-element crm-section">
-              <h2 className="crm-element crm-section-title">
+              <Title as="h2" className="crm-element crm-section-title">
                 Дублирование в Telegram
-              </h2>
+              </Title>
               {p.delivery}
             </section>
           </div>
@@ -253,7 +284,7 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
             actionLabel={resultMessage.actionLabel}
             actionIcon={
               !mobile && p.state === 'error' ? (
-                <ArrowClockwise
+                <ArrowClockwiseIcon
                   className="crm-element crm-icon"
                   data-refresh-icon
                   size={20}
@@ -274,7 +305,9 @@ function ActivityLoading({ mobile }: { mobile: boolean }) {
     <>
       {mobile ? (
         <>
-          <h2 className="crm-element crm-section-title">Журнал операций</h2>
+          <Title as="h2" className="crm-element crm-section-title">
+            Журнал операций
+          </Title>
           <div
             className={`crm-element crm-layout ${styles.cards}`}
             aria-busy="true"
@@ -299,7 +332,9 @@ function ActivityLoading({ mobile }: { mobile: boolean }) {
           aria-busy="true"
           aria-label="Загрузка журнала"
         >
-          <h2 className="crm-element crm-section-title">Журнал операций</h2>
+          <Title as="h2" className="crm-element crm-section-title">
+            Журнал операций
+          </Title>
           <div className={`crm-element crm-layout ${styles.tableViewport}`}>
             <SkeletonTable
               widths={[230, 230, 280, 480]}
