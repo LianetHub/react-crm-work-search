@@ -37,7 +37,7 @@ export function createClientResumesServices(
         const result = await wire('client_resumes_note_retrieve', {
           path: { id },
         });
-        // ReDoc distinguishes an absent personal note from an inaccessible resume.
+        // API 08.12 distinguishes an absent note from an inaccessible resume.
         if (
           result.kind === 'error' &&
           result.status === 404 &&
@@ -51,7 +51,7 @@ export function createClientResumesServices(
         if (!text.trim()) {
           return unavailable(
             'A15',
-            'Очистка заметки согласована в D17, но не поддержана текущим контрактом API.',
+            'API поддерживает сохранение непустой заметки. Удаление заметки пока недоступно.',
           );
         }
         return map(

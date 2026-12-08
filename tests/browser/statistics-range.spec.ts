@@ -65,6 +65,17 @@ for (const theme of ['light', 'dark']) {
         page.getByLabel('Загрузка статистики', { exact: true }),
       ).toHaveCount(0);
       await expect.poll(() => requests.length).toBeGreaterThan(0);
+      await expect(
+        section.getByRole('heading', {
+          name: 'Повторные поднятия',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        section.getByText('Созданы за период, включая корзину', {
+          exact: true,
+        }),
+      ).toBeVisible();
       const initialCount = requests.length;
       await page
         .getByRole('button', { name: 'Выбрать дату', exact: true })

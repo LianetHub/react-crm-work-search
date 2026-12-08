@@ -18,26 +18,26 @@ import { useStatisticsCalendar, getStatisticsResultMessage } from '../model';
 import styles from './statistics.module.scss';
 const labels = [
   'Одобрено вручную',
-  'Автоодобрено дублей',
-  'Ожидают одобрения',
+  'Повторные поднятия',
+  'Без одобрения',
   'Всего одобрено',
 ];
 const columns = [
   'Вручную',
-  'Автоматически / дубли',
-  'Ожидают',
+  'Повторные поднятия',
+  'Без одобрения',
   'Всего одобрено',
 ];
 const keys = ['manual', 'automatic', 'pending', 'total'] as const;
 /** В таблице статистики строка «all» — это итоговая строка «Общий итог», а не фильтр. */
 const sourceLabel = (source: Source | 'all') =>
   source === 'all' ? 'Общий итог' : baseSourceLabel(source);
-const duplicates = (n: number) =>
+const bumps = (n: number) =>
   n % 10 === 1 && n % 100 !== 11
-    ? 'дубль'
+    ? 'поднятие'
     : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-      ? 'дубля'
-      : 'дублей';
+      ? 'поднятия'
+      : 'поднятий';
 export interface StatisticsViewProps {
   updating?: boolean;
   state: 'ready' | 'loading' | 'empty' | 'error' | 'offline' | 'unavailable';
@@ -49,7 +49,6 @@ export interface StatisticsViewProps {
   desktopPeriodLabel: string;
   message?: string;
   initialCalendarOpen?: boolean;
-  originalLabels?: boolean;
   onSource: (source: Source | 'all') => void;
   onPeriod: (period: StatisticsPreset) => void;
   onRange: (from: string, to: string) => void;
@@ -66,7 +65,6 @@ export function StatisticsView({
   desktopPeriodLabel,
   message,
   initialCalendarOpen = false,
-  originalLabels = false,
   onSource,
   onPeriod,
   onRange,
@@ -100,16 +98,14 @@ export function StatisticsView({
       : snapshot.rows
     : [];
   const notes = [
-    'Решения администраторов',
-    originalLabels ? 'Решения системы' : 'Повторные поднятия за период',
-    originalLabels
-      ? 'В очереди на проверку'
-      : 'Поступили за период и ждут решения',
+    'Включая добавленные вручную резюме',
+    'Каждое повторное поднятие за период',
+    'Созданы за период, включая корзину',
     (totals?.manual ?? 0) +
       ' вручную + ' +
       (totals?.automatic ?? 0) +
       ' ' +
-      duplicates(totals?.automatic ?? 0),
+      bumps(totals?.automatic ?? 0),
   ];
   const resultMessage = getStatisticsResultMessage(state);
   const calendar = (
@@ -346,9 +342,8 @@ export function StatisticsView({
               Общее количество одобренных
             </h3>
             <p className="crm-element crm-text">
-              {narrow
-                ? 'Ручные решения и автоматические повторы за выбранный период.'
-                : 'Показатель включает ручные одобрения и дубли, автоматически одобренные системой.'}
+              Ручные одобрения и повторные поднятия за выбранный период. Одно
+              резюме может учитываться несколько раз.
             </p>
           </aside>
         </>
@@ -409,9 +404,8 @@ export function StatisticsView({
               Общее количество одобренных
             </h3>
             <p className="crm-element crm-text">
-              {narrow
-                ? 'Ручные решения и автоматические повторы за выбранный период.'
-                : 'Показатель включает ручные одобрения и дубли, автоматически одобренные системой.'}
+              Ручные одобрения и повторные поднятия за выбранный период. Одно
+              резюме может учитываться несколько раз.
             </p>
           </aside>
         </>
