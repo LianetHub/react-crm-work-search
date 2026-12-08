@@ -27,6 +27,7 @@ export interface AutoloadViewProps {
   state: AutoloadState;
   cities: City[];
   hasCities?: boolean;
+  dirty: boolean;
   drafts: Record<number, CityDraft>;
   query: string;
   addOpen?: boolean;
@@ -78,7 +79,7 @@ export function AutoloadView(p: AutoloadViewProps) {
 
   return (
     <section
-      className={`crm-element crm-section ${styles.page}`}
+      className={`crm-element crm-section ${styles.page} ${p.dirty ? styles.pageWithActions : ''}`}
       data-autoload
       data-state={p.state}
     >
@@ -112,9 +113,6 @@ export function AutoloadView(p: AutoloadViewProps) {
                 Города и источники
               </h2>
               {search}
-              <p className="crm-element crm-text">
-                Возраст и включение — отдельно для каждой площадки.
-              </p>
             </div>
           )}
           {notice &&
@@ -305,12 +303,6 @@ export function AutoloadView(p: AutoloadViewProps) {
                 </tbody>
               </table>
             )}
-            {p.cities.length > 0 && (
-              <p className={`crm-element crm-text ${styles.helper}`}>
-                Возраст и включение задаются отдельно для каждого источника в
-                каждом городе.
-              </p>
-            )}
           </div>
           {!hasCities ? (
             <div className={`crm-element crm-layout ${styles.empty}`}>
@@ -321,8 +313,12 @@ export function AutoloadView(p: AutoloadViewProps) {
                 onAction={p.onOpenAdd}
               />
             </div>
-          ) : (
-            <div className={`crm-element crm-layout ${styles.actions}`}>
+          ) : p.dirty ? (
+            <div
+              className={`crm-element crm-layout ${styles.actions}`}
+              role="group"
+              aria-label="Несохранённые настройки"
+            >
               <Button
                 variant="primary"
                 icon={<FloppyDisk className="crm-element crm-icon" size={20} />}
@@ -350,7 +346,7 @@ export function AutoloadView(p: AutoloadViewProps) {
                 Сбросить изменения
               </Button>
             </div>
-          )}
+          ) : null}
         </>
       )}
       {p.addOpen && (
@@ -421,9 +417,6 @@ function AutoloadLoading({
         <div className={`crm-element crm-layout ${styles.mobileAdd}`}>
           <h2 className="crm-element crm-section-title">Города и источники</h2>
           {search}
-          <p className="crm-element crm-text">
-            Возраст и включение — отдельно для каждой площадки.
-          </p>
         </div>
       )}
       <div
@@ -515,32 +508,6 @@ function AutoloadLoading({
             ))}
           </tbody>
         </table>
-        <p className={`crm-element crm-text ${styles.helper}`}>
-          Возраст и включение задаются отдельно для каждого источника в каждом
-          городе.
-        </p>
-      </div>
-      <div className={`crm-element crm-layout ${styles.actions}`}>
-        <Button
-          variant="primary"
-          icon={<FloppyDisk className="crm-element crm-icon" size={20} />}
-          disabled
-        >
-          Сохранить настройки
-        </Button>
-        <Button
-          variant="secondary"
-          icon={
-            <ArrowClockwise
-              className="crm-element crm-icon"
-              data-refresh-icon
-              size={20}
-            />
-          }
-          disabled
-        >
-          Сбросить изменения
-        </Button>
       </div>
     </>
   );

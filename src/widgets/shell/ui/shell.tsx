@@ -316,7 +316,9 @@ export function Shell({
   }
 
   return (
-    <div className={`crm-element crm-layout ${styles.shell}`}>
+    <div
+      className={`crm-element crm-layout ${styles.shell} ${railCompact ? styles.compactShell : ''}`}
+    >
       {!narrow && (
         <aside
           className={`crm-element crm-aside ${styles.rail} ${overlayMode ? styles.railDock : ''}`}

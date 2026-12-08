@@ -153,17 +153,37 @@
   color: var(--color-text-muted);
 }
 
-.helper {
-  margin: 1rem 0 0;
-  padding-inline: 1.5rem;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+.pageWithActions {
+  padding-bottom: 6.5rem;
+  @media (max-width: 1023px) {
+    padding-bottom: 9.5rem;
+  }
 }
 
 .actions {
+  position: fixed;
+  z-index: 8;
+  bottom: 0;
+  left: var(--shell-content-inset, 0rem);
+  right: 0;
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+  padding: 2.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    var(--color-surface) 0%,
+    var(--color-surface) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+  > :global(.crm-action) {
+    pointer-events: auto;
+  }
+  @media (max-width: 1023px) {
+    padding-inline: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
 }
 
 .notice {
@@ -547,8 +567,7 @@
 
 @media (max-width: 1023px) {
   .desktopIntro,
-  .desktopSearch,
-  .helper {
+  .desktopSearch {
     display: none !important;
   }
   .mobileIntro {
@@ -738,10 +757,6 @@
   }
   .toggle {
     padding: 0;
-  }
-  .helper {
-    margin-top: 0.75rem;
-    line-height: 1.5rem;
   }
   .matrix:has(.tbody:empty) {
     min-height: 12.5rem;

@@ -397,6 +397,7 @@ export function AutoloadPage({ embedded = false }: { embedded?: boolean }) {
       state={state}
       cities={visibleCities}
       hasCities={cities.length > 0}
+      dirty={dirty}
       drafts={drafts}
       query={query}
       addOpen={addOpen}

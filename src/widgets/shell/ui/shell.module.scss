@@ -1,7 +1,15 @@
 .shell {
+  --shell-content-inset: var(--sidebar-width);
   display: flex;
   min-height: 100dvh;
   background: var(--color-canvas);
+  @media (max-width: 1023px) {
+    --shell-content-inset: 0rem;
+  }
+}
+
+.compactShell {
+  --shell-content-inset: 5rem;
 }
 
 .rail {
