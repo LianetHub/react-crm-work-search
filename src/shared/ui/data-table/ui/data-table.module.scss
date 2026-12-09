@@ -13,7 +13,12 @@
         background: var(--color-surface);
         color: var(--color-text-muted);
         text-align: left;
-        font: 400 1rem/1.25rem var(--font-family);
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
         transition: background-color 160ms ease;
 
         &:hover {

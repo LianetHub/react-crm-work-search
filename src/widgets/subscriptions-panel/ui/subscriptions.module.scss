@@ -1,266 +1,391 @@
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
 }
 
 .headingTitle {
-  margin: 0;
-  font: 700 2.25rem/3.25rem var(--font-family);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 2.25rem;
+    font-weight: 700;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 3.25rem;
 }
 
 .headingText {
-  margin: 0.25rem 0 0;
-  font: 400 1rem/1.5rem var(--font-family);
-  color: var(--color-text-muted);
+    margin: 0.25rem 0 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
+    color: var(--color-text-muted);
 }
 
 .warning {
-  padding: 1rem 1.5rem;
-  border-radius: 0.75rem;
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
+    padding: 1rem 1.5rem;
+    border-radius: 0.75rem;
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
 }
 
 .warningTitle {
-  display: block;
-  font: 500 1rem/1.5rem var(--font-family);
+    display: block;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
 
 .warningText {
-  margin: 0.25rem 0 0;
-  font: 400 1rem/1.25rem var(--font-family);
+    margin: 0.25rem 0 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
 }
 
 .cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  align-items: start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+
+    @media (min-width: 1024px) and (max-width: 1300px) {
+        grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 1023px) {
+        grid-template-columns: 1fr;
+    }
 }
 
 .cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
 }
 
 .badgeWrap {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .subscriptionBadge {
-  justify-content: flex-start;
+    justify-content: flex-start;
 }
 
 .subscriptionBadgeWarning {
-  padding-inline: 1rem;
+    padding-inline: 1rem;
 }
 
 .date {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  width: 100%;
-  margin: 0;
-  font: 600 2rem/2.75rem var(--font-family);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 2rem;
+    font-weight: 600;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 2.75rem;
 }
 
 .dateValue {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
 }
 
 .dateIcon {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
+    flex-shrink: 0;
+    color: var(--color-text-muted);
 }
 
 .dateCaption {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    color: var(--color-text-muted);
 }
 
 .divider {
-  margin: 0;
-  width: 100%;
-  height: 1px;
-  border: 0;
-  background: var(--color-border);
+    margin: 0;
+    width: 100%;
+    height: 1px;
+    border: 0;
+    background: var(--color-border);
+
+    @media (max-width: 1023px) {
+        width: 100%;
+    }
 }
 
 .accessTitle {
-  margin: 0;
-  font: 500 1rem/1.5rem var(--font-family);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
 
 .features {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    color: var(--color-text-muted);
 }
 
 .featureLine {
-  display: block;
+    display: block;
 }
 
 .summaryAccess {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
 }
 
 .summaryDetail {
-  margin: 0;
-  font: 400 1rem/1.5rem var(--font-family);
-  color: var(--color-text-muted);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
+    color: var(--color-text-muted);
 }
 
 .summaryHint {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    color: var(--color-text-muted);
 }
 
 .card,
 .summary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
 }
 
 .cardTitle,
 .summaryTitle {
-  margin: 0;
-  font: 500 1.25rem/1.75rem var(--font-family);
-}
-
-.card .primary {
-  width: auto;
-  max-width: 100%;
-  line-height: 1.5rem;
-}
-
-.card .secondary {
-  width: auto;
-  max-width: 100%;
-  line-height: 1.5rem;
-}
-
-.error > :global(.crm-layout) > :global(.crm-action) {
-  font-size: 1rem;
-  line-height: 1.25rem;
-}
-
-@media (min-width: 1024px) and (max-width: 1300px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-  .summaryAccess {
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 1023px) {
-  .headingTitle {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    position: relative;
-    top: 0rem;
-  }
-  .headingText {
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-  }
-  .cards {
-    grid-template-columns: 1fr;
-  }
-  .warning {
-    padding: 1rem;
-  }
-  .warningTitle {
-    font-size: 1rem;
-    line-height: 1.25rem;
-  }
-  .warningText {
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-  }
-  .card,
-  .summary {
-    padding: 1rem;
-    gap: 0.75rem;
-  }
-  .cardTitle,
-  .accessTitle,
-  .date {
-    position: relative;
-    top: 0rem;
-  }
-  .date {
-    gap: 0.25rem;
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-  }
-  .dateCaption {
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-  }
-  .card .primary,
-  .card .secondary {
-    width: 100%;
-  }
-  .divider {
-    width: 100%;
-  }
-  .summaryTitle {
+    margin: 0;
+    font-family: var(--font-family);
     font-size: 1.25rem;
-    line-height: 1.5rem;
-  }
-  .summaryAccess {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .summaryLabel {
-    font: 500 1rem/1.25rem var(--font-family);
-    color: var(--color-success);
-  }
-  .summaryDetail {
-    font-size: 1rem;
-    line-height: 1.25rem;
-  }
-  .summaryHint {
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-  }
-  .result > :global(.crm-layout) {
-    min-height: 26.25rem;
-    padding: 2rem 1.5rem;
-  }
-  .result > :global(.crm-layout) > :global(.crm-text):first-child {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .result > :global(.crm-layout) > :global(.crm-text):nth-child(2) {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-  .error > :global(.crm-layout) > :global(.crm-action) {
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-  }
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.75rem;
+}
+
+.card {
+    .primary {
+        width: auto;
+        max-width: 100%;
+        line-height: 1.5rem;
+    }
+
+    .secondary {
+        width: auto;
+        max-width: 100%;
+        line-height: 1.5rem;
+    }
+
+    @media (max-width: 1023px) {
+        .primary,
+        .secondary {
+            width: 100%;
+        }
+    }
+}
+
+.error {
+    > :global(.crm-layout) {
+        > :global(.crm-action) {
+            font-size: 1rem;
+            line-height: 1.25rem;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        > :global(.crm-layout) {
+            > :global(.crm-action) {
+                font-size: 0.75rem;
+                line-height: 1.25rem;
+            }
+        }
+    }
+}
+
+.summaryAccess {
+    @media (min-width: 1024px) and (max-width: 1300px) {
+        flex-wrap: wrap;
+    }
+}
+
+.headingTitle {
+    @media (max-width: 1023px) {
+        font-size: 1.75rem;
+        line-height: 2.25rem;
+        position: relative;
+        top: 0rem;
+    }
+}
+
+.headingText {
+    @media (max-width: 1023px) {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+}
+
+.warning {
+    @media (max-width: 1023px) {
+        padding: 1rem;
+    }
+}
+
+.warningTitle {
+    @media (max-width: 1023px) {
+        font-size: 1rem;
+        line-height: 1.25rem;
+    }
+}
+
+.warningText {
+    @media (max-width: 1023px) {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+}
+
+.card,
+.summary {
+    @media (max-width: 1023px) {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+}
+
+.cardTitle,
+.accessTitle,
+.date {
+    @media (max-width: 1023px) {
+        position: relative;
+        top: 0rem;
+    }
+}
+
+.date {
+    @media (max-width: 1023px) {
+        gap: 0.25rem;
+        font-size: 1.75rem;
+        line-height: 2.25rem;
+    }
+}
+
+.dateCaption {
+    @media (max-width: 1023px) {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+}
+
+.summaryTitle {
+    @media (max-width: 1023px) {
+        font-size: 1.25rem;
+        line-height: 1.5rem;
+    }
+}
+
+.summaryAccess {
+    @media (max-width: 1023px) {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+.summaryLabel {
+    @media (max-width: 1023px) {
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        color: var(--color-success);
+    }
+}
+
+.summaryDetail {
+    @media (max-width: 1023px) {
+        font-size: 1rem;
+        line-height: 1.25rem;
+    }
+}
+
+.summaryHint {
+    @media (max-width: 1023px) {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+}
+
+.result {
+    @media (max-width: 1023px) {
+        > :global(.crm-layout) {
+            min-height: 26.25rem;
+            padding: 2rem 1.5rem;
+
+            > :global(.crm-text) {
+                &:first-child {
+                    font-size: 1.5rem;
+                    line-height: 2.25rem;
+                }
+
+                &:nth-child(2) {
+                    font-size: 1rem;
+                    line-height: 1.5rem;
+                }
+            }
+        }
+    }
 }

@@ -1,31 +1,32 @@
 .progress {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 0.25rem;
-  overflow: hidden;
-  border-radius: 0.25rem;
-  background: var(--color-accent-soft);
-  z-index: 1;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--color-accent-soft);
+    z-index: 1;
 
-  &__bar {
-    display: block;
-    width: 35%;
-    height: 100%;
-    background: var(--color-accent);
-    animation: loading-progress 1.5s ease-in-out infinite;
+    &__bar {
+        display: block;
+        width: 35%;
+        height: 100%;
+        background: var(--color-accent);
+        animation: loading-progress 1.5s ease-in-out infinite;
 
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-      width: 100%;
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+            width: 100%;
+        }
     }
-  }
 }
 
 @keyframes loading-progress {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(290%);
-  }
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(290%);
+    }
 }

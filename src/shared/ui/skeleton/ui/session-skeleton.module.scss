@@ -1,69 +1,80 @@
 .page {
-  display: flex;
-  min-height: 100dvh;
-  background: var(--color-canvas);
+    display: flex;
+    min-height: 100dvh;
+    background: var(--color-canvas);
 }
 
 .rail {
-  width: 17rem;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 2rem 1.25rem;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+    width: 17rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 2rem 1.25rem;
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+
+    > :global(.crm-content) {
+        &:first-child {
+            margin-bottom: 2rem;
+        }
+    }
 }
 
 .main {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 .header {
-  height: 4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 0 1.5rem 0 2rem;
-  background: var(--color-surface);
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0 1.5rem 0 2rem;
+    background: var(--color-surface);
+
+    > :global(.crm-content) {
+        min-width: 0;
+        flex-shrink: 1 !important;
+    }
 }
 
 .content {
-  padding: 1.75rem 1.5rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+    padding: 1.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
 .filters {
-  display: flex;
-  gap: 0.75rem;
+    display: flex;
+    gap: 0.75rem;
+
+    @media (max-width: 1023px) {
+        > :global(.crm-content) {
+            flex: 1;
+            min-width: 0;
+        }
+    }
 }
 
-.rail > :global(.crm-content):first-child {
-  margin-bottom: 2rem;
+.rail {
+    @media (max-width: 1023px) {
+        display: none;
+    }
 }
 
-.header > :global(.crm-content) {
-  min-width: 0;
-  flex-shrink: 1 !important;
+.header {
+    @media (max-width: 1023px) {
+        height: 4.25rem;
+        padding: 0.75rem 1rem;
+    }
 }
 
-@media (max-width: 1023px) {
-  .rail {
-    display: none;
-  }
-  .header {
-    height: 4.25rem;
-    padding: 0.75rem 1rem;
-  }
-  .content {
-    padding: 0.75rem 1rem 1.5rem;
-  }
-  .filters > :global(.crm-content) {
-    flex: 1;
-    min-width: 0;
-  }
+.content {
+    @media (max-width: 1023px) {
+        padding: 0.75rem 1rem 1.5rem;
+    }
 }

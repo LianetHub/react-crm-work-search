@@ -1,165 +1,173 @@
 .text-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-
-  &__label-row {
-    position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 0.5rem;
-  }
-
-  &__required {
-    color: var(--color-danger);
-  }
-
-  &__hint-button {
-    display: inline-flex;
-    flex-shrink: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0.25rem;
-    background: transparent;
-    color: var(--color-text-muted);
-    cursor: help;
-
-    &:hover {
-      color: var(--color-accent);
-    }
-    &:focus-visible {
-      outline: 2px solid var(--color-accent);
-    }
-  }
-
-  &__hint {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 0.5rem);
-    z-index: 2;
-    width: min(20rem, 100%);
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
-    color: var(--color-text);
-    font-size: 1rem;
-    line-height: 1.5;
-    pointer-events: none;
-  }
-
-  &__label {
-    color: var(--color-text-muted);
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-  }
-
-  &__input {
     min-width: 0;
-    width: 100%;
-    height: 3rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-field);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.5rem;
-  }
 
-  &__input--error {
-    border-color: var(--color-danger);
-  }
+    &__label-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
 
-  &__error {
-    margin: 0;
-    color: var(--color-danger);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
+    &__required {
+        color: var(--color-danger);
+    }
 
-  &__error {
-    composes: crm-slot-text-field__error from global;
-  }
+    &__hint-button {
+        display: inline-flex;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0.25rem;
+        background: transparent;
+        color: var(--color-text-muted);
+        cursor: help;
+
+        &:hover {
+            color: var(--color-accent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+        }
+    }
+
+    &__hint {
+        position: absolute;
+        left: 0;
+        top: calc(100% + 0.5rem);
+        z-index: 2;
+        width: min(20rem, 100%);
+        padding: 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.5rem;
+        background: var(--color-surface);
+        box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+        color: var(--color-text);
+        font-size: 1rem;
+        line-height: 1.5;
+        pointer-events: none;
+    }
+
+    &__label {
+        color: var(--color-text-muted);
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+    }
+
+    &__input {
+        min-width: 0;
+        width: 100%;
+        height: 3rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-field);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5rem;
+
+        &--error {
+            border-color: var(--color-danger);
+        }
+
+        &::placeholder {
+            color: var(--color-placeholder);
+        }
+
+        &:disabled {
+            background: var(--color-subtle);
+            color: var(--color-text-muted);
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+    }
+
+    &__error {
+        margin: 0;
+        color: var(--color-danger);
+        font-size: 0.75rem;
+        line-height: 1.4;
+        composes: crm-slot-text-field__error from global;
+    }
+
+    &--auth {
+        .text-field {
+            &__input {
+                border-radius: 0.75rem;
+
+                &--error {
+                    box-shadow: inset 0 0 0 0.0313rem var(--color-danger);
+                }
+            }
+
+            &__error {
+                margin-top: -0.25rem;
+                font-size: 1rem;
+                line-height: 1.25rem;
+            }
+        }
+    }
 }
 
 .reveal {
-  position: absolute;
-  right: 0.25rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2.5rem;
-  height: 2.5rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
 
-.text-field__input::placeholder {
-  color: var(--color-placeholder);
-}
+    &:hover {
+        color: var(--color-accent);
+        background: var(--color-subtle);
+    }
 
-.text-field__input:disabled {
-  background: var(--color-subtle);
-  color: var(--color-text-muted);
-}
+    &:focus-visible {
+        outline: 0.125rem solid var(--color-accent);
+        outline-offset: -0.25rem;
+    }
 
-.text-field__input:focus {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
-.text-field--auth .text-field__input {
-  border-radius: 0.75rem;
-}
-
-.text-field--auth .text-field__input--error {
-  box-shadow: inset 0 0 0 0.0313rem var(--color-danger);
-}
-
-.text-field--auth .text-field__error {
-  margin-top: -0.25rem;
-  font-size: 1rem;
-  line-height: 1.25rem;
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
 }
 
 .control,
 .password {
-  position: relative;
-  min-width: 0;
-  width: 100%;
+    position: relative;
+    min-width: 0;
+    width: 100%;
 }
 
-.password :global(.crm-input),
-.clearable :global(.crm-input) {
-  padding-right: 3.25rem;
+.password,
+.clearable {
+    :global(.crm-input) {
+        padding-right: 3.25rem;
+    }
 }
 
-.password :global(.crm-input)::-ms-reveal,
-.password :global(.crm-input)::-ms-clear {
-  display: none;
-}
-
-.reveal:hover {
-  color: var(--color-accent);
-  background: var(--color-subtle);
-}
-
-.reveal:focus-visible {
-  outline: 0.125rem solid var(--color-accent);
-  outline-offset: -0.25rem;
-}
-
-.reveal:disabled {
-  opacity: 0.5;
-  cursor: default;
+.password {
+    :global(.crm-input) {
+        &::-ms-reveal,
+        &::-ms-clear {
+            display: none;
+        }
+    }
 }

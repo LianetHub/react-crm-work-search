@@ -1,89 +1,132 @@
 .panel {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1rem;
-  padding: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  min-width: 0;
-  overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
+
 .skeletonField {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
+
 .title {
-  margin: 0;
-  color: var(--color-text);
-  font: 500 1.25rem/1.75rem var(--font-family);
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.75rem;
 }
+
 .text {
-  margin: 0;
-  color: var(--color-text-muted);
-  font: 400 1rem/1.5rem var(--font-family);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
+
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
 }
+
 .stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
 }
+
 .notice {
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--color-accent-soft);
-  color: var(--color-text-muted);
-  margin: 0;
-  font: 400 1rem/1.5rem var(--font-family);
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-text-muted);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
+
 .success {
-  color: var(--color-success);
+    color: var(--color-success);
 }
+
 .events {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
 }
+
 .event {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--color-subtle);
-  color: var(--color-text);
-  cursor: pointer;
-  font: 400 1rem/1.5rem var(--font-family);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--color-subtle);
+    color: var(--color-text);
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
+
 .eventSelected {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
+
 .check {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-  accent-color: var(--color-accent);
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
 }
+
 .error {
-  margin: 0;
-  color: var(--color-danger);
-  font: 400 1rem/1.5rem var(--font-family);
+    margin: 0;
+    color: var(--color-danger);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
+
 .legend {
-  margin-bottom: 0.75rem;
-  font: 500 1rem/1.5rem var(--font-family);
+    margin-bottom: 0.75rem;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }

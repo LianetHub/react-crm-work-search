@@ -1,51 +1,75 @@
 .logo {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  font: 500 1.25rem/1.75rem var(--font-family);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.75rem;
 
-  &__mark {
-    color: var(--color-accent);
-    font-size: 2.5rem;
-    line-height: 3.5rem;
-  }
-
-  &__name {
-    white-space: nowrap;
-  }
-
-  &--large {
-    gap: 1.5rem;
-    height: 4rem;
-    font: 500 1.5rem/2rem var(--font-family);
-
-    .logo__mark {
-      font-size: 3rem;
-      line-height: 4rem;
-    }
-  }
-
-  &--sidebar {
-    position: relative;
-    display: block;
-    height: 3rem;
-    font: 500 1.25rem/1.5rem var(--font-family);
-
-    .logo__mark {
-      display: block;
-      font-size: 2.25rem;
-      line-height: 3rem;
+    &__mark {
+        color: var(--color-accent);
+        font-size: 2.5rem;
+        line-height: 3.5rem;
     }
 
-    .logo__name {
-      position: absolute;
-      left: 2.75rem;
-      top: 1rem;
+    &__name {
+        white-space: nowrap;
     }
-  }
 
-  &--wordmark {
-    font: 600 1rem/1.4 var(--font-family);
-  }
+    &--large {
+        gap: 1.5rem;
+        height: 4rem;
+        font-family: var(--font-family);
+        font-size: 1.5rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 2rem;
+
+        .logo {
+            &__mark {
+                font-size: 3rem;
+                line-height: 4rem;
+            }
+        }
+    }
+
+    &--sidebar {
+        position: relative;
+        display: block;
+        height: 3rem;
+        font-family: var(--font-family);
+        font-size: 1.25rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.5rem;
+
+        .logo {
+            &__mark {
+                display: block;
+                font-size: 2.25rem;
+                line-height: 3rem;
+            }
+
+            &__name {
+                position: absolute;
+                left: 2.75rem;
+                top: 1rem;
+            }
+        }
+    }
+
+    &--wordmark {
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 600;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.4;
+    }
 }

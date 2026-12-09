@@ -1,45 +1,59 @@
 .unsaved {
-  transform: translateY(-0.75rem);
+    transform: translateY(-0.75rem);
 }
 
 .settings {
-  width: min(35rem, 100%);
-  padding: 1.5rem;
-  border-radius: 1.25rem;
-  box-shadow: none;
+    width: min(35rem, 100%);
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    box-shadow: none;
 
-  @media (max-width: 1023px) {
-    width: min(22.5rem, 100%);
-  }
+    @media (max-width: 1023px) {
+        width: min(22.5rem, 100%);
+    }
+
+    :global(.crm-section-title) {
+        font-family: var(--font-family);
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 2.25rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+    }
+
+    > :global(.crm-layout) {
+        > :global(.crm-text) {
+            font-family: var(--font-family);
+            font-size: 1rem;
+            font-weight: 400;
+            font-style: normal;
+            font-stretch: normal;
+            line-height: 1.25rem;
+            color: var(--color-text-muted);
+        }
+
+        &:last-child {
+            flex-direction: column-reverse;
+            width: 100%;
+            gap: 1.25rem;
+        }
+
+        &:last-child > :global(.crm-action) {
+            width: 100%;
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
 }
 
-.settings :global(.crm-section-title) {
-  font: 600 1.5rem/2.25rem var(--font-family);
-}
-
-.settings :global(.crm-text) {
-  margin: 0;
-}
-
-.settings > :global(.crm-layout) > :global(.crm-text) {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.settings > :global(.crm-layout):last-child {
-  flex-direction: column-reverse;
-  width: 100%;
-  gap: 1.25rem;
-}
-
-.settings > :global(.crm-layout):last-child > :global(.crm-action) {
-  width: 100%;
-}
-
-.settings:focus-visible {
-  outline: none;
-}
-
-:global(.crm-dialog-backdrop):has(> .settings) {
-  background: rgba(0, 0, 0, 0.4);
+:global(.crm-dialog-backdrop) {
+    &:has(> .settings) {
+        background: rgba(0, 0, 0, 0.4);
+    }
 }
