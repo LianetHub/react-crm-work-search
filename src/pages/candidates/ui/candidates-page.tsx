@@ -23,6 +23,7 @@ export function CandidatesPage() {
                 pageSkeleton={model.pageSkeleton}
                 cities={model.cities}
                 counts={model.counts}
+                countsLoading={model.countsLoading}
                 onUpdate={model.update}
                 onFilter={model.filter}
                 onOpen={model.open}

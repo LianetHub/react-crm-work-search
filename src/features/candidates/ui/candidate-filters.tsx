@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CheckIcon } from '@phosphor-icons/react';
 import { Dialog } from '@/shared/ui/dialog';
 import { SelectField } from '@/shared/ui/select-field';
-import { TextField } from '@/shared/ui/text-field';
+import { CandidateCityFilter } from './candidate-city-filter';
 import { Segmented } from '@/shared/ui/segmented';
 import { resumeStatusEntries } from '@/entities/candidate';
 import type { CandidateLocation } from '@/app/candidate-location';
@@ -17,6 +17,7 @@ const SOURCE_OPTIONS = [
 ];
 export function CandidateFilters({
     state,
+    cities,
     onClose,
     onApply,
 }: {
@@ -80,16 +81,11 @@ export function CandidateFilters({
                         }
                     />
                 </div>
-                <TextField
-                    id="filter-city"
-                    label="Город"
-                    value={draft.city ?? ''}
-                    placeholder="Все города"
-                    hint="Укажите полное название как в резюме, например Київ. Пустое поле — все города."
-                    clearable
-                    onChange={(city) =>
-                        setDraft({ ...draft, city: city || undefined })
-                    }
+                <CandidateCityFilter
+                    cities={cities}
+                    hideLabel={false}
+                    value={draft.city}
+                    onChange={(city) => setDraft({ ...draft, city })}
                 />
                 <SelectField
                     id="filter-status"

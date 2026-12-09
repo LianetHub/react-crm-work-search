@@ -18,6 +18,7 @@ import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { usePageLoading } from './use-page-loading';
+import { useCandidateCities } from './use-candidate-cities';
 import { prefetchCandidate } from './prefetch-candidate';
 import { seedCandidateDetails } from './seed-candidate-detail';
 
@@ -93,10 +94,7 @@ export function useCandidateList() {
         staleTime: 60_000,
         refetchOnWindowFocus: false,
     });
-    const cities = useQuery({
-        queryKey: [...scope, 'cities'],
-        queryFn: () => runtime.services.candidates.cityOptions(),
-    });
+    const cities = useCandidateCities(profile?.id, access.key);
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     useEffect(() => {
         if (!profile || !page || list.isPlaceholderData) {
@@ -209,8 +207,8 @@ export function useCandidateList() {
         pageSkeleton,
         baseCount: base.data?.kind === 'ok' ? base.data.data.count : undefined,
         counts: counts.data?.kind === 'ok' ? counts.data.data : undefined,
-        cities: cities.data?.kind === 'ok' ? cities.data.data : [],
-        citiesUnavailable: cities.data?.kind === 'unavailable',
+        countsLoading: counts.isFetching,
+        cities,
         update,
         filter,
         retry: () => {

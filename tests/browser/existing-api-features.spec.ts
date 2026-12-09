@@ -63,7 +63,8 @@ for (const theme of ['light', 'dark']) {
                                             ? 'Кандидат города'
                                             : 'Кандидат исходный',
                                         photo_url: null,
-                                        residence_city: city || 'Львів',
+                                        residence_city:
+                                            city || 'Кам’янець-Подільський',
                                     },
                                 ],
                                 1,
@@ -88,10 +89,10 @@ for (const theme of ['light', 'dark']) {
                     name: 'Статусы кандидатов',
                 });
                 await expect(chips.getByRole('button')).toHaveCount(23);
+                await expect(chips.getByRole('status')).toHaveCount(22);
                 await expect(
                     chips.getByRole('button', {
-                        name: 'Перезвон',
-                        exact: true,
+                        name: /^Перезвон/,
                     }),
                 ).toBeVisible();
             }
@@ -103,27 +104,31 @@ for (const theme of ['light', 'dark']) {
                         exact: true,
                     }),
                 ).toBeVisible();
-                await page
-                    .getByRole('button', {
-                        name: 'Город проживания',
-                        exact: true,
-                    })
-                    .click();
+                await expect(
+                    page
+                        .getByRole('group', { name: 'Статусы кандидатов' })
+                        .getByRole('button'),
+                ).toHaveCount(2);
             } else {
                 await page
                     .getByRole('button', { name: 'Фильтры', exact: true })
                     .click();
             }
-            const dialog = page.getByRole('dialog');
-            await dialog
-                .getByRole('textbox', {
-                    name: width > 1024 ? 'Полное название города' : 'Город',
+            await page
+                .getByRole('combobox', { name: 'Город', exact: true })
+                .click();
+            await page
+                .getByRole('option', {
+                    name: 'Кам’янець-Подільський',
                     exact: true,
                 })
-                .fill('Кам’янець-Подільський');
-            await dialog
-                .getByRole('button', { name: 'Применить', exact: true })
                 .click();
+            if (width <= 1024) {
+                await page
+                    .getByRole('dialog')
+                    .getByRole('button', { name: 'Применить', exact: true })
+                    .click();
+            }
             await expect.poll(() => cityCalls.length).toBeGreaterThan(0);
             expect(cityCalls[0].searchParams.get('page')).toBe('1');
             expect(cityCalls[0].searchParams.get('residence_city')).toBe(
@@ -154,8 +159,8 @@ for (const theme of ['light', 'dark']) {
                 await expect(
                     page
                         .getByRole('dialog')
-                        .getByRole('textbox', { name: 'Город', exact: true }),
-                ).toHaveValue('Кам’янець-Подільський');
+                        .getByRole('combobox', { name: 'Город', exact: true }),
+                ).toHaveText('Кам’янець-Подільський');
                 await page
                     .getByRole('dialog')
                     .getByRole('button', { name: 'Сбросить', exact: true })

@@ -259,7 +259,6 @@ export interface Services {
         setStatus(id: number, status: Status | null): Task<Status | null>;
         note(id: number): Task<string>;
         setNote(id: number, text: string): Task<string>;
-        cityOptions(): Task<CityOption[]>;
         statusCounts(query: CandidateQuery): Task<Record<Status, number>>;
     };
     notifications: {

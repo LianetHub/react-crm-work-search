@@ -12,7 +12,6 @@ import {
     SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
-import { Chip } from '@/shared/ui/chip';
 import { DataTable } from '@/shared/ui/data-table';
 import { Pagination } from '@/shared/ui/pagination';
 import { ResultState } from '@/shared/ui/result-state';
@@ -20,7 +19,11 @@ import { Segmented } from '@/shared/ui/segmented';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { CandidateLocation } from '@/app/candidate-location';
-import { CandidateFilters, CandidateCityFilter } from '@/features/candidates';
+import {
+    CandidateFilters,
+    CandidateCityFilter,
+    CandidateStatusFilters,
+} from '@/features/candidates';
 import { SOURCE_OPTIONS, messages } from '../model/candidate-list-messages';
 import type { CandidateListViewProps } from '../model/candidate-list-types';
 import { PageSkeleton } from './candidate-page-skeleton';
@@ -31,6 +34,7 @@ export function CandidateListView({
     status,
     cities,
     counts,
+    countsLoading = false,
     onUpdate,
     onFilter,
     onOpen,
@@ -43,7 +47,7 @@ export function CandidateListView({
 }: CandidateListViewProps) {
     const narrow = useNarrowViewport();
     const [filters, setFilters] = useState(false);
-    const { entries, total, source, statusLabel, action } = candidateListModel({
+    const { total, source, statusLabel, action } = candidateListModel({
         state,
         page,
         status,
@@ -407,6 +411,7 @@ export function CandidateListView({
                                 className={`crm-element crm-layout ${styles.city}`}
                             >
                                 <CandidateCityFilter
+                                    cities={cities}
                                     value={state.city}
                                     onChange={(city) => onFilter({ city })}
                                 />
@@ -417,45 +422,12 @@ export function CandidateListView({
                             role="group"
                             aria-label="Статусы кандидатов"
                         >
-                            <Chip
-                                appearance="status"
-                                label="Все"
-                                isSelected={!state.statuses.length}
-                                onClick={() => onFilter({ statuses: [] })}
+                            <CandidateStatusFilters
+                                counts={counts}
+                                loading={countsLoading}
+                                selected={state.statuses}
+                                onChange={(statuses) => onFilter({ statuses })}
                             />
-                            {[
-                                entries.slice(0, 9),
-                                entries.slice(9, 18),
-                                entries.slice(18),
-                            ].map((group, index) => (
-                                <div
-                                    className="crm-element crm-layout"
-                                    key={index}
-                                >
-                                    {group.map(({ code, label }) => (
-                                        <Chip
-                                            key={code}
-                                            appearance="status"
-                                            label={label}
-                                            count={counts?.[code]}
-                                            isSelected={state.statuses.includes(
-                                                code,
-                                            )}
-                                            onClick={() =>
-                                                onFilter({
-                                                    statuses:
-                                                        state.statuses
-                                                            .length === 1 &&
-                                                        state.statuses[0] ===
-                                                            code
-                                                            ? []
-                                                            : [code],
-                                                })
-                                            }
-                                        />
-                                    ))}
-                                </div>
-                            ))}
                         </div>
                     </>
                 )}

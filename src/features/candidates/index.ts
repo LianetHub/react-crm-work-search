@@ -13,3 +13,4 @@ export * from './ui/candidate-city-filter';
 export * from './ui/candidate-filters';
 export * from './ui/candidate-notices';
 export * from './ui/candidate-status';
+export * from './ui/candidate-status-filters';

@@ -40,7 +40,7 @@
 
 .controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 13.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 1.25rem;
     align-items: center;
     margin-top: 1.75rem;
@@ -63,6 +63,8 @@
 
 .city {
     position: relative;
+    justify-self: end;
+    max-width: 100%;
 }
 
 .statuses {
@@ -384,17 +386,6 @@
     }
 }
 
-.city {
-    :global(.crm-action) {
-        padding-inline: 1rem;
-
-        + :global(.crm-icon) {
-            width: 1rem;
-            height: 1rem;
-        }
-    }
-}
-
 .controls {
     .city {
         :global(.crm-action) {
@@ -402,12 +393,6 @@
             padding-block: 0.5rem;
             line-height: 1.5rem;
         }
-    }
-}
-
-.statuses {
-    > :global(.crm-layout) {
-        display: contents;
     }
 }
 
@@ -656,12 +641,6 @@
 .view {
     :global(.crm-action) {
         padding: 0.25rem 1rem;
-    }
-}
-
-.statuses {
-    > :global(.crm-layout) {
-        max-width: 100%;
     }
 }
 

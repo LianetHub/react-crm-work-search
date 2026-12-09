@@ -1,7 +1,4 @@
-import {
-    RESUME_STATUS_LABELS,
-    resumeStatusEntries,
-} from '@/entities/candidate';
+import { RESUME_STATUS_LABELS } from '@/entities/candidate';
 import { SOURCE_OPTIONS } from './candidate-list-messages';
 import type { CandidateListViewProps } from './candidate-list-types';
 
@@ -15,7 +12,6 @@ export function candidateListModel({
     CandidateListViewProps,
     'state' | 'page' | 'status' | 'onFilter' | 'onRetry'
 >) {
-    const entries = resumeStatusEntries();
     const total = ['loading', 'error', 'offline', 'unavailable'].includes(
         status,
     )
@@ -43,5 +39,5 @@ export function candidateListModel({
 
     const action = getAction();
 
-    return { entries, total, source, statusLabel, reset, action };
+    return { total, source, statusLabel, reset, action };
 }

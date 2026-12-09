@@ -70,10 +70,6 @@ export function createClientResumesServices(
                     (data) => data.comment,
                 );
             },
-            cityOptions: missing(
-                'A05',
-                'Клиентский справочник городов не описан.',
-            ),
             statusCounts: async (query) => {
                 const params = candidateRequest({
                     ...query,

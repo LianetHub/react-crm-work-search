@@ -1,66 +1,28 @@
-import { useState, type FC } from 'react';
-import { MapPinIcon } from '@phosphor-icons/react';
-import { Button } from '@/shared/ui/button';
-import { Dialog } from '@/shared/ui/dialog';
-import { TextField } from '@/shared/ui/text-field';
+import type { FC } from 'react';
+import type { CityOption } from '@/shared/api/contracts';
+import { SelectField } from '@/shared/ui/select-field';
+import { candidateCitySelectOptions } from '../model/candidate-city-options';
 
 interface CandidateCityFilterProps {
+    cities: CityOption[];
     value?: string;
     onChange: (city: string | undefined) => void;
+    hideLabel?: boolean;
 }
 
 export const CandidateCityFilter: FC<CandidateCityFilterProps> = ({
+    cities,
     value,
     onChange,
-}) => {
-    const [open, setOpen] = useState(false);
-    const [draft, setDraft] = useState('');
-
-    function apply(city: string) {
-        onChange(city.trim() || undefined);
-        setOpen(false);
-    }
-
-    return (
-        <>
-            <Button
-                variant="secondary"
-                aria-label="Город проживания"
-                aria-pressed={Boolean(value)}
-                icon={<MapPinIcon className="crm-element crm-icon" size={20} />}
-                onClick={() => {
-                    setDraft(value ?? '');
-                    setOpen(true);
-                }}
-            >
-                {value || 'Все города'}
-            </Button>
-            {open && (
-                <Dialog
-                    title="Город проживания"
-                    cancelLabel="Все города"
-                    confirmLabel="Применить"
-                    onClose={() => setOpen(false)}
-                    onCancel={() => apply('')}
-                    onConfirm={() => apply(draft)}
-                >
-                    <TextField
-                        id="candidate-city"
-                        label="Полное название города"
-                        value={draft}
-                        onChange={setDraft}
-                        placeholder="Например, Київ"
-                        clearable
-                        hint="Укажите название как в резюме. Регистр букв не важен. Пустое поле — все города."
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                                event.preventDefault();
-                                apply(draft);
-                            }
-                        }}
-                    />
-                </Dialog>
-            )}
-        </>
-    );
-};
+    hideLabel = true,
+}) => (
+    <SelectField
+        id={hideLabel ? 'candidate-city' : 'filter-city'}
+        label="Город"
+        hideLabel={hideLabel}
+        menuAlign="end"
+        value={value ?? ''}
+        options={candidateCitySelectOptions(cities, value)}
+        onChange={(city) => onChange(city || undefined)}
+    />
+);

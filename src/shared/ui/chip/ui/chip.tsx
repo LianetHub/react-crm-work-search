@@ -5,6 +5,7 @@ export interface ChipProps {
     label: string;
     isSelected: boolean;
     count?: number;
+    countLoading?: boolean;
     appearance?: 'pill' | 'filter' | 'status';
     disabled?: boolean;
     onClick: () => void;
@@ -14,6 +15,7 @@ export const Chip: FC<ChipProps> = ({
     label,
     isSelected,
     count,
+    countLoading = false,
     onClick,
     appearance = 'pill',
     disabled = false,
@@ -33,13 +35,20 @@ export const Chip: FC<ChipProps> = ({
             onClick={onClick}
         >
             {label}
-            {count !== undefined ? (
+            {countLoading && (
+                <span
+                    className={`crm-element crm-content ${styles['chip__count--loading']}`}
+                    role="status"
+                    aria-label="Загрузка количества"
+                />
+            )}
+            {!countLoading && count !== undefined && (
                 <span
                     className={`crm-element crm-content ${styles.chip__count}`}
                 >
                     {count}
                 </span>
-            ) : null}
+            )}
         </button>
     );
 };

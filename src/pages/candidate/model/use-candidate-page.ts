@@ -1,7 +1,4 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { runtime } from '@/app/runtime';
-import { useServiceSession } from '@/app/hooks';
 import { candidateUrl, parseCandidateLocation } from '@/app/candidate-location';
 import { useCandidateCard } from '@/features/candidates';
 import {
@@ -27,12 +24,6 @@ export function useCandidatePage(id: number) {
     const model = useCandidateCard(id);
     const { search } = useLocation();
     const navigate = useNavigate();
-    const { profile } = useServiceSession();
-
-    const cities = useQuery({
-        queryKey: ['candidates', profile?.id, 'cities'],
-        queryFn: () => runtime.services.candidates.cityOptions(),
-    });
     const subscriptions = useSubscriptions();
     const now = useSubscriptionClock();
 
@@ -43,12 +34,7 @@ export function useCandidatePage(id: number) {
                   (item) => item.source === candidate?.source,
               )
             : undefined;
-    const cityOptions = cities.data?.kind === 'ok' ? cities.data.data : [];
-    const city =
-        cityOptions.find((item) => item.residenceCity === candidate?.city)
-            ?.label ??
-        candidate?.city ??
-        '';
+    const city = candidate?.city ?? '';
 
     function back() {
         navigate(

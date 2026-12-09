@@ -186,7 +186,7 @@ for (const theme of ['light', 'dark']) {
                     exact: true,
                 });
                 await expect(
-                    filters.getByRole('textbox', {
+                    filters.getByRole('combobox', {
                         name: 'Город',
                         exact: true,
                     }),
@@ -197,7 +197,7 @@ for (const theme of ['light', 'dark']) {
                         exact: true,
                     }),
                 ).toBeVisible();
-                await expect(filters.getByRole('textbox')).toHaveCount(1);
+                await expect(filters.getByRole('textbox')).toHaveCount(0);
                 await filters
                     .getByRole('button', { name: 'Применить', exact: true })
                     .click();

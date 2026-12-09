@@ -20,6 +20,7 @@ import { useCandidateCard } from './use-candidate-card';
 import { prefetchCandidate } from './prefetch-candidate';
 import { seedCandidateDetails } from './seed-candidate-detail';
 import { usePageLoading } from './use-page-loading';
+import { useCandidateCities } from './use-candidate-cities';
 import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 
@@ -59,10 +60,7 @@ export function useCarousel() {
         refetchOnWindowFocus: false,
         enabled: !end,
     });
-    const cities = useQuery({
-        queryKey: ['candidates', profile?.id, 'cities'],
-        queryFn: () => runtime.services.candidates.cityOptions(),
-    });
+    const cities = useCandidateCities(profile?.id, access.key);
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     const listLoading = usePageLoading(list.isPending && !end, true);
     const [moving, setMoving] = useState(false);
@@ -307,7 +305,7 @@ export function useCarousel() {
         toList,
         filter,
         onCleared: () => setAdvance(true),
-        cities: cities.data?.kind === 'ok' ? cities.data.data : [],
+        cities,
         loading: !end && (list.isPending || listLoading || card.loading),
         issue: moveError || resolveListIssue(),
         retry: () => {

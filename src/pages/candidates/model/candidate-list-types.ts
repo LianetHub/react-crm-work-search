@@ -14,6 +14,7 @@ export interface CandidateListViewProps {
     status: ListState;
     cities: CityOption[];
     counts?: Record<Status, number>;
+    countsLoading?: boolean;
     onUpdate: (patch: Partial<CandidateLocation>) => void;
     onFilter: (patch: Partial<CandidateLocation>) => void;
     onOpen: (id: number, full?: boolean) => void;
