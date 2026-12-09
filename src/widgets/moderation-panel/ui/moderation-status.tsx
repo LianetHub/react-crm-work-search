@@ -5,27 +5,27 @@ import { getToastConfig } from '../model/moderation-view-state';
 import type { ReviewState } from '../model/types';
 
 interface ModerationStatusProps {
-  state: ReviewState;
-  error: string | undefined;
+    state: ReviewState;
+    error: string | undefined;
 }
 
 export const ModerationStatus: FC<ModerationStatusProps> = ({
-  state,
-  error,
+    state,
+    error,
 }) => {
-  const narrow = useNarrowViewport();
-  const toast = getToastConfig(state, narrow, error);
+    const narrow = useNarrowViewport();
+    const toast = getToastConfig(state, narrow, error);
 
-  if (!toast) {
-    return null;
-  }
+    if (!toast) {
+        return null;
+    }
 
-  return (
-    <ToastNotice
-      key={state}
-      title={toast.title}
-      text={toast.text}
-      tone={toast.tone}
-    />
-  );
+    return (
+        <ToastNotice
+            key={state}
+            title={toast.title}
+            text={toast.text}
+            tone={toast.tone}
+        />
+    );
 };

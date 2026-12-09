@@ -1,32 +1,35 @@
 import type { Role } from '@/shared/api/contracts';
+
 export const ACCOUNT_PAGE_SIZE = 4;
 export function accountLocation(search: string): { role?: Role; page: number } {
-  const params = new URLSearchParams(search),
-    raw = params.get('page'),
-    page = raw && /^\d+$/.test(raw) ? Number(raw) : 1;
-  function getRole(): 'client' | 'admin' | undefined {
-    switch (params.get('role')) {
-      case 'user':
-        return 'client';
-      case 'admin':
-        return 'admin';
-      default:
-        return undefined;
-    }
-  }
+    const params = new URLSearchParams(search);
+    const raw = params.get('page');
+    const page = raw && /^\d+$/.test(raw) ? Number(raw) : 1;
 
-  return {
-    role: getRole(),
-    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-  };
+    function getRole(): 'client' | 'admin' | undefined {
+        switch (params.get('role')) {
+            case 'user':
+                return 'client';
+            case 'admin':
+                return 'admin';
+            default:
+                return undefined;
+        }
+    }
+
+    return {
+        role: getRole(),
+        page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    };
 }
 export function accountsUrl({ role, page }: { role?: Role; page: number }) {
-  const params = new URLSearchParams();
-  if (role) {
-    params.set('role', role === 'client' ? 'user' : 'admin');
-  }
-  if (page > 1) {
-    params.set('page', String(page));
-  }
-  return '/admin/accounts' + (params.size ? '?' + params : '');
+    const params = new URLSearchParams();
+    if (role) {
+        params.set('role', role === 'client' ? 'user' : 'admin');
+    }
+    if (page > 1) {
+        params.set('page', String(page));
+    }
+
+    return '/admin/accounts' + (params.size ? '?' + params : '');
 }

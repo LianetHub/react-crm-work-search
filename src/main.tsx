@@ -10,30 +10,30 @@ import { Application } from '@/app/application';
 import '@/shared/styles/global.scss';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false } },
 });
 
 const router = createBrowserRouter([
-  {
-    path: '*',
-    element: (
-      <NavigationGuardProvider>
-        <ServiceSessionProvider>
-          <Application />
-        </ServiceSessionProvider>
-      </NavigationGuardProvider>
-    ),
-  },
+    {
+        path: '*',
+        element: (
+            <NavigationGuardProvider>
+                <ServiceSessionProvider>
+                    <Application />
+                </ServiceSessionProvider>
+            </NavigationGuardProvider>
+        ),
+    },
 ]);
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <ToastProvider>
-          <RouterProvider router={router} />
-        </ToastProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  </StrictMode>,
+    <StrictMode>
+        <QueryClientProvider client={queryClient}>
+            <ThemeProvider>
+                <ToastProvider>
+                    <RouterProvider router={router} />
+                </ToastProvider>
+            </ThemeProvider>
+        </QueryClientProvider>
+    </StrictMode>,
 );

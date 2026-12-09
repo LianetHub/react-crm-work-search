@@ -1,5 +1,5 @@
 export type {
-  CandidateCardHeaderProps,
-  CandidateCardStateProps,
+    CandidateCardHeaderProps,
+    CandidateCardStateProps,
 } from './types';
 export { getCandidateSource } from './types';

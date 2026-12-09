@@ -3,61 +3,63 @@ import { sanitizeAgeInput } from './autoload-draft';
 import { citySourceId } from '../lib/city-source-id';
 
 export interface SourceCreateDraft {
-  ageFrom: string;
-  ageTo: string;
-  enabled: boolean;
+    ageFrom: string;
+    ageTo: string;
+    enabled: boolean;
 }
 
 export type CityCreateDraft = {
-  name: string;
-  sources: Record<Source, SourceCreateDraft>;
+    name: string;
+    sources: Record<Source, SourceCreateDraft>;
 };
 
 export const emptyCityCreateDraft = (): CityCreateDraft => ({
-  name: '',
-  sources: {
-    work: {
-      ageFrom: '',
-      ageTo: '',
-      enabled: false,
+    name: '',
+    sources: {
+        work: {
+            ageFrom: '',
+            ageTo: '',
+            enabled: false,
+        },
+        robotaua: {
+            ageFrom: '',
+            ageTo: '',
+            enabled: false,
+        },
     },
-    robotaua: {
-      ageFrom: '',
-      ageTo: '',
-      enabled: false,
-    },
-  },
 });
 
 const age = (value: string) => {
-  if (value.trim() === '') {
-    return null;
-  }
-  if (/^\d+$/.test(value.trim())) {
-    return Number(value);
-  }
-  return NaN;
+    if (value.trim() === '') {
+        return null;
+    }
+    if (/^\d+$/.test(value.trim())) {
+        return Number(value);
+    }
+
+    return NaN;
 };
 
 export function cityCreateInput(draft: CityCreateDraft): CityInput {
-  const externalId = citySourceId(draft.name);
-  return {
-    name: draft.name.trim(),
-    sources: {
-      work: {
-        externalId,
-        ageFrom: age(draft.sources.work.ageFrom),
-        ageTo: age(draft.sources.work.ageTo),
-        enabled: draft.sources.work.enabled,
-      },
-      robotaua: {
-        externalId,
-        ageFrom: age(draft.sources.robotaua.ageFrom),
-        ageTo: age(draft.sources.robotaua.ageTo),
-        enabled: draft.sources.robotaua.enabled,
-      },
-    },
-  };
+    const externalId = citySourceId(draft.name);
+
+    return {
+        name: draft.name.trim(),
+        sources: {
+            work: {
+                externalId,
+                ageFrom: age(draft.sources.work.ageFrom),
+                ageTo: age(draft.sources.work.ageTo),
+                enabled: draft.sources.work.enabled,
+            },
+            robotaua: {
+                externalId,
+                ageFrom: age(draft.sources.robotaua.ageFrom),
+                ageTo: age(draft.sources.robotaua.ageTo),
+                enabled: draft.sources.robotaua.enabled,
+            },
+        },
+    };
 }
 
 export { sanitizeAgeInput };

@@ -11,106 +11,115 @@ import { formatModerationDate } from '../model/moderation-formatters';
 import styles from './moderation.module.scss';
 
 interface CandidateProfileProps {
-  review: ModerationReview;
-  arrival: string | undefined;
+    review: ModerationReview;
+    arrival: string | undefined;
 }
 
 export const CandidateProfile: FC<CandidateProfileProps> = ({
-  review,
-  arrival,
+    review,
+    arrival,
 }) => {
-  const candidate = review.candidate;
-  const name = candidate.fullName ?? 'Имя не указано';
-  const original = originalResumeUrl(candidate.originalUrl);
-  const source = sourceLabel(candidate.source);
-  const arrivedAt = arrival ?? formatModerationDate(candidate.createdAt);
+    const candidate = review.candidate;
+    const name = candidate.fullName ?? 'Имя не указано';
+    const original = originalResumeUrl(candidate.originalUrl);
+    const source = sourceLabel(candidate.source);
+    const arrivedAt = arrival ?? formatModerationDate(candidate.createdAt);
 
-  function getDuplicateText() {
-    switch (review.duplicate.kind) {
-      case 'unknown':
-        return 'Данные о проверке совпадений недоступны.';
-      case 'none':
-        return 'Совпадений в базе не найдено. Резюме ожидает ручного решения.';
-      default:
-        return `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
+    function getDuplicateText() {
+        switch (review.duplicate.kind) {
+            case 'unknown':
+                return 'Данные о проверке совпадений недоступны.';
+            case 'none':
+                return 'Совпадений в базе не найдено. Резюме ожидает ручного решения.';
+            default:
+                return `Найден точный дубль: ${source}, ID ${candidate.externalId}. Требуется ручная проверка.`;
+        }
     }
-  }
 
-  const duplicateText = getDuplicateText();
+    const duplicateText = getDuplicateText();
 
-  return (
-    <article className={`crm-element crm-card ${styles.profilePanel}`}>
-      <div className={`crm-element crm-layout ${styles.identity}`}>
-        <CandidateAvatar
-          className={styles.avatar}
-          name={candidate.fullName}
-          src={candidate.photoUrl}
-        />
-        <div className="crm-element crm-layout">
-          <Title as="h2" className="crm-element crm-section-title">
-            {name}
-          </Title>
-          <Text as="p" className="crm-element crm-text">
-            {candidate.jobTitle ?? 'Должность не указана'}
-          </Text>
-          <Text as="small" className="crm-element crm-metadata">
-            {source}, {candidate.city ?? 'Город не указан'}
-            {candidate.age !== null ? `, ${candidate.age} лет` : ''}
-          </Text>
-        </div>
-      </div>
-      <hr className="crm-element crm-divider" />
-      <Title as="h3" className="crm-element crm-subheading">
-        Опыт и исходные данные
-      </Title>
-      <Text as="p" className={`crm-element crm-text ${styles.experience}`}>
-        {candidate.experience ?? 'Опыт не указан'}
-      </Text>
-      <div className={`crm-element crm-layout ${styles.fields}`}>
-        <TextField
-          id="moderation-source"
-          label="Источник"
-          value={source}
-          readOnly
-          onChange={() => {}}
-        />
-        <TextField
-          id="moderation-arrived"
-          label="Загружено"
-          value={arrivedAt}
-          readOnly
-          onChange={() => {}}
-        />
-      </div>
-      {original ? (
-        <a
-          className={`crm-element crm-link ${styles.original}`}
-          href={original}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ArrowSquareOutIcon className="crm-element crm-icon" size={20} />
-          Открыть оригинал
-        </a>
-      ) : (
-        <Button
-          variant="secondary"
-          icon={
-            <ArrowSquareOutIcon className="crm-element crm-icon" size={20} />
-          }
-          disabled
-        >
-          Оригинал недоступен
-        </Button>
-      )}
-      <div className={`crm-element crm-layout ${styles.duplicate}`}>
-        <Text as="strong" className="crm-element crm-emphasis">
-          Проверка на дубли
-        </Text>
-        <Text as="p" className="crm-element crm-text">
-          {duplicateText}
-        </Text>
-      </div>
-    </article>
-  );
+    return (
+        <article className={`crm-element crm-card ${styles.profilePanel}`}>
+            <div className={`crm-element crm-layout ${styles.identity}`}>
+                <CandidateAvatar
+                    className={styles.avatar}
+                    name={candidate.fullName}
+                    src={candidate.photoUrl}
+                />
+                <div className="crm-element crm-layout">
+                    <Title as="h2" className="crm-element crm-section-title">
+                        {name}
+                    </Title>
+                    <Text as="p" className="crm-element crm-text">
+                        {candidate.jobTitle ?? 'Должность не указана'}
+                    </Text>
+                    <Text as="small" className="crm-element crm-metadata">
+                        {source}, {candidate.city ?? 'Город не указан'}
+                        {candidate.age !== null ? `, ${candidate.age} лет` : ''}
+                    </Text>
+                </div>
+            </div>
+            <hr className="crm-element crm-divider" />
+            <Title as="h3" className="crm-element crm-subheading">
+                Опыт и исходные данные
+            </Title>
+            <Text
+                as="p"
+                className={`crm-element crm-text ${styles.experience}`}
+            >
+                {candidate.experience ?? 'Опыт не указан'}
+            </Text>
+            <div className={`crm-element crm-layout ${styles.fields}`}>
+                <TextField
+                    id="moderation-source"
+                    label="Источник"
+                    value={source}
+                    readOnly
+                    onChange={() => {}}
+                />
+                <TextField
+                    id="moderation-arrived"
+                    label="Загружено"
+                    value={arrivedAt}
+                    readOnly
+                    onChange={() => {}}
+                />
+            </div>
+            {original ? (
+                <a
+                    className={`crm-element crm-link ${styles.original}`}
+                    href={original}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <ArrowSquareOutIcon
+                        className="crm-element crm-icon"
+                        size={20}
+                    />
+                    Открыть оригинал
+                </a>
+            ) : (
+                <Button
+                    variant="secondary"
+                    icon={
+                        <ArrowSquareOutIcon
+                            className="crm-element crm-icon"
+                            size={20}
+                        />
+                    }
+                    disabled
+                >
+                    Оригинал недоступен
+                </Button>
+            )}
+            <div className={`crm-element crm-layout ${styles.duplicate}`}>
+                <Text as="strong" className="crm-element crm-emphasis">
+                    Проверка на дубли
+                </Text>
+                <Text as="p" className="crm-element crm-text">
+                    {duplicateText}
+                </Text>
+            </div>
+        </article>
+    );
 };

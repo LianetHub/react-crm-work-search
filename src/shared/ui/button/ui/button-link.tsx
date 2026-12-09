@@ -4,23 +4,23 @@ import type { ButtonProps } from './button';
 import styles from './button.module.scss';
 
 interface ButtonLinkProps extends LinkProps {
-  variant: ButtonProps['variant'];
+    variant: ButtonProps['variant'];
 }
 
 export const ButtonLink: FC<ButtonLinkProps> = ({
-  variant,
-  children,
-  className = '',
-  ...props
+    variant,
+    children,
+    className = '',
+    ...props
 }) => (
-  <Link
-    {...props}
-    className={`crm-element crm-action crm-control ${styles.button} ${styles[`button--${variant}`]} ${className}`}
-  >
-    <span className={`crm-element crm-content ${styles.button__content}`}>
-      <span className={`crm-element crm-content ${styles.button__label}`}>
-        {children}
-      </span>
-    </span>
-  </Link>
+    <Link
+        {...props}
+        className={`crm-element crm-action crm-control ${styles.button} ${styles[`button--${variant}`]} ${className}`}
+    >
+        <span className={`crm-element crm-content ${styles.button__content}`}>
+            <span className={`crm-element crm-content ${styles.button__label}`}>
+                {children}
+            </span>
+        </span>
+    </Link>
 );
