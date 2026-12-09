@@ -192,3 +192,42 @@ test('invalid IDs, pagination and unexpected query values never reach transport'
         } as never),
     ).toMatchObject({ kind: 'error', code: 'validation' });
 });
+
+test.each([NaN, Infinity, -Infinity])(
+    'invalid numeric input %s is not silently serialized as nullable age',
+    async (age) => {
+        let sent = false;
+        const wire = createWireClient(async () => {
+            sent = true;
+            return Response.json(
+                { detail: 'Unexpected request' },
+                { status: 400 },
+            );
+        });
+
+        const result = await wire('admin_resumes_create', {
+            body: {
+                source: 'work_ua',
+                full_name: 'Test Candidate',
+                job_title: 'Manager',
+                phone: '+12025550123',
+                age,
+            },
+        });
+
+        expect(result).toMatchObject({ kind: 'error', code: 'validation' });
+        expect(sent).toBe(false);
+    },
+);
+
+test('a non-JSON request body returns validation failure without throwing', async () => {
+    const body: Record<string, unknown> = { name: 'Test city' };
+    body.self = body;
+    const wire = createWireClient(async () => {
+        throw new Error('Must not send');
+    });
+
+    await expect(
+        wire('admin_cities_create', { body } as never),
+    ).resolves.toMatchObject({ kind: 'error', code: 'validation' });
+});

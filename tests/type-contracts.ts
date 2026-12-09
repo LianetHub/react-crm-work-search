@@ -39,6 +39,40 @@ export function checkWireTypes(wire: WireClient) {
         // @ts-expect-error trash has no body or rejection comment
         body: { comment: 'test' },
     });
+    void wire('admin_resumes_create', {
+        body: {
+            source: 'work_ua',
+            full_name: 'Test Candidate',
+            job_title: 'Manager',
+            phone: '+12025550123',
+            age: null,
+            residence_city: null,
+            work_locations: null,
+            work_experience: null,
+            education: null,
+        },
+    });
+    void wire('admin_resumes_create', {
+        // @ts-expect-error phone is required by ResumeCreate
+        body: { source: 'work_ua', full_name: 'Test', job_title: 'Manager' },
+    });
+    void wire('admin_resumes_create', {
+        body: {
+            // @ts-expect-error UI source aliases must never reach the HTTP boundary
+            source: 'work',
+            full_name: 'Test',
+            job_title: 'Manager',
+            phone: '+12025550123',
+        },
+    });
+    void wire('client_resumes_list', {
+        // @ts-expect-error city is a UI field; the API parameter is residence_city
+        query: { city: 'Київ' },
+    });
+    void wire('admin_resumes_statistics_retrieve', {
+        // @ts-expect-error both interval boundaries are required
+        query: { end_at: '2026-12-09T00:00:00Z' },
+    });
 }
 
 export function checkResponseTypes(response: TokenRefresh, user: CurrentUser) {

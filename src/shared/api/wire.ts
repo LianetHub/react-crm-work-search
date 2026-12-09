@@ -11,6 +11,31 @@ export type OperationInput<K extends OperationId> = Operations[K]['input'];
 export type OperationResponse<K extends OperationId> =
     Operations[K]['response'];
 
+function invalidRequest(): Result<never> {
+    return {
+        kind: 'error',
+        code: 'validation',
+        message: 'Запрос не соответствует опубликованной схеме.',
+    };
+}
+
+function normalizeRequestBody(body: unknown): unknown {
+    if (body === undefined) {
+        return undefined;
+    }
+
+    return JSON.parse(
+        JSON.stringify(body, (_key, value: unknown) => {
+            // JSON.stringify otherwise silently turns these numbers into null.
+            if (typeof value === 'number' && !Number.isFinite(value)) {
+                throw new TypeError('Request numbers must be finite');
+            }
+
+            return value;
+        }),
+    );
+}
+
 /** A typed HTTP boundary. Domain/UI adapters never choose response schemas themselves. */
 export function createWireClient(transport: Transport) {
     return async function request<K extends OperationId>(
@@ -29,10 +54,12 @@ export function createWireClient(transport: Transport) {
             query?: Record<string, QueryValue>;
             body?: unknown;
         };
-        const body: unknown =
-            args.body === undefined
-                ? undefined
-                : JSON.parse(JSON.stringify(args.body));
+        let body: unknown;
+        try {
+            body = normalizeRequestBody(args.body);
+        } catch {
+            return invalidRequest();
+        }
         const query = Object.fromEntries(
             Object.entries(args.query ?? {}).filter(
                 ([, value]) => value !== undefined,
@@ -56,11 +83,7 @@ export function createWireClient(transport: Transport) {
                 : !operation.body ||
                   !matchesSchema(body, operation.body, schemas));
         if (invalid) {
-            return {
-                kind: 'error',
-                code: 'validation',
-                message: 'Запрос не соответствует опубликованной схеме.',
-            };
+            return invalidRequest();
         }
         const path = operation.path.replace(/\{(\w+)\}/g, (_, key: string) =>
             encodeURIComponent(String(pathParams[key])),
