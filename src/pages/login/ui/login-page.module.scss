@@ -1,121 +1,133 @@
 .login {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  padding: 2rem 1rem;
-  background: var(--color-canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 2rem 1rem;
+    background: var(--color-canvas);
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  width: 32.5rem;
-  max-width: 100%;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 32.5rem;
+    max-width: 100%;
 }
 
 .form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.5rem;
-  width: 32.5rem;
-  max-width: 100%;
-  padding: 2.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    width: 32.5rem;
+    max-width: 100%;
+    padding: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+
+    > :not(.notice):not(.noticeIcon) {
+        width: 100%;
+    }
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+
+    :global(.crm-title) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1.75rem;
+        font-weight: 600;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 2.5rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+    }
+
+    @media (max-width: 575px) {
+        :global(.crm-title) {
+            font-size: 1.5rem;
+            line-height: 2.25rem;
+        }
+
+        :global(.crm-text) {
+            font-size: 1rem;
+            line-height: 1.25rem;
+        }
+    }
 }
 
 .submit {
-  min-height: 3rem;
+    min-height: 3rem;
 }
 
 .notice {
-  width: 28.5rem;
+    width: 28.5rem;
 }
 
 .noticeIcon {
-  width: 100%;
+    width: 100%;
 }
 
 .hint {
-  margin: 0;
-  text-align: center;
-  color: var(--color-text-muted);
-  font: 400 0.75rem/1.25rem var(--font-family);
-}
-
-.brand :global(.crm-content):first-child {
-  color: var(--color-accent);
-  font-size: 2.5rem;
-  line-height: 3.5rem;
-}
-
-.brand :global(.crm-content):last-child {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-}
-
-.form > :not(.notice):not(.noticeIcon) {
-  width: 100%;
-}
-
-.intro :global(.crm-title) {
-  margin: 0;
-  font: 600 1.75rem/2.5rem var(--font-family);
-}
-
-.intro :global(.crm-text) {
-  margin: 0;
-  color: var(--color-text-muted);
-  font: 400 1rem/1.25rem var(--font-family);
-}
-
-@media (max-width: 575px) {
-  .login {
-    align-items: flex-start;
-    padding: 2.5rem 1rem;
-  }
-  .panel {
-    width: 22.5rem;
-  }
-  .form {
-    width: 100%;
-    padding: 1.5rem;
-    gap: 1.25rem;
-  }
-  .form > :not(.notice):not(.noticeIcon),
-  .notice,
-  .noticeIcon {
-    width: 100%;
-  }
-  .intro :global(.crm-title) {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .intro :global(.crm-text) {
-    font-size: 1rem;
+    margin: 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
     line-height: 1.25rem;
-  }
-  .desktopBreak {
-    display: none;
-  }
+}
+
+.login {
+    @media (max-width: 575px) {
+        align-items: flex-start;
+        padding: 2.5rem 1rem;
+    }
+}
+
+.panel {
+    @media (max-width: 575px) {
+        width: 22.5rem;
+    }
+}
+
+.form {
+    @media (max-width: 575px) {
+        width: 100%;
+        padding: 1.5rem;
+        gap: 1.25rem;
+    }
+}
+
+.form > :not(.notice):not(.noticeIcon),
+.notice,
+.noticeIcon {
+    @media (max-width: 575px) {
+        width: 100%;
+    }
+}
+
+.desktopBreak {
+    @media (max-width: 575px) {
+        display: none;
+    }
 }

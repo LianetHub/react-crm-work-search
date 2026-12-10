@@ -1,7 +1,7 @@
 export type ActivityViewState =
-  | 'ready'
-  | 'loading'
-  | 'empty'
-  | 'error'
-  | 'offline'
-  | 'unavailable';
+    | 'ready'
+    | 'loading'
+    | 'empty'
+    | 'error'
+    | 'offline'
+    | 'unavailable';

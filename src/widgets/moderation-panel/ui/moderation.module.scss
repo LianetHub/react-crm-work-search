@@ -1,496 +1,693 @@
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
 .heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    :global(.crm-title) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 2.25rem;
+        font-weight: 700;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 3.25rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.5rem;
+    }
 }
 
 .navigation {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+
+    > :global(.crm-action) {
+        width: auto;
+        max-width: 100%;
+    }
+
+    > :global(.crm-layout) {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        color: var(--color-text-muted);
+    }
 }
 
 .columns {
-  display: grid;
-  grid-template-columns: minmax(0, 760fr) minmax(0, 488fr);
-  gap: 1.25rem;
-  align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 760fr) minmax(0, 488fr);
+    gap: 1.25rem;
+    align-items: stretch;
 }
 
 .identity {
-  display: flex;
-  gap: 1.25rem;
-  align-items: center;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+
+    > :global(.crm-layout) {
+        &:last-child {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+    }
+
+    :global(.crm-section-title) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1.75rem;
+        font-weight: 600;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 2.5rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.5rem;
+        color: var(--color-text-muted);
+    }
+
+    :global(.crm-metadata) {
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        color: var(--color-text-muted);
+    }
 }
 
 .avatar {
-  width: 5.5rem;
-  height: 5.5rem;
-  border-radius: 3rem;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  font: 500 1.75rem/1 var(--font-family);
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 3rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-family: var(--font-family);
+    font-size: 1.75rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+
+    :global(.crm-image) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
 }
 
 .experience {
-  margin: 0;
-  font: 400 1rem/1.5rem var(--font-family);
-  color: var(--color-text-muted);
-  white-space: pre-line;
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
+    color: var(--color-text-muted);
+    white-space: pre-line;
 }
 
 .fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-  width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: 100%;
 }
 
 .original {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: auto;
-  max-width: 100%;
-  min-height: 2.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  color: var(--color-text);
-  text-decoration: none;
-  font: 500 1rem/1.25rem var(--font-family);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    color: var(--color-text);
+    text-decoration: none;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+
+    &:focus-visible {
+        outline: 0.125rem solid var(--color-accent);
+        outline-offset: 0.25rem;
+    }
 }
 
 .duplicate {
-  width: 100%;
-  padding: 1rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  border-radius: 0.75rem;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+    width: 100%;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 
 .phone {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .approve {
-  width: 100%;
+    width: 100%;
 }
 
 .otherActions {
-  display: flex;
-  gap: 0.75rem;
-  width: 100%;
+    display: flex;
+    gap: 0.75rem;
+    width: 100%;
 }
 
 .rejectBody {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
 .mobileLoading {
-  display: none;
-}
-
-.heading :global(.crm-title) {
-  margin: 0;
-  font: 700 2.25rem/3.25rem var(--font-family);
-}
-
-.heading :global(.crm-text) {
-  margin: 0;
-  color: var(--color-text-muted);
-  font: 400 1rem/1.5rem var(--font-family);
-}
-
-.navigation > :global(.crm-action) {
-  width: auto;
-  max-width: 100%;
-}
-
-.navigation > :global(.crm-layout) {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.navigation :global(.crm-text) {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+    display: none;
 }
 
 .profilePanel,
 .decision {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  min-height: 32.75rem;
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  overflow-wrap: anywhere;
-}
-
-.profilePanel > :where(:global(.crm-element)),
-.decision > :where(:global(.crm-element)) {
-  flex-shrink: 0;
-  max-width: 100%;
-}
-
-.identity > :global(.crm-layout):last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.avatar :global(.crm-image) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.identity :global(.crm-section-title) {
-  margin: 0;
-  font: 600 1.75rem/2.5rem var(--font-family);
-}
-
-.identity :global(.crm-text) {
-  margin: 0;
-  font: 400 1rem/1.5rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.identity :global(.crm-metadata) {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.profilePanel :global(.crm-divider),
-.decision :global(.crm-divider) {
-  width: 100%;
-  height: 1px;
-  border: 0;
-  margin: 0;
-  background: var(--color-border);
-}
-
-.profilePanel :global(.crm-subheading),
-.decision :global(.crm-subheading) {
-  margin: 0;
-  font: 500 1.25rem/1.75rem var(--font-family);
-}
-
-.original:focus-visible {
-  outline: 0.125rem solid var(--color-accent);
-  outline-offset: 0.25rem;
-}
-
-.duplicate :global(.crm-emphasis) {
-  font: 500 1rem/1.5rem var(--font-family);
-}
-
-.duplicate :global(.crm-text) {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-}
-
-.phone :global(.crm-metadata) {
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.phone :global(.crm-slot-text-field__error) {
-  margin-top: -0.25rem;
-  font: 400 1rem/1.25rem var(--font-family);
-}
-
-.otherActions > :global(.crm-action) {
-  width: calc((100% - 0.75rem) / 2);
-}
-
-.decision :global(.crm-detail-heading) {
-  margin: 0;
-  font: 500 1rem/1.5rem var(--font-family);
-}
-
-.lastAction {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.rejectBody :global(.crm-textarea) {
-  height: 4.75rem;
-  min-height: 4.75rem;
-  resize: vertical;
-}
-
-.rejectBody :global(.crm-text) {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
-}
-
-.rejectPanel > :global(.crm-text),
-.rejectPanel > :global(.crm-layout) {
-  width: 100%;
-}
-
-.rejectPanel > :global(.crm-layout):last-child {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.rejectPanel
-  > :global(.crm-layout):last-child
-  :global(.crm-action):first-child {
-  width: 100%;
-  max-width: 100%;
-}
-
-.rejectPanel > :global(.crm-layout):last-child :global(.crm-action):last-child {
-  width: 100%;
-  max-width: 100%;
-  background: #df2845;
-}
-
-.rejectPanel
-  > :global(.crm-layout):last-child
-  :global(.crm-action):disabled:not(:where(:global(.crm-element))[aria-busy]) {
-  opacity: 0.45;
-}
-
-.rejectPanel:focus-visible {
-  outline: none;
-}
-
-.busy .phone :global(.crm-input):disabled {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.busy .navigation :global(.crm-action):disabled,
-.busy .otherActions :global(.crm-action):disabled {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.busy .otherActions :global(.crm-action):first-child:disabled {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.rejectPanel
-  > :global(.crm-layout):last-child
-  :global(.crm-action):first-child:disabled {
-  opacity: 1;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-/* Content-sized controls: D55. */
-.navigation,
-.otherActions {
-  flex-wrap: wrap;
-}
-
-@media (min-width: 1024px) {
-  .profilePanel > :global(.crm-divider),
-  .profilePanel > .fields,
-  .profilePanel > .duplicate,
-  .decision > :where(:global(.crm-element)) {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 1023px) {
-  .heading :global(.crm-title) {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .heading :global(.crm-text) {
-    font-size: 1rem;
-    line-height: 1.25rem;
-  }
-  .navigation {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .navigation > :global(.crm-layout) {
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-  .columns {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 1.25rem;
-  }
-  .profilePanel,
-  .decision {
-    min-height: 0;
-    padding: 1.25rem;
-    gap: 1rem;
-  }
-  .profilePanel > :where(:global(.crm-element)),
-  .decision > :where(:global(.crm-element)) {
-    max-width: 100%;
-  }
-  .identity {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-  .identity :global(.crm-section-title) {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .identity > :global(.crm-layout):last-child {
-    width: 100%;
-  }
-  .fields {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-  .duplicate {
-    padding: 1rem;
-  }
-  .profilePanel > :global(.crm-divider),
-  .profilePanel > .fields,
-  .profilePanel > .duplicate,
-  .profilePanel > .experience,
-  .decision > :where(:global(.crm-element)) {
-    width: 100%;
-  }
-
-  .page > :global(.crm-layout):has(> :global(.crm-slot-result-state__title)) {
-    height: 30rem;
-    min-height: 30rem;
     padding: 1.5rem;
-    gap: 1.5rem;
-  }
-  .page > :global(.crm-layout) > :global(.crm-slot-result-state__title) {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .page > :global(.crm-layout) > :global(.crm-slot-result-state__text) {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-  .page > :global(.crm-layout) > :global(.crm-slot-result-state__title),
-  .page > :global(.crm-layout) > :global(.crm-slot-result-state__text) {
-    width: 100%;
-    max-width: 100%;
-  }
-  .page > :global(.crm-layout) > :global(.crm-slot-result-state__action) {
-    font-size: 1rem;
-    line-height: 1.25rem;
-  }
-  .desktopLoading {
-    display: none;
-  }
-  .mobileLoading {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    height: 30rem;
-    padding: 1.5rem;
+    min-height: 32.75rem;
+    min-width: 0;
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     background: var(--color-surface);
-  }
-  .mobileLoading :global(.crm-content) {
-    width: min(18rem, 100%);
-    height: 1rem;
-    flex-shrink: 0;
-    border-radius: 0.25rem;
-    background: var(--color-border);
-  }
-  .mobileLoading :global(.crm-content):nth-child(odd):not(:first-child) {
-    width: min(14.5rem, 100%);
-  }
-  .mobileLoading :global(.crm-content):first-child {
-    width: 4.75rem;
-    height: 4.75rem;
-    border-radius: 50%;
-  }
-  :global(.crm-layout):has(> .rejectPanel) {
-    align-items: flex-start;
-    padding-top: min(5.75rem, 10.66dvh);
-  }
-  .rejectPanel {
-    width: min(22.5rem, 100%);
-    padding: 1.25rem;
-    gap: 1rem;
-    max-height: calc(100dvh - min(5.75rem, 10.66dvh) - 1rem);
-    box-shadow: none;
-  }
-  .rejectPanel > :where(:global(.crm-element)) {
-    flex-shrink: 0;
-  }
-  .rejectPanel :global(.crm-section-title) {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .rejectBody {
-    gap: 1rem;
-  }
-  .rejectPanel > :global(.crm-layout):last-child {
-    gap: 0.75rem;
-  }
-  .rejectPanel
-    > :global(.crm-layout):last-child
-    :global(.crm-action):first-child,
-  .rejectPanel
-    > :global(.crm-layout):last-child
-    :global(.crm-action):last-child {
-    width: 100%;
-  }
+    overflow-wrap: anywhere;
 }
 
-@media (max-width: 1023px) {
-  .phone :global(.crm-input),
-  .busy .phone :global(.crm-input):disabled {
+.profilePanel,
+.decision {
+    > :where(:global(.crm-element)) {
+        flex-shrink: 0;
+        max-width: 100%;
+    }
+
+    :global(.crm-divider) {
+        width: 100%;
+        height: 1px;
+        border: 0;
+        margin: 0;
+        background: var(--color-border);
+    }
+
+    :global(.crm-subheading) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1.25rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.75rem;
+    }
+}
+
+.duplicate {
+    :global(.crm-emphasis) {
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.5rem;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+    }
+}
+
+.phone {
+    :global(.crm-metadata) {
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        color: var(--color-text-muted);
+    }
+
+    :global(.crm-slot-text-field__error) {
+        margin-top: -0.25rem;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+    }
+}
+
+.otherActions {
+    > :global(.crm-action) {
+        width: calc((100% - 0.75rem) / 2);
+    }
+}
+
+.decision {
+    :global(.crm-detail-heading) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 500;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.5rem;
+    }
+}
+
+.lastAction {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
     color: var(--color-text-muted);
-  }
-  .phone :global(.crm-input)[aria-invalid] {
-    border-color: var(--color-border);
-  }
-  .phone :global(.crm-slot-text-field__error) {
-    color: var(--color-text-muted);
-  }
-  .busy .navigation :global(.crm-action),
-  .busy .otherActions :global(.crm-action) {
-    opacity: 0.45;
-  }
-  .phone :global(.crm-input):disabled {
-    background: var(--color-surface);
-  }
-  .rejectPanel :global(.crm-textarea) {
-    resize: none;
-  }
+}
+
+.rejectBody {
+    :global(.crm-textarea) {
+        height: 4.75rem;
+        min-height: 4.75rem;
+        resize: vertical;
+    }
+
+    :global(.crm-text) {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        color: var(--color-text-muted);
+    }
+}
+
+.rejectPanel {
+    > :global(.crm-text),
+    > :global(.crm-layout) {
+        width: 100%;
+    }
+
+    > :global(.crm-layout) {
+        &:last-child {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+    }
+
+    > :global(.crm-layout):last-child :global(.crm-action):first-child {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    > :global(.crm-layout) {
+        &:last-child :global(.crm-action):last-child {
+            width: 100%;
+            max-width: 100%;
+            background: #df2845;
+        }
+    }
+
+    > :global(.crm-layout):last-child
+        :global(.crm-action):disabled:not(
+            :where(:global(.crm-element))[aria-busy]
+        ) {
+        opacity: 0.45;
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
+
+    > :global(.crm-layout):last-child
+        :global(.crm-action):first-child:disabled {
+        opacity: 1;
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+}
+
+.busy {
+    .phone {
+        :global(.crm-input) {
+            &:disabled {
+                background: var(--color-surface);
+                color: var(--color-text);
+            }
+        }
+    }
+
+    .navigation,
+    .otherActions {
+        :global(.crm-action) {
+            &:disabled {
+                background: var(--color-surface);
+                color: var(--color-text);
+            }
+        }
+    }
+
+    .otherActions {
+        :global(.crm-action) {
+            &:first-child:disabled {
+                background: var(--color-danger-soft);
+                color: var(--color-danger);
+            }
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .navigation,
+        .otherActions {
+            :global(.crm-action) {
+                opacity: 0.45;
+            }
+        }
+    }
+}
+
+/* Content-sized controls: D55. */
+
+.navigation,
+.otherActions {
+    flex-wrap: wrap;
+}
+
+.profilePanel > :global(.crm-divider),
+.profilePanel > .fields,
+.profilePanel > .duplicate,
+.decision > :where(:global(.crm-element)) {
+    @media (min-width: 1024px) {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+.heading {
+    @media (max-width: 1023px) {
+        :global(.crm-title) {
+            font-size: 1.5rem;
+            line-height: 2.25rem;
+        }
+
+        :global(.crm-text) {
+            font-size: 1rem;
+            line-height: 1.25rem;
+        }
+    }
+}
+
+.navigation {
+    @media (max-width: 1023px) {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        > :global(.crm-layout) {
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+    }
+}
+
+.columns {
+    @media (max-width: 1023px) {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+}
+
+.profilePanel,
+.decision {
+    @media (max-width: 1023px) {
+        min-height: 0;
+        padding: 1.25rem;
+        gap: 1rem;
+    }
+}
+
+.profilePanel,
+.decision {
+    @media (max-width: 1023px) {
+        > :where(:global(.crm-element)) {
+            max-width: 100%;
+        }
+    }
+}
+
+.identity {
+    @media (max-width: 1023px) {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+
+        :global(.crm-section-title) {
+            font-size: 1.5rem;
+            line-height: 2.25rem;
+        }
+
+        > :global(.crm-layout) {
+            &:last-child {
+                width: 100%;
+            }
+        }
+    }
+}
+
+.fields {
+    @media (max-width: 1023px) {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+}
+
+.duplicate {
+    @media (max-width: 1023px) {
+        padding: 1rem;
+    }
+}
+
+.profilePanel > :global(.crm-divider),
+.profilePanel > .fields,
+.profilePanel > .duplicate,
+.profilePanel > .experience,
+.decision > :where(:global(.crm-element)) {
+    @media (max-width: 1023px) {
+        width: 100%;
+    }
+}
+
+.page {
+    @media (max-width: 1023px) {
+        > :global(.crm-layout) {
+            &:has(> :global(.crm-slot-result-state__title)) {
+                height: 30rem;
+                min-height: 30rem;
+                padding: 1.5rem;
+                gap: 1.5rem;
+            }
+
+            > :global(.crm-slot-result-state__title) {
+                font-size: 1.5rem;
+                line-height: 2.25rem;
+            }
+
+            > :global(.crm-slot-result-state__text) {
+                font-size: 1rem;
+                line-height: 1.5rem;
+            }
+
+            > :global(.crm-slot-result-state__title),
+            > :global(.crm-slot-result-state__text) {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            > :global(.crm-slot-result-state__action) {
+                font-size: 1rem;
+                line-height: 1.25rem;
+            }
+        }
+    }
+}
+
+.desktopLoading {
+    @media (max-width: 1023px) {
+        display: none;
+    }
+}
+
+.mobileLoading {
+    @media (max-width: 1023px) {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        height: 30rem;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: 1.25rem;
+        background: var(--color-surface);
+
+        :global(.crm-content) {
+            width: min(18rem, 100%);
+            height: 1rem;
+            flex-shrink: 0;
+            border-radius: 0.25rem;
+            background: var(--color-border);
+
+            &:nth-child(odd):not(:first-child) {
+                width: min(14.5rem, 100%);
+            }
+
+            &:first-child {
+                width: 4.75rem;
+                height: 4.75rem;
+                border-radius: 50%;
+            }
+        }
+    }
+}
+
+:global(.crm-layout) {
+    @media (max-width: 1023px) {
+        &:has(> .rejectPanel) {
+            align-items: flex-start;
+            padding-top: min(5.75rem, 10.66dvh);
+        }
+    }
+}
+
+.rejectPanel {
+    @media (max-width: 1023px) {
+        width: min(22.5rem, 100%);
+        padding: 1.25rem;
+        gap: 1rem;
+        max-height: calc(100dvh - min(5.75rem, 10.66dvh) - 1rem);
+        box-shadow: none;
+
+        > :where(:global(.crm-element)) {
+            flex-shrink: 0;
+        }
+
+        :global(.crm-section-title) {
+            font-size: 1.5rem;
+            line-height: 2.25rem;
+        }
+
+        > :global(.crm-layout) {
+            &:last-child {
+                gap: 0.75rem;
+            }
+        }
+
+        > :global(.crm-layout):last-child :global(.crm-action):first-child,
+        > :global(.crm-layout):last-child :global(.crm-action):last-child {
+            width: 100%;
+        }
+
+        :global(.crm-textarea) {
+            resize: none;
+        }
+    }
+}
+
+.rejectBody {
+    @media (max-width: 1023px) {
+        gap: 1rem;
+    }
+}
+
+.phone :global(.crm-input),
+.busy .phone :global(.crm-input):disabled {
+    @media (max-width: 1023px) {
+        color: var(--color-text-muted);
+    }
+}
+
+.phone {
+    @media (max-width: 1023px) {
+        :global(.crm-input) {
+            &[aria-invalid] {
+                border-color: var(--color-border);
+            }
+
+            &:disabled {
+                background: var(--color-surface);
+            }
+        }
+
+        :global(.crm-slot-text-field__error) {
+            color: var(--color-text-muted);
+        }
+    }
 }

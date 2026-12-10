@@ -1,103 +1,107 @@
 .data-table {
-  overflow-x: auto;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-
-  &__row {
-    display: flex;
-    align-items: center;
-    min-height: 4.25rem;
-    padding: 0;
-    border: 0;
+    overflow-x: auto;
     background: var(--color-surface);
-    color: var(--color-text-muted);
-    text-align: left;
-    font: 400 1rem/1.25rem var(--font-family);
-  }
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
 
-  &__row--selected {
-    background: var(--color-selection);
-  }
+    &__row {
+        display: flex;
+        align-items: center;
+        min-height: 4.25rem;
+        padding: 0;
+        border: 0;
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        text-align: left;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        font-weight: 400;
+        font-style: normal;
+        font-stretch: normal;
+        line-height: 1.25rem;
+        transition: background-color 160ms ease;
 
-  &__row {
-    transition: background-color 160ms ease;
-  }
+        &:hover {
+            background: color-mix(
+                in srgb,
+                var(--color-accent) 7%,
+                var(--color-surface)
+            );
+        }
 
-  &__cell {
-    flex-shrink: 0;
-    padding: 0 0.75rem;
-    overflow-wrap: anywhere;
-  }
+        &--selected {
+            background: var(--color-selection);
 
-  &--flush {
-    overflow-x: visible;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-  }
+            &:hover {
+                background: color-mix(
+                    in srgb,
+                    var(--color-accent) 10%,
+                    var(--color-selection)
+                );
+            }
+        }
 
-  &__header {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-width: max-content;
-    min-height: 3.75rem;
-    padding-inline: 1.25rem;
-    background: var(--color-subtle);
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
+        &:is(:global(.crm-action)) {
+            cursor: pointer;
+        }
 
-  &__body {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-width: 0;
-  }
+        &:focus-visible {
+            outline: 0.125rem solid var(--color-accent);
+            outline-offset: -0.25rem;
+        }
 
-  &__empty {
-    margin: 0;
-    padding: 1.5rem 1.25rem;
-    color: var(--color-text-muted);
-    font-size: 1rem;
-    line-height: 1.4;
-  }
-
-  &__row {
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
     }
-  }
-}
 
-.data-table__row:hover {
-  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
-}
+    &__cell {
+        flex-shrink: 0;
+        padding: 0 0.75rem;
+        overflow-wrap: anywhere;
 
-.data-table__row--selected:hover {
-  background: color-mix(
-    in srgb,
-    var(--color-accent) 10%,
-    var(--color-selection)
-  );
-}
+        &:first-child {
+            font-weight: 500;
+            color: var(--color-text);
+        }
 
-.data-table__row:is(:global(.crm-action)) {
-  cursor: pointer;
-}
+        &:last-child {
+            color: var(--color-accent);
+        }
+    }
 
-.data-table__row:focus-visible {
-  outline: 0.125rem solid var(--color-accent);
-  outline-offset: -0.25rem;
-}
+    &--flush {
+        overflow-x: visible;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+    }
 
-.data-table__cell:first-child {
-  font-weight: 500;
-  color: var(--color-text);
-}
+    &__header {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-width: max-content;
+        min-height: 3.75rem;
+        padding-inline: 1.25rem;
+        background: var(--color-subtle);
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        line-height: 1.4;
+    }
 
-.data-table__cell:last-child {
-  color: var(--color-accent);
+    &__body {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+    }
+
+    &__empty {
+        margin: 0;
+        padding: 1.5rem 1.25rem;
+        color: var(--color-text-muted);
+        font-size: 1rem;
+        line-height: 1.4;
+    }
 }

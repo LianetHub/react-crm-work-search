@@ -1,10 +1,10 @@
 export * from './ui/import-view';
 export { ManualResumeView } from './ui/manual-resume-view';
 export type {
-  ManualResumeField,
-  ManualResumeValues,
-  ManualResumeErrors,
-  ManualResumeViewProps,
+    ManualResumeField,
+    ManualResumeValues,
+    ManualResumeErrors,
+    ManualResumeViewProps,
 } from './model/manual-resume-types';
 export { PublishedResumeView } from './ui/published-resume-view';
 export type { ImportState } from './model';

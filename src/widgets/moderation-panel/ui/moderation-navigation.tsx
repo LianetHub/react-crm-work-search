@@ -1,53 +1,58 @@
+import { Text } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import {
-  getStatusBadgeLabel,
-  getPositionText,
+    getStatusBadgeLabel,
+    getPositionText,
 } from '../model/moderation-view-state';
 import type { ReviewState } from '../model/types';
 import type { ModerationReview } from '@/shared/api/contracts';
 import styles from './moderation.module.scss';
 
 interface ModerationNavigationProps {
-  state: ReviewState;
-  review: ModerationReview | undefined;
-  processed: boolean;
-  busy: boolean;
-  onBack: () => void;
+    state: ReviewState;
+    review: ModerationReview | undefined;
+    processed: boolean;
+    busy: boolean;
+    onBack: () => void;
 }
 
 export const ModerationNavigation: FC<ModerationNavigationProps> = ({
-  state,
-  review,
-  processed,
-  busy,
-  onBack,
-}) => {
-  const badgeLabel = getStatusBadgeLabel(state, processed, review?.skipped);
-
-  const positionText = getPositionText(
+    state,
+    review,
     processed,
-    review?.position,
-    review?.total,
-    review !== undefined,
-  );
+    busy,
+    onBack,
+}) => {
+    const badgeLabel = getStatusBadgeLabel(state, processed, review?.skipped);
 
-  return (
-    <div className={`crm-element crm-layout ${styles.navigation}`}>
-      <Button
-        variant="secondary"
-        icon={<ArrowLeft className="crm-element crm-icon" size={20} />}
-        disabled={busy}
-        onClick={onBack}
-      >
-        К очереди
-      </Button>
-      <div className="crm-element crm-layout">
-        <Badge variant="tag" tone="warning" label={badgeLabel} />
-        <p className="crm-element crm-text">{positionText}</p>
-      </div>
-    </div>
-  );
+    const positionText = getPositionText(
+        processed,
+        review?.position,
+        review?.total,
+        review !== undefined,
+    );
+
+    return (
+        <div className={`crm-element crm-layout ${styles.navigation}`}>
+            <Button
+                variant="secondary"
+                icon={
+                    <ArrowLeftIcon className="crm-element crm-icon" size={20} />
+                }
+                disabled={busy}
+                onClick={onBack}
+            >
+                К очереди
+            </Button>
+            <div className="crm-element crm-layout">
+                <Badge variant="tag" tone="warning" label={badgeLabel} />
+                <Text as="p" className="crm-element crm-text">
+                    {positionText}
+                </Text>
+            </div>
+        </div>
+    );
 };

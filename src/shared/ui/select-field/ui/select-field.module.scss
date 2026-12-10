@@ -1,98 +1,103 @@
 @use '../../../styles/listbox';
 
 .control {
-  position: relative;
-  width: 100%;
+    position: relative;
+    width: 100%;
 }
 
 .select {
-  appearance: none;
-  padding-right: 2.5rem;
-  cursor: pointer;
-  text-align: left;
+    appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    text-align: left;
 }
 
 .caret {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  transition: transform 180ms ease;
-  pointer-events: none;
-  color: var(--color-text-muted);
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 180ms ease;
+    pointer-events: none;
+    color: var(--color-text-muted);
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 }
 
 .compact {
-  width: fit-content;
-  max-width: 100%;
+    width: fit-content;
+    max-width: 100%;
+
+    .select {
+        height: 2.5rem;
+        padding: 0 2rem 0 0.75rem;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.5rem;
+    }
+
+    .caret {
+        right: 0.75rem;
+    }
 }
 
 .caretOpen {
-  transform: translateY(-50%) rotate(180deg);
+    transform: translateY(-50%) rotate(180deg);
 }
 
 .hiddenLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .menu {
-  position: fixed;
-  z-index: 70;
-  max-height: 22rem;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
+    position: fixed;
+    z-index: 70;
+    max-height: 22rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
 }
 
 .option {
-  @include listbox.option;
-}
+    @include listbox.option;
 
-.compact .select {
-  height: 2.5rem;
-  padding: 0 2rem 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-}
+    &[data-active] {
+        border-color: var(--color-accent);
+    }
 
-.compact .caret {
-  right: 0.75rem;
-}
-
-.option[data-active] {
-  border-color: var(--color-accent);
-}
-
-.option[aria-disabled] {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
+    &[aria-disabled] {
+        color: var(--color-text-muted);
+        cursor: not-allowed;
+    }
 }
 
 /* Content-sized controls: D55. */
-.control .select {
-  height: auto;
-  min-height: 3rem;
-  white-space: normal;
-  overflow-wrap: anywhere;
+
+.control {
+    .select {
+        height: auto;
+        min-height: 3rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
-.compact .select {
-  min-height: 2.5rem;
-  padding-block: 0.25rem;
+.compact {
+    .select {
+        min-height: 2.5rem;
+        padding-block: 0.25rem;
+    }
 }

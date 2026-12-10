@@ -1,2 +1,7 @@
-// Filled in stage 23 (title / section / subtitle / PageHeader).
-export {};
+export { Title, type TitleProps } from './ui/title';
+export { Text, type TextProps } from './ui/text';
+export type {
+    TypographyColor,
+    TypographySize,
+    TypographyOptions,
+} from './model/typography-types';

@@ -2,44 +2,44 @@ import type { AutoloadState } from './types';
 
 /** Всплывающие уведомления / статусные сообщения под формой. */
 export const AUTOLOAD_NOTICES: Partial<Record<AutoloadState, string>> = {
-  invalid:
-    'Проверьте возраст: «От» — 14–65, «До» — 29–65. Нижняя граница не больше верхней.',
-  duplicate: 'Этот город уже добавлен.',
-  saveerror: 'Не удалось сохранить настройки. Попробуйте позже.',
-  partial: 'Часть настроек не сохранилась. Попробуйте позже.',
-  success: 'Настройки успешно сохранены.',
-  adderror: 'Не удалось добавить город. Попробуйте позже.',
+    invalid:
+        'Проверьте возраст: «От» — 14–65, «До» — 29–65. Нижняя граница не больше верхней.',
+    duplicate: 'Этот город уже добавлен.',
+    saveerror: 'Не удалось сохранить настройки. Попробуйте позже.',
+    partial: 'Часть настроек не сохранилась. Попробуйте позже.',
+    success: 'Настройки успешно сохранены.',
+    adderror: 'Не удалось добавить город. Попробуйте позже.',
 };
 
 export interface AutoloadResultMessage {
-  title: string;
-  text: string;
-  actionLabel: string;
+    title: string;
+    text: string;
+    actionLabel: string;
 }
 
 export function getAutoloadResultMessage(
-  state: AutoloadState,
-  errorMessage?: string,
+    state: AutoloadState,
+    errorMessage?: string,
 ): AutoloadResultMessage {
-  if (state === 'offline') {
-    return {
-      title: 'Нет соединения',
-      text: 'Подключитесь к интернету и повторите загрузку.',
-      actionLabel: 'Повторить загрузку',
-    };
-  }
+    if (state === 'offline') {
+        return {
+            title: 'Нет соединения',
+            text: 'Подключитесь к интернету и повторите загрузку.',
+            actionLabel: 'Повторить загрузку',
+        };
+    }
 
-  if (state === 'unavailable') {
-    return {
-      title: 'Настройки пока недоступны на сервере',
-      text: errorMessage || 'Проверьте соединение и повторите попытку.',
-      actionLabel: 'Повторить загрузку',
-    };
-  }
+    if (state === 'unavailable') {
+        return {
+            title: 'Настройки пока недоступны на сервере',
+            text: errorMessage || 'Проверьте соединение и повторите попытку.',
+            actionLabel: 'Повторить загрузку',
+        };
+    }
 
-  return {
-    title: 'Не удалось загрузить настройки',
-    text: errorMessage || 'Проверьте соединение и повторите попытку.',
-    actionLabel: 'Повторить загрузку',
-  };
+    return {
+        title: 'Не удалось загрузить настройки',
+        text: errorMessage || 'Проверьте соединение и повторите попытку.',
+        actionLabel: 'Повторить загрузку',
+    };
 }

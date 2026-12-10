@@ -1,122 +1,130 @@
 @use './tokens';
+
 @font-face {
-  font-family: 'Onest';
-  src:
-    url('/fonts/Onest-Variable.woff2') format('woff2'),
-    url('/fonts/Onest-Variable.woff') format('woff');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
+    font-family: 'Onest';
+    src:
+        url('/fonts/Onest-Variable.woff2') format('woff2'),
+        url('/fonts/Onest-Variable.woff') format('woff');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
 }
 
 .crm-body {
-  margin: 0;
-  font-family: var(--font-family);
-  font-synthesis: none;
-  background: var(--color-canvas);
-  color: var(--color-text);
+    margin: 0;
+    font-family: var(--font-family);
+    font-synthesis: none;
+    background: var(--color-canvas);
+    color: var(--color-text);
 }
 
 .crm-control {
-  font-family: inherit;
+    font-family: inherit;
 }
 
 .crm-element {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
 
-  @supports selector(::-webkit-scrollbar) {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-  }
-
-  &::-webkit-scrollbar {
-    width: 0.5rem;
-    height: 0.5rem;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 0.5rem;
-    background: var(--color-border);
-    background-clip: padding-box;
-
-    &:hover {
-      background-color: var(--color-text-muted);
+    @supports selector(::-webkit-scrollbar) {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
     }
-  }
 
-  &::-webkit-scrollbar-button {
-    display: none;
-  }
+    &::-webkit-scrollbar {
+        width: 0.5rem;
+        height: 0.5rem;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 0.5rem;
+        background: var(--color-border);
+        background-clip: padding-box;
+
+        &:hover {
+            background-color: var(--color-text-muted);
+        }
+    }
+
+    &::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    &:not(:focus-visible) {
+        outline: none;
+    }
 }
 
-.crm-element:not(:focus-visible) {
-  outline: none;
-}
-
-.crm-input:focus,
-.crm-textarea:focus,
-.crm-select:focus {
-  border-color: var(--color-accent);
+.crm-input,
+.crm-textarea,
+.crm-select {
+    &:focus {
+        border-color: var(--color-accent);
+    }
 }
 
 .crm-document {
-  /* rem base follows the document root */
-  font-size: 100%;
-  background: var(--color-canvas);
-  scroll-padding-top: 5rem;
+    /* rem base follows the document root */
+    font-size: 100%;
+    background: var(--color-canvas);
+    scroll-padding-top: 5rem;
 
-  @media (min-width: 1024px) {
-    scrollbar-gutter: stable;
-  }
-
-  &[data-theme-transition],
-  &[data-theme-transition] :where(.crm-element),
-  &[data-theme-transition] :where(.crm-element)::before,
-  &[data-theme-transition] :where(.crm-element)::after {
-    transition-property:
-      background-color, color, border-color, box-shadow, fill, stroke, transform;
-    transition-duration: 220ms;
-    transition-timing-function: ease;
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none !important;
+    @media (min-width: 1024px) {
+        scrollbar-gutter: stable;
     }
-  }
+
+    &[data-theme-transition],
+    &[data-theme-transition] :where(.crm-element),
+    &[data-theme-transition] :where(.crm-element)::before,
+    &[data-theme-transition] :where(.crm-element)::after {
+        transition-property:
+            background-color, color, border-color, box-shadow, fill, stroke,
+            transform;
+        transition-duration: 220ms;
+        transition-timing-function: ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none !important;
+        }
+    }
 }
 
-:where(.crm-element),
-:where(.crm-element)::before,
-:where(.crm-element)::after {
-  box-sizing: border-box;
+:where(.crm-element) {
+    &,
+    &::before,
+    &::after {
+        box-sizing: border-box;
+    }
+
+    &[hidden] {
+        display: none !important;
+    }
 }
 
-:where(.crm-element)[hidden] {
-  display: none !important;
-}
+.crm-table {
+    &:not(:where(.crm-element)[aria-busy='true'])
+        .crm-table-body
+        .crm-table-row {
+        transition: background-color 160ms ease;
 
-.crm-table:not(:where(.crm-element)[aria-busy='true'])
-  .crm-table-body
-  .crm-table-row {
-  transition: background-color 160ms ease;
+        &:hover,
+        &:focus-within {
+            background: color-mix(
+                in srgb,
+                var(--color-accent) 7%,
+                var(--color-surface)
+            );
+        }
 
-  &:hover,
-  &:focus-within {
-    background: color-mix(
-      in srgb,
-      var(--color-accent) 7%,
-      var(--color-surface)
-    );
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none !important;
-  }
+        @media (prefers-reduced-motion: reduce) {
+            transition: none !important;
+        }
+    }
 }
 
 .crm-action[aria-checked],
@@ -124,12 +132,12 @@
 .crm-action[aria-pressed],
 .crm-action[role='switch'],
 .crm-input[type='checkbox'] {
-  transition:
-    background-color 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease;
+    transition:
+        background-color 220ms ease,
+        color 220ms ease,
+        border-color 220ms ease;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none !important;
-  }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none !important;
+    }
 }

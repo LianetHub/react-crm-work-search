@@ -1,139 +1,159 @@
 .reminder {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.75rem;
-  width: 100%;
-  min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
 }
 
 .trigger {
-  width: 100%;
-  max-width: 100%;
-  justify-content: center;
-  background: var(--color-accent-soft);
-  border-color: transparent;
-  color: var(--color-accent);
-  white-space: normal;
-
-  :global(.crm-slot-button__label) {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  :global(.crm-icon) {
+    width: auto;
+    max-width: 100%;
+    justify-content: center;
+    background: var(--color-accent-soft);
+    border-color: transparent;
     color: var(--color-accent);
-  }
+    white-space: normal;
+
+    :global(.crm-slot-button__label) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    :global(.crm-icon) {
+        color: var(--color-accent);
+    }
 }
 
 .presets {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: 100%;
-  min-width: 0;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--color-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-subtle);
 }
 
 .hint {
-  margin: 0;
-  font: 400 1rem/1.25rem var(--font-family);
-  color: var(--color-text-muted);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    color: var(--color-text-muted);
 }
 
 .options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
 }
 
 .chip {
-  width: auto;
-  max-width: 100%;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 500 1rem/1.25rem var(--font-family);
-  white-space: nowrap;
+    width: auto;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    white-space: nowrap;
 
-  &--selected {
-    border-color: transparent;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-  }
+    &--selected {
+        border-color: transparent;
+        background: var(--color-accent-soft);
+        color: var(--color-accent);
+    }
 }
 
 .customAction {
-  width: auto;
-  max-width: 100%;
-  white-space: nowrap;
+    width: auto;
+    max-width: 100%;
+    white-space: nowrap;
 }
 
 .customChip {
-  display: inline-flex;
-  align-items: stretch;
-  width: auto;
-  max-width: 100%;
-  min-height: 2.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  overflow: hidden;
+    display: inline-flex;
+    align-items: stretch;
+    width: auto;
+    max-width: 100%;
+    min-height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    overflow: hidden;
 
-  &--selected {
-    border-color: transparent;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-  }
+    &--selected {
+        border-color: transparent;
+        background: var(--color-accent-soft);
+        color: var(--color-accent);
+    }
 }
 
 .customChipSelect {
-  width: auto;
-  max-width: 100%;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: 500 1rem/1.25rem var(--font-family);
-  white-space: nowrap;
+    width: auto;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-family);
+    font-size: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    white-space: nowrap;
 }
 
 .customChipClear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 2rem;
-  min-height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-
-  :global(.crm-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    min-height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
     color: inherit;
-  }
+
+    :global(.crm-icon) {
+        color: inherit;
+    }
 }
 
 .schedule {
-  width: auto;
-  max-width: 100%;
-  align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+    align-self: flex-start;
 }
 
 .error {
-  margin: 0;
-  font: 400 0.75rem/1.25rem var(--font-family);
-  color: var(--color-danger);
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.25rem;
+    color: var(--color-danger);
 }

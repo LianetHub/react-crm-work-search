@@ -1,7 +1,7 @@
 .unsaved {
-  transform: translateY(-0.75rem);
+    transform: translateY(-0.75rem);
 
-  @media (max-width: 1023px) {
-    transform: none;
-  }
+    @media (max-width: 1023px) {
+        transform: none;
+    }
 }

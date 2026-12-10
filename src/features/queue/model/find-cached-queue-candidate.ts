@@ -2,31 +2,31 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { Candidate, Page, Result } from '@/shared/api/contracts';
 
 export interface CachedQueueHit {
-  candidate: Candidate;
-  items: Candidate[];
+    candidate: Candidate;
+    items: Candidate[];
 }
 
 export function findCachedQueueCandidate(
-  cache: QueryClient,
-  owner: string | undefined,
-  id: number,
+    cache: QueryClient,
+    owner: string | undefined,
+    id: number,
 ): CachedQueueHit | undefined {
-  const entries = cache.getQueriesData<Result<Page<Candidate>>>({
-    queryKey: ['queue', owner],
-  });
+    const entries = cache.getQueriesData<Result<Page<Candidate>>>({
+        queryKey: ['queue', owner],
+    });
 
-  for (const [, value] of entries) {
-    if (value?.kind !== 'ok') {
-      continue;
+    for (const [, value] of entries) {
+        if (value?.kind !== 'ok') {
+            continue;
+        }
+
+        const items = value.data.items;
+        const found = items.find((item) => item.id === id);
+
+        if (found) {
+            return { candidate: found, items };
+        }
     }
 
-    const items = value.data.items;
-    const found = items.find((item) => item.id === id);
-
-    if (found) {
-      return { candidate: found, items };
-    }
-  }
-
-  return undefined;
+    return undefined;
 }

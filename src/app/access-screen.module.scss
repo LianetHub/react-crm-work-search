@@ -1,133 +1,161 @@
 .screen {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  padding: 7.5rem 1.5rem;
-  background: var(--color-canvas);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 7.5rem 1.5rem;
+    background: var(--color-canvas);
+
+    @media (min-width: 1024px) {
+        &[data-error-code='403'] .text {
+            width: 37rem;
+        }
+    }
 }
 
 .brand {
-  position: absolute;
-  top: 2.5rem;
-  left: 4rem;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin: 0;
-  height: 4rem;
-}
+    position: absolute;
+    top: 2.5rem;
+    left: 4rem;
 
-.mark {
-  color: var(--color-accent);
-  font: 500 3rem/4rem var(--font-family);
-}
-
-.name {
-  font: 500 1.5rem/2rem var(--font-family);
+    @media (max-width: 1023px) {
+        top: 1.5rem;
+        left: 1.5rem;
+    }
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  width: 45rem;
-  max-width: 100%;
-  padding: 2.75rem 3rem;
-  text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 45rem;
+    max-width: 100%;
+    padding: 2.75rem 3rem;
+    text-align: center;
 }
 
 .code {
-  margin: 0;
-  color: var(--color-accent);
-  font: 700 7rem/1 var(--font-family);
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-family);
+    font-size: 7rem;
+    font-weight: 700;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1;
 }
 
 .title {
-  margin: 0;
-  width: 100%;
-  font: 600 2rem/2.75rem var(--font-family);
+    margin: 0;
+    width: 100%;
+    font-family: var(--font-family);
+    font-size: 2rem;
+    font-weight: 600;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 2.75rem;
 }
 
 .text {
-  margin: 0;
-  width: 37rem;
-  max-width: 100%;
-  color: var(--color-text-muted);
-  font: 400 1.25rem/1.5rem var(--font-family);
+    margin: 0;
+    width: 37rem;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: 1.25rem;
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    line-height: 1.5rem;
 }
 
 .actions {
-  display: flex;
-  gap: 0.75rem;
+    display: flex;
+    gap: 0.75rem;
 }
 
 .primary {
-  width: auto;
-  max-width: 100%;
-  min-height: 3rem;
+    width: auto;
+    max-width: 100%;
+    min-height: 3rem;
 }
 
 .secondary {
-  width: auto;
-  max-width: 100%;
-  min-height: 3rem;
+    width: auto;
+    max-width: 100%;
+    min-height: 3rem;
 }
 
 .note {
-  margin: 0;
-  width: 37.5rem;
-  max-width: 100%;
-  color: var(--color-text-muted);
-  font: 400 1rem/1.25rem var(--font-family);
-}
-
-@media (min-width: 1024px) {
-  .screen[data-error-code='403'] .text {
-    width: 37rem;
-  }
-}
-
-@media (max-width: 1023px) {
-  .screen {
-    display: block;
-    padding: 10.75rem 1rem 2.5rem;
-  }
-  .brand {
-    top: 1.5rem;
-    left: 1.5rem;
-  }
-  .body {
-    width: 22.5rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem;
-    gap: 1.25rem;
-  }
-  .code {
-    font-size: 5.5rem;
-    line-height: 5.5rem;
-  }
-  .title {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-  .text {
+    margin: 0;
+    width: 37.5rem;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
     font-size: 1rem;
-    line-height: 1.5rem;
-  }
-  .actions {
-    flex-direction: column;
-    max-width: 100%;
-  }
-  .primary,
-  .secondary {
-    width: auto;
-    max-width: 100%;
-    max-width: 100%;
-  }
-  .note {
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
     line-height: 1.25rem;
-  }
+}
+
+.screen {
+    @media (max-width: 1023px) {
+        display: block;
+        padding: 10.75rem 1rem 2.5rem;
+    }
+}
+
+.body {
+    @media (max-width: 1023px) {
+        width: 22.5rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+        gap: 1.25rem;
+    }
+}
+
+.code {
+    @media (max-width: 1023px) {
+        font-size: 5.5rem;
+        line-height: 5.5rem;
+    }
+}
+
+.title {
+    @media (max-width: 1023px) {
+        font-size: 1.5rem;
+        line-height: 2.25rem;
+    }
+}
+
+.text {
+    @media (max-width: 1023px) {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+}
+
+.actions {
+    @media (max-width: 1023px) {
+        flex-direction: column;
+        max-width: 100%;
+    }
+}
+
+.primary,
+.secondary {
+    @media (max-width: 1023px) {
+        width: auto;
+        max-width: 100%;
+        max-width: 100%;
+    }
+}
+
+.note {
+    @media (max-width: 1023px) {
+        line-height: 1.25rem;
+    }
 }
