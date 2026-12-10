@@ -15,7 +15,6 @@ export function useStatisticsView({
     const {
         open,
         range,
-        calendarError,
         calendarPosition,
         triggerRef: trigger,
         areaRef: area,
@@ -23,7 +22,7 @@ export function useStatisticsView({
         dismissCalendar,
         toggleCalendar,
         setRange,
-        setCalendarError,
+        reportCalendarError,
     } = useStatisticsCalendar({
         initialOpen: initialCalendarOpen,
     });
@@ -67,7 +66,6 @@ export function useStatisticsView({
         narrow,
         open,
         range,
-        calendarError,
         calendarPosition,
         trigger,
         area,
@@ -75,7 +73,7 @@ export function useStatisticsView({
         dismissCalendar,
         toggleCalendar,
         setRange,
-        setCalendarError,
+        reportCalendarError,
         selectedDateLabel,
         totals,
         showMetrics,

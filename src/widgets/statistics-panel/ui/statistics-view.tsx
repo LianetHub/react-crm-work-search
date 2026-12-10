@@ -32,7 +32,6 @@ export function StatisticsView(props: StatisticsViewProps) {
         narrow,
         open,
         range,
-        calendarError,
         calendarPosition,
         trigger,
         area,
@@ -40,7 +39,7 @@ export function StatisticsView(props: StatisticsViewProps) {
         dismissCalendar,
         toggleCalendar,
         setRange,
-        setCalendarError,
+        reportCalendarError,
         selectedDateLabel,
         totals,
         showMetrics,
@@ -61,16 +60,13 @@ export function StatisticsView(props: StatisticsViewProps) {
                 today={kyivDate(now)}
                 maxDate={kyivDate(now)}
                 autoFocus={!initialCalendarOpen}
-                onChange={(value) => {
-                    setRange(value);
-                    setCalendarError(undefined);
-                }}
-                onInputError={setCalendarError}
+                onChange={setRange}
+                onInputError={reportCalendarError}
                 onClose={close}
                 actionLabel="Применить период"
                 onAction={() => {
                     if (!range.from || !range.to) {
-                        setCalendarError('Выберите начало и конец периода');
+                        reportCalendarError('Выберите начало и конец периода');
 
                         return;
                     }
@@ -78,15 +74,6 @@ export function StatisticsView(props: StatisticsViewProps) {
                     close();
                 }}
             />
-            {calendarError && (
-                <Text
-                    as="p"
-                    role="alert"
-                    className={`crm-element crm-text ${styles.calendarError}`}
-                >
-                    {calendarError}
-                </Text>
-            )}
         </div>
     );
 
@@ -127,14 +114,6 @@ export function StatisticsView(props: StatisticsViewProps) {
                 subtitle="Результаты обработки базы по источникам и периодам"
                 className={styles.heading}
             />
-            {updating && (
-                <span
-                    className={`crm-element crm-content ${styles.updating}`}
-                    role="status"
-                >
-                    Обновление…
-                </span>
-            )}
             <div
                 className={`crm-element crm-layout ${styles.sources}`}
                 role="group"

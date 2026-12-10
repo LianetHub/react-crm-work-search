@@ -1408,3 +1408,124 @@ test('Single-step link import preserves input after server errors and allows ret
     await expect(url).toHaveValue('');
     expect(attempts).toBe(4);
 });
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(
+            'Statistics calendar toast / ' + theme + ' / ' + width,
+            async ({ page }, info) => {
+                await page.setViewportSize({ width, height: 1000 });
+                await page.addInitScript(
+                    (value) => localStorage.setItem('crm-theme', value),
+                    theme,
+                );
+                const fixture = await setup(page, 'admin');
+                await page.clock.install({
+                    time: new Date('2026-12-10T12:00:00Z'),
+                });
+                const requests: string[] = [];
+                let release!: () => void;
+                const gate = new Promise<void>((resolve) => {
+                    release = resolve;
+                });
+                let delay = false;
+                await page.route(
+                    '**/api/v1/admin/resumes/statistics/**',
+                    async (route) => {
+                        const url = new URL(route.request().url());
+                        requests.push(url.search);
+                        if (delay) await gate;
+                        await route.fulfill({
+                            json: {
+                                ...stats,
+                                source: url.searchParams.get('source'),
+                                start_at: url.searchParams.get('start_at'),
+                                end_at: url.searchParams.get('end_at'),
+                            },
+                        });
+                    },
+                );
+                await page.goto('/admin/statistics?source=work&period=7');
+                const section = page.locator('[data-statistics]');
+                await expect(
+                    section.getByRole('heading', {
+                        name: 'Повторные поднятия',
+                        exact: true,
+                    }),
+                ).toBeVisible();
+                await expect(section).not.toHaveAttribute('aria-busy', 'true');
+                await expect(
+                    page.getByText('Обновление…', { exact: true }),
+                ).toHaveCount(0);
+                await page
+                    .getByRole('button', { name: 'Выбрать дату', exact: true })
+                    .click();
+                const calendar = page.getByRole('dialog', {
+                    name: 'Выбор периода',
+                });
+                await calendar
+                    .getByRole('gridcell', { name: /^1 декабря 2026/ })
+                    .click();
+                const initialCount = requests.length;
+                await calendar
+                    .getByRole('button', {
+                        name: 'Применить период',
+                        exact: true,
+                    })
+                    .click();
+                const toast = page
+                    .getByRole('alert')
+                    .filter({ hasText: 'Выберите начало и конец периода' });
+                await expect(toast).toBeVisible();
+                await expect(
+                    calendar.getByText('Выберите начало и конец периода'),
+                ).toHaveCount(0);
+                await expect(calendar).toBeVisible();
+                expect(requests.length).toBe(initialCount);
+                await page.screenshot({
+                    path: info.outputPath('calendar-error-toast.png'),
+                    fullPage: true,
+                });
+                await page.clock.fastForward(5100);
+                await expect(toast).toHaveCount(0);
+                await calendar
+                    .getByRole('gridcell', { name: /^3 декабря 2026/ })
+                    .click();
+                delay = true;
+                await calendar
+                    .getByRole('button', {
+                        name: 'Применить период',
+                        exact: true,
+                    })
+                    .click();
+                await expect(calendar).toHaveCount(0);
+                await expect(section).toHaveAttribute('aria-busy', 'true');
+                await expect(
+                    page.getByText('Обновление…', { exact: true }),
+                ).toHaveCount(0);
+                await expect(
+                    page.getByRole('button', {
+                        name: '01.12.2026 — 03.12.2026',
+                        exact: true,
+                    }),
+                ).toHaveAttribute('aria-pressed', 'true');
+                release();
+                await expect(section).not.toHaveAttribute('aria-busy', 'true');
+                expect(
+                    new URLSearchParams(requests.at(-1)).get('start_at'),
+                ).toBe('2026-11-30T22:00:00.000Z');
+                expect(new URLSearchParams(requests.at(-1)).get('end_at')).toBe(
+                    '2026-12-03T22:00:00.000Z',
+                );
+                expect(
+                    await page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth >
+                            innerWidth + 1,
+                    ),
+                ).toBe(false);
+                expect(fixture.unexpected).toEqual([]);
+            },
+        );
+    }
+}

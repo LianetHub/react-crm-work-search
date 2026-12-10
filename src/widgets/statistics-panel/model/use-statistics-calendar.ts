@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAnchoredPanel, useNarrowViewport } from '@/shared/lib/hooks';
+import { useToasts } from '@/shared/ui/toasts';
 import type { CalendarRange } from '@/shared/ui/calendar';
 
 export interface UseStatisticsCalendarResult {
     open: boolean;
     range: CalendarRange;
-    calendarError: string | undefined;
     calendarPosition: { left: number; top: number } | undefined;
     triggerRef: React.RefObject<HTMLButtonElement | null>;
     areaRef: React.RefObject<HTMLDivElement | null>;
-    /** Закрывает календарь, сбрасывает ошибку и возвращает фокус на кнопку. */
+    /** Закрывает календарь и возвращает фокус на кнопку. */
     close: () => void;
     /** Закрывает календарь без возврата фокуса (для кнопок источника/периода). */
     dismissCalendar: () => void;
     toggleCalendar: () => void;
     setRange: (range: CalendarRange) => void;
-    setCalendarError: (error: string | undefined) => void;
+    reportCalendarError: (error: string | undefined) => void;
 }
 
 interface UseStatisticsCalendarOptions {
@@ -28,7 +28,13 @@ export function useStatisticsCalendar({
     const narrow = useNarrowViewport();
     const [open, setOpen] = useState(initialOpen);
     const [range, setRange] = useState<CalendarRange>({ from: null, to: null });
-    const [calendarError, setCalendarError] = useState<string | undefined>();
+    const { notify } = useToasts();
+
+    function reportCalendarError(message: string | undefined) {
+        if (message) {
+            notify({ title: message, tone: 'danger' });
+        }
+    }
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const areaRef = useRef<HTMLDivElement>(null);
@@ -46,7 +52,6 @@ export function useStatisticsCalendar({
 
     function close() {
         setOpen(false);
-        setCalendarError(undefined);
         triggerRef.current?.focus();
     }
 
@@ -57,7 +62,6 @@ export function useStatisticsCalendar({
             return;
         }
         setRange({ from: null, to: null });
-        setCalendarError(undefined);
         setOpen(true);
     }
 
@@ -84,7 +88,6 @@ export function useStatisticsCalendar({
     return {
         open,
         range,
-        calendarError,
         calendarPosition,
         triggerRef,
         areaRef,
@@ -92,6 +95,6 @@ export function useStatisticsCalendar({
         dismissCalendar,
         toggleCalendar,
         setRange,
-        setCalendarError,
+        reportCalendarError,
     };
 }
