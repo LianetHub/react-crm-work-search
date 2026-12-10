@@ -32,6 +32,7 @@ export function useStatisticsPage({
     search: string;
 }): StatisticsViewProps {
     const selection = statisticsLocation(search);
+    const selectionUrl = statisticsUrl(selection);
 
     const navigate = useNavigate();
 
@@ -132,7 +133,7 @@ export function useStatisticsPage({
         queryKey: [
             'statistics',
             profile?.id,
-            selection.source,
+            selectionUrl,
             range?.startAt,
             range?.endAt,
             request.revision,
@@ -142,7 +143,7 @@ export function useStatisticsPage({
         refetchOnWindowFocus: false,
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === profile?.id &&
-            previousQuery?.queryKey[2] === selection.source &&
+            previousQuery?.queryKey[2] === selectionUrl &&
             previous?.result.kind === 'ok'
                 ? previous
                 : undefined,

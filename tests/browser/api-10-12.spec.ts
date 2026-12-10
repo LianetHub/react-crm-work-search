@@ -14,6 +14,111 @@ const stamp = '2026-12-10T10:00:00Z';
 
 for (const theme of ['light', 'dark']) {
     for (const width of [390, 1440]) {
+        test(`Statistics period switch / ${theme} / ${width}`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
+            const requests: Record<string, string>[] = [];
+            let release!: () => void;
+            const pending = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            await page.route(
+                '**/api/v1/admin/resumes/statistics/**',
+                async (route) => {
+                    const query = Object.fromEntries(
+                        new URL(route.request().url()).searchParams,
+                    );
+                    requests.push(query);
+                    if (query.start_at === '2026-12-09T12:00:00.000Z')
+                        await pending;
+                    const hours =
+                        (Date.parse(query.end_at) -
+                            Date.parse(query.start_at)) /
+                        3600000;
+                    await route.fulfill({
+                        json: {
+                            source: query.source,
+                            start_at: query.start_at,
+                            end_at: query.end_at,
+                            manually_approved: hours,
+                            automatically_approved: 0,
+                            pending_approval: 0,
+                            total_approved: hours,
+                        },
+                    });
+                },
+            );
+            await page.goto('/admin/statistics?source=robotaua&period=today');
+            const total = page
+                .locator('[data-statistics] article')
+                .filter({
+                    has: page.getByRole('heading', {
+                        name: 'Всего одобрено',
+                        exact: true,
+                    }),
+                })
+                .locator('strong');
+            const filters = page.getByRole('group', {
+                name: 'Период статистики',
+            });
+            await expect(total).toHaveText('14');
+            await filters
+                .getByRole('button', { name: '1 день', exact: true })
+                .click();
+            try {
+                await expect
+                    .poll(() => requests.at(-1)?.start_at)
+                    .toBe('2026-12-09T12:00:00.000Z');
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
+                await expect(total).not.toHaveText('14');
+            } finally {
+                release();
+            }
+            await expect(total).toHaveText('24');
+            for (const [period, label, startAt] of [
+                ['2', '2 дня', '2026-12-08T12:00:00.000Z'],
+                ['3', '3 дня', '2026-12-07T12:00:00.000Z'],
+                ['7', '7 дней', '2026-12-03T12:00:00.000Z'],
+                ['30', '30 дней', '2026-11-10T12:00:00.000Z'],
+            ]) {
+                await filters
+                    .getByRole('button', { name: label, exact: true })
+                    .click();
+                await expect(page).toHaveURL(
+                    new RegExp(`source=robotaua&period=${period}$`),
+                );
+                await expect(total).toHaveText(String(Number(period) * 24));
+                expect(requests.at(-1)).toEqual({
+                    source: 'robota_ua',
+                    start_at: startAt,
+                    end_at: '2026-12-10T12:00:00.000Z',
+                });
+            }
+            await page.reload();
+            await expect(
+                filters.getByRole('button', { name: '30 дней', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(total).toHaveText('720');
+            await filters
+                .getByRole('button', { name: 'Сегодня', exact: true })
+                .click();
+            await expect(total).toHaveText('14');
+            expect(requests.at(-1)).toEqual({
+                source: 'robota_ua',
+                start_at: '2026-12-09T22:00:00.000Z',
+                end_at: '2026-12-10T12:00:00.000Z',
+            });
+        });
+
         test(`Statistics source switch / ${theme} / ${width}`, async ({
             page,
         }) => {
@@ -1592,7 +1697,9 @@ for (const theme of ['light', 'dark']) {
                     })
                     .click();
                 await expect(calendar).toHaveCount(0);
-                await expect(section).toHaveAttribute('aria-busy', 'true');
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
                 await expect(
                     page.getByText('Обновление…', { exact: true }),
                 ).toHaveCount(0);
@@ -1603,7 +1710,9 @@ for (const theme of ['light', 'dark']) {
                     }),
                 ).toHaveAttribute('aria-pressed', 'true');
                 release();
-                await expect(section).not.toHaveAttribute('aria-busy', 'true');
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toHaveCount(0);
                 expect(
                     new URLSearchParams(requests.at(-1)).get('start_at'),
                 ).toBe('2026-11-30T22:00:00.000Z');
