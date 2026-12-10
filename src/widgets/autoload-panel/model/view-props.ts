@@ -13,7 +13,6 @@ export interface AutoloadViewProps {
     addOpen?: boolean;
     message?: string;
     errors?: Record<string, string>;
-    removeCity?: City;
     onQuery: (q: string) => void;
     onOpenAdd: () => void;
     onCloseAdd: () => void;
@@ -21,8 +20,5 @@ export interface AutoloadViewProps {
     onChange: (id: number, source: Source, patch: Partial<SourceDraft>) => void;
     onSave: () => void;
     onReset: () => void;
-    onRemove: (c: City) => void;
-    onConfirmRemove: () => void;
-    onCancelRemove: () => void;
     onRetry: () => void;
 }

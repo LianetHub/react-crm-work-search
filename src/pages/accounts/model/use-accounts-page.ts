@@ -54,7 +54,8 @@ export function useAccountsPage(): AccountsViewProps {
 
     const { notify } = useToasts();
 
-    const { role, page } = accountLocation(location.search);
+    const { page } = accountLocation(location.search);
+    const role = undefined;
 
     const list = useQuery({
         queryKey: ['accounts', profile?.id, role, page],
@@ -68,12 +69,6 @@ export function useAccountsPage(): AccountsViewProps {
         // Changing a filter must not replace settled content with the initial skeleton.
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === profile?.id ? previous : undefined,
-    });
-
-    const summary = useQuery({
-        queryKey: ['account-summary', profile?.id],
-        queryFn: () => runtime.services.accounts.summary(),
-        enabled: profile?.role === 'admin',
     });
 
     const data = list.data?.kind === 'ok' ? list.data.data : undefined;
@@ -129,16 +124,13 @@ export function useAccountsPage(): AccountsViewProps {
         state,
         role,
         accounts: data?.items ?? [],
-        summary: summary.data?.kind === 'ok' ? summary.data.data : undefined,
+        canCreate: profile?.canManageAccounts === true,
         count: data?.count ?? 0,
         page: data?.page ?? page,
         refreshing: list.isPlaceholderData,
         message:
             list.data?.kind === 'unavailable' ? list.data.reason : undefined,
-        activity: (account) =>
-            account.lastActiveAt
-                ? account.lastActiveAt.replace('T', ' ').slice(0, 16) + ' UTC'
-                : 'Ещё не входил',
+        activity: (account) => account.email || '—',
         onRole: (role) => {
             navigate(accountsUrl({ role, page: 1 }));
         },
@@ -151,7 +143,6 @@ export function useAccountsPage(): AccountsViewProps {
             }),
         onRetry: () => {
             void list.refetch();
-            void summary.refetch();
         },
         onCopy: (account) => void copy(account),
         onActivity: (account) =>

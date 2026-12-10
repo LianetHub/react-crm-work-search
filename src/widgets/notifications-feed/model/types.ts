@@ -20,6 +20,16 @@ export type NotificationViewState =
     | 'error';
 
 export interface NotificationsViewProps {
+    notices?: {
+        key: string;
+        text: string;
+        action: string;
+        onOpen: () => void;
+        pending?: boolean;
+    }[];
+    page?: number;
+    pageCount?: number;
+    onPage?: (page: number) => void;
     state: NotificationViewState;
     unread: boolean;
     count: number | undefined;

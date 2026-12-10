@@ -2,7 +2,6 @@ import { Text } from '@/shared/ui/typography';
 import { useLocation } from 'react-router-dom';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
-import { TelegramDeliveryPanel } from '@/features/settings';
 import { AUDIT_EVENT_LABELS } from '@/shared/api/activity';
 import { kyivDate } from '@/shared/lib/statistics-period';
 import { ActivityDesktopView } from '@/widgets/activity-desktop';
@@ -31,8 +30,6 @@ function ActivityRequest({ search }: { search: string }) {
         change,
         close,
     } = useActivityPage({ search });
-
-    const delivery = <TelegramDeliveryPanel link compact />;
 
     function renderFilterPopover() {
         if (popup === 'calendar') {
@@ -139,11 +136,5 @@ function ActivityRequest({ search }: { search: string }) {
         return undefined;
     }
 
-    return (
-        <ActivityDesktopView
-            {...view}
-            delivery={delivery}
-            popover={renderFilterPopover()}
-        />
-    );
+    return <ActivityDesktopView {...view} popover={renderFilterPopover()} />;
 }

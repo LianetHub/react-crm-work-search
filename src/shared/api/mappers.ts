@@ -52,6 +52,18 @@ export function candidate(
         acceptedAt: data.accepted_at,
         isTrash: data.is_trash,
         ...('visible_at' in data ? { visibleAt: data.visible_at } : {}),
+        ...('note' in data
+            ? {
+                  personal: data.note
+                      ? {
+                            comment: data.note.comment,
+                            status: data.note.status,
+                            callAt: data.note.call_at,
+                            callReminderRead: data.note.call_reminder_read,
+                        }
+                      : null,
+              }
+            : {}),
     };
 }
 export function city(data: DTO.CityRead): City {

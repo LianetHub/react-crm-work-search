@@ -15,8 +15,11 @@ export const AUDIT_EVENT_LABELS = {
     'resume.imported': 'Резюме получено из источника и добавлено',
     'resume.pending_deleted': 'Неодобренные резюме удалены',
     'resume.approved': 'Резюме одобрено',
-    'resume.rejected': 'Резюме отклонено и удалено',
-    'resume.trashed': 'Резюме помещено в корзину',
+    'resume.rejected': 'Резюме пропущено',
+    'resume.trashed': 'Резюме отклонено',
+    'user.created': 'Аккаунт создан',
+    'user.updated': 'Аккаунт изменён',
+    'user.password_changed': 'Пароль изменён',
     'city.created': 'Город создан',
     'city.updated': 'Город изменён',
 } satisfies Record<AuditEvent, string>;
@@ -28,6 +31,7 @@ export function isAuditEvent(event: string | undefined): event is AuditEvent {
 const OBJECT_LABELS: Record<string, string> = {
     resume: 'Резюме',
     city: 'Город',
+    user: 'Аккаунт',
     resume_collection: 'Набор резюме',
 };
 

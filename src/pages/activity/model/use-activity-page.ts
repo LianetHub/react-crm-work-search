@@ -227,7 +227,7 @@ export function useActivityPage({ search }: { search: string }) {
         });
         close();
     };
-    const view: Omit<ActivityDesktopProps, 'delivery' | 'popover'> = {
+    const view: Omit<ActivityDesktopProps, 'popover'> = {
         state,
         rows,
         rangeLabel: data?.count

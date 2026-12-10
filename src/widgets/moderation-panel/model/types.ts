@@ -38,8 +38,6 @@ export interface RejectDialogProps {
     name: string;
     job: string;
     source: string;
-    comment: string;
-    onComment: (value: string) => void;
     onConfirm: () => void;
     onClose: () => void;
     error?: string;

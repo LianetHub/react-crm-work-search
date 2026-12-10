@@ -1,3 +1,5 @@
+import { Pagination } from '@/shared/ui/pagination';
+import { Text, Title } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
@@ -14,15 +16,7 @@ export type {
 } from '../model/types';
 
 export function NotificationsView(props: NotificationsViewProps) {
-    const {
-        state,
-        unread,
-        count,
-        onTab,
-        onReadAll,
-        pending = false,
-        feedback,
-    } = props;
+    const { state, count, onReadAll, pending = false, feedback } = props;
 
     const model = useNotificationsView(props);
     const { narrow } = model;
@@ -37,35 +31,20 @@ export function NotificationsView(props: NotificationsViewProps) {
                 subtitle="Новые кандидаты и события ваших подписок"
                 className={styles.heading}
             />
-            <div className={`crm-element crm-layout ${styles.controls}`}>
-                <div
-                    className={`crm-element crm-layout ${styles.tabs}`}
-                    role="group"
-                    aria-label="Уведомления"
-                >
+            {props.notices?.map((notice) => (
+                <div key={notice.key} className={styles.controls}>
+                    <Text>{notice.text}</Text>
                     <Button
-                        variant={unread ? 'secondary' : 'primary'}
-                        aria-pressed={!unread}
-                        onClick={() => onTab(false)}
+                        variant="secondary"
+                        pending={notice.pending}
+                        onClick={notice.onOpen}
                     >
-                        Все
-                    </Button>
-                    <Button
-                        className={styles.unread}
-                        variant={unread ? 'primary' : 'secondary'}
-                        aria-pressed={unread}
-                        onClick={() => onTab(true)}
-                    >
-                        Непрочитанные
-                        {count != null && (
-                            <span
-                                className={`crm-element crm-content ${styles.badge}`}
-                            >
-                                {count}
-                            </span>
-                        )}
+                        {notice.action}
                     </Button>
                 </div>
+            ))}
+            <Title as="h2">Напоминания о звонках</Title>
+            <div className={`crm-element crm-layout ${styles.controls}`}>
                 {state === 'ready' && (count ?? 0) > 0 && (
                     <Button
                         className={styles.readAll}
@@ -82,12 +61,21 @@ export function NotificationsView(props: NotificationsViewProps) {
                         }
                         onClick={onReadAll}
                     >
-                        Прочитать все
+                        Прочитать на странице
                     </Button>
                 )}
             </div>
             {feedback && <ToastNotice title={feedback} tone="danger" />}
             {<NotificationContent {...props} {...model} />}
+            {props.onPage && (
+                <Pagination
+                    page={props.page ?? 1}
+                    pageCount={props.pageCount ?? 1}
+                    pageSize={9}
+                    onPageChange={props.onPage}
+                    disabled={pending}
+                />
+            )}
         </section>
     );
 }

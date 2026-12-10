@@ -35,7 +35,7 @@ it('offers exactly the published audit events and ignores retired UI filters', (
     expect(selection).not.toHaveProperty('username');
     expect(selection.event).toBeUndefined();
     expect(activityUrl(selection)).toBe('/admin/activity');
-    expect(eventLabel('resume.trashed')).toBe('Резюме помещено в корзину');
+    expect(eventLabel('resume.trashed')).toBe('Резюме отклонено');
     expect(eventLabel('city.updated')).toBe('Город изменён');
 });
 

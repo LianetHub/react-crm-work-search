@@ -49,10 +49,6 @@ export function createCitiesServices(
                     }),
                     city,
                 ),
-            remove: missing(
-                'A09',
-                'Удаление города не описано в API (нужен DELETE /api/v1/admin/cities/{id}/).',
-            ),
         },
     };
 }

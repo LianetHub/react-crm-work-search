@@ -48,7 +48,7 @@ function assertSchema(
     }
 
     const pattern =
-        location === 'CurrentUser.username'
+        location.endsWith('.username') && source.pattern === '^[\\w.@+-]+$'
             ? '^[\\p{L}\\p{N}_.@+\\-]+$'
             : source.pattern;
     expect(actual.pattern, `${location}.pattern`).toBe(pattern);
@@ -114,7 +114,7 @@ function assertSchema(
     }
 }
 
-describe('OpenAPI 08.12 field parity', () => {
+describe('OpenAPI 10.12 field parity', () => {
     for (const [name, schema] of Object.entries(
         documented.components.schemas,
     )) {
@@ -127,25 +127,15 @@ describe('OpenAPI 08.12 field parity', () => {
         }
     }
 
-    it('has only the documented components plus the explicit token response correction', () => {
-        const names = [
-            ...Object.keys(documented.components.schemas),
-            'AuthTokenPair',
-        ];
+    it('has exactly the documented components and request projections', () => {
+        const names = Object.keys(documented.components.schemas);
         expect(Object.keys(schemas).sort()).toEqual(
-            names.flatMap((name) => [name, `${name}Request`]).sort(),
+            names.flatMap((name) => [name, name + 'Request']).sort(),
         );
-        expect(schemas.AuthTokenPair).toMatchObject({
-            required: ['access', 'refresh'],
-            properties: {
-                access: { type: 'string' },
-                refresh: { type: 'string' },
-            },
-        });
     });
 });
 
-describe('OpenAPI 08.12 operation parity', () => {
+describe('OpenAPI 10.12 operation parity', () => {
     const ids: string[] = [];
 
     for (const [path, methods] of Object.entries(documented.paths)) {
@@ -198,15 +188,6 @@ describe('OpenAPI 08.12 operation parity', () => {
                 for (const [code, response] of Object.entries(
                     operation.responses,
                 )) {
-                    if (
-                        operation.operationId === 'token_create' &&
-                        code === '200'
-                    ) {
-                        expect(actual.responses[code]).toEqual({
-                            $ref: '#/components/schemas/AuthTokenPair',
-                        });
-                        continue;
-                    }
                     const schema =
                         response.content?.['application/json']?.schema;
                     if (schema) {
@@ -224,8 +205,8 @@ describe('OpenAPI 08.12 operation parity', () => {
         }
     }
 
-    it('covers exactly all 24 operations', () => {
-        expect(ids).toHaveLength(24);
+    it('covers exactly all 37 operations', () => {
+        expect(ids).toHaveLength(37);
         expect(Object.keys(operations).sort()).toEqual(ids.sort());
     });
 });

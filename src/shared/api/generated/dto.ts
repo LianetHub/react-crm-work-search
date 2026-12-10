@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 24ea3aa031062accbafdc656091e617ff974545d6d944aeb80d62b6b2dab94ca
+// SHA256: cda8a8e8fdd03ac8feab56d303968ca189c7035c17ed224881c42659c31d378c
 export type ActiveSubscription = {
   id: number;
   source: Source45dEnum;
@@ -33,6 +33,135 @@ export type AdminAuditLogDetailError = { detail: string };
 export type AdminAuditLogDetailErrorRequest = { detail: string };
 export type AdminAuditLogUser = { id: number; username: string };
 export type AdminAuditLogUserRequest = { id: number; username: string };
+export type AdminUser = {
+  id: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  email?: string | string;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+};
+export type AdminUserRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  email?: string | string;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+};
+export type AdminUserCreate = {
+  id: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
+  /** Format: date-time */
+  date_joined: string;
+  /** Format: date-time */
+  last_login: string | null;
+};
+export type AdminUserCreateRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
+  password: string;
+};
+export type AdminUserDetail = {
+  id: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  email?: string | string;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  active_subscriptions: Array<ActiveSubscription>;
+};
+export type AdminUserDetailRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  email?: string | string;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+};
+export type AdminUserManage = {
+  id: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
+  /** Format: date-time */
+  date_joined: string;
+  /** Format: date-time */
+  last_login: string | null;
+};
+export type AdminUserManageRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
+};
+export type AdminUserPassword = Record<string, unknown>;
+export type AdminUserPasswordRequest = { password: string };
+export type CallNotification = {
+  resume_id: number;
+  full_name: string | null;
+  job_title: string | null;
+  /** Format: date-time */
+  call_at: string;
+};
+export type CallNotificationRequest = Record<string, unknown>;
+export type CallRead = {
+  /** Format: date-time */
+  call_at: string | null;
+  call_reminder_read: boolean;
+};
+export type CallReadRequest = {
+  /** Format: date-time */
+  call_at: string | null;
+};
+export type CallWrite = {
+  /** Format: date-time */
+  call_at: string | null;
+};
+export type CallWriteRequest = {
+  /** Format: date-time */
+  call_at: string | null;
+};
 export type CityNotFound = { detail: string };
 export type CityNotFoundRequest = { detail: string };
 export type CityRead = {
@@ -74,6 +203,14 @@ export type CityWriteRequest = {
   robota_ua_age_to?: number | null;
   robota_ua_enabled?: boolean;
 };
+export type ClientPersonalNote = {
+  comment: string | null;
+  status: (StatusEnum | NullEnum) | null;
+  /** Format: date-time */
+  call_at: string | null;
+  call_reminder_read: boolean;
+};
+export type ClientPersonalNoteRequest = Record<string, unknown>;
 export type ClientResumeRead = {
   id: number;
   source: Source373Enum;
@@ -101,6 +238,8 @@ export type ClientResumeRead = {
   accepted_at: string | null;
   /** Дата последней доступной публикации или поднятия для сортировки. Format: date-time */
   visible_at: string;
+  /** Личные данные текущего пользователя или null. */
+  note: ClientPersonalNote | null;
 };
 export type ClientResumeReadRequest = Record<string, unknown>;
 export type CurrentUser = {
@@ -170,6 +309,54 @@ export type PaginatedAdminAuditLogListRequest = {
   /** Format: uri */
   previous?: string | null;
   results: Array<AdminAuditLogRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedAdminUserList = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<AdminUser>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedAdminUserListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<AdminUserRequest>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedCallNotificationList = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<CallNotification>;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+};
+export type PaginatedCallNotificationListRequest = {
+  count: number;
+  /** Format: uri */
+  next?: string | null;
+  /** Format: uri */
+  previous?: string | null;
+  results: Array<CallNotificationRequest>;
   total_pages: number;
   current_page: number;
   page_size: number;
@@ -246,6 +433,41 @@ export type PaginatedResumeReadListRequest = {
   current_page: number;
   page_size: number;
   items_on_page: number;
+};
+export type PatchedAdminUserManage = {
+  id?: number;
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
+  /** Format: date-time */
+  date_joined?: string;
+  /** Format: date-time */
+  last_login?: string | null;
+};
+export type PatchedAdminUserManageRequest = {
+  /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string | string;
+  /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
+  is_active?: boolean;
+  /** Отметьте, если пользователь может входить в административную часть сайта. */
+  is_staff?: boolean;
+  /** Указывает, что пользователь имеет все права без явного их назначения. */
+  is_superuser?: boolean;
+  groups?: Array<number>;
+  user_permissions?: Array<number>;
 };
 export type PatchedCityWrite = {
   name?: string;
@@ -626,12 +848,14 @@ export type StatusEnumRequest =
   | 'declined'
   | 'dismissed'
   | 'archived';
-export type TokenRefresh = { access: string };
+export type TokenPairResponse = { access: string; refresh: string };
+export type TokenPairResponseRequest = { access: string; refresh: string };
 export type TokenRefreshRequest = { refresh: string };
+export type TokenRefreshRequestRequest = { refresh: string };
+export type TokenRefreshResponse = { access: string };
+export type TokenRefreshResponseRequest = { access: string };
 export type TokenVerify = Record<string, unknown>;
 export type TokenVerifyRequest = { token: string };
-export type AuthTokenPair = { access: string; refresh: string };
-export type AuthTokenPairRequest = { access: string; refresh: string };
 export interface Operations {
   admin_audit_logs_list: {
     input: {
@@ -645,10 +869,13 @@ export interface Operations {
           | 'resume.approved'
           | 'resume.rejected'
           | 'resume.trashed'
+          | 'user.created'
+          | 'user.updated'
+          | 'user.password_changed'
           | 'city.created'
           | 'city.updated';
         object_id?: number;
-        object_type?: 'resume' | 'resume_collection' | 'city';
+        object_type?: 'resume' | 'resume_collection' | 'city' | 'user';
         page?: number;
         page_size?: number;
         request_id?: string;
@@ -672,9 +899,9 @@ export interface Operations {
     response: PaginatedCityReadList;
     responses: {
       '200': PaginatedCityReadList;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
     };
   };
   admin_cities_create: {
@@ -682,9 +909,9 @@ export interface Operations {
     response: CityRead;
     responses: {
       '201': CityRead;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
     };
   };
   admin_cities_retrieve: {
@@ -692,8 +919,8 @@ export interface Operations {
     response: CityRead;
     responses: {
       '200': CityRead;
-      '401': unknown;
-      '403': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': CityNotFound;
     };
   };
@@ -702,9 +929,9 @@ export interface Operations {
     response: CityRead;
     responses: {
       '200': CityRead;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': CityNotFound;
     };
   };
@@ -721,9 +948,9 @@ export interface Operations {
     response: PaginatedResumeReadList;
     responses: {
       '200': PaginatedResumeReadList;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': ResumePageNotFound;
     };
   };
@@ -732,9 +959,19 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '201': ResumeRead;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_resumes_retrieve: {
+    input: { path: { id: number } };
+    response: ResumeRead;
+    responses: {
+      '200': ResumeRead;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': ResumeNotFound;
     };
   };
   admin_resumes_destroy: {
@@ -742,8 +979,8 @@ export interface Operations {
     response: undefined;
     responses: {
       '204': undefined;
-      '401': unknown;
-      '403': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': ResumeNotFound;
       '409': ResumeRejectConflict;
     };
@@ -753,9 +990,9 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '200': ResumeRead;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': ResumeNotFound;
     };
   };
@@ -764,8 +1001,8 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '200': ResumeRead;
-      '401': unknown;
-      '403': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': ResumeNotFound;
       '409': ResumeTrashConflict;
     };
@@ -775,9 +1012,9 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '201': ResumeRead;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
       '404': ImportedResumeNotFound;
       '409': ImportedResumeConflict;
       '502': ImportedResumeSourceError;
@@ -788,9 +1025,9 @@ export interface Operations {
     response: ResumePurgeResult;
     responses: {
       '200': ResumePurgeResult;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
     };
   };
   admin_resumes_statistics_retrieve: {
@@ -807,8 +1044,69 @@ export interface Operations {
     responses: {
       '200': ResumeStatistics;
       '400': { [key: string]: Array<string> };
-      '401': unknown;
-      '403': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_users_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedAdminUserList;
+    responses: {
+      '200': PaginatedAdminUserList;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_users_create: {
+    input: { body: AdminUserCreateRequest };
+    response: AdminUserManage;
+    responses: {
+      '201': AdminUserManage;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_users_retrieve: {
+    input: { path: { id: number } };
+    response: AdminUserDetail;
+    responses: {
+      '200': AdminUserDetail;
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_users_partial_update: {
+    input: { path: { id: number }; body?: PatchedAdminUserManageRequest };
+    response: AdminUserManage;
+    responses: {
+      '200': AdminUserManage;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  admin_users_password_create: {
+    input: { path: { id: number }; body: AdminUserPasswordRequest };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  client_notifications_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedCallNotificationList;
+    responses: {
+      '200': PaginatedCallNotificationList;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
     };
   };
   client_resumes_list: {
@@ -854,8 +1152,45 @@ export interface Operations {
     responses: {
       '200': PaginatedClientResumeReadList;
       '400': { [key: string]: unknown };
-      '401': unknown;
-      '404': unknown;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  client_resumes_retrieve: {
+    input: { path: { id: number } };
+    response: ClientResumeRead;
+    responses: {
+      '200': ClientResumeRead;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  client_resumes_call_retrieve: {
+    input: { path: { id: number } };
+    response: CallRead;
+    responses: {
+      '200': CallRead;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  client_resumes_call_update: {
+    input: { path: { id: number }; body: CallWriteRequest };
+    response: CallRead;
+    responses: {
+      '200': CallRead;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
+  client_resumes_call_reminder_read_create: {
+    input: { path: { id: number } };
+    response: CallRead;
+    responses: {
+      '200': CallRead;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
     };
   };
   client_resumes_note_retrieve: {
@@ -873,6 +1208,15 @@ export interface Operations {
     responses: {
       '200': ResumeNote;
       '400': ResumeNoteValidationErrors;
+      '401': ResumeNoteDetail;
+      '404': ResumeNoteDetail;
+    };
+  };
+  client_resumes_note_destroy: {
+    input: { path: { id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
       '401': ResumeNoteDetail;
       '404': ResumeNoteDetail;
     };
@@ -896,38 +1240,119 @@ export interface Operations {
       '404': ResumeNoteDetail;
     };
   };
+  client_resumes_cities_retrieve: {
+    input: {
+      query?: {
+        /** Format: date-time */
+        end_at?: string;
+        has_note?: boolean;
+        page?: number;
+        page_size?: number;
+        source?: Array<'work_ua' | 'robota_ua'>;
+        /** Format: date-time */
+        start_at?: string;
+        status?: Array<
+          | 'new'
+          | 'viewed'
+          | 'no_answer'
+          | 'callback'
+          | 'call'
+          | 'considering'
+          | 'waiting'
+          | 'interview'
+          | 'no_show'
+          | 'rescheduled'
+          | 'polygraph'
+          | 'screening'
+          | 'approved'
+          | 'reserve'
+          | 'offer'
+          | 'hired'
+          | 'internship'
+          | 'working'
+          | 'rejected'
+          | 'declined'
+          | 'dismissed'
+          | 'archived'
+        >;
+      };
+    };
+    response: {
+      count: number;
+      total_pages: number;
+      current_page: number;
+      page_size: number;
+      items_on_page: number;
+      next: string | null;
+      previous: string | null;
+      results: Array<string>;
+    };
+    responses: {
+      '200': {
+        count: number;
+        total_pages: number;
+        current_page: number;
+        page_size: number;
+        items_on_page: number;
+        next: string | null;
+        previous: string | null;
+        results: Array<string>;
+      };
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
   client_resumes_new_counts_retrieve: {
     input: Record<string, never>;
     response: ResumeNewCounts;
-    responses: { '200': ResumeNewCounts; '401': unknown };
+    responses: {
+      '200': ResumeNewCounts;
+      '401': { detail: string; [key: string]: unknown };
+    };
   };
   client_resumes_new_counts_ack_create: {
     input: { body: ResumeCountsAckRequest };
     response: ResumeCountsCheckpoint;
     responses: {
       '200': ResumeCountsCheckpoint;
-      '400': unknown;
-      '401': unknown;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
     };
   };
   token_create: {
     input: { body: LoginRequest };
-    response: AuthTokenPair;
-    responses: { '200': AuthTokenPair };
+    response: TokenPairResponse;
+    responses: {
+      '200': TokenPairResponse;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+    };
   };
   token_refresh_create: {
-    input: { body: TokenRefreshRequest };
-    response: TokenRefresh;
-    responses: { '200': TokenRefresh };
+    input: { body: TokenRefreshRequestRequest };
+    response: TokenRefreshResponse;
+    responses: {
+      '200': TokenRefreshResponse;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+    };
   };
   token_verify_create: {
     input: { body: TokenVerifyRequest };
-    response: TokenVerify;
-    responses: { '200': TokenVerify };
+    response: Record<string, unknown>;
+    responses: {
+      '200': Record<string, unknown>;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+    };
   };
   users_me_retrieve: {
     input: Record<string, never>;
     response: CurrentUser;
-    responses: { '200': CurrentUser; '401': unknown };
+    responses: {
+      '200': CurrentUser;
+      '401': { detail: string; [key: string]: unknown };
+    };
   };
 }

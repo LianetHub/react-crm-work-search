@@ -17,10 +17,12 @@ export interface CallbackReminderProps {
     pending?: boolean;
     disabled?: boolean;
     scheduledLabel?: string;
+    loadError?: string;
+    onRetry?: () => void;
     className?: string;
     onOpen: () => void;
     onClose: () => void;
-    onSchedule: (dueAt: string) => void;
+    onSchedule: (dueAt: string | null) => void;
 }
 
 export const CallbackReminder: FC<CallbackReminderProps> = ({
@@ -28,6 +30,8 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
     pending = false,
     disabled = false,
     scheduledLabel,
+    loadError,
+    onRetry,
     className,
     onOpen,
     onClose,
@@ -99,6 +103,17 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
         ? formatCallbackReminderChip(customDueAt)
         : undefined;
 
+    if (loadError) {
+        return (
+            <div className={className} role="status">
+                <Text>{loadError}</Text>
+                <Button variant="secondary" onClick={onRetry} pending={pending}>
+                    Повторить загрузку напоминания
+                </Button>
+            </div>
+        );
+    }
+
     return (
         <div
             className={`crm-element crm-layout ${styles.reminder}${className ? ` ${className}` : ''}`}
@@ -125,6 +140,15 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                     : (scheduledLabel ?? 'Напомнить о перезвоне')}
             </Button>
 
+            {scheduledLabel && (
+                <Button
+                    variant="secondary"
+                    disabled={disabled || pending}
+                    onClick={() => onSchedule(null)}
+                >
+                    Отменить напоминание
+                </Button>
+            )}
             {open ? (
                 <div
                     className={`crm-element crm-layout ${styles.presets}`}
@@ -135,8 +159,7 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                         as="p"
                         className={`crm-element crm-text ${styles.hint}`}
                     >
-                        Выберите, когда напомнить о перезвоне. Статус «Перезвон»
-                        сохранится вместе с напоминанием.
+                        Выберите дату и время звонка. Напомним за 5 минут.
                     </Text>
                     <div className={`crm-element crm-layout ${styles.options}`}>
                         {CALLBACK_REMINDER_PRESETS.map((preset) => {

@@ -35,6 +35,6 @@ export const ACCOUNTS_TABLE_COLUMNS = [
     'Имя / логин',
     'ID',
     'Роль',
-    'Последняя активность',
+    'Email',
     'Действие',
 ] as const;

@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 24ea3aa031062accbafdc656091e617ff974545d6d944aeb80d62b6b2dab94ca
+// SHA256: cda8a8e8fdd03ac8feab56d303968ca189c7035c17ed224881c42659c31d378c
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -102,6 +102,380 @@ export const schemas: Record<string, Schema> = {
     type: 'object',
     properties: { id: { type: 'integer' }, username: { type: 'string' } },
     required: ['id', 'username'],
+    additionalProperties: false,
+  },
+  AdminUser: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+    },
+    required: ['id', 'username'],
+  },
+  AdminUserRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+    },
+    required: ['username'],
+    additionalProperties: false,
+  },
+  AdminUserCreate: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+      date_joined: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        title: 'Дата регистрации',
+      },
+      last_login: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Последний вход',
+      },
+    },
+    required: ['date_joined', 'id', 'last_login', 'username'],
+  },
+  AdminUserCreateRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+      password: { type: 'string', writeOnly: true },
+    },
+    required: ['password', 'username'],
+    additionalProperties: false,
+  },
+  AdminUserDetail: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      active_subscriptions: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ActiveSubscription' },
+        readOnly: true,
+      },
+    },
+    required: ['active_subscriptions', 'id', 'username'],
+  },
+  AdminUserDetailRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+    },
+    required: ['username'],
+    additionalProperties: false,
+  },
+  AdminUserManage: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+      date_joined: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        title: 'Дата регистрации',
+      },
+      last_login: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Последний вход',
+      },
+    },
+    required: ['date_joined', 'id', 'last_login', 'username'],
+  },
+  AdminUserManageRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+    },
+    required: ['username'],
+    additionalProperties: false,
+  },
+  AdminUserPassword: { type: 'object', properties: {}, required: [] },
+  AdminUserPasswordRequest: {
+    type: 'object',
+    properties: { password: { type: 'string', writeOnly: true } },
+    required: ['password'],
+    additionalProperties: false,
+  },
+  CallNotification: {
+    type: 'object',
+    properties: {
+      resume_id: { type: 'integer', readOnly: true },
+      full_name: { type: 'string', readOnly: true, nullable: true },
+      job_title: { type: 'string', readOnly: true, nullable: true },
+      call_at: { type: 'string', format: 'date-time', readOnly: true },
+    },
+    required: ['call_at', 'full_name', 'job_title', 'resume_id'],
+  },
+  CallNotificationRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
+  CallRead: {
+    type: 'object',
+    properties: {
+      call_at: { type: 'string', format: 'date-time', nullable: true },
+      call_reminder_read: { type: 'boolean', readOnly: true },
+    },
+    required: ['call_at', 'call_reminder_read'],
+  },
+  CallReadRequest: {
+    type: 'object',
+    properties: {
+      call_at: { type: 'string', format: 'date-time', nullable: true },
+    },
+    required: ['call_at'],
+    additionalProperties: false,
+  },
+  CallWrite: {
+    type: 'object',
+    properties: {
+      call_at: { type: 'string', format: 'date-time', nullable: true },
+    },
+    required: ['call_at'],
+  },
+  CallWriteRequest: {
+    type: 'object',
+    properties: {
+      call_at: { type: 'string', format: 'date-time', nullable: true },
+    },
+    required: ['call_at'],
     additionalProperties: false,
   },
   CityNotFound: {
@@ -233,6 +607,34 @@ export const schemas: Record<string, Schema> = {
     required: ['name'],
     additionalProperties: false,
   },
+  ClientPersonalNote: {
+    type: 'object',
+    properties: {
+      comment: { type: 'string', readOnly: true, nullable: true },
+      status: {
+        readOnly: true,
+        nullable: true,
+        oneOf: [
+          { $ref: '#/components/schemas/StatusEnum' },
+          { $ref: '#/components/schemas/NullEnum' },
+        ],
+      },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+      },
+      call_reminder_read: { type: 'boolean', readOnly: true },
+    },
+    required: ['call_at', 'call_reminder_read', 'comment', 'status'],
+  },
+  ClientPersonalNoteRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
   ClientResumeRead: {
     type: 'object',
     properties: {
@@ -344,6 +746,12 @@ export const schemas: Record<string, Schema> = {
         description:
           'Дата последней доступной публикации или поднятия для сортировки.',
       },
+      note: {
+        allOf: [{ $ref: '#/components/schemas/ClientPersonalNote' }],
+        nullable: true,
+        readOnly: true,
+        description: 'Личные данные текущего пользователя или null.',
+      },
     },
     required: [
       'accepted_at',
@@ -358,6 +766,7 @@ export const schemas: Record<string, Schema> = {
       'id',
       'is_trash',
       'job_title',
+      'note',
       'phone',
       'photo_url',
       'residence_city',
@@ -604,6 +1013,124 @@ export const schemas: Record<string, Schema> = {
     },
     additionalProperties: false,
   },
+  PaginatedAdminUserList: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: { type: 'integer', example: 1 },
+      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminUser' },
+      },
+      total_pages: { type: 'integer', example: 1 },
+      current_page: { type: 'integer', example: 1 },
+      page_size: { type: 'integer', example: 9 },
+      items_on_page: { type: 'integer', example: 1 },
+    },
+  },
+  PaginatedAdminUserListRequest: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: { type: 'integer', example: 1 },
+      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminUserRequest' },
+      },
+      total_pages: { type: 'integer', example: 1 },
+      current_page: { type: 'integer', example: 1 },
+      page_size: { type: 'integer', example: 9 },
+      items_on_page: { type: 'integer', example: 1 },
+    },
+    additionalProperties: false,
+  },
+  PaginatedCallNotificationList: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: { type: 'integer', example: 1 },
+      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/CallNotification' },
+      },
+      total_pages: { type: 'integer', example: 1 },
+      current_page: { type: 'integer', example: 1 },
+      page_size: { type: 'integer', example: 9 },
+      items_on_page: { type: 'integer', example: 1 },
+    },
+  },
+  PaginatedCallNotificationListRequest: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: { type: 'integer', example: 1 },
+      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/CallNotificationRequest' },
+      },
+      total_pages: { type: 'integer', example: 1 },
+      current_page: { type: 'integer', example: 1 },
+      page_size: { type: 'integer', example: 9 },
+      items_on_page: { type: 'integer', example: 1 },
+    },
+    additionalProperties: false,
+  },
   PaginatedCityReadList: {
     type: 'object',
     required: [
@@ -779,6 +1306,107 @@ export const schemas: Record<string, Schema> = {
       page_size: { type: 'integer', example: 9 },
       items_on_page: { type: 'integer', example: 1 },
     },
+    additionalProperties: false,
+  },
+  PatchedAdminUserManage: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', readOnly: true },
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+      date_joined: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        title: 'Дата регистрации',
+      },
+      last_login: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Последний вход',
+      },
+    },
+    required: [],
+  },
+  PatchedAdminUserManageRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        title: 'Имя пользователя',
+        description:
+          'Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_.',
+        pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
+        maxLength: 150,
+      },
+      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
+      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
+      email: {
+        title: 'Адрес электронной почты',
+        oneOf: [
+          { type: 'string', format: 'email', maxLength: 254 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      is_active: {
+        type: 'boolean',
+        title: 'Активный',
+        description:
+          'Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи.',
+      },
+      is_staff: {
+        type: 'boolean',
+        title: 'Статус персонала',
+        description:
+          'Отметьте, если пользователь может входить в административную часть сайта.',
+      },
+      is_superuser: {
+        type: 'boolean',
+        title: 'Статус суперпользователя',
+        description:
+          'Указывает, что пользователь имеет все права без явного их назначения.',
+      },
+      groups: { type: 'array', items: { type: 'integer' } },
+      user_permissions: { type: 'array', items: { type: 'integer' } },
+    },
+    required: [],
     additionalProperties: false,
   },
   PatchedCityWrite: {
@@ -1587,15 +2215,37 @@ export const schemas: Record<string, Schema> = {
     description:
       '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
   },
-  TokenRefresh: {
+  TokenPairResponse: {
     type: 'object',
-    properties: { access: { type: 'string', readOnly: true } },
-    required: ['access'],
+    properties: { access: { type: 'string' }, refresh: { type: 'string' } },
+    required: ['access', 'refresh'],
+  },
+  TokenPairResponseRequest: {
+    type: 'object',
+    properties: { access: { type: 'string' }, refresh: { type: 'string' } },
+    required: ['access', 'refresh'],
+    additionalProperties: false,
   },
   TokenRefreshRequest: {
     type: 'object',
-    properties: { refresh: { type: 'string', writeOnly: true } },
+    properties: { refresh: { type: 'string' } },
     required: ['refresh'],
+  },
+  TokenRefreshRequestRequest: {
+    type: 'object',
+    properties: { refresh: { type: 'string' } },
+    required: ['refresh'],
+    additionalProperties: false,
+  },
+  TokenRefreshResponse: {
+    type: 'object',
+    properties: { access: { type: 'string' } },
+    required: ['access'],
+  },
+  TokenRefreshResponseRequest: {
+    type: 'object',
+    properties: { access: { type: 'string' } },
+    required: ['access'],
     additionalProperties: false,
   },
   TokenVerify: { type: 'object', properties: {}, required: [] },
@@ -1603,23 +2253,6 @@ export const schemas: Record<string, Schema> = {
     type: 'object',
     properties: { token: { type: 'string', writeOnly: true } },
     required: ['token'],
-    additionalProperties: false,
-  },
-  AuthTokenPair: {
-    type: 'object',
-    required: ['access', 'refresh'],
-    properties: {
-      access: { type: 'string', minLength: 1 },
-      refresh: { type: 'string', minLength: 1 },
-    },
-  },
-  AuthTokenPairRequest: {
-    type: 'object',
-    required: ['access', 'refresh'],
-    properties: {
-      access: { type: 'string', minLength: 1 },
-      refresh: { type: 'string', minLength: 1 },
-    },
     additionalProperties: false,
   },
 };
@@ -1640,6 +2273,9 @@ export const operations: Record<string, OperationSchema> = {
             'resume.approved',
             'resume.rejected',
             'resume.trashed',
+            'user.created',
+            'user.updated',
+            'user.password_changed',
             'city.created',
             'city.updated',
           ],
@@ -1648,7 +2284,7 @@ export const operations: Record<string, OperationSchema> = {
         },
         object_id: { type: 'integer', minimum: 1 },
         object_type: {
-          enum: ['resume', 'resume_collection', 'city'],
+          enum: ['resume', 'resume_collection', 'city', 'user'],
           type: 'string',
           minLength: 1,
         },
@@ -1700,9 +2336,24 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/PaginatedCityReadList' },
-      '401': null,
-      '403': null,
-      '404': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -1725,9 +2376,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: true,
     responses: {
       '201': { $ref: '#/components/schemas/CityRead' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -1750,8 +2415,18 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/CityRead' },
-      '401': null,
-      '403': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/CityNotFound' },
     },
     unavailable: false,
@@ -1775,9 +2450,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/CityRead' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/CityNotFound' },
     },
     unavailable: false,
@@ -1807,9 +2496,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/PaginatedResumeReadList' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/ResumePageNotFound' },
     },
     unavailable: false,
@@ -1833,9 +2536,58 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: true,
     responses: {
       '201': { $ref: '#/components/schemas/ResumeRead' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_resumes_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/resumes/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ResumeRead' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': { $ref: '#/components/schemas/ResumeNotFound' },
     },
     unavailable: false,
   },
@@ -1858,8 +2610,18 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '204': null,
-      '401': null,
-      '403': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
       '409': { $ref: '#/components/schemas/ResumeRejectConflict' },
     },
@@ -1884,9 +2646,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: true,
     responses: {
       '200': { $ref: '#/components/schemas/ResumeRead' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
     },
     unavailable: false,
@@ -1910,8 +2686,18 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/ResumeRead' },
-      '401': null,
-      '403': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
       '409': { $ref: '#/components/schemas/ResumeTrashConflict' },
     },
@@ -1936,9 +2722,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: true,
     responses: {
       '201': { $ref: '#/components/schemas/ResumeRead' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
       '404': { $ref: '#/components/schemas/ImportedResumeNotFound' },
       '409': { $ref: '#/components/schemas/ImportedResumeConflict' },
       '502': { $ref: '#/components/schemas/ImportedResumeSourceError' },
@@ -1964,9 +2764,23 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/ResumePurgeResult' },
-      '400': null,
-      '401': null,
-      '403': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: true,
   },
@@ -2002,8 +2816,261 @@ export const operations: Record<string, OperationSchema> = {
         type: 'object',
         additionalProperties: { type: 'array', items: { type: 'string' } },
       },
-      '401': null,
-      '403': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_users_list: {
+    method: 'GET',
+    path: '/api/v1/admin/users/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/PaginatedAdminUserList' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_users_create: {
+    method: 'POST',
+    path: '/api/v1/admin/users/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: { $ref: '#/components/schemas/AdminUserCreateRequest' },
+    bodyRequired: true,
+    responses: {
+      '201': { $ref: '#/components/schemas/AdminUserManage' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_users_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/users/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/AdminUserDetail' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_users_partial_update: {
+    method: 'PATCH',
+    path: '/api/v1/admin/users/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: { $ref: '#/components/schemas/PatchedAdminUserManageRequest' },
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/AdminUserManage' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  admin_users_password_create: {
+    method: 'POST',
+    path: '/api/v1/admin/users/{id}/password/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: { $ref: '#/components/schemas/AdminUserPasswordRequest' },
+    bodyRequired: true,
+    responses: {
+      '204': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  client_notifications_list: {
+    method: 'GET',
+    path: '/api/v1/client/notifications/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/PaginatedCallNotificationList' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -2080,8 +3147,159 @@ export const operations: Record<string, OperationSchema> = {
     responses: {
       '200': { $ref: '#/components/schemas/PaginatedClientResumeReadList' },
       '400': { type: 'object', additionalProperties: true },
-      '401': null,
-      '404': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  client_resumes_retrieve: {
+    method: 'GET',
+    path: '/api/v1/client/resumes/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ClientResumeRead' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  client_resumes_call_retrieve: {
+    method: 'GET',
+    path: '/api/v1/client/resumes/{id}/call/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/CallRead' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  client_resumes_call_update: {
+    method: 'PUT',
+    path: '/api/v1/client/resumes/{id}/call/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: { $ref: '#/components/schemas/CallWriteRequest' },
+    bodyRequired: true,
+    responses: {
+      '200': { $ref: '#/components/schemas/CallRead' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
+  client_resumes_call_reminder_read_create: {
+    method: 'POST',
+    path: '/api/v1/client/resumes/{id}/call-reminder/read/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/CallRead' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -2129,6 +3347,30 @@ export const operations: Record<string, OperationSchema> = {
     responses: {
       '200': { $ref: '#/components/schemas/ResumeNote' },
       '400': { $ref: '#/components/schemas/ResumeNoteValidationErrors' },
+      '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
+      '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
+    },
+    unavailable: false,
+  },
+  client_resumes_note_destroy: {
+    method: 'DELETE',
+    path: '/api/v1/client/resumes/{id}/note/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '204': null,
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
@@ -2183,6 +3425,113 @@ export const operations: Record<string, OperationSchema> = {
     },
     unavailable: false,
   },
+  client_resumes_cities_retrieve: {
+    method: 'GET',
+    path: '/api/v1/client/resumes/cities/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        end_at: { type: 'string', format: 'date-time' },
+        has_note: { type: 'boolean' },
+        page: { type: 'integer' },
+        page_size: { type: 'integer' },
+        source: {
+          type: 'array',
+          items: {
+            enum: ['work_ua', 'robota_ua'],
+            type: 'string',
+            description: '* `work_ua` - work_ua\n* `robota_ua` - robota_ua',
+          },
+        },
+        start_at: { type: 'string', format: 'date-time' },
+        status: {
+          type: 'array',
+          items: {
+            enum: [
+              'new',
+              'viewed',
+              'no_answer',
+              'callback',
+              'call',
+              'considering',
+              'waiting',
+              'interview',
+              'no_show',
+              'rescheduled',
+              'polygraph',
+              'screening',
+              'approved',
+              'reserve',
+              'offer',
+              'hired',
+              'internship',
+              'working',
+              'rejected',
+              'declined',
+              'dismissed',
+              'archived',
+            ],
+            type: 'string',
+            description:
+              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+          },
+        },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': {
+        type: 'object',
+        required: [
+          'count',
+          'total_pages',
+          'current_page',
+          'page_size',
+          'items_on_page',
+          'next',
+          'previous',
+          'results',
+        ],
+        properties: {
+          count: { type: 'integer' },
+          total_pages: { type: 'integer' },
+          current_page: { type: 'integer' },
+          page_size: { type: 'integer' },
+          items_on_page: { type: 'integer' },
+          next: { type: 'string', nullable: true },
+          previous: { type: 'string', nullable: true },
+          results: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+    unavailable: false,
+  },
   client_resumes_new_counts_retrieve: {
     method: 'GET',
     path: '/api/v1/client/resumes/new-counts/',
@@ -2202,7 +3551,12 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/ResumeNewCounts' },
-      '401': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -2225,8 +3579,17 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: true,
     responses: {
       '200': { $ref: '#/components/schemas/ResumeCountsCheckpoint' },
-      '400': null,
-      '401': null,
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },
@@ -2247,7 +3610,20 @@ export const operations: Record<string, OperationSchema> = {
     },
     body: { $ref: '#/components/schemas/LoginRequest' },
     bodyRequired: true,
-    responses: { '200': { $ref: '#/components/schemas/AuthTokenPair' } },
+    responses: {
+      '200': { $ref: '#/components/schemas/TokenPairResponse' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
     unavailable: false,
   },
   token_refresh_create: {
@@ -2265,9 +3641,22 @@ export const operations: Record<string, OperationSchema> = {
       properties: {},
       required: [],
     },
-    body: { $ref: '#/components/schemas/TokenRefreshRequest' },
+    body: { $ref: '#/components/schemas/TokenRefreshRequestRequest' },
     bodyRequired: true,
-    responses: { '200': { $ref: '#/components/schemas/TokenRefresh' } },
+    responses: {
+      '200': { $ref: '#/components/schemas/TokenRefreshResponse' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
     unavailable: false,
   },
   token_verify_create: {
@@ -2287,7 +3676,20 @@ export const operations: Record<string, OperationSchema> = {
     },
     body: { $ref: '#/components/schemas/TokenVerifyRequest' },
     bodyRequired: true,
-    responses: { '200': { $ref: '#/components/schemas/TokenVerify' } },
+    responses: {
+      '200': { type: 'object', additionalProperties: false },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
     unavailable: false,
   },
   users_me_retrieve: {
@@ -2309,7 +3711,12 @@ export const operations: Record<string, OperationSchema> = {
     bodyRequired: false,
     responses: {
       '200': { $ref: '#/components/schemas/CurrentUser' },
-      '401': null,
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
     unavailable: false,
   },

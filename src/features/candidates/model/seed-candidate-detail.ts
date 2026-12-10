@@ -8,9 +8,9 @@ export function seedCandidateDetail(
     candidate: Candidate,
 ) {
     const key = ['candidates', owner, 'detail', candidate.id];
-    // Cancel an in-flight A06 detail fetch so it cannot overwrite list hydration.
-    void cache.cancelQueries({ queryKey: key });
-    cache.setQueryData(key, ok(candidate));
+    if (!cache.getQueryData(key)) {
+        cache.setQueryData(key, ok(candidate), { updatedAt: 0 });
+    }
 }
 
 export function seedCandidateDetails(

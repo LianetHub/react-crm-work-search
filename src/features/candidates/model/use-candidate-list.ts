@@ -94,7 +94,7 @@ export function useCandidateList() {
         staleTime: 60_000,
         refetchOnWindowFocus: false,
     });
-    const cities = useCandidateCities(profile?.id, access.key);
+    const cities = useCandidateCities(profile?.id, access.key, query);
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     useEffect(() => {
         if (!profile || !page || list.isPlaceholderData) {

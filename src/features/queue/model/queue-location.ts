@@ -10,13 +10,12 @@ export const QUEUE_PAGE_SIZE = 20;
 export const QUEUE_PAGE_SIZES = [5, 10, 20, 50, 100] as const;
 export function parseQueueLocation(search: string): QueueLocation {
     const params = new URLSearchParams(search);
-    const source = params.get('source');
     const page = Number(params.get('page'));
     const pageSize = Number(params.get('pageSize'));
 
     return {
-        source: source === 'work' || source === 'robotaua' ? source : 'all',
-        status: params.get('status') === 'skipped' ? 'skipped' : 'pending',
+        source: 'all',
+        status: 'pending',
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
         pageSize:
             QUEUE_PAGE_SIZES.find((size) => size === pageSize) ??

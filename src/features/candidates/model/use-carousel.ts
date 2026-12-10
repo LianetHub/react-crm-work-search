@@ -60,7 +60,7 @@ export function useCarousel() {
         refetchOnWindowFocus: false,
         enabled: !end,
     });
-    const cities = useCandidateCities(profile?.id, access.key);
+    const cities = useCandidateCities(profile?.id, access.key, query);
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     const listLoading = usePageLoading(list.isPending && !end, true);
     const [moving, setMoving] = useState(false);

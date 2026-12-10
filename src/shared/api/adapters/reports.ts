@@ -50,7 +50,7 @@ export function createReportsServices(
             list: async (q) => {
                 const event = isAuditEvent(q.event) ? q.event : undefined;
                 const objectType = (
-                    ['resume', 'resume_collection', 'city'] as const
+                    ['resume', 'resume_collection', 'city', 'user'] as const
                 ).find((value) => value === q.objectType);
                 const hasUnsupportedFilter =
                     (q.event && !event) || (q.objectType && !objectType);

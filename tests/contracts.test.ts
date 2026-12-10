@@ -83,7 +83,6 @@ test('unsupported capabilities cannot produce requests or mock success', async (
     const api = createApiServices(async () => {
         throw Error('Must not call transport');
     });
-    assert.equal((await api.candidates.detail(1)).kind, 'unavailable');
     assert.equal(
         (await api.candidates.list({ q: 'sales', page: 1, pageSize: 5 })).kind,
         'unavailable',
@@ -103,16 +102,7 @@ test('unsupported capabilities cannot produce requests or mock success', async (
         ).kind,
         'unavailable',
     );
-    assert.equal(
-        (
-            await api.moderation.purge({
-                sources: ['work'],
-                confirmationToken: 'unconfirmed',
-            })
-        ).kind,
-        'unavailable',
-    );
-    assert.equal((await api.cities.remove(12)).kind, 'unavailable');
+    assert.equal('remove' in api.cities, false);
 });
 
 test('city PATCH preserves false, null and empty ID and omits unedited source', async () => {

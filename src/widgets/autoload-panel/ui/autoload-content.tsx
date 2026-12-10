@@ -1,11 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
-import {
-    ArrowClockwiseIcon,
-    FloppyDiskIcon,
-    TrashIcon,
-} from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, FloppyDiskIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { Switch } from '@/shared/ui/switch';
@@ -112,7 +108,6 @@ export const AutoloadContent: FC<AutoloadContentProps> = ({
             {notice &&
                 !busy &&
                 p.state !== 'search-empty' &&
-                !p.removeCity &&
                 !p.addOpen &&
                 (p.state === 'invalid' ? (
                     <Text
@@ -329,25 +324,6 @@ export const AutoloadContent: FC<AutoloadContentProps> = ({
                                                 </td>
                                             ),
                                         )}
-                                        <td
-                                            className={`crm-element ${styles.actionsCell}`}
-                                        >
-                                            <Button
-                                                className={styles.remove}
-                                                variant="dangerSoft"
-                                                aria-label="Удалить город"
-                                                icon={
-                                                    <TrashIcon
-                                                        className="crm-element crm-icon"
-                                                        size={20}
-                                                    />
-                                                }
-                                                disabled={busy}
-                                                onClick={() => p.onRemove(city)}
-                                            >
-                                                Удалить город
-                                            </Button>
-                                        </td>
                                     </tr>
                                 );
                             })}

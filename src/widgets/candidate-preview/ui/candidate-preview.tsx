@@ -42,6 +42,8 @@ export function CandidatePreview({
     reminderOpen = false,
     reminderPending = false,
     reminderScheduledLabel,
+    reminderError,
+    onRetryReminder,
     onOpenReminder,
     onCloseReminder,
     onScheduleReminder,
@@ -159,7 +161,8 @@ export function CandidatePreview({
                         <CallbackReminder
                             open={reminderOpen}
                             pending={reminderPending}
-                            disabled={saveDisabled || statusPending}
+                            loadError={reminderError}
+                            onRetry={onRetryReminder}
                             scheduledLabel={reminderScheduledLabel}
                             onOpen={onOpenReminder}
                             onClose={onCloseReminder}

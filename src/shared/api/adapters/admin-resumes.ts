@@ -1,7 +1,7 @@
 import type { WireClient } from '../wire';
 import { ok, unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
-import { map, missing, candidate, page } from '../mappers';
+import { map, candidate, page } from '../mappers';
 
 export function createAdminResumesServices(
     wire: WireClient,
@@ -49,10 +49,6 @@ export function createAdminResumesServices(
                         : {}),
                 });
             },
-            previewPurge: missing(
-                'A16',
-                'Предварительный состав и токен подтверждения очистки не описаны.',
-            ),
             list: async (q) => {
                 if (q.source) {
                     return unavailable(
@@ -80,14 +76,11 @@ export function createAdminResumesServices(
                     (d) => page(d, candidate),
                 );
             },
-            detail: missing(
-                'A06',
-                'Endpoint полной карточки сотрудника отсутствует.',
-            ),
-            review: missing(
-                'A06/A12',
-                'Карточка модерации с версией решения и проверкой дубля не подтверждена сервером.',
-            ),
+            detail: async (id) =>
+                map(
+                    await wire('admin_resumes_retrieve', { path: { id } }),
+                    candidate,
+                ),
             approve: async (id, phone) =>
                 map(
                     await wire('admin_resumes_approve_create', {
@@ -96,24 +89,16 @@ export function createAdminResumesServices(
                     }),
                     candidate,
                 ),
-            reject: async (id, _revision, comment) => {
-                if (comment?.trim()) {
-                    return unavailable(
-                        'A12',
-                        'Комментарий к отклонению не поддерживается сервером. Уберите текст, чтобы продолжить без комментария.',
-                    );
-                }
-                const result = await wire('admin_resumes_destroy', {
-                    path: { id },
-                });
-
-                return map(result, () => undefined);
-            },
-            skip: missing('A11', 'Пропуск не описан серверным контрактом.'),
-            purge: missing(
-                'A16',
-                'Параметры и предварительный счётчик purge не подтверждены.',
-            ),
+            reject: async (id) =>
+                map(
+                    await wire('admin_resumes_trash_create', { path: { id } }),
+                    () => undefined,
+                ),
+            skip: async (id) =>
+                map(
+                    await wire('admin_resumes_destroy', { path: { id } }),
+                    () => undefined,
+                ),
         },
         import: {
             importResume: async (input) => {

@@ -21,7 +21,6 @@ export function buildQueueReview(
 ): ModerationReview {
     return {
         candidate,
-        revision: 0,
         skipped: false,
         position: null,
         total: items.length,

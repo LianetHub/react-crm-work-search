@@ -1,8 +1,7 @@
 import { it, expect } from 'vitest';
 import { createApiServices } from '../src/shared/api/services';
-const query = { source: 'all', status: 'pending' } as const;
 
-it('keeps review and skip unavailable; approve and reject call live paths', async () => {
+it('approve and skip call their documented paths', async () => {
     const resume = {
         id: 101,
         source: 'work_ua',
@@ -42,22 +41,11 @@ it('keeps review and skip unavailable; approve and reject call live paths', asyn
         return Response.json({ detail: 'unexpected' }, { status: 500 });
     });
 
-    expect(await api.moderation.review(101, query)).toMatchObject({
-        kind: 'unavailable',
+    expect(await api.moderation.approve(101, '+380501112233')).toMatchObject({
+        kind: 'ok',
+        data: { id: 101, phone: '+380501112233' },
     });
-    expect(await api.moderation.skip(101, 0)).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A11',
-    });
-    expect(calls).toEqual([]);
-
-    expect(await api.moderation.approve(101, '+380501112233', 0)).toMatchObject(
-        {
-            kind: 'ok',
-            data: { id: 101, phone: '+380501112233' },
-        },
-    );
-    expect(await api.moderation.reject(101, 0)).toMatchObject({ kind: 'ok' });
+    expect(await api.moderation.skip(101)).toMatchObject({ kind: 'ok' });
     expect(calls).toEqual([
         'POST /api/v1/admin/resumes/101/approve/',
         'DELETE /api/v1/admin/resumes/101/',
@@ -67,15 +55,15 @@ it('keeps review and skip unavailable; approve and reject call live paths', asyn
 it('preserves deletion errors and does not report a rejected resume as successful', async () => {
     for (const status of [403, 404, 409, 500]) {
         const api = createApiServices(async (path, init) => {
-            expect(path).toBe('/api/v1/admin/resumes/101/');
-            expect(init?.method).toBe('DELETE');
+            expect(path).toBe('/api/v1/admin/resumes/101/trash/');
+            expect(init?.method).toBe('POST');
             expect(init?.body).toBeUndefined();
             return Response.json(
                 { detail: 'Отклонение не выполнено' },
                 { status },
             );
         });
-        expect(await api.moderation.reject(101, 0)).toMatchObject({
+        expect(await api.moderation.reject(101)).toMatchObject({
             kind: 'error',
             status,
             message: 'Отклонение не выполнено',

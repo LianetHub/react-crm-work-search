@@ -4,7 +4,6 @@ import { ArrowClockwiseIcon, XIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { Dialog } from '@/shared/ui/dialog';
-import { CommentField } from '@/shared/ui/comment-field';
 import type { RejectDialogProps } from '../model/types';
 import styles from './moderation.module.scss';
 
@@ -13,8 +12,6 @@ export const RejectDialog: FC<RejectDialogProps> = ({
     name,
     job,
     source,
-    comment,
-    onComment,
     onConfirm,
     onClose,
     error,
@@ -43,7 +40,7 @@ export const RejectDialog: FC<RejectDialogProps> = ({
                 panelClassName={styles.rejectPanel}
                 icon="x"
                 title="Отклонить резюме?"
-                text={`${name}, ${job}, ${source}.\nРезюме будет удалено из базы. Отменить отклонение нельзя.`}
+                text={`${name}, ${job}, ${source}.\nРезюме будет отклонено и не попадёт в клиентскую базу.`}
                 cancelLabel="Вернуться к резюме"
                 onClose={onClose}
                 onConfirm={onConfirm}
@@ -51,25 +48,12 @@ export const RejectDialog: FC<RejectDialogProps> = ({
                 confirmVariant="danger"
                 confirmIcon={confirmIcon}
                 confirmPending={busy}
-                confirmDisabled={Boolean(comment.trim())}
                 confirmPendingLabel={narrow ? 'Отклоняем резюме' : undefined}
                 actionsDisabled={busy}
                 disableBackdropClose={busy}
             >
                 <div className={`crm-element crm-layout ${styles.rejectBody}`}>
-                    <CommentField
-                        id="reject-comment"
-                        label="Комментарий к решению, необязательно"
-                        value={comment}
-                        onChange={onComment}
-                        disabled={busy || !comment}
-                        placeholder="Комментарии пока недоступны"
-                    />
-                    <Text as="p" className="crm-element crm-text">
-                        {comment
-                            ? 'Сервер пока не принимает комментарии. Очистите поле, чтобы отклонить резюме без комментария.'
-                            : 'Отклонение сохранится в истории действий. Сервер пока не принимает комментарии.'}
-                    </Text>
+                    <Text as="p">Решение сохранится в журнале действий.</Text>
                 </div>
             </Dialog>
             {state === 'rejecterror' && (

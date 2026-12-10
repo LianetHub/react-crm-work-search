@@ -138,8 +138,6 @@ export function useAutoloadPage({
 
     const [errors, setErrors] = useState<Record<string, string>>({});
 
-    const [removeCity, setRemoveCity] = useState<City>();
-
     const lock = useRef(false);
 
     const alive = useRef(true);
@@ -399,51 +397,6 @@ export function useAutoloadPage({
         );
     }
 
-    async function remove() {
-        if (lock.current || !removeCity) {
-            return;
-        }
-
-        const target = removeCity;
-        lock.current = true;
-        setOperation('deleting');
-        setMessage(undefined);
-
-        let result: Result<void>;
-
-        try {
-            result = await runtime.services.cities.remove(target.id);
-        } catch {
-            result = failed();
-        }
-
-        lock.current = false;
-
-        if (!alive.current) {
-            return;
-        }
-
-        if (result.kind === 'ok') {
-            updateCities((items) => items.filter((c) => c.id !== target.id));
-            setDrafts((old) =>
-                Object.fromEntries(
-                    Object.entries(old).filter(
-                        ([id]) => Number(id) !== target.id,
-                    ),
-                ),
-            );
-            setRemoveCity(undefined);
-            setOperation(undefined);
-
-            return;
-        }
-
-        setOperation('deleteerror');
-        setMessage(
-            result.kind === 'unavailable' ? result.reason : result.message,
-        );
-    }
-
     return {
         embedded,
         state,
@@ -457,7 +410,6 @@ export function useAutoloadPage({
             message ??
             (data.data?.kind === 'unavailable' ? data.data.reason : undefined),
         errors,
-        removeCity,
         onQuery: (value) => {
             if (lock.current) {
                 return;
@@ -488,21 +440,6 @@ export function useAutoloadPage({
             if (!lock.current) {
                 setDrafts({});
                 setErrors({});
-                setOperation(undefined);
-                setMessage(undefined);
-            }
-        },
-        onRemove: (city) => {
-            if (!lock.current) {
-                setRemoveCity(city);
-                setOperation('delete');
-                setMessage(undefined);
-            }
-        },
-        onConfirmRemove: () => void remove(),
-        onCancelRemove: () => {
-            if (!lock.current) {
-                setRemoveCity(undefined);
                 setOperation(undefined);
                 setMessage(undefined);
             }

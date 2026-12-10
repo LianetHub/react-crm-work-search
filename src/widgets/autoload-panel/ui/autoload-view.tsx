@@ -1,9 +1,7 @@
 import { Text, Title } from '@/shared/ui/typography';
-import { ToastNotice } from '@/shared/ui/toasts';
-import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
-import { Dialog } from '@/shared/ui/dialog';
 import styles from './autoload.module.scss';
 import { AUTOLOAD_NOTICES } from '../model';
 import type { AutoloadState } from '../model';
@@ -94,44 +92,6 @@ export function AutoloadView(p: AutoloadViewProps) {
                     onSubmit={p.onSubmitAdd}
                     onClose={p.onCloseAdd}
                 />
-            )}
-            {p.removeCity && (
-                <Dialog
-                    backdrop
-                    panelClassName={styles.dialog}
-                    title="Удалить город из автовыгрузки?"
-                    text={
-                        p.removeCity.name +
-                        ' исчезнет из настроек обеих площадок. Резюме и подписки сохранятся.'
-                    }
-                    confirmLabel={
-                        p.state === 'deleteerror'
-                            ? 'Повторить удаление'
-                            : 'Удалить город'
-                    }
-                    confirmPending={p.state === 'deleting'}
-                    confirmVariant="dangerSoft"
-                    confirmIcon={
-                        <TrashIcon className="crm-element crm-icon" size={20} />
-                    }
-                    cancelLabel="Оставить город"
-                    actionsDisabled={p.state === 'deleting'}
-                    onConfirm={p.onConfirmRemove}
-                    onClose={p.onCancelRemove}
-                >
-                    <Text as="p" className="crm-element crm-text">
-                        Если это временно, выключите источники вместо удаления.
-                    </Text>
-                    {p.state === 'deleteerror' && (
-                        <ToastNotice
-                            title={
-                                p.message ||
-                                'Не удалось удалить город. Попробуйте позже.'
-                            }
-                            tone="danger"
-                        />
-                    )}
-                </Dialog>
             )}
         </section>
     );

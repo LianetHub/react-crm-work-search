@@ -1,7 +1,6 @@
 import { Text } from '@/shared/ui/typography';
-import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
-import { Chip } from '@/shared/ui/chip';
 import { Metric } from '@/shared/ui/metric';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import { Pagination } from '@/shared/ui/pagination';
@@ -13,8 +12,7 @@ import { useQueueView } from '../model/use-queue-view';
 import { QueueContent } from './queue-content';
 
 export function QueueView(props: QueueViewProps) {
-    const { state, location, rows, count, pageCount, summary, onAdd, onClear } =
-        props;
+    const { state, location, rows, count, pageCount, summary, onAdd } = props;
 
     const model = useQueueView(props);
     const { skipped, change } = model;
@@ -44,18 +42,6 @@ export function QueueView(props: QueueViewProps) {
             >
                 Добавить по ссылке
             </Button>
-            {!skipped && (
-                <Button
-                    className={styles.clear}
-                    variant="dangerSoft"
-                    icon={
-                        <TrashIcon className="crm-element crm-icon" size={20} />
-                    }
-                    onClick={onClear}
-                >
-                    Очистить выгрузку
-                </Button>
-            )}
         </div>
     );
 
@@ -113,60 +99,6 @@ export function QueueView(props: QueueViewProps) {
                     )}
                 </div>
             )}
-            <div className={`crm-element crm-layout ${styles.filters}`}>
-                <div
-                    className="crm-element crm-layout"
-                    role="group"
-                    aria-label="Источник"
-                >
-                    <Text as="p" className="crm-element crm-text">
-                        Источник
-                    </Text>
-                    <div className={`crm-element crm-layout ${styles.buttons}`}>
-                        {(['all', 'work', 'robotaua'] as const).map(
-                            (source) => (
-                                <Button
-                                    key={source}
-                                    variant={
-                                        location.source === source
-                                            ? 'primary'
-                                            : 'secondary'
-                                    }
-                                    aria-pressed={location.source === source}
-                                    onClick={() => change({ source })}
-                                >
-                                    {sourceLabel(source)}
-                                </Button>
-                            ),
-                        )}
-                    </div>
-                </div>
-                <div
-                    className="crm-element crm-layout"
-                    role="group"
-                    aria-label="Статус"
-                >
-                    <Text as="p" className="crm-element crm-text">
-                        Статус
-                    </Text>
-                    <div className={`crm-element crm-layout ${styles.buttons}`}>
-                        <Chip
-                            appearance="filter"
-                            label="Ожидают"
-                            count={summary?.pending}
-                            isSelected={!skipped}
-                            onClick={() => change({ status: 'pending' })}
-                        />
-                        <Chip
-                            appearance="filter"
-                            label="Пропущены"
-                            count={summary?.skipped}
-                            isSelected={skipped}
-                            onClick={() => change({ status: 'skipped' })}
-                        />
-                    </div>
-                </div>
-            </div>
             {<QueueContent {...props} {...model} footer={footer} />}
         </section>
     );

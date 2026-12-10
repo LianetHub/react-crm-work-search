@@ -20,7 +20,6 @@ export interface ActivityDesktopProps {
     rangeLabel: string;
     eventLabel: string;
     today: boolean;
-    delivery: ReactNode;
     onEvent: () => void;
     onToday: () => void;
     onPeriod: () => void;

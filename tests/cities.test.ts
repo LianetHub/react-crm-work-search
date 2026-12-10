@@ -26,7 +26,7 @@ const data = <T>(r: Result<T>): T => {
     return r.data;
 };
 
-it('serializes explicit CityWrite fields and keeps delete unavailable', async () => {
+it('serializes explicit CityWrite fields and does not expose city deletion', async () => {
     const fetcher = vi.fn(async (path: string, init?: RequestInit) => {
         expect(path).toBe('/api/v1/admin/cities/');
         expect(init?.method).toBe('POST');
@@ -94,9 +94,6 @@ it('serializes explicit CityWrite fields and keeps delete unavailable', async ()
         },
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(await s.cities.remove(1)).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A09',
-    });
+    expect(s.cities).not.toHaveProperty('remove');
     expect(fetcher).toHaveBeenCalledTimes(1);
 });

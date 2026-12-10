@@ -80,7 +80,7 @@ it('formats due labels, chips and titles for the feed', () => {
     expect(callbackReminderTitle(null)).toBe('Перезвон: кандидат без имени');
 });
 
-it('keeps real API unavailable without inventing success', async () => {
+it('rejects malformed call response without inventing success', async () => {
     const services = createApiServices(
         async () => new Response('{}', { status: 200 }),
         () => [],
@@ -93,7 +93,7 @@ it('keeps real API unavailable without inventing success', async () => {
             dueAt: new Date(Date.now() + 15 * 60_000).toISOString(),
         }),
     ).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A22',
+        kind: 'error',
+        code: 'contract',
     });
 });

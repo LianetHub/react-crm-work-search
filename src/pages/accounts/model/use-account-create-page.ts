@@ -98,11 +98,16 @@ export function useAccountCreatePage(): AccountFormViewProps {
 
     function validate() {
         const next: Record<string, string> = {};
-        if (!draft.displayName.trim()) {
-            next.displayName = 'Введите имя';
-        }
         if (!draft.username.trim()) {
             next.username = 'Введите логин';
+        } else if (!/^[\p{L}\p{N}_@.+-]+$/u.test(draft.username)) {
+            next.username =
+                'Используйте буквы, цифры и символы @ . + - _ без пробелов';
+        } else if (draft.username.length > 150) {
+            next.username = 'Логин должен быть не длиннее 150 символов';
+        }
+        if (draft.displayName.length > 150) {
+            next.displayName = 'Имя должно быть не длиннее 150 символов';
         }
         if (!draft.password.trim()) {
             next.password = 'Введите пароль';
@@ -118,7 +123,7 @@ export function useAccountCreatePage(): AccountFormViewProps {
     }
 
     async function create() {
-        if (locked.current || !validate()) {
+        if (!profile?.canManageAccounts || locked.current || !validate()) {
             return;
         }
         const owner = profile?.id;
@@ -154,18 +159,30 @@ export function useAccountCreatePage(): AccountFormViewProps {
             setState('success');
             discarded.current = true;
             void cache.invalidateQueries({ queryKey: ['accounts'] });
-            void cache.invalidateQueries({ queryKey: ['account-summary'] });
             void cache.invalidateQueries({ queryKey: ['audit'] });
-        } else if (result.kind === 'error' && result.code === 'validation') {
+        } else if (
+            result.kind === 'error' &&
+            (result.code === 'validation' ||
+                result.status === 400 ||
+                result.status === 409)
+        ) {
             setErrors({
                 ...result.fields,
+                ...(result.fields?.first_name
+                    ? { displayName: result.fields.first_name }
+                    : {}),
                 ...(result.status === 409
                     ? {
                           username: `Логин ${draft.username.trim()} уже занят. Выберите другой логин.`,
                       }
                     : {}),
             });
-            setState('invalid');
+            setMessage(result.message);
+            setState(
+                Object.keys(result.fields ?? {}).length || result.status === 409
+                    ? 'invalid'
+                    : 'error',
+            );
         } else {
             setState('error');
             setMessage(

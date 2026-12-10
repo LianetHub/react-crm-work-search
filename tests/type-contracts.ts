@@ -1,6 +1,6 @@
 import type {
     Operations,
-    TokenRefresh,
+    TokenRefreshResponse,
     CurrentUser,
 } from '../src/shared/api/generated/dto';
 import type { WireClient } from '../src/shared/api/wire';
@@ -75,7 +75,10 @@ export function checkWireTypes(wire: WireClient) {
     });
 }
 
-export function checkResponseTypes(response: TokenRefresh, user: CurrentUser) {
+export function checkResponseTypes(
+    response: TokenRefreshResponse,
+    user: CurrentUser,
+) {
     const access: string = response.access;
     const subscriptions = user.active_subscriptions;
     // @ts-expect-error writeOnly refresh is not required or exposed in the response

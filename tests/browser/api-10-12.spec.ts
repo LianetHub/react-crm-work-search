@@ -1,0 +1,749 @@
+import { expect, test, type Page } from '@playwright/test';
+import spec from '../../scripts/contracts/openapi.json' with { type: 'json' };
+
+const resumeExample = Object.values(
+    spec.paths['/api/v1/admin/resumes/{id}/'].get.responses['200'].content[
+        'application/json'
+    ].examples,
+)[0].value;
+const stats = Object.values(
+    spec.paths['/api/v1/admin/resumes/statistics/'].get.responses['200']
+        .content['application/json'].examples,
+)[0].value;
+const stamp = '2026-12-10T10:00:00Z';
+function list(
+    results: unknown[],
+    pageSize = 9,
+    count = results.length,
+    current = 1,
+) {
+    return {
+        count,
+        results,
+        current_page: current,
+        total_pages: Math.max(1, Math.ceil(count / pageSize)),
+        page_size: pageSize,
+        items_on_page: results.length,
+        next: null,
+        previous: null,
+    };
+}
+
+async function setup(page: Page, role: 'client' | 'admin', superuser = true) {
+    let callAt: string | null = null;
+    let serverNow = Date.now();
+    let read = false;
+    let note = 'Сохранённая заметка';
+    let status = 'viewed';
+    let username = 'test_account';
+    let staff = false;
+    let rejected = false;
+    const requests: { path: string; method: string; body: unknown }[] = [];
+    const unexpected: string[] = [];
+    const resume = {
+        ...resumeExample,
+        id: 12,
+        full_name: 'Тестовый кандидат',
+        phone: '+380501112233',
+        residence_city: 'Київ',
+        accepted_at: null,
+        filled_at: null,
+        is_trash: false,
+        photo_url: null,
+    };
+    const subscriptions = [
+        {
+            id: 1,
+            source: 'work_ua',
+            starts_at: stamp,
+            ends_at: '2030-12-20T10:00:00Z',
+            created_at: stamp,
+        },
+    ];
+    await page.route('**/api/v1/**', async (route) => {
+        const url = new URL(route.request().url());
+        const path = url.pathname;
+        const method = route.request().method();
+        const body = route.request().postDataJSON();
+        requests.push({ path, method, body });
+        const json = (value: unknown, code = 200) =>
+            route.fulfill({ status: code, json: value });
+        const empty = () => route.fulfill({ status: 204, body: '' });
+        if (path.endsWith('/token/'))
+            return json({ access: 'test-access', refresh: 'test-refresh' });
+        if (path.endsWith('/token/refresh/'))
+            return json({ access: 'test-access' });
+        if (path.endsWith('/users/me/'))
+            return json({
+                id: 1,
+                username: 'test_user',
+                is_active: true,
+                is_staff: role === 'admin',
+                is_superuser: role === 'admin' && superuser,
+                groups: [],
+                user_permissions: [],
+                active_subscriptions: subscriptions,
+            });
+        if (path.endsWith('/new-counts/'))
+            return json({ as_of: stamp, sources: [] });
+        if (path.endsWith('/client/notifications/'))
+            return json(
+                list(
+                    callAt && !read && Date.parse(callAt) - serverNow <= 300_000
+                        ? [
+                              {
+                                  resume_id: 12,
+                                  full_name: resume.full_name,
+                                  job_title: resume.job_title,
+                                  call_at: callAt,
+                              },
+                          ]
+                        : [],
+                ),
+            );
+        if (path.endsWith('/call-reminder/read/')) {
+            read = true;
+            return json({ call_at: callAt, call_reminder_read: read });
+        }
+        if (path.endsWith('/call/')) {
+            if (method === 'PUT') {
+                callAt = body.call_at;
+                read = false;
+            }
+            return json({ call_at: callAt, call_reminder_read: read });
+        }
+        if (path.endsWith('/note/')) {
+            if (method === 'DELETE') {
+                note = '';
+                return empty();
+            }
+            if (method === 'PATCH') note = body.comment;
+            return json({ comment: note });
+        }
+        if (path.endsWith('/status/')) {
+            if (method === 'PATCH') status = body.status;
+            return json({ status });
+        }
+        const personal = {
+            comment: note,
+            status,
+            call_at: callAt,
+            call_reminder_read: read,
+        };
+        if (path === '/api/v1/client/resumes/cities/')
+            return json(list(['Київ', 'Львів'], 100));
+        if (path === '/api/v1/client/resumes/12/')
+            return json({ ...resume, visible_at: stamp, note: personal });
+        if (path === '/api/v1/client/resumes/') {
+            const size = Number(url.searchParams.get('page_size')) || 5;
+            const count =
+                url.searchParams.has('status') &&
+                url.searchParams.get('status') !== status
+                    ? 0
+                    : 1;
+            return json(
+                list(
+                    count
+                        ? [{ ...resume, visible_at: stamp, note: personal }]
+                        : [],
+                    size,
+                    count,
+                ),
+            );
+        }
+        if (path === '/api/v1/admin/resumes/statistics/') return json(stats);
+        if (path === '/api/v1/admin/audit-logs/') return json(list([]));
+        if (path === '/api/v1/admin/cities/') return json(list([]));
+        if (path === '/api/v1/admin/resumes/')
+            return json(list(rejected ? [] : [resume], 20));
+        if (path === '/api/v1/admin/resumes/12/trash/') {
+            rejected = true;
+            return json({ ...resume, is_trash: true });
+        }
+        if (path === '/api/v1/admin/resumes/12/') {
+            if (method === 'DELETE') {
+                rejected = true;
+                return empty();
+            }
+            return json(resume);
+        }
+        const account = { id: 2, username, email: '', is_staff: staff };
+        const managed = { ...account, date_joined: stamp, last_login: null };
+        if (path === '/api/v1/admin/users/') {
+            if (method === 'POST')
+                return json(
+                    {
+                        ...managed,
+                        username: body.username,
+                        is_staff: body.is_staff,
+                    },
+                    201,
+                );
+            return json(list([account], 4));
+        }
+        if (path === '/api/v1/admin/users/2/') {
+            if (method === 'PATCH') {
+                if ('username' in body) username = body.username;
+                if ('is_staff' in body) staff = body.is_staff;
+                return json({ ...managed, username, is_staff: staff });
+            }
+            return json({ ...account, active_subscriptions: subscriptions });
+        }
+        if (path === '/api/v1/admin/users/2/password/') return empty();
+        unexpected.push(`${method} ${path}`);
+        return json({ detail: 'Unexpected fixture request' }, 500);
+    });
+    await page.goto('/login');
+    await page.getByLabel('Логин', { exact: true }).fill('test_user');
+    await page.getByLabel('Пароль', { exact: true }).fill('test-password');
+    await page.getByRole('button', { name: 'Войти в кабинет' }).click();
+    await expect(page).toHaveURL(role === 'admin' ? /\/admin\// : /\/app\//);
+    return {
+        requests,
+        unexpected,
+        advanceToReminderWindow: () => {
+            serverNow = Date.parse(callAt!) - 300_000;
+        },
+    };
+}
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(`API 10.12 client call / ${theme} / ${width}`, async ({
+            page,
+        }, info) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            const fixture = await setup(page, 'client');
+            await page.goto('/app/candidates/12');
+            await expect(
+                page.getByText('Тестовый кандидат').first(),
+            ).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Напомнить о перезвоне' })
+                .click();
+            await page
+                .getByRole('button', { name: 'Поставить напоминание' })
+                .click();
+            await expect(
+                page.getByRole('button', { name: /Перезвон запланирован/ }),
+            ).toBeVisible();
+            expect(
+                fixture.requests.filter(
+                    (item) =>
+                        item.method === 'PATCH' &&
+                        item.path.endsWith('/status/'),
+                ),
+            ).toHaveLength(0);
+            await page.reload();
+            await expect(
+                page.getByRole('button', { name: /Перезвон запланирован/ }),
+            ).toBeVisible();
+            await page.screenshot({
+                path: info.outputPath('call.png'),
+                fullPage: true,
+            });
+            await page.goto('/app/notifications');
+            await expect(
+                page.getByRole('button', { name: 'Прочитать на странице' }),
+            ).toHaveCount(0);
+            fixture.advanceToReminderWindow();
+            await page.reload();
+            await expect(
+                page.getByRole('button', { name: 'Все', exact: true }),
+            ).toHaveCount(0);
+            await page
+                .getByRole('button', { name: 'Прочитать на странице' })
+                .click();
+            await expect(
+                page.getByRole('button', { name: 'Прочитать на странице' }),
+            ).toHaveCount(0);
+            await page.goto('/app/candidates/12');
+            await page
+                .getByRole('button', { name: 'Отменить напоминание' })
+                .click();
+            await expect(
+                page.getByRole('button', { name: 'Напомнить о перезвоне' }),
+            ).toBeVisible();
+            expect(
+                fixture.requests.some(
+                    (item) =>
+                        item.path.endsWith('/call/') &&
+                        item.method === 'PUT' &&
+                        (item.body as { call_at: unknown }).call_at === null,
+                ),
+            ).toBe(true);
+            expect(fixture.unexpected).toEqual([]);
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+        });
+
+        test(`API 10.12 accounts and moderation / ${theme} / ${width}`, async ({
+            page,
+        }, info) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            const fixture = await setup(page, 'admin');
+            await page.goto('/admin/accounts');
+            await expect(
+                page.getByRole('button', {
+                    name: 'Создать аккаунт',
+                    exact: true,
+                }),
+            ).toBeVisible();
+            await page
+                .getByRole('link', { name: 'test_account', exact: true })
+                .first()
+                .click();
+            await page.locator('#edit-username').fill('changed_account');
+            await page
+                .getByRole('button', { name: 'Сохранить', exact: true })
+                .click();
+            await expect(page.locator('#edit-username')).toHaveValue(
+                'changed_account',
+            );
+            expect(
+                fixture.requests.find(
+                    (item) =>
+                        item.method === 'PATCH' &&
+                        item.path.endsWith('/admin/users/2/'),
+                )?.body,
+            ).toEqual({ username: 'changed_account' });
+            await page
+                .locator('#edit-password')
+                .fill('Example-New-Password-932!');
+            await page
+                .getByRole('button', { name: 'Изменить пароль', exact: true })
+                .click();
+            await expect(page.locator('#edit-password')).toHaveValue('');
+            await page.screenshot({
+                path: info.outputPath('account.png'),
+                fullPage: true,
+            });
+            await page.goto('/admin/accounts/new');
+            await page
+                .getByLabel('Логин', { exact: true })
+                .fill('created_account');
+            await page
+                .getByLabel('Пароль', { exact: true })
+                .fill('Example-New-Password-932!');
+            await page
+                .getByRole('button', { name: 'Создать аккаунт', exact: true })
+                .click();
+            await expect(page.getByLabel('Логин', { exact: true })).toHaveValue(
+                '',
+            );
+            await page.goto('/admin/resumes/12');
+            await page
+                .getByRole('button', { name: 'Отклонить', exact: true })
+                .click();
+            await expect(
+                page.getByLabel('Комментарий к решению, необязательно'),
+            ).toHaveCount(0);
+            await page
+                .getByRole('button', { name: 'Отклонить резюме', exact: true })
+                .click();
+            await expect(page).toHaveURL(/\/admin\/resumes\?/);
+            expect(
+                fixture.requests.some(
+                    (item) =>
+                        item.method === 'POST' && item.path.endsWith('/trash/'),
+                ),
+            ).toBe(true);
+            expect(fixture.unexpected).toEqual([]);
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+        });
+    }
+}
+
+test('staff can inspect accounts but cannot open creation or password editing', async ({
+    page,
+}) => {
+    await setup(page, 'admin', false);
+    await page.goto('/admin/accounts');
+    await expect(
+        page.getByRole('link', { name: 'test_account', exact: true }).first(),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Создать аккаунт', exact: true }),
+    ).toHaveCount(0);
+    await page.goto('/admin/accounts/2');
+    await expect(page.locator('#edit-username')).toHaveAttribute(
+        'readonly',
+        '',
+    );
+    await expect(
+        page.getByRole('button', { name: 'Изменить пароль' }),
+    ).toHaveCount(0);
+    await page.goto('/admin/accounts/new');
+    await expect(page).toHaveURL(/\/admin\/accounts$/);
+});
+
+test('notifications recover after the last item on page two is read and after a stale URL', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    let count = 10;
+    await page.route('**/api/v1/client/notifications/?*', async (route) => {
+        const current =
+            Number(new URL(route.request().url()).searchParams.get('page')) ||
+            1;
+        if (current > Math.ceil(count / 9))
+            return route.fulfill({
+                status: 404,
+                json: { detail: 'Страница не найдена' },
+            });
+        const ids =
+            current === 2 ? [12] : Array.from({ length: 9 }, (_, i) => i + 20);
+        return route.fulfill({
+            json: list(
+                ids.map((id) => ({
+                    resume_id: id,
+                    full_name: 'Кандидат ' + id,
+                    job_title: 'Менеджер',
+                    call_at: stamp,
+                })),
+                9,
+                count,
+                current,
+            ),
+        });
+    });
+    await page.route(
+        '**/client/resumes/12/call-reminder/read/',
+        async (route) => {
+            count = 9;
+            await route.fulfill({
+                json: { call_at: stamp, call_reminder_read: true },
+            });
+        },
+    );
+    await page.goto('/app/notifications?page=2');
+    await page.getByRole('button', { name: 'Прочитать на странице' }).click();
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(
+        page.getByText('Кандидат 20', { exact: true }).first(),
+    ).toBeVisible();
+    await page.goto('/app/notifications?page=100');
+    await expect(page).not.toHaveURL(/page=100/);
+    await expect(
+        page.getByText('Кандидат 20', { exact: true }).first(),
+    ).toBeVisible();
+});
+
+test('failed call read is explicit; retry works independently of a failed status', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'client');
+    let fail = true;
+    await page.route('**/client/resumes/12/call/', async (route) => {
+        if (fail)
+            return route.fulfill({
+                status: 500,
+                json: { detail: 'Unavailable' },
+            });
+        return route.fallback();
+    });
+    await page.route('**/client/resumes/12/status/', (route) =>
+        route.fulfill({ status: 500, json: { detail: 'Unavailable' } }),
+    );
+    await page.goto('/app/candidates/12');
+    await expect(
+        page.getByText('Не удалось загрузить напоминание'),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Напомнить о перезвоне' }),
+    ).toHaveCount(0);
+    fail = false;
+    await page
+        .getByRole('button', { name: 'Повторить загрузку напоминания' })
+        .click();
+    await page.getByRole('button', { name: 'Напомнить о перезвоне' }).click();
+    await page.getByRole('button', { name: 'Поставить напоминание' }).click();
+    await expect(
+        page.getByRole('button', { name: /Перезвон запланирован/ }),
+    ).toBeVisible();
+    expect(
+        fixture.requests.some(
+            (item) => item.method === 'PATCH' && item.path.endsWith('/status/'),
+        ),
+    ).toBe(false);
+});
+
+test('invalid account fields explain why creation did not run', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'admin');
+    await page.goto('/admin/accounts/new');
+    await page.getByLabel('Логин', { exact: true }).fill('test user');
+    await page
+        .getByLabel('Пароль', { exact: true })
+        .fill('Example-New-Password-932!');
+    await page
+        .getByRole('button', { name: 'Создать аккаунт', exact: true })
+        .click();
+    await expect(
+        page
+            .getByText(
+                'Используйте буквы, цифры и символы @ . + - _ без пробелов',
+            )
+            .first(),
+    ).toBeVisible();
+    expect(
+        fixture.requests.some(
+            (item) =>
+                item.method === 'POST' && item.path.endsWith('/admin/users/'),
+        ),
+    ).toBe(false);
+});
+
+test('queue recovers from a page removed by moderation', async ({ page }) => {
+    await setup(page, 'admin');
+    await page.route('**/api/v1/admin/resumes/?*', async (route) => {
+        if (
+            Number(new URL(route.request().url()).searchParams.get('page')) > 1
+        ) {
+            return route.fulfill({
+                status: 404,
+                json: { detail: 'Страница не найдена' },
+            });
+        }
+        return route.fallback();
+    });
+    await page.goto('/admin/resumes?page=2');
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(page.getByText('Тестовый кандидат').first()).toBeVisible();
+});
+
+test('new calls beyond page one still trigger a notification during polling', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.clock.install();
+    let count = 9;
+    await page.route('**/api/v1/client/notifications/?*', (route) =>
+        route.fulfill({
+            json: list(
+                Array.from({ length: 9 }, (_, i) => ({
+                    resume_id: i + 20,
+                    full_name: 'Кандидат ' + i,
+                    job_title: 'Менеджер',
+                    call_at: stamp,
+                })),
+                9,
+                count,
+            ),
+        }),
+    );
+    await page.goto('/app/subscriptions');
+    await expect(page.getByText('Непрочитанных напоминаний: 9')).toBeVisible();
+    await page.clock.fastForward(6_000);
+    count = 10;
+    await page.clock.fastForward(60_000);
+    await expect(page.getByText('Непрочитанных напоминаний: 10')).toBeVisible();
+});
+
+test('legacy Telegram settings redirect to autoload without Telegram controls', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'admin');
+    await page.goto('/admin/settings/telegram');
+    await expect(page).toHaveURL(/admin\/settings\/autoload$/);
+    await expect(
+        page.getByRole('heading', { name: 'Подключение бота' }),
+    ).toHaveCount(0);
+    expect(fixture.unexpected).toEqual([]);
+});
+
+test('call failure expires after five seconds and does not replace the draft', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.route('**/client/resumes/12/call/', (route) =>
+        route.request().method() === 'PUT'
+            ? route.fulfill({ status: 500, json: { detail: 'Unavailable' } })
+            : route.fallback(),
+    );
+    await page.goto('/app/candidates/12');
+    await page.getByRole('button', { name: 'Напомнить о перезвоне' }).click();
+    await page.clock.install();
+    await page.getByRole('button', { name: 'Поставить напоминание' }).click();
+    await expect(
+        page.getByText('Не удалось сохранить напоминание'),
+    ).toBeVisible();
+    await page.clock.fastForward(5_100);
+    await expect(
+        page.getByText('Не удалось сохранить напоминание'),
+    ).toHaveCount(0);
+    await expect(
+        page.getByRole('button', { name: 'Поставить напоминание' }),
+    ).toBeEnabled();
+    await expect(
+        page.getByRole('button', { name: /Перезвон запланирован/ }),
+    ).toHaveCount(0);
+});
+
+test('reject retries through trash and skip uses DELETE', async ({ page }) => {
+    const fixture = await setup(page, 'admin');
+    let attempts = 0;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route('**/admin/resumes/12/trash/', async (route) => {
+        attempts++;
+        if (attempts === 1)
+            return route.fulfill({
+                status: 500,
+                json: { detail: 'Unavailable' },
+            });
+        await gate;
+        return route.fallback();
+    });
+    await page.goto('/admin/resumes/12');
+    await page.getByRole('button', { name: 'Отклонить', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Отклонить резюме?' });
+    const cancel = dialog.getByRole('button', { name: 'Вернуться к резюме' });
+    const confirm = dialog.getByRole('button', {
+        name: 'Отклонить резюме',
+        exact: true,
+    });
+    expect(
+        Math.abs(
+            (await cancel.boundingBox())!.width -
+                (await confirm.boundingBox())!.width,
+        ),
+    ).toBeLessThan(1);
+    await confirm.click();
+    await expect(page.getByText('Не удалось отклонить резюме')).toBeVisible();
+    await dialog
+        .getByRole('button', { name: 'Повторить', exact: true })
+        .click();
+    await expect(cancel).toBeDisabled();
+    await expect(dialog.locator('button[aria-busy="true"]')).toHaveCount(1);
+    release();
+    await expect(dialog).toHaveCount(0);
+    await page.goto('/admin/resumes/12');
+    await page.getByRole('button', { name: 'Пропустить', exact: true }).click();
+    await expect(page).toHaveURL(/admin\/resumes\?/);
+    expect(
+        fixture.requests.some(
+            (item) =>
+                item.method === 'DELETE' &&
+                item.path.endsWith('/admin/resumes/12/'),
+        ),
+    ).toBe(true);
+});
+
+test('late new-count ACK does not change the route selected while waiting', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.route('**/new-counts/', (route) =>
+        route.fulfill({
+            json: {
+                as_of: stamp,
+                sources: [{ source: 'work_ua', new_count: 2, cities: [] }],
+            },
+        }),
+    );
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    let ackStarted = false;
+    await page.route('**/new-counts/ack/', async (route) => {
+        ackStarted = true;
+        await gate;
+        await route.fulfill({
+            json: { source: 'work_ua', seen_through_at: stamp },
+        });
+    });
+    await page.goto('/app/notifications');
+    await page.getByRole('button', { name: 'Посмотреть', exact: true }).click();
+    await expect.poll(() => ackStarted).toBe(true);
+    await page.getByRole('link', { name: 'Мои подписки', exact: true }).click();
+    await expect(page).toHaveURL(/app\/subscriptions/);
+    const response = page.waitForResponse((r) =>
+        r.url().includes('/new-counts/ack/'),
+    );
+    release();
+    await response;
+    await expect(page).toHaveURL(/app\/subscriptions/);
+});
+
+test('editing own permissions refreshes the session immediately', async ({
+    page,
+}) => {
+    await setup(page, 'admin');
+    let staff = true;
+    await page.route('**/users/me/', (route) =>
+        route.fulfill({
+            json: {
+                id: 1,
+                username: 'test_user',
+                is_active: true,
+                is_staff: staff,
+                is_superuser: true,
+                groups: [],
+                user_permissions: [],
+                active_subscriptions: [],
+            },
+        }),
+    );
+    await page.route('**/admin/users/1/', (route) => {
+        if (route.request().method() === 'PATCH') {
+            expect(route.request().postDataJSON()).toEqual({ is_staff: false });
+            staff = false;
+            return route.fulfill({
+                json: {
+                    id: 1,
+                    username: 'test_user',
+                    email: '',
+                    is_staff: false,
+                    date_joined: stamp,
+                    last_login: null,
+                },
+            });
+        }
+        return route.fulfill({
+            json: {
+                id: 1,
+                username: 'test_user',
+                email: '',
+                is_staff: true,
+                active_subscriptions: [],
+            },
+        });
+    });
+    await page.goto('/admin/accounts/1');
+    await page.locator('#edit-role').click();
+    await page
+        .getByRole('option', { name: 'Пользователь', exact: true })
+        .click();
+    await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+    await expect(
+        page.getByRole('button', { name: 'Изменить пароль', exact: true }),
+    ).toHaveCount(0);
+    await expect(page.locator('#edit-username')).toHaveAttribute(
+        'readonly',
+        '',
+    );
+    await expect(page.locator('#edit-role')).toBeDisabled();
+    await expect(
+        page.getByRole('button', { name: 'Сохранить', exact: true }),
+    ).toHaveCount(0);
+});

@@ -11,6 +11,7 @@ export type PageId =
     | 'autoload'
     | 'accounts'
     | 'account-new'
+    | 'account-detail'
     | 'statistics'
     | 'settings'
     | 'activity';
@@ -32,8 +33,9 @@ const aliases: Readonly<Record<string, string>> = {
     '/admin/intake': '/admin/resumes/import',
     '/admin/cities': '/admin/settings/autoload',
     '/admin/autoload': '/admin/settings/autoload',
-    '/admin/settings': '/admin/settings/telegram',
-    '/admin/settings/support': '/admin/settings/telegram',
+    '/admin/settings/telegram': '/admin/settings/autoload',
+    '/admin/settings': '/admin/settings/autoload',
+    '/admin/settings/support': '/admin/settings/autoload',
     '/admin/audit': '/admin/activity',
     '/app': '/app/candidates',
     '/admin': '/admin/resumes',
@@ -46,7 +48,7 @@ const pages: Readonly<Record<string, PageId>> = {
     '/admin/resumes': 'queue',
     '/admin/resumes/import': 'import',
     '/admin/settings/autoload': 'autoload',
-    '/admin/settings/telegram': 'settings',
+
     '/admin/settings/appearance': 'settings',
     '/admin/accounts': 'accounts',
     '/admin/accounts/new': 'account-new',
@@ -65,9 +67,10 @@ export function resolveRoute(pathname: string, role?: Role): RouteMatch {
     const target = aliases[path] ?? path;
     const isAdminPath = /^\/admin(?:\/|$)/.test(target);
     const isAppPath = /^\/app(?:\/|$)/.test(target);
-    const detail = /^\/(app\/candidates|admin\/resumes)\/([1-9]\d*)$/.exec(
-        path,
-    );
+    const detail =
+        /^\/(app\/candidates|admin\/resumes|admin\/accounts)\/([1-9]\d*)$/.exec(
+            path,
+        );
     const validDetail = detail && Number.isSafeInteger(Number(detail[2]));
 
     if (!aliases[path] && !pages[path] && !validDetail) {
@@ -90,11 +93,14 @@ export function resolveRoute(pathname: string, role?: Role): RouteMatch {
     }
 
     if (validDetail) {
-        return {
-            kind: 'page',
-            page: detail[1] === 'app/candidates' ? 'candidate' : 'moderation',
-            id: Number(detail[2]),
-        };
+        let page: PageId = 'moderation';
+        if (detail[1] === 'app/candidates') {
+            page = 'candidate';
+        }
+        if (detail[1] === 'admin/accounts') {
+            page = 'account-detail';
+        }
+        return { kind: 'page', page, id: Number(detail[2]) };
     }
 
     return { kind: 'error', code: 404 };

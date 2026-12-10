@@ -54,6 +54,8 @@ export function CandidatePreviewPanel({
             reminderOpen={model.reminderOpen}
             reminderPending={model.reminderPending}
             reminderScheduledLabel={model.reminderScheduledLabel}
+            reminderError={model.reminderError}
+            onRetryReminder={model.retryReminder}
             onOpenReminder={model.openReminder}
             onCloseReminder={model.closeReminder}
             onScheduleReminder={model.scheduleCallbackReminder}

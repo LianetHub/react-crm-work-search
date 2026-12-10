@@ -1,7 +1,7 @@
 import type { WireClient } from '../wire';
-import { ok, unavailable, type Services, type Status } from '../contracts';
+import { ok, type Services, type Status, type CityOption } from '../contracts';
 import { candidateRequest, apiSource } from '../query';
-import { map, missing, candidate, page, knownSource } from '../mappers';
+import { map, candidate, page, knownSource } from '../mappers';
 import { RESUME_STATUS_CODES } from '../types';
 
 export function createClientResumesServices(
@@ -20,10 +20,47 @@ export function createClientResumesServices(
                     (data) => page(data, candidate),
                 );
             },
-            detail: missing(
-                'A06',
-                'Полная карточка по ID отсутствует в контракте.',
-            ),
+            detail: async (id) =>
+                map(
+                    await wire('client_resumes_retrieve', { path: { id } }),
+                    candidate,
+                ),
+            cities: async (query) => {
+                const options: CityOption[] = [];
+                let currentPage = 1;
+                let totalPages = 1;
+                do {
+                    const result = await wire(
+                        'client_resumes_cities_retrieve',
+                        {
+                            query: {
+                                page: currentPage,
+                                page_size: 100,
+                                source: query.sources?.map(apiSource),
+                                status: query.statuses
+                                    ? [...query.statuses]
+                                    : undefined,
+                                start_at: query.startAt,
+                                end_at: query.endAt,
+                                has_note: query.hasNote,
+                            },
+                        },
+                    );
+                    if (result.kind !== 'ok') {
+                        return result;
+                    }
+                    options.push(
+                        ...result.data.results.map((name) => ({
+                            code: name,
+                            label: name,
+                            residenceCity: name,
+                        })),
+                    );
+                    totalPages = result.data.total_pages;
+                    currentPage += 1;
+                } while (currentPage <= totalPages);
+                return ok(options);
+            },
             status: async (id) =>
                 map(
                     await wire('client_resumes_status_retrieve', {
@@ -43,7 +80,7 @@ export function createClientResumesServices(
                 const result = await wire('client_resumes_note_retrieve', {
                     path: { id },
                 });
-                // API 08.12 distinguishes an absent note from an inaccessible resume.
+                // The API distinguishes an absent note from an inaccessible resume.
                 if (
                     result.kind === 'error' &&
                     result.status === 404 &&
@@ -56,9 +93,11 @@ export function createClientResumesServices(
             },
             setNote: async (id, text) => {
                 if (!text.trim()) {
-                    return unavailable(
-                        'A15',
-                        'API поддерживает сохранение непустой заметки. Удаление заметки пока недоступно.',
+                    return map(
+                        await wire('client_resumes_note_destroy', {
+                            path: { id },
+                        }),
+                        () => '',
                     );
                 }
 
@@ -136,15 +175,51 @@ export function createClientResumesServices(
                     }),
                     () => undefined,
                 ),
-            list: missing('A13', 'Endpoint ленты уведомлений отсутствует.'),
-            markRead: missing(
-                'A13',
-                'Прочтение отдельного уведомления не равно ack источника.',
-            ),
-            scheduleCallback: missing(
-                'A22',
-                'Напоминание о перезвоне не описано в текущем API.',
-            ),
+            list: async (query = { page: 1, pageSize: 9 }) =>
+                map(
+                    await wire('client_notifications_list', {
+                        query: { page: query.page, page_size: query.pageSize },
+                    }),
+                    (data) =>
+                        page(data, (item) => ({
+                            id: String(item.resume_id),
+                            candidateId: item.resume_id,
+                            kind: 'callback' as const,
+                            title: item.full_name || 'Кандидат',
+                            body: item.job_title || '',
+                            createdAt: item.call_at,
+                            dueAt: item.call_at,
+                            read: false,
+                        })),
+                ),
+            markRead: async (id) =>
+                map(
+                    await wire('client_resumes_call_reminder_read_create', {
+                        path: { id: Number(id) },
+                    }),
+                    () => undefined,
+                ),
+            call: async (id) =>
+                map(
+                    await wire('client_resumes_call_retrieve', {
+                        path: { id },
+                    }),
+                    (data) => ({
+                        dueAt: data.call_at,
+                        read: data.call_reminder_read,
+                    }),
+                ),
+            scheduleCallback: async (input) =>
+                map(
+                    await wire('client_resumes_call_update', {
+                        path: { id: input.candidateId },
+                        body: { call_at: input.dueAt },
+                    }),
+                    (data) => ({
+                        dueAt: data.call_at,
+                        read: data.call_reminder_read,
+                    }),
+                ),
         },
     };
 }

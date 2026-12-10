@@ -100,6 +100,8 @@ export function CarouselPage() {
                     reminderOpen={card.reminderOpen}
                     reminderPending={card.reminderPending}
                     reminderScheduledLabel={card.reminderScheduledLabel}
+                    reminderError={card.reminderError}
+                    onRetryReminder={card.retryReminder}
                     onOpenReminder={card.openReminder}
                     onCloseReminder={card.closeReminder}
                     onScheduleReminder={card.scheduleCallbackReminder}

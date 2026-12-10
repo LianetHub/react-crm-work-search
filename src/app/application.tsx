@@ -2,7 +2,11 @@ import { Text, Title } from '@/shared/ui/typography';
 import { SessionSkeleton } from '@/shared/ui/skeleton';
 import { ActivityPage } from '@/pages/activity';
 import { StatisticsPage } from '@/pages/statistics';
-import { AccountsPage, AccountCreatePage } from '@/pages/accounts';
+import {
+    AccountsPage,
+    AccountCreatePage,
+    AccountDetailPage,
+} from '@/pages/accounts';
 import { AutoloadPage } from '@/pages/autoload';
 import { SettingsPage } from '@/pages/settings';
 import { ImportPage } from '@/pages/import';
@@ -43,6 +47,7 @@ const titles: Record<PageId, string> = {
     import: 'Добавить резюме',
     autoload: 'Автовыгрузка',
     accounts: 'Аккаунты',
+    'account-detail': 'Аккаунт',
     'account-new': 'Новый аккаунт',
     statistics: 'Статистика',
     activity: 'Журнал',
@@ -88,8 +93,14 @@ function renderPage(
             return <StatisticsPage />;
         case 'accounts':
             return <AccountsPage />;
+        case 'account-detail':
+            return <AccountDetailPage key={match.id} id={match.id!} />;
         case 'account-new':
-            return <AccountCreatePage key={profile.id} />;
+            return profile.canManageAccounts ? (
+                <AccountCreatePage key={profile.id} />
+            ) : (
+                <Navigate to="/admin/accounts" replace />
+            );
         case 'autoload':
             return (
                 <SettingsPage>
@@ -121,7 +132,7 @@ export function Application() {
     const guard = useNavigationGuard();
     const location = useLocation();
     const navigate = useNavigate();
-    const counts = useNotificationFeed();
+    const counts = useNotificationFeed(1, true);
     const subscriptions = useSubscriptions();
     const subscriptionNow = useSubscriptionClock();
     const sourceSubscriptions =
@@ -196,7 +207,7 @@ export function Application() {
             return undefined;
         }
         if (counts.data?.kind === 'ok') {
-            return counts.data.data.filter((event) => !event.read).length;
+            return counts.data.data.count;
         }
 
         return null;

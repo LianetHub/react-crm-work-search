@@ -4,7 +4,7 @@ import type { CurrentUser, ActiveSubscription } from './generated/dto';
 export type {
     CurrentUser,
     ActiveSubscription,
-    AuthTokenPair,
+    TokenPairResponse as AuthTokenPair,
 } from './generated/dto';
 
 /** Temporary product role until API exposes explicit role (A01 / D01). */
@@ -27,6 +27,10 @@ export function mapCurrentUserProfile(user: CurrentUser): Profile {
         username: user.username,
         displayName,
         role: mapCurrentUserRole(user),
+        canManageAccounts:
+            user.is_active === true &&
+            user.is_staff === true &&
+            user.is_superuser === true,
     };
 }
 

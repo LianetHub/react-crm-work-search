@@ -1,24 +1,12 @@
 import { it, expect, vi } from 'vitest';
+import { createWireClient } from '../src/shared/api/wire';
 import { createApiServices } from '../src/shared/api/services';
 
-it('leaves real skip, preview and purge unavailable without sending HTTP', async () => {
+it('leaves preview and purge unavailable without sending HTTP', async () => {
     const transport = vi.fn();
     const api = createApiServices(transport);
-    expect(await api.moderation.skip(101, 0)).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A11',
-    });
     expect(
-        await api.moderation.previewPurge({ sources: ['work'] }),
-    ).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A16',
-    });
-    expect(
-        await api.moderation.purge({
-            sources: ['work'],
-            confirmationToken: 'test',
-        }),
+        await createWireClient(transport)('admin_resumes_purge_destroy', {}),
     ).toMatchObject({ kind: 'unavailable', capability: 'A16' });
     expect(
         await api.moderation.list({

@@ -1,0 +1,118 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { runtime } from '@/app/runtime';
+import { useToasts } from '@/shared/ui/toasts';
+import { formatCallbackReminderDue } from './callback-reminder';
+
+export function useCandidateReminder(
+    id: number | undefined,
+    owner: string | undefined,
+    denied: boolean,
+) {
+    const cache = useQueryClient();
+    const { notify } = useToasts();
+    const [openFor, setOpenFor] = useState<number>();
+    const activeOwner = useRef(owner);
+    useLayoutEffect(() => {
+        activeOwner.current = owner;
+        return () => {
+            activeOwner.current = undefined;
+        };
+    }, [owner]);
+    const call = useQuery({
+        queryKey: ['candidates', owner, 'call', id],
+        queryFn: () => runtime.services.notifications.call(id!),
+        enabled: id !== undefined && Boolean(owner) && !denied,
+    });
+    const save = useMutation({
+        onMutate: (input) =>
+            cache.cancelQueries({
+                queryKey: [
+                    'candidates',
+                    input.owner,
+                    'call',
+                    input.candidateId,
+                ],
+            }),
+        mutationFn: (input: {
+            candidateId: number;
+            owner: string | undefined;
+            dueAt: string | null;
+        }) => runtime.services.notifications.scheduleCallback(input),
+        onSuccess: async (result, input) => {
+            if (!input.owner || activeOwner.current !== input.owner) {
+                return;
+            }
+            if (result.kind !== 'ok') {
+                notify({
+                    title: 'Не удалось сохранить напоминание',
+                    text: 'Попробуйте ещё раз.',
+                    tone: 'danger',
+                    duration: 5000,
+                });
+                return;
+            }
+            await cache.cancelQueries({
+                queryKey: [
+                    'candidates',
+                    input.owner,
+                    'call',
+                    input.candidateId,
+                ],
+            });
+            if (activeOwner.current !== input.owner) {
+                return;
+            }
+            cache.setQueryData(
+                ['candidates', input.owner, 'call', input.candidateId],
+                result,
+            );
+            void cache.invalidateQueries({
+                queryKey: ['notification-events', input.owner],
+            });
+            setOpenFor((current) =>
+                current === input.candidateId ? undefined : current,
+            );
+            notify({
+                title: result.data.dueAt
+                    ? 'Напоминание сохранено'
+                    : 'Напоминание отменено',
+                tone: 'success',
+            });
+        },
+        onError: (_error, input) => {
+            if (activeOwner.current !== input.owner) {
+                return;
+            }
+            notify({
+                title: 'Не удалось сохранить напоминание',
+                tone: 'danger',
+                duration: 5000,
+            });
+        },
+    });
+    const ready = call.data?.kind === 'ok';
+    const failed = call.isError || (!call.isPending && !ready);
+    const dueAt = call.data?.kind === 'ok' ? call.data.data.dueAt : null;
+    return {
+        reminderVisible: !denied,
+        reminderOpen: ready && id !== undefined && openFor === id,
+        reminderPending: call.isPending || save.isPending,
+        reminderError: failed ? 'Не удалось загрузить напоминание' : undefined,
+        retryReminder: () => void call.refetch(),
+        reminderScheduledLabel: dueAt
+            ? `Перезвон запланирован на ${formatCallbackReminderDue(dueAt)}`
+            : undefined,
+        openReminder: () => {
+            if (ready) {
+                setOpenFor(id);
+            }
+        },
+        closeReminder: () => setOpenFor(undefined),
+        scheduleCallbackReminder: (next: string | null) => {
+            if (id !== undefined && ready && !denied && !save.isPending) {
+                save.mutate({ candidateId: id, owner, dueAt: next });
+            }
+        },
+    };
+}

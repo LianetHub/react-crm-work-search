@@ -23,7 +23,9 @@ export interface CandidatePreviewProps {
     reminderOpen?: boolean;
     reminderPending?: boolean;
     reminderScheduledLabel?: string;
+    reminderError?: string;
+    onRetryReminder?: () => void;
     onOpenReminder?: () => void;
     onCloseReminder?: () => void;
-    onScheduleReminder?: (dueAt: string) => void;
+    onScheduleReminder?: (dueAt: string | null) => void;
 }

@@ -9,7 +9,7 @@ import {
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/hooks';
 import { formatShortDateTime, kyivDate, localMidnight } from '@/shared/lib';
-import type { Candidate, Page, Result, Source } from '@/shared/api/contracts';
+import type { Candidate, Page, Result } from '@/shared/api/contracts';
 import {
     parseQueueLocation,
     queueUrl,
@@ -66,8 +66,6 @@ export function useQueuePage() {
 
     const source = location.source === 'all' ? undefined : location.source;
 
-    const [clear, setClear] = useState(false);
-
     const [today, setToday] = useState(() => kyivDate(Date.now()));
 
     useEffect(() => {
@@ -111,6 +109,14 @@ export function useQueuePage() {
     const state = resolveQueueViewState(list, data?.items.length);
 
     useEffect(() => {
+        if (
+            location.page > 1 &&
+            list.data?.kind === 'error' &&
+            list.data.status === 404
+        ) {
+            navigate(queueUrl({ ...location, page: 1 }), { replace: true });
+            return;
+        }
         if (!data) {
             return;
         }
@@ -130,18 +136,13 @@ export function useQueuePage() {
                 replace: true,
             });
         }
-    }, [data, location, navigate, cache, profile?.id]);
+    }, [data, list.data, location, navigate, cache, profile?.id]);
 
     const refresh = () => {
         void cache.invalidateQueries({ queryKey: ['queue'] });
         void cache.invalidateQueries({ queryKey: ['queue-summary'] });
         void cache.invalidateQueries({ queryKey: ['audit'] });
     };
-
-    const sources = useMemo<Source[]>(
-        () => (source ? [source] : ['work', 'robotaua']),
-        [source],
-    );
 
     const rows = (data?.items ?? []).map((candidate) => ({
         candidate,
@@ -168,10 +169,8 @@ export function useQueuePage() {
                         returnTo: queueUrl(location),
                     }),
             ),
-        onClear: () => setClear(true),
         onRetry: refresh,
     };
-    const purgeKey = profile?.id + ':' + location.source;
 
-    return { view, purgeKey, clear, setClear, sources, refresh };
+    return { view };
 }

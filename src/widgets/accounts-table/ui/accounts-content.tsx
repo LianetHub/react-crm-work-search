@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FC, ReactNode } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { ArrowClockwiseIcon, UserPlusIcon } from '@phosphor-icons/react';
@@ -22,6 +23,7 @@ type AccountsContentProps = Pick<
     | 'onCopy'
     | 'onActivity'
     | 'onPage'
+    | 'canCreate'
 > &
     ReturnType<typeof useAccountsView> & { footer: ReactNode };
 
@@ -36,6 +38,7 @@ export const AccountsContent: FC<AccountsContentProps> = ({
     onCopy,
     onActivity,
     onPage,
+    canCreate,
     narrow,
     ready,
     resultMessage,
@@ -73,7 +76,9 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                     as="h2"
                                     className="crm-element crm-section-title"
                                 >
-                                    {account.displayName}
+                                    <Link to={`/admin/accounts/${account.id}`}>
+                                        {account.username}
+                                    </Link>
                                 </Title>
                                 <Text as="p" className="crm-element crm-text">
                                     {account.username}
@@ -155,8 +160,12 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                                 className="crm-element crm-table-heading"
                                                 scope="row"
                                             >
-                                                {account.displayName},{' '}
-                                                {account.username}
+                                                <Link
+                                                    to={`/admin/accounts/${account.id}`}
+                                                >
+                                                    {account.username}
+                                                </Link>
+                                                , {account.username}
                                             </th>
                                             <td className="crm-element crm-table-cell">
                                                 {account.id}
@@ -280,7 +289,11 @@ export const AccountsContent: FC<AccountsContentProps> = ({
             <ResultState
                 title={resultMessage.title}
                 text={message ?? resultMessage.text}
-                actionLabel={resultMessage.actionLabel}
+                actionLabel={
+                    state === 'empty' && !canCreate
+                        ? undefined
+                        : resultMessage.actionLabel
+                }
                 actionIcon={getActionIcon()}
                 onAction={getResultAction()}
             />

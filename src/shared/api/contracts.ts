@@ -1,5 +1,4 @@
 import type { StatusEnum } from './generated/dto.ts';
-import type { SettingsService } from './settings';
 
 export type Source = 'work' | 'robotaua';
 export type Status = StatusEnum;
@@ -36,6 +35,7 @@ export interface Profile {
     username: string;
     displayName: string;
     role: Role;
+    canManageAccounts?: boolean;
 }
 export interface Candidate {
     id: number;
@@ -58,6 +58,12 @@ export interface Candidate {
     visibleAt?: string;
     isTrash: boolean;
     originalUrl?: string | null;
+    personal?: {
+        comment: string | null;
+        status: Status | null;
+        callAt: string | null;
+        callReminderRead: boolean;
+    } | null;
 }
 export interface CandidateQuery extends PageQuery {
     sources?: readonly Source[];
@@ -90,7 +96,7 @@ export interface Notification {
     body: string;
     createdAt: string;
     read: boolean;
-    source: Source;
+    source?: Source;
     city?: string;
     candidateId?: number;
     ownerId?: string;
@@ -98,7 +104,11 @@ export interface Notification {
 }
 export interface CallbackReminderInput {
     candidateId: number;
-    dueAt: string;
+    dueAt: string | null;
+}
+export interface CallReminder {
+    dueAt: string | null;
+    read: boolean;
 }
 export interface Subscription {
     source: Source;
@@ -119,7 +129,6 @@ export interface ReviewQuery {
 }
 export interface ModerationReview {
     candidate: Candidate;
-    revision: number;
     skipped: boolean;
     position: number | null;
     total: number;
@@ -129,17 +138,6 @@ export interface ModerationReview {
         | { kind: 'none' }
         | { kind: 'exact'; candidateId: number; automatic: boolean };
     lastAction: { actor: string; occurredAt: string; event: string } | null;
-}
-export interface PurgeScope {
-    sources: readonly Source[];
-}
-export interface PurgePreview {
-    sources: Source[];
-    count: number;
-    token: string;
-}
-export interface PurgeInput extends PurgeScope {
-    confirmationToken: string;
 }
 export interface QueueSummary {
     pending?: number;
@@ -189,8 +187,10 @@ export interface CityInput {
 }
 export type CityPatch = Partial<CityInput>;
 export interface Account extends Profile {
-    createdAt: string;
-    lastActiveAt: string | null;
+    email?: string;
+    createdAt?: string;
+    lastActiveAt?: string | null;
+    subscriptions?: Subscription[];
 }
 export interface AccountSummary {
     users: number;
@@ -202,6 +202,7 @@ export interface AccountInput {
     username: string;
     password: string;
     role: Role;
+    email?: string;
 }
 export interface AccountQuery extends PageQuery {
     role?: Role;
@@ -245,7 +246,6 @@ export interface AuditEntry {
 }
 
 export interface Services {
-    settings: SettingsService;
     auth: {
         login(username: string, password: string): Task<Profile>;
         restore(): Task<Profile | null>;
@@ -255,6 +255,7 @@ export interface Services {
     candidates: {
         list(query: CandidateQuery): Task<Page<Candidate>>;
         detail(id: number): Task<Candidate>;
+        cities(query: CandidateQuery): Task<CityOption[]>;
         status(id: number): Task<Status | null>;
         setStatus(id: number, status: Status | null): Task<Status | null>;
         note(id: number): Task<string>;
@@ -264,9 +265,10 @@ export interface Services {
     notifications: {
         counts(): Task<NewCounts>;
         acknowledge(source: Source, asOf: string): Task<void>;
-        list(): Task<Notification[]>;
+        list(query?: PageQuery): Task<Page<Notification>>;
         markRead(id: string): Task<void>;
-        scheduleCallback(input: CallbackReminderInput): Task<Notification>;
+        call(id: number): Task<CallReminder>;
+        scheduleCallback(input: CallbackReminderInput): Task<CallReminder>;
     };
     subscriptions: { list(): Task<Subscription[]> };
     moderation: {
@@ -277,12 +279,9 @@ export interface Services {
             endAt: string;
         }): Task<QueueSummary>;
         detail(id: number): Task<Candidate>;
-        review(id: number, query: ReviewQuery): Task<ModerationReview>;
-        approve(id: number, phone: string, revision: number): Task<Candidate>;
-        reject(id: number, revision: number, comment?: string): Task<void>;
-        skip(id: number, revision: number): Task<void>;
-        previewPurge(input: PurgeScope): Task<PurgePreview>;
-        purge(input: PurgeInput): Task<{ deleted: number }>;
+        approve(id: number, phone: string): Task<Candidate>;
+        reject(id: number): Task<void>;
+        skip(id: number): Task<void>;
     };
     import: {
         importResume(input: ImportInput): Task<ImportOutcome>;
@@ -294,12 +293,16 @@ export interface Services {
         detail(id: number): Task<City>;
         create(input: CityInput): Task<City>;
         update(id: number, input: CityPatch): Task<City>;
-        remove(id: number): Task<void>;
     };
     accounts: {
-        summary(): Task<AccountSummary>;
         list(query: AccountQuery): Task<Page<Account>>;
         create(input: AccountInput): Task<Account>;
+        detail(id: number): Task<Account>;
+        update(
+            id: number,
+            input: Partial<{ username: string; email: string; role: Role }>,
+        ): Task<Account>;
+        password(id: number, password: string): Task<void>;
     };
     statistics: { read(query: StatisticsQuery): Task<Statistics> };
     audit: {

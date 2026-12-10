@@ -75,18 +75,7 @@ export function useModerationPage({ id }: { id: number }) {
 
     const { register } = useNavigationGuard();
 
-    const selection = useMemo(() => {
-        const parsed = parseQueueLocation(search);
-        const params = new URLSearchParams(search);
-
-        return {
-            ...parsed,
-            status:
-                params.get('from') === 'skipped'
-                    ? ('skipped' as const)
-                    : parsed.status,
-        };
-    }, [search]);
+    const selection = useMemo(() => parseQueueLocation(search), [search]);
 
     const detail = useQuery({
         queryKey: [
@@ -97,17 +86,15 @@ export function useModerationPage({ id }: { id: number }) {
             selection.status,
         ],
         queryFn: async () => {
-            const cached = findCachedQueueCandidate(cache, profile?.id, id);
-
-            if (cached) {
-                return ok(buildQueueReview(cached.candidate, cached.items));
+            const result = await runtime.services.moderation.detail(id);
+            if (result.kind !== 'ok') {
+                return result;
             }
-
-            return runtime.services.moderation.review(id, selection);
+            const cached = findCachedQueueCandidate(cache, profile?.id, id);
+            return ok(buildQueueReview(result.data, cached?.items ?? []));
         },
         enabled: profile?.role === 'admin',
-        // Import seeds the complete server response; a detail endpoint is unavailable.
-        refetchOnMount: new URLSearchParams(search).get('from') !== 'import',
+        refetchOnMount: true,
         refetchOnWindowFocus: false,
     });
 
@@ -147,8 +134,6 @@ export function useModerationPage({ id }: { id: number }) {
 
     const [draft, setDraft] = useState<string>();
 
-    const [comment, setComment] = useState('');
-
     const [operation, setOperation] = useState<ReviewState>();
 
     const [reject, setReject] = useState<RejectState>();
@@ -171,7 +156,7 @@ export function useModerationPage({ id }: { id: number }) {
         };
     }, []);
 
-    const dirty = phone !== (review?.candidate.phone ?? '') || Boolean(comment);
+    const dirty = phone !== (review?.candidate.phone ?? '');
 
     const busy =
         operation === 'saving' ||
@@ -192,7 +177,6 @@ export function useModerationPage({ id }: { id: number }) {
                 discard: () => {
                     completed.current = true;
                     setDraft(undefined);
-                    setComment('');
                 },
             }),
         [register, dirty, busy],
@@ -262,16 +246,15 @@ export function useModerationPage({ id }: { id: number }) {
 
         try {
             const service = runtime.services.moderation;
-            const revision = review.revision;
 
             function submitDecision() {
                 switch (kind) {
                     case 'approve':
-                        return service.approve(id, phone, revision);
+                        return service.approve(id, phone);
                     case 'reject':
-                        return service.reject(id, revision, comment);
+                        return service.reject(id);
                     default:
-                        return service.skip(id, revision);
+                        return service.skip(id);
                 }
             }
 
@@ -389,8 +372,6 @@ export function useModerationPage({ id }: { id: number }) {
                   name: review.candidate.fullName || 'Имя не указано',
                   job: review.candidate.jobTitle || 'Должность не указана',
                   source: sourceLabel(review.candidate.source),
-                  comment,
-                  onComment: setComment,
                   onConfirm: () => void decide('reject'),
                   onClose: () => {
                       if (!lock.current) {

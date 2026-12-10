@@ -97,7 +97,7 @@ export const NotificationContent: FC<NotificationContentProps> = ({
                                             >
                                                 {[
                                                     'Событие',
-                                                    'Источник',
+                                                    'Должность',
                                                     'Время',
                                                     'Действие',
                                                 ].map((label) => (
@@ -153,16 +153,6 @@ export const NotificationContent: FC<NotificationContentProps> = ({
                             </section>
                         ))}
                     </div>
-                    <aside className={`crm-element crm-aside ${styles.access}`}>
-                        <Text as="strong" className="crm-element crm-emphasis">
-                            Только доступные вам источники
-                        </Text>
-                        <Text as="p" className="crm-element crm-text">
-                            {narrow
-                                ? 'Новые резюме появляются с учётом активных подписок.'
-                                : 'Новые резюме появляются в уведомлениях с учётом активных подписок.'}
-                        </Text>
-                    </aside>
                 </>
             );
         default:

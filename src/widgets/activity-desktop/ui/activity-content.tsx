@@ -238,19 +238,6 @@ export const ActivityContent: FC<ActivityContentProps> = ({ p, model }) => {
                             </div>
                         </div>
                     )}
-                    <div
-                        className={`crm-element crm-layout ${styles.summaries}`}
-                    >
-                        <section className="crm-element crm-section">
-                            <Title
-                                as="h2"
-                                className="crm-element crm-section-title"
-                            >
-                                Дублирование в Telegram
-                            </Title>
-                            {p.delivery}
-                        </section>
-                    </div>
                 </>
             );
         case 'loading':

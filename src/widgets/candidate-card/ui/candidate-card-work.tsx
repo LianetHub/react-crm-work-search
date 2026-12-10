@@ -16,6 +16,8 @@ interface CandidateCardWorkProps extends Pick<
     | 'reminderOpen'
     | 'reminderPending'
     | 'reminderScheduledLabel'
+    | 'reminderError'
+    | 'onRetryReminder'
     | 'onOpenReminder'
     | 'onCloseReminder'
     | 'onScheduleReminder'
@@ -36,11 +38,12 @@ export const CandidateCardWork: FC<CandidateCardWorkProps> = (props) => {
         status,
         statusPending,
         onStatus,
-        saveDisabled,
         reminderVisible = false,
         reminderOpen = false,
         reminderPending = false,
         reminderScheduledLabel,
+        reminderError,
+        onRetryReminder,
         onOpenReminder,
         onCloseReminder,
         onScheduleReminder,
@@ -73,7 +76,8 @@ export const CandidateCardWork: FC<CandidateCardWorkProps> = (props) => {
                     <CallbackReminder
                         open={reminderOpen}
                         pending={reminderPending}
-                        disabled={saveDisabled || statusPending}
+                        loadError={reminderError}
+                        onRetry={onRetryReminder}
                         scheduledLabel={reminderScheduledLabel}
                         onOpen={onOpenReminder}
                         onClose={onCloseReminder}

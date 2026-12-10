@@ -4,6 +4,7 @@ import type { AccountsViewState } from '../model';
 export interface AccountsViewProps {
     state: AccountsViewState;
     refreshing?: boolean;
+    canCreate?: boolean;
     role?: Role;
     accounts: Account[];
     summary?: AccountSummary;

@@ -3,11 +3,9 @@ import type { FC, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '@/app/hooks';
 import { Button } from '@/shared/ui/button';
-import { TelegramSettingsPanel } from '@/features/settings';
 import styles from './settings.module.scss';
 
 const SETTINGS_TABS = [
-    ['telegram', 'Telegram'],
     ['autoload', 'Автовыгрузка'],
     ['appearance', 'Оформление'],
 ] as const;
@@ -51,7 +49,6 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
                 ))}
             </nav>
 
-            {tab === 'telegram' && <TelegramSettingsPanel />}
             {tab === 'autoload' && children}
 
             {tab === 'appearance' && (

@@ -57,15 +57,3 @@ test('queue cache cannot invent duplicate checks or administrator audit events',
     expect(review.duplicate.kind).toBe('unknown');
     expect(review.lastAction).toBeNull();
 });
-
-test('unsupported rejection comment is not silently discarded', async () => {
-    let sent = false;
-    const api = createApiServices(async () => {
-        sent = true;
-        return new Response(null, { status: 204 });
-    });
-    expect(
-        await api.moderation.reject(12, 0, 'Keep this comment'),
-    ).toMatchObject({ kind: 'unavailable' });
-    expect(sent).toBe(false);
-});

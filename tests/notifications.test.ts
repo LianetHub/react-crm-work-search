@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 import { createApiServices } from '../src/shared/api/services';
 
-it('passes the captured server as_of unchanged and never invents a feed endpoint', async () => {
+it('passes the captured server as_of unchanged for the new resume counter ACK', async () => {
     const requests: { path: string; init?: RequestInit }[] = [];
     const asOf = '2026-12-04T08:17:23.123Z';
     const api = createApiServices(async (path, init) => {
@@ -36,23 +36,6 @@ it('passes the captured server as_of unchanged and never invents a feed endpoint
     expect(JSON.parse(String(requests[1]!.init?.body))).toEqual({
         source: 'work_ua',
         as_of: asOf,
-    });
-    expect(await api.notifications.list()).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A13',
-    });
-    expect(await api.notifications.markRead('1')).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A13',
-    });
-    expect(
-        await api.notifications.scheduleCallback({
-            candidateId: 1,
-            dueAt: '2026-12-07T12:15:00.000Z',
-        }),
-    ).toMatchObject({
-        kind: 'unavailable',
-        capability: 'A22',
     });
     expect(requests).toHaveLength(2);
 });

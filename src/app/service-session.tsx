@@ -20,6 +20,7 @@ export type Session = {
     login: (username: string, password: string) => Promise<Result<Profile>>;
     logout: () => Promise<void>;
     expire: () => void;
+    refresh: () => Promise<void>;
 };
 const stale: Result<never> = {
     kind: 'error',
@@ -167,9 +168,32 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
         await finishLogout();
     }
 
+    async function refresh() {
+        const generation = revision.current;
+        const result = await runtime.services.auth.profile();
+        if (generation !== revision.current) {
+            return;
+        }
+        if (result.kind === 'ok') {
+            setProfile(result.data);
+        } else {
+            // After editing our own permissions, an unknown profile cannot keep old access.
+            expire();
+        }
+    }
+
     return (
         <Context.Provider
-            value={{ profile, pending, issue, reason, login, logout, expire }}
+            value={{
+                profile,
+                pending,
+                issue,
+                reason,
+                login,
+                logout,
+                expire,
+                refresh,
+            }}
         >
             {children}
         </Context.Provider>
