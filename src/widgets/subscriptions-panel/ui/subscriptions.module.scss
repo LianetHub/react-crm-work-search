@@ -64,7 +64,7 @@
     }
 
     @media (max-width: 1023px) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -74,6 +74,10 @@
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
+
+    @media (max-width: 359px) {
+        flex-wrap: wrap;
+    }
 }
 
 .badgeWrap {
@@ -92,39 +96,40 @@
 
 .date {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
     width: 100%;
     margin: 0;
-    font-family: var(--font-family);
-    font-size: 2rem;
-    font-weight: 600;
-    font-style: normal;
-    font-stretch: normal;
-    line-height: 2.75rem;
-}
-
-.dateValue {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-}
-
-.dateIcon {
-    flex-shrink: 0;
-    color: var(--color-text-muted);
-}
-
-.dateCaption {
     font-family: var(--font-family);
     font-size: 1rem;
     font-weight: 400;
     font-style: normal;
     font-stretch: normal;
-    line-height: 1.25rem;
+    line-height: 1.5rem;
+    white-space: nowrap;
+
+    @media (max-width: 1023px) {
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+}
+
+.dateIcon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
     color: var(--color-text-muted);
+}
+
+.dateCaption {
+    color: var(--color-text-muted);
+}
+
+.dateText {
+    @media (max-width: 359px) {
+        font-size: 85%;
+    }
 }
 
 .divider {
@@ -310,21 +315,6 @@
     @media (max-width: 1023px) {
         position: relative;
         top: 0rem;
-    }
-}
-
-.date {
-    @media (max-width: 1023px) {
-        gap: 0.25rem;
-        font-size: 1.75rem;
-        line-height: 2.25rem;
-    }
-}
-
-.dateCaption {
-    @media (max-width: 1023px) {
-        font-size: 0.75rem;
-        line-height: 1.25rem;
     }
 }
 

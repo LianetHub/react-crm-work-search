@@ -8,7 +8,6 @@
         "typecheck": "tsc -b",
         "check": "npm run contracts:check && npm run lint && npm run typecheck && npm test",
         "dev": "vite",
-        "dev:api": "vite",
         "build": "tsc -b && vite build",
         "lint": "npm run styles:check && npm run fsd:check && npm run format:check && oxlint .",
         "styles:check": "node scripts/check-styles.mjs",

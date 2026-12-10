@@ -41,15 +41,15 @@ export const SubscriptionCard: FC<SubscriptionCardProps> = ({
         {card.date && (
             <>
                 <Text as="p" className={`crm-element crm-text ${styles.date}`}>
-                    <span className={styles.dateCaption}>
-                        Дата окончания подписки:
-                    </span>
-                    <span className={styles.dateValue}>
-                        <CalendarBlankIcon
-                            className={`crm-element crm-icon ${styles.dateIcon}`}
-                            size={20}
-                            aria-hidden="true"
-                        />
+                    <CalendarBlankIcon
+                        className={`crm-element crm-icon ${styles.dateIcon}`}
+                        size={20}
+                        aria-hidden="true"
+                    />
+                    <span className={styles.dateText}>
+                        <span className={styles.dateCaption}>
+                            Дата окончания подписки:
+                        </span>{' '}
                         {card.date}
                     </span>
                 </Text>
