@@ -237,14 +237,6 @@
         margin-left: calc(4.5rem + 1.25rem);
         width: calc(100% - 4.5rem - 1.25rem);
     }
-
-    > :global(.crm-layout) {
-        > :global(.crm-action) {
-            &:first-child {
-                max-width: 15.75rem;
-            }
-        }
-    }
 }
 
 .experience {

@@ -179,11 +179,11 @@ export function formatCallbackReminderDue(dueAt: string | Date): string {
     });
 
     if (date.toDateString() === today) {
-        return `сегодня, ${time}`;
+        return `сегодня ${time}`;
     }
 
     if (date.toDateString() === tomorrow.toDateString()) {
-        return `завтра, ${time}`;
+        return `завтра ${time}`;
     }
 
     return `${date.toLocaleDateString('ru-RU')}, ${time}`;

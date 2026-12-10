@@ -44,8 +44,10 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
     const [customDueAt, setCustomDueAt] = useState<string>();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [error, setError] = useState<string>();
+    const [action, setAction] = useState<'schedule' | 'cancel'>('schedule');
 
     function openPanel() {
+        setAction('schedule');
         setSelection({ kind: 'preset', id: '15m' });
         setCustomDueAt(undefined);
         setError(undefined);
@@ -95,6 +97,7 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
         }
 
         setError(undefined);
+        setAction('schedule');
         onSchedule(due.toISOString());
     }
 
@@ -129,9 +132,8 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                         weight="fill"
                     />
                 }
-                pending={pending}
-                pendingLabel="Ставим напоминание…"
-                disabled={disabled}
+                pending={pending && !open && action !== 'cancel'}
+                disabled={disabled || pending}
                 onClick={open ? onClose : openPanel}
                 aria-expanded={open}
             >
@@ -144,7 +146,11 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                 <Button
                     variant="secondary"
                     disabled={disabled || pending}
-                    onClick={() => onSchedule(null)}
+                    pending={pending && action === 'cancel'}
+                    onClick={() => {
+                        setAction('cancel');
+                        onSchedule(null);
+                    }}
                 >
                     Отменить напоминание
                 </Button>
@@ -241,8 +247,7 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                         variant="primary"
                         size="compact"
                         disabled={disabled || pending}
-                        pending={pending}
-                        pendingLabel="Ставим напоминание…"
+                        pending={pending && action === 'schedule'}
                         onClick={scheduleSelected}
                     >
                         Поставить напоминание

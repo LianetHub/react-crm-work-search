@@ -74,7 +74,7 @@ it('normalizes time picker values with a five-minute step', () => {
 it('formats due labels, chips and titles for the feed', () => {
     const now = new Date();
     const later = new Date(now.getTime() + 15 * 60_000);
-    expect(formatCallbackReminderDue(later)).toMatch(/^сегодня,/);
+    expect(formatCallbackReminderDue(later)).toMatch(/^сегодня /);
     expect(formatCallbackReminderChip(later)).toMatch(/^Сегодня,/);
     expect(callbackReminderTitle('Анна')).toBe('Перезвон: Анна');
     expect(callbackReminderTitle(null)).toBe('Перезвон: кандидат без имени');

@@ -218,6 +218,16 @@ for (const theme of ['light', 'dark']) {
                 theme,
             );
             const fixture = await setup(page, 'client');
+            let finishSave!: () => void;
+            const saving = new Promise<void>((resolve) => {
+                finishSave = resolve;
+            });
+            await page.route('**/client/resumes/12/call/', async (route) => {
+                if (route.request().method() === 'PUT') {
+                    await saving;
+                }
+                await route.fallback();
+            });
             await page.goto('/app/candidates/12');
             await expect(
                 page.getByText('Тестовый кандидат').first(),
@@ -229,7 +239,12 @@ for (const theme of ['light', 'dark']) {
                 .getByRole('button', { name: 'Поставить напоминание' })
                 .click();
             await expect(
-                page.getByRole('button', { name: /Перезвон запланирован/ }),
+                page.getByRole('button', { name: 'Поставить напоминание' }),
+            ).toHaveAttribute('aria-busy', 'true');
+            await expect(page.getByText('Ставим напоминание…')).toHaveCount(0);
+            finishSave();
+            await expect(
+                page.getByRole('button', { name: /Запланирован на/ }),
             ).toBeVisible();
             expect(
                 fixture.requests.filter(
@@ -240,10 +255,35 @@ for (const theme of ['light', 'dark']) {
             ).toHaveLength(0);
             await page.reload();
             await expect(
-                page.getByRole('button', { name: /Перезвон запланирован/ }),
+                page.getByRole('button', { name: /Запланирован на/ }),
             ).toBeVisible();
             await page.screenshot({
                 path: info.outputPath('call.png'),
+                fullPage: true,
+            });
+            if (width >= 1024) {
+                await page.goto('/app/candidates?source=all&selected=12');
+            }
+            await expect(
+                page.getByRole('button', { name: /Запланирован на/ }),
+            ).toBeVisible();
+            const cancel = page.getByRole('button', {
+                name: 'Отменить напоминание',
+            });
+            expect(
+                await cancel.evaluate(
+                    (button) =>
+                        button.getBoundingClientRect().width <=
+                        button.parentElement!.getBoundingClientRect().width,
+                ),
+            ).toBe(true);
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+            await page.screenshot({
+                path: info.outputPath('call-preview.png'),
                 fullPage: true,
             });
             await page.goto('/app/notifications');
@@ -474,7 +514,7 @@ test('failed call read is explicit; retry works independently of a failed status
     await page.getByRole('button', { name: 'Напомнить о перезвоне' }).click();
     await page.getByRole('button', { name: 'Поставить напоминание' }).click();
     await expect(
-        page.getByRole('button', { name: /Перезвон запланирован/ }),
+        page.getByRole('button', { name: /Запланирован на/ }),
     ).toBeVisible();
     expect(
         fixture.requests.some(
@@ -592,7 +632,7 @@ test('call failure expires after five seconds and does not replace the draft', a
         page.getByRole('button', { name: 'Поставить напоминание' }),
     ).toBeEnabled();
     await expect(
-        page.getByRole('button', { name: /Перезвон запланирован/ }),
+        page.getByRole('button', { name: /Запланирован на/ }),
     ).toHaveCount(0);
 });
 

@@ -101,7 +101,7 @@ export function useCandidateReminder(
         reminderError: failed ? 'Не удалось загрузить напоминание' : undefined,
         retryReminder: () => void call.refetch(),
         reminderScheduledLabel: dueAt
-            ? `Перезвон запланирован на ${formatCallbackReminderDue(dueAt)}`
+            ? `Запланирован на ${formatCallbackReminderDue(dueAt)}`
             : undefined,
         openReminder: () => {
             if (ready) {
