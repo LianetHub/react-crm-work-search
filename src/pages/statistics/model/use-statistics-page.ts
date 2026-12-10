@@ -142,6 +142,7 @@ export function useStatisticsPage({
         refetchOnWindowFocus: false,
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === profile?.id &&
+            previousQuery?.queryKey[2] === selection.source &&
             previous?.result.kind === 'ok'
                 ? previous
                 : undefined,

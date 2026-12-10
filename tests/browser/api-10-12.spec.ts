@@ -11,6 +11,99 @@ const stats = Object.values(
         .content['application/json'].examples,
 )[0].value;
 const stamp = '2026-12-10T10:00:00Z';
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(`Statistics source switch / ${theme} / ${width}`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            let release!: () => void;
+            const pending = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            const sources: string[] = [];
+            await page.route(
+                '**/api/v1/admin/resumes/statistics/**',
+                async (route) => {
+                    const query = new URL(route.request().url()).searchParams;
+                    const source = query.get('source')!;
+                    sources.push(source);
+                    if (source === 'robota_ua') await pending;
+                    const count = source === 'robota_ua' ? 0 : 4;
+                    await route.fulfill({
+                        json: {
+                            source,
+                            start_at: query.get('start_at'),
+                            end_at: query.get('end_at'),
+                            manually_approved: count,
+                            automatically_approved: 0,
+                            pending_approval: 0,
+                            total_approved: count,
+                        },
+                    });
+                },
+            );
+            await page.goto('/admin/statistics?source=work&period=today');
+            const section = page.locator('[data-statistics]');
+            const total = section
+                .locator('article')
+                .filter({
+                    has: page.getByRole('heading', {
+                        name: 'Всего одобрено',
+                        exact: true,
+                    }),
+                })
+                .locator('strong');
+            await expect(total).toHaveText('4');
+            const filters = page.getByRole('group', {
+                name: 'Источник статистики',
+            });
+            await filters
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            await expect(page).toHaveURL(/source=robotaua&period=today$/);
+            try {
+                await expect
+                    .poll(() => sources.includes('robota_ua'))
+                    .toBe(true);
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
+                await expect(total).not.toHaveText('4');
+            } finally {
+                release();
+            }
+            await expect(
+                page.getByText('За этот период нет событий', { exact: true }),
+            ).toBeVisible();
+            if (width === 1440) await expect(total).toHaveText('0');
+            await page.reload();
+            await expect(
+                filters.getByRole('button', { name: 'Robota.ua', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(
+                page.getByText('За этот период нет событий', { exact: true }),
+            ).toBeVisible();
+            await filters
+                .getByRole('button', { name: 'Все источники', exact: true })
+                .click();
+            await expect(total).toHaveText('4');
+            expect(sources).toContain('all');
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+        });
+    }
+}
+
 function list(
     results: unknown[],
     pageSize = 9,
