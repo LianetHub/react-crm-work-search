@@ -128,7 +128,16 @@
 
 .dateText {
     @media (max-width: 359px) {
-        font-size: 85%;
+        font-size: 80%;
+    }
+}
+
+.dateValue {
+    font-size: 1.25em;
+    font-weight: 500;
+
+    @media (max-width: 359px) {
+        font-size: 1.125em;
     }
 }
 

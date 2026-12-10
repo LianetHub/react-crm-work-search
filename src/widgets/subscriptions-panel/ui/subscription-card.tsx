@@ -50,7 +50,7 @@ export const SubscriptionCard: FC<SubscriptionCardProps> = ({
                         <span className={styles.dateCaption}>
                             Дата окончания подписки:
                         </span>{' '}
-                        {card.date}
+                        <span className={styles.dateValue}>{card.date}</span>
                     </span>
                 </Text>
                 <hr className={`crm-element crm-divider ${styles.divider}`} />
