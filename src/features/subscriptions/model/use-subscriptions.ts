@@ -46,6 +46,7 @@ export function useSourceAccess() {
             : 'unknown';
 
     return {
+        loading: query.isPending,
         key: subscriptions
             ? JSON.stringify(
                   subscriptions.map((s) => [

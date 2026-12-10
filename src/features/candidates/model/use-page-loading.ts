@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Fast/cache hits stay instant; once visible, a skeleton never flashes. */
-export function usePageLoading(pending: boolean, immediate = false) {
+export function usePageLoading(
+    pending: boolean,
+    immediate = false,
+    minimumDuration = 1500,
+) {
     const [visible, setVisible] = useState(immediate && pending);
     const shownAt = useRef(0);
     useEffect(() => {
@@ -27,11 +31,11 @@ export function usePageLoading(pending: boolean, immediate = false) {
         }
         const timer = window.setTimeout(
             () => setVisible(false),
-            Math.max(0, 1500 - (Date.now() - shownAt.current)),
+            Math.max(0, minimumDuration - (Date.now() - shownAt.current)),
         );
 
         return () => window.clearTimeout(timer);
-    }, [pending, visible, immediate]);
+    }, [pending, visible, immediate, minimumDuration]);
 
-    return visible;
+    return minimumDuration === 0 ? pending && visible : visible;
 }

@@ -22,6 +22,7 @@ export function useCandidateReminder(
     const call = useQuery({
         queryKey: ['candidates', owner, 'call', id],
         queryFn: () => runtime.services.notifications.call(id!),
+        staleTime: 30_000,
         enabled: id !== undefined && Boolean(owner) && !denied,
     });
     const save = useMutation({

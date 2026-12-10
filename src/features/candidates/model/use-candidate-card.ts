@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession, useNavigationGuard } from '@/app/hooks';
 import { messengerTarget, type Messenger } from '@/entities/candidate';
-import { ok, type Status } from '@/shared/api/contracts';
+import { ok, type Status, type CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { useCandidateReminder } from './use-candidate-reminder';
 import { findCachedCandidate } from './find-cached-candidate';
@@ -103,6 +103,17 @@ export function useCandidateCard(id: number | undefined) {
                 });
                 void cache.invalidateQueries({
                     queryKey: ['candidates', owner, 'list'],
+                    refetchType: 'none',
+                });
+                // A changed status can remove a card from a filtered carousel.
+                // Keep its current snapshot until navigation resolves surviving neighbours.
+                void cache.invalidateQueries({
+                    queryKey: ['candidates', owner, 'carousel'],
+                    predicate: (query) =>
+                        Boolean(
+                            (query.queryKey[3] as CandidateQuery).statuses
+                                ?.length,
+                        ),
                     refetchType: 'none',
                 });
                 if (!automatic) {
@@ -360,7 +371,7 @@ export function useCandidateCard(id: number | undefined) {
     const issue = resolveDetailIssue();
     const pending =
         enabled && (detail.isPending || status.isPending || note.isPending);
-    const loading = usePageLoading(pending, true);
+    const loading = usePageLoading(pending, true, 0);
 
     return {
         id,

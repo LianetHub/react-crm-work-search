@@ -14,8 +14,8 @@ import {
     type CandidateLocation,
 } from '@/app/candidate-location';
 import { useServiceSession, useNavigationGuard } from '@/app/hooks';
-import { runtime } from '@/app/runtime';
 import { carouselNeighbour } from './carousel-navigation';
+import { carouselPageQuery } from './carousel-page-query';
 import { useCandidateCard } from './use-candidate-card';
 import { prefetchCandidate } from './prefetch-candidate';
 import { seedCandidateDetails } from './seed-candidate-detail';
@@ -47,22 +47,19 @@ export function useCarousel() {
         }),
         [state],
     );
+    function loadPage(input: CandidateQuery) {
+        return cache.fetchQuery(
+            carouselPageQuery(profile?.id, access.key, input),
+        );
+    }
     const list = useQuery({
-        queryKey: [
-            'candidates',
-            profile?.id,
-            'carousel',
-            query,
-            state.selected,
-            access.key,
-        ],
-        queryFn: () => runtime.services.candidates.list(query),
+        ...carouselPageQuery(profile?.id, access.key, query),
         refetchOnWindowFocus: false,
-        enabled: !end,
+        enabled: !end && Boolean(profile) && !access.loading,
     });
     const cities = useCandidateCities(profile?.id, access.key, query);
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
-    const listLoading = usePageLoading(list.isPending && !end, true);
+    const listLoading = usePageLoading(list.isPending && !end, true, 0);
     const [moving, setMoving] = useState(false);
     const [moveFailure, setMoveFailure] = useState<{
         search: string;
@@ -74,7 +71,7 @@ export function useCarousel() {
     const setMoveError = (text: string) =>
         setMoveFailure({ search: location.search, text });
     const busy = useRef(false);
-    const latestSearch = useRef(location.search);
+    const latestSearch = useRef<string | undefined>(location.search);
     const retryDirection = useRef<1 | -1>(1);
     const neighbourIndex =
         page?.items.findIndex((item) => item.id === state.selected) ?? -1;
@@ -90,33 +87,20 @@ export function useCarousel() {
         }
     }, [cache, profile?.id, nextCandidate, state.selected, end]);
     useEffect(() => {
-        if (
-            end ||
-            !page ||
-            nextCandidate ||
-            neighbourIndex < 0 ||
-            page.page >= page.totalPages
-        ) {
+        if (end || !page || page.page >= page.totalPages) {
             return;
         }
         let active = true;
         const nextQuery = { ...query, page: page.page + 1 };
         void cache
-            .fetchQuery({
-                queryKey: [
-                    'candidates',
-                    profile?.id,
-                    'carousel-neighbour',
-                    nextQuery,
-                    access.key,
-                ],
-                queryFn: () => runtime.services.candidates.list(nextQuery),
-                staleTime: 30_000,
-            })
+            .fetchQuery(carouselPageQuery(profile?.id, access.key, nextQuery))
             .then((result) => {
-                const first =
-                    result.kind === 'ok' ? result.data.items[0] : undefined;
-                if (active && first) {
+                if (!active || result.kind !== 'ok') {
+                    return;
+                }
+                seedCandidateDetails(cache, profile?.id, result.data.items);
+                const first = result.data.items[0];
+                if (first) {
                     return prefetchCandidate(cache, profile?.id, first);
                 }
             })
@@ -127,18 +111,12 @@ export function useCarousel() {
         return () => {
             active = false;
         };
-    }, [
-        cache,
-        profile?.id,
-        query,
-        access.key,
-        page,
-        nextCandidate,
-        neighbourIndex,
-        end,
-    ]);
+    }, [cache, profile?.id, query, access.key, page, end]);
     useLayoutEffect(() => {
         latestSearch.current = location.search;
+        return () => {
+            latestSearch.current = undefined;
+        };
     }, [location.search]);
     useEffect(() => {
         if (end || !page) {
@@ -170,10 +148,9 @@ export function useCarousel() {
         setMoveError('');
         retryDirection.current = direction;
         const search = location.search;
-        const started = Date.now();
         try {
             const result = await carouselNeighbour(
-                runtime.services.candidates.list,
+                loadPage,
                 query,
                 page,
                 state.selected,
@@ -194,28 +171,9 @@ export function useCarousel() {
             const next = result.data.candidate;
             if (next) {
                 await prefetchCandidate(cache, profile?.id, next);
-                const elapsed = Date.now() - started;
-                // Fast/cache hits stay instant. Once the delayed indicator appears,
-                // retain the current card until its full 1.5-second cycle has played.
-                if (elapsed >= 150 && elapsed < 1650) {
-                    await new Promise((resolve) =>
-                        window.setTimeout(resolve, 1650 - elapsed),
-                    );
-                }
                 if (latestSearch.current !== search) {
                     return;
                 }
-                cache.setQueryData(
-                    [
-                        'candidates',
-                        profile?.id,
-                        'carousel',
-                        { ...query, page: result.data.page.page },
-                        next.id,
-                        access.key,
-                    ],
-                    { kind: 'ok', data: result.data.page },
-                );
                 navigate(
                     candidateUrl({
                         ...state,

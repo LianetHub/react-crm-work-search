@@ -11,6 +11,12 @@ export async function prefetchCandidate(
 ) {
     const scope = ['candidates', owner];
     seedCandidateDetail(cache, owner, candidate);
+    // The reminder has its own loading state; it must not block opening the card.
+    void cache.prefetchQuery({
+        queryKey: [...scope, 'call', candidate.id],
+        queryFn: () => runtime.services.notifications.call(candidate.id),
+        staleTime: 30_000,
+    });
     await Promise.all([
         cache.prefetchQuery({
             queryKey: [...scope, 'status', candidate.id],

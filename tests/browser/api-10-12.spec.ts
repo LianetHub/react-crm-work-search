@@ -943,3 +943,304 @@ test('new candidates stay visible when the call endpoint fails', async ({
         page.getByRole('button', { name: 'Повторить загрузку' }),
     ).toBeVisible();
 });
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(
+            'carousel reuses prefetched pages / ' + theme + ' / ' + width,
+            async ({ page }, info) => {
+                await page.setViewportSize({ width, height: 1000 });
+                await page.addInitScript(
+                    (value) => localStorage.setItem('crm-theme', value),
+                    theme,
+                );
+                await setup(page, 'client');
+                await page.goto('/app/subscriptions');
+                await expect(
+                    page.getByRole('heading', {
+                        name: 'Мои подписки',
+                        exact: true,
+                    }),
+                ).toBeVisible();
+                const pageRequests: number[] = [];
+                const warmed = new Set<string>();
+                const makeResume = (id: number) => ({
+                    ...resumeExample,
+                    id,
+                    full_name: 'Кандидат ' + id,
+                    visible_at: stamp,
+                    note: {
+                        comment: 'Заметка ' + id,
+                        status: 'viewed',
+                        call_at: null,
+                        call_reminder_read: false,
+                    },
+                });
+                await page.route('**/client/resumes/**', async (route) => {
+                    const url = new URL(route.request().url());
+                    if (url.pathname === '/api/v1/client/resumes/') {
+                        if (
+                            url.searchParams.has('status') ||
+                            url.searchParams.get('page_size') === '1'
+                        ) {
+                            return route.fallback();
+                        }
+                        const current = Number(
+                            url.searchParams.get('page') || 1,
+                        );
+                        pageRequests.push(current);
+                        await new Promise((resolve) =>
+                            setTimeout(resolve, 250),
+                        );
+                        return route.fulfill({
+                            json: list(
+                                (current === 1
+                                    ? [101, 102, 103, 104, 105]
+                                    : [106, 107]
+                                ).map(makeResume),
+                                5,
+                                7,
+                                current,
+                            ),
+                        });
+                    }
+                    const match = url.pathname.match(
+                        /resumes\/(10[1-7])\/(status\/|note\/|call\/)?$/,
+                    );
+                    if (!match) return route.fallback();
+                    const id = Number(match[1]);
+                    const part = match[2] || '';
+                    await new Promise((resolve) => setTimeout(resolve, 250));
+                    function response() {
+                        switch (part) {
+                            case 'status/':
+                                return { status: 'viewed' };
+                            case 'note/':
+                                return { comment: 'Заметка ' + id };
+                            case 'call/':
+                                return {
+                                    call_at: null,
+                                    call_reminder_read: false,
+                                };
+                            default:
+                                return makeResume(id);
+                        }
+                    }
+                    const body = response();
+                    await route.fulfill({ json: body });
+                    warmed.add(id + ':' + part);
+                });
+                await page.goto('/app/candidates?view=carousel&selected=101');
+                await expect(
+                    page.getByRole('heading', {
+                        name: 'Кандидат 101',
+                        exact: true,
+                    }),
+                ).toBeVisible();
+                const timings: number[] = [];
+                for (const id of [102, 103, 104, 105, 106, 107]) {
+                    await expect
+                        .poll(() =>
+                            ['status/', 'note/', 'call/'].every((part) =>
+                                warmed.has(id + ':' + part),
+                            ),
+                        )
+                        .toBe(true);
+                    const started = Date.now();
+                    await page
+                        .getByRole('button', { name: 'Следующий', exact: true })
+                        .click();
+                    await expect(
+                        page.getByRole('heading', {
+                            name: 'Кандидат ' + id,
+                            exact: true,
+                        }),
+                    ).toBeVisible({ timeout: 1000 });
+                    await expect(
+                        page.getByRole('button', {
+                            name: 'Следующий',
+                            exact: true,
+                        }),
+                    ).toBeEnabled({ timeout: 1000 });
+                    timings.push(Date.now() - started);
+                }
+                expect(pageRequests).toEqual([1, 2]);
+                await page
+                    .getByRole('button', { name: 'Предыдущий', exact: true })
+                    .click();
+                await expect(
+                    page.getByRole('heading', {
+                        name: 'Кандидат 106',
+                        exact: true,
+                    }),
+                ).toBeVisible({ timeout: 1000 });
+                await page
+                    .getByRole('button', { name: 'Предыдущий', exact: true })
+                    .click();
+                await expect(
+                    page.getByRole('heading', {
+                        name: 'Кандидат 105',
+                        exact: true,
+                    }),
+                ).toBeVisible({ timeout: 1000 });
+                expect(pageRequests).toEqual([1, 2]);
+                expect(
+                    await page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth <= innerWidth,
+                    ),
+                ).toBe(true);
+                await info.attach('transition-times-ms', {
+                    body: JSON.stringify(timings),
+                    contentType: 'application/json',
+                });
+                await page.screenshot({
+                    path: info.outputPath('carousel.png'),
+                    fullPage: true,
+                });
+            },
+        );
+    }
+}
+
+test('carousel refreshes a changed status filter and retries a failed page immediately', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.goto('/app/subscriptions');
+    await expect(
+        page.getByRole('heading', { name: 'Мои подписки', exact: true }),
+    ).toBeVisible();
+    let changed = false;
+    let fail = false;
+    let requests = 0;
+    const resume = (id: number) => ({
+        ...resumeExample,
+        id,
+        full_name: 'Кандидат ' + id,
+        visible_at: stamp,
+        note: {
+            comment: '',
+            status: 'viewed',
+            call_at: null,
+            call_reminder_read: false,
+        },
+    });
+    await page.route('**/client/resumes/**', async (route) => {
+        const url = new URL(route.request().url());
+        const path = url.pathname;
+        if (path === '/api/v1/client/resumes/') {
+            if (url.searchParams.get('page_size') === '1')
+                return route.fallback();
+            requests++;
+            if (fail) {
+                fail = false;
+                return route.fulfill({
+                    status: 503,
+                    json: { detail: 'Try again' },
+                });
+            }
+            return route.fulfill({
+                json: list((changed ? [13] : [12, 13]).map(resume), 5),
+            });
+        }
+        if (path === '/api/v1/client/resumes/12/status/') {
+            if (route.request().method() === 'PATCH') {
+                changed = true;
+                fail = true;
+            }
+            return route.fulfill({
+                json: { status: changed ? 'new' : 'viewed' },
+            });
+        }
+        if (path === '/api/v1/client/resumes/13/status/')
+            return route.fulfill({ json: { status: 'viewed' } });
+        if (path === '/api/v1/client/resumes/13/note/')
+            return route.fulfill({ json: { comment: '' } });
+        if (path === '/api/v1/client/resumes/13/call/')
+            return route.fulfill({
+                json: { call_at: null, call_reminder_read: false },
+            });
+        if (path === '/api/v1/client/resumes/13/')
+            return route.fulfill({ json: resume(13) });
+        return route.fallback();
+    });
+    await page.goto('/app/candidates?view=carousel&selected=12&status=viewed');
+    await expect(page.locator('#candidate-status-12')).toBeEnabled();
+    await page.locator('#candidate-status-12').click();
+    await page.getByRole('option', { name: 'Новый', exact: true }).click();
+    await page
+        .getByRole('button', { name: 'Сохранить и продолжить', exact: true })
+        .click();
+    await expect(
+        page.getByRole('button', { name: 'Повторить загрузку', exact: true }),
+    ).toBeVisible();
+    await page
+        .getByRole('button', { name: 'Повторить загрузку', exact: true })
+        .click();
+    await expect(
+        page.getByRole('heading', { name: 'Кандидат 13', exact: true }),
+    ).toBeVisible();
+    expect(requests).toBe(3);
+});
+
+test('a slow reminder does not block the next carousel card', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    const next = {
+        ...resumeExample,
+        id: 13,
+        full_name: 'Следующий кандидат',
+        visible_at: stamp,
+        note: null,
+    };
+    let release!: () => void;
+    const callGate = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    let requested = false;
+    await page.route('**/client/resumes/**', async (route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (path === '/api/v1/client/resumes/')
+            return route.fulfill({
+                json: list(
+                    [{ ...next, id: 12, full_name: 'Первый кандидат' }, next],
+                    5,
+                ),
+            });
+        if (path === '/api/v1/client/resumes/13/')
+            return route.fulfill({ json: next });
+        if (path === '/api/v1/client/resumes/13/status/')
+            return route.fulfill({ json: { status: 'viewed' } });
+        if (path === '/api/v1/client/resumes/13/note/')
+            return route.fulfill({ json: { comment: '' } });
+        if (path === '/api/v1/client/resumes/13/call/') {
+            requested = true;
+            await callGate;
+            return route.fulfill({
+                json: { call_at: null, call_reminder_read: false },
+            });
+        }
+        return route.fallback();
+    });
+    await page.goto('/app/candidates?view=carousel&selected=12');
+    await expect.poll(() => requested).toBe(true);
+    await page.getByRole('button', { name: 'Следующий', exact: true }).click();
+    await expect(
+        page.getByRole('heading', { name: 'Следующий кандидат', exact: true }),
+    ).toBeVisible({ timeout: 1000 });
+    await expect(
+        page.getByRole('button', {
+            name: 'Напомнить о перезвоне',
+            exact: true,
+        }),
+    ).toHaveAttribute('aria-busy', 'true');
+    release();
+    await expect(
+        page.getByRole('button', {
+            name: 'Напомнить о перезвоне',
+            exact: true,
+        }),
+    ).toBeEnabled();
+});

@@ -12,7 +12,7 @@ export function useCarouselPage() {
 
     const [filters, setFilters] = useState(false);
 
-    const showSkeleton = usePageLoading(model.moving);
+    const showSkeleton = usePageLoading(model.moving, false, 0);
 
     function getSource(): 'Work.ua' | 'Robota.ua' | 'Все источники' {
         switch (model.state.source) {

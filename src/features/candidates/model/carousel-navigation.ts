@@ -6,7 +6,7 @@ import type {
     Services,
 } from '@/shared/api/contracts';
 
-/** Refresh only the visible page and, at its boundary, one neighbouring page. */
+/** Resolve surviving neighbours using the supplied page loader, which may reuse fresh cache. */
 export async function carouselNeighbour(
     list: Services['candidates']['list'],
     query: CandidateQuery,
