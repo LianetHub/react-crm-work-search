@@ -1244,3 +1244,167 @@ test('a slow reminder does not block the next carousel card', async ({
         }),
     ).toBeEnabled();
 });
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [320, 390, 1440]) {
+        test(
+            'Single-step link import / ' + theme + ' / ' + width,
+            async ({ page }, info) => {
+                await page.setViewportSize({ width, height: 1000 });
+                await page.addInitScript(
+                    (value) => localStorage.setItem('crm-theme', value),
+                    theme,
+                );
+                const fixture = await setup(page, 'admin');
+                const payloads: unknown[] = [];
+                let release!: () => void;
+                const gate = new Promise<void>((resolve) => {
+                    release = resolve;
+                });
+                await page.route(
+                    '**/api/v1/admin/resumes/import/',
+                    async (route) => {
+                        payloads.push(route.request().postDataJSON());
+                        await gate;
+                        await route.fulfill({
+                            status: 201,
+                            json: {
+                                ...resumeExample,
+                                id: 9001,
+                                accepted_at: stamp,
+                                full_name: 'Тестовый импорт',
+                                phone: '+380671234567',
+                            },
+                        });
+                    },
+                );
+                await page.goto('/admin/resumes/import');
+                const url = page.getByLabel('Прямая ссылка на резюме');
+                const phone = page.getByLabel('Телефон кандидата');
+                const submit = page.getByRole('button', {
+                    name: 'Продолжить',
+                    exact: true,
+                });
+                await expect(phone).toBeVisible();
+                await expect(
+                    page.getByText(/Шаг [123]|Ссылка на резюме проверена/),
+                ).toHaveCount(0);
+                await url.fill('https://www.work.ua/resumes/1234567/');
+                await expect(submit).toBeDisabled();
+                await phone.fill('+380671234567');
+                await url.fill('https://www.work.ua/jobs/1234567/');
+                await submit.click();
+                await expect(url).toHaveAttribute('aria-invalid', 'true');
+                expect(payloads).toHaveLength(0);
+                const isRobota = theme === 'dark';
+                const link = isRobota
+                    ? 'https://robota.ua/candidates/1234567'
+                    : 'https://www.work.ua/resumes/1234567/';
+                await url.fill(link);
+                await phone.fill('+123');
+                await submit.click();
+                await expect(phone).toHaveAttribute('aria-invalid', 'true');
+                expect(payloads).toHaveLength(0);
+                await phone.fill('+380671234567');
+                await submit.click();
+                await expect(submit).toHaveAttribute('aria-busy', 'true');
+                await expect(submit).toBeDisabled();
+                await expect(url).toBeDisabled();
+                await expect(phone).toBeDisabled();
+                await expect(
+                    page.getByText('Резюме добавлено', { exact: true }),
+                ).toHaveCount(0);
+                // Submitting the form again must not duplicate a pending import.
+                await page
+                    .locator('form[data-import]')
+                    .evaluate((form: HTMLFormElement) => form.requestSubmit());
+                expect(payloads).toEqual([
+                    {
+                        source: isRobota ? 'robota_ua' : 'work_ua',
+                        external_id: '1234567',
+                        phone: '+380671234567',
+                    },
+                ]);
+                await page.screenshot({
+                    path: info.outputPath('pending.png'),
+                    fullPage: true,
+                });
+                release();
+                await expect(
+                    page.getByText('Резюме добавлено', { exact: true }),
+                ).toBeVisible();
+                await expect(url).toHaveValue('');
+                await expect(phone).toHaveValue('');
+                await expect(submit).not.toHaveAttribute('aria-busy', 'true');
+                expect(payloads).toHaveLength(1);
+                expect(fixture.unexpected).toEqual([]);
+                expect(
+                    await page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth >
+                            innerWidth + 1,
+                    ),
+                ).toBe(false);
+                await page.screenshot({
+                    path: info.outputPath('success.png'),
+                    fullPage: true,
+                });
+            },
+        );
+    }
+}
+
+test('Single-step link import preserves input after server errors and allows retry', async ({
+    page,
+}) => {
+    await setup(page, 'admin');
+    const outcomes = [400, 409, 502, 201];
+    let attempts = 0;
+    await page.route('**/api/v1/admin/resumes/import/', async (route) => {
+        const status = outcomes[attempts++];
+        const errors: Record<number, unknown> = {
+            400: { phone: ['Проверьте номер телефона.'] },
+            409: { detail: 'Резюме уже есть в базе.' },
+            502: { detail: 'Источник временно недоступен.' },
+        };
+        await route.fulfill({
+            status,
+            json:
+                status === 201
+                    ? { ...resumeExample, id: 9001, accepted_at: stamp }
+                    : errors[status],
+        });
+    });
+    await page.goto('/admin/resumes/import');
+    const url = page.getByLabel('Прямая ссылка на резюме');
+    const phone = page.getByLabel('Телефон кандидата');
+    const submit = page.getByRole('button', {
+        name: 'Продолжить',
+        exact: true,
+    });
+    const link = 'https://www.work.ua/resumes/1234567/';
+    await url.fill(link);
+    await phone.fill('+380671234567');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        await submit.click();
+        await expect(
+            page.getByText('Не удалось добавить резюме', { exact: true }),
+        ).toHaveCount(attempt);
+        await expect(url).toHaveValue(link);
+        expect((await phone.inputValue()).replace(/[^+0-9]/g, '')).toBe(
+            '+380671234567',
+        );
+        await expect(submit).toBeEnabled();
+        await expect(
+            page.getByText('Резюме добавлено', { exact: true }),
+        ).toHaveCount(0);
+        if (attempt === 1)
+            await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    }
+    await submit.click();
+    await expect(
+        page.getByText('Резюме добавлено', { exact: true }),
+    ).toBeVisible();
+    await expect(url).toHaveValue('');
+    expect(attempts).toBe(4);
+});

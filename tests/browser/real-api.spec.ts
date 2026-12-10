@@ -93,18 +93,12 @@ for (const role of ['client', 'admin'] as const) {
                     await page
                         .getByLabel('Прямая ссылка на резюме')
                         .fill('https://www.work.ua/resumes/1234567/');
-                    await page
-                        .getByRole('button', {
-                            name: 'Продолжить',
-                            exact: true,
-                        })
-                        .click();
                     await expect(
                         page.getByLabel('Телефон кандидата'),
                     ).toBeVisible();
                     await expect(
                         page.getByRole('button', {
-                            name: 'Добавить резюме в базу',
+                            name: 'Продолжить',
                         }),
                     ).toBeVisible();
                 } else {
