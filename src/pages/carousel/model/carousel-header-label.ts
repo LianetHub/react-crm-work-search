@@ -25,7 +25,7 @@ export function carouselHeaderLabel(
     function getSelectionLabel() {
         switch (state) {
             case 'loading':
-                return 'Загружаем выборку…';
+                return null;
             case 'error':
                 return 'Количество не загружено';
             default:

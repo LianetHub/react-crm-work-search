@@ -116,9 +116,11 @@ export function CarouselHeader({
                             )}
                     </Button>
                 </div>
-                <Text as="p" className="crm-element crm-text">
-                    {selectionLabel}
-                </Text>
+                {selectionLabel && (
+                    <Text as="p" className="crm-element crm-text">
+                        {selectionLabel}
+                    </Text>
+                )}
             </div>
         </>
     );
