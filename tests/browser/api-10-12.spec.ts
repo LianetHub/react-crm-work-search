@@ -435,12 +435,12 @@ test('notifications recover after the last item on page two is read and after a 
     await page.getByRole('button', { name: 'Прочитать на странице' }).click();
     await expect(page).not.toHaveURL(/page=2/);
     await expect(
-        page.getByText('Кандидат 20', { exact: true }).first(),
+        page.getByText('Перезвон: Кандидат 20', { exact: true }).first(),
     ).toBeVisible();
     await page.goto('/app/notifications?page=100');
     await expect(page).not.toHaveURL(/page=100/);
     await expect(
-        page.getByText('Кандидат 20', { exact: true }).first(),
+        page.getByText('Перезвон: Кандидат 20', { exact: true }).first(),
     ).toBeVisible();
 });
 
@@ -746,4 +746,160 @@ test('editing own permissions refreshes the session immediately', async ({
     await expect(
         page.getByRole('button', { name: 'Сохранить', exact: true }),
     ).toHaveCount(0);
+});
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(`unified notifications / ${theme} / ${width}`, async ({
+            page,
+        }, info) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (theme) => localStorage.setItem('crm-theme', theme),
+                theme,
+            );
+            await setup(page, 'client');
+            let newCount = 2;
+            let callRead = false;
+            const endsAt = new Date(Date.now() + 3 * 86_400_000).toISOString();
+            await page.route('**/users/me/', (route) =>
+                route.fulfill({
+                    json: {
+                        id: 1,
+                        username: 'test_user',
+                        is_active: true,
+                        is_staff: false,
+                        is_superuser: false,
+                        groups: [],
+                        user_permissions: [],
+                        active_subscriptions: [
+                            {
+                                id: 1,
+                                source: 'work_ua',
+                                starts_at: stamp,
+                                ends_at: endsAt,
+                                created_at: stamp,
+                            },
+                        ],
+                    },
+                }),
+            );
+            await page.route('**/new-counts/', (route) =>
+                route.fulfill({
+                    json: {
+                        as_of: stamp,
+                        sources: [
+                            {
+                                source: 'work_ua',
+                                new_count: newCount,
+                                cities: [],
+                            },
+                        ],
+                    },
+                }),
+            );
+            await page.route('**/new-counts/ack/', async (route) => {
+                expect(route.request().postDataJSON()).toEqual({
+                    source: 'work_ua',
+                    as_of: stamp,
+                });
+                newCount = 0;
+                await route.fulfill({
+                    json: { source: 'work_ua', seen_through_at: stamp },
+                });
+            });
+            await page.route('**/client/notifications/?*', (route) =>
+                route.fulfill({
+                    json: list(
+                        callRead
+                            ? []
+                            : [
+                                  {
+                                      resume_id: 12,
+                                      full_name: 'Олена',
+                                      job_title: 'Менеджер',
+                                      call_at: stamp,
+                                  },
+                              ],
+                    ),
+                }),
+            );
+            await page.route('**/call-reminder/read/', async (route) => {
+                callRead = true;
+                await route.fulfill({
+                    json: { call_at: stamp, call_reminder_read: true },
+                });
+            });
+            await page.goto('/app/notifications');
+            const feed = page.locator('[data-notifications-feed]');
+            await expect(
+                feed.getByText('Новые кандидаты: 2', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                feed.getByText('Подписка скоро закончится', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                feed.getByText('Перезвон: Олена', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole('heading', { name: 'Напоминания о звонках' }),
+            ).toHaveCount(0);
+            await expect(
+                page.getByRole('heading', { name: 'Запланированные звонки' }),
+            ).toHaveCount(0);
+            await page.screenshot({
+                path: info.outputPath('unified-notifications.png'),
+                fullPage: true,
+            });
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+            await page
+                .getByRole('button', { name: 'Прочитать на странице' })
+                .click();
+            await expect(
+                feed.getByText('Новые кандидаты: 2', { exact: true }),
+            ).toHaveCount(0);
+            await expect(
+                feed.getByText('Перезвон: Олена', { exact: true }),
+            ).toHaveCount(0);
+            await expect(
+                feed.getByText('Подписка скоро закончится', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole('button', { name: 'Прочитать на странице' }),
+            ).toHaveCount(0);
+        });
+    }
+}
+
+test('new candidates stay visible when the call endpoint fails', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.route('**/new-counts/', (route) =>
+        route.fulfill({
+            json: {
+                as_of: stamp,
+                sources: [{ source: 'work_ua', new_count: 2, cities: [] }],
+            },
+        }),
+    );
+    await page.route('**/client/notifications/?*', (route) =>
+        route.fulfill({ status: 503, json: { detail: 'Unavailable' } }),
+    );
+    await page.goto('/app/notifications');
+    await expect(
+        page
+            .locator('[data-notifications-feed]')
+            .getByText('Новые кандидаты: 2', { exact: true }),
+    ).toBeVisible();
+    await expect(
+        page.getByText('Не удалось загрузить часть уведомлений.'),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Повторить загрузку' }),
+    ).toBeVisible();
 });

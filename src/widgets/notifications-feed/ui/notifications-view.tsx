@@ -1,5 +1,5 @@
 import { Pagination } from '@/shared/ui/pagination';
-import { Text, Title } from '@/shared/ui/typography';
+import { Text } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
@@ -28,24 +28,19 @@ export function NotificationsView(props: NotificationsViewProps) {
         >
             <PageHeader
                 title="Уведомления"
-                subtitle="Новые кандидаты и события ваших подписок"
+                subtitle="Новые кандидаты, подписки и напоминания"
                 className={styles.heading}
             />
-            {props.notices?.map((notice) => (
-                <div key={notice.key} className={styles.controls}>
-                    <Text>{notice.text}</Text>
-                    <Button
-                        variant="secondary"
-                        pending={notice.pending}
-                        onClick={notice.onOpen}
-                    >
-                        {notice.action}
+            {props.issue && state === 'ready' && (
+                <div className={styles.controls} role="status">
+                    <Text>{props.issue}</Text>
+                    <Button variant="secondary" onClick={props.onRetry}>
+                        Повторить загрузку
                     </Button>
                 </div>
-            ))}
-            <Title as="h2">Напоминания о звонках</Title>
-            <div className={`crm-element crm-layout ${styles.controls}`}>
-                {state === 'ready' && (count ?? 0) > 0 && (
+            )}
+            {state === 'ready' && (count ?? 0) > 0 && (
+                <div className={`crm-element crm-layout ${styles.controls}`}>
                     <Button
                         className={styles.readAll}
                         variant="secondary"
@@ -63,10 +58,10 @@ export function NotificationsView(props: NotificationsViewProps) {
                     >
                         Прочитать на странице
                     </Button>
-                )}
-            </div>
+                </div>
+            )}
             {feedback && <ToastNotice title={feedback} tone="danger" />}
-            {<NotificationContent {...props} {...model} />}
+            <NotificationContent {...props} {...model} />
             {props.onPage && (
                 <Pagination
                     page={props.page ?? 1}

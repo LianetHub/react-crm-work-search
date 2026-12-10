@@ -38,23 +38,24 @@ export const NotificationContent: FC<NotificationContentProps> = ({
                             <section
                                 className={`crm-element crm-section ${styles.group}`}
                                 key={group.label}
-                                aria-label={group.label}
+                                aria-label={group.label || 'Список уведомлений'}
                             >
-                                {index === 0 ? (
-                                    <Title
-                                        as="h2"
-                                        className="crm-element crm-section-title"
-                                    >
-                                        {group.label}
-                                    </Title>
-                                ) : (
-                                    <Title
-                                        as="h3"
-                                        className="crm-element crm-subheading"
-                                    >
-                                        {group.label}
-                                    </Title>
-                                )}
+                                {group.label &&
+                                    (index === 0 ? (
+                                        <Title
+                                            as="h2"
+                                            className="crm-element crm-section-title"
+                                        >
+                                            {group.label}
+                                        </Title>
+                                    ) : (
+                                        <Title
+                                            as="h3"
+                                            className="crm-element crm-subheading"
+                                        >
+                                            {group.label}
+                                        </Title>
+                                    ))}
                                 {narrow ? (
                                     group.rows.map((row) => (
                                         <article
@@ -97,8 +98,8 @@ export const NotificationContent: FC<NotificationContentProps> = ({
                                             >
                                                 {[
                                                     'Событие',
-                                                    'Должность',
-                                                    'Время',
+                                                    'Подробности',
+                                                    'Дата / время',
                                                     'Действие',
                                                 ].map((label) => (
                                                     <span
