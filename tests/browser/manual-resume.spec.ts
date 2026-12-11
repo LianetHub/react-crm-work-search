@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test } from '@playwright/test';
 import { login } from '../support/live-session';
 import { resumeExample } from '../support/contract-examples';
@@ -49,7 +50,7 @@ for (const theme of ['light', 'dark']) {
                     });
                     return;
                 }
-                expect(new URL(route.request().url()).pathname).toBe(
+                expect(apiPath(route.request().url())).toBe(
                     '/api/v1/admin/resumes/',
                 );
                 expect(route.request().method()).toBe('POST');

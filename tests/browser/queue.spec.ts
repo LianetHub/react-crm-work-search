@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test } from '@playwright/test';
 import { login } from '../support/live-session';
 import { resumeExample } from '../support/contract-examples';
@@ -17,7 +18,7 @@ for (const theme of ['light', 'dark']) {
             page.on('request', (request) => {
                 const url = new URL(request.url());
                 if (
-                    url.pathname === '/api/v1/admin/resumes/' &&
+                    apiPath(url) === '/api/v1/admin/resumes/' &&
                     request.method() === 'GET'
                 ) {
                     liveRequests.push(url.searchParams.get('page_size') ?? '');

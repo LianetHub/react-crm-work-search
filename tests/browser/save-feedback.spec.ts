@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test } from '@playwright/test';
 import { login } from '../support/live-session';
 import { resumeExample } from '../support/contract-examples';
@@ -16,7 +17,7 @@ for (const theme of ['light', 'dark']) {
             let fail = false;
             let savedNote = '';
             await page.route('**/api/v1/client/resumes/**', async (route) => {
-                const path = new URL(route.request().url()).pathname;
+                const path = apiPath(route.request().url());
                 if (path === '/api/v1/client/resumes/') {
                     await route.fulfill({
                         json: {

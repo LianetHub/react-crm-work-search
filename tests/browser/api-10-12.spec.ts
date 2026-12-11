@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test, type Page } from '@playwright/test';
 import spec from '../../scripts/contracts/openapi.json' with { type: 'json' };
 
@@ -311,7 +312,7 @@ async function setup(page: Page, role: 'client' | 'admin', superuser = true) {
     ];
     await page.route('**/api/v1/**', async (route) => {
         const url = new URL(route.request().url());
-        const path = url.pathname;
+        const path = apiPath(url);
         const method = route.request().method();
         const body = route.request().postDataJSON();
         requests.push({ path, method, body });
@@ -1227,7 +1228,7 @@ for (const theme of ['light', 'dark']) {
                 });
                 await page.route('**/client/resumes/**', async (route) => {
                     const url = new URL(route.request().url());
-                    if (url.pathname === '/api/v1/client/resumes/') {
+                    if (apiPath(url) === '/api/v1/client/resumes/') {
                         if (
                             url.searchParams.has('status') ||
                             url.searchParams.get('page_size') === '1'
@@ -1253,7 +1254,7 @@ for (const theme of ['light', 'dark']) {
                             ),
                         });
                     }
-                    const match = url.pathname.match(
+                    const match = apiPath(url).match(
                         /resumes\/(10[1-7])\/(status\/|note\/|call\/)?$/,
                     );
                     if (!match) return route.fallback();
@@ -1377,7 +1378,7 @@ test('carousel refreshes a changed status filter and retries a failed page immed
     });
     await page.route('**/client/resumes/**', async (route) => {
         const url = new URL(route.request().url());
-        const path = url.pathname;
+        const path = apiPath(url);
         if (path === '/api/v1/client/resumes/') {
             if (url.searchParams.get('page_size') === '1')
                 return route.fallback();
@@ -1450,7 +1451,7 @@ test('a slow reminder does not block the next carousel card', async ({
     });
     let requested = false;
     await page.route('**/client/resumes/**', async (route) => {
-        const path = new URL(route.request().url()).pathname;
+        const path = apiPath(route.request().url());
         if (path === '/api/v1/client/resumes/')
             return route.fulfill({
                 json: list(

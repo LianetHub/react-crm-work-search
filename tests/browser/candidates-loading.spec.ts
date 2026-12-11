@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test } from '@playwright/test';
 import { login } from '../support/live-session';
 import { resumeExample } from '../support/contract-examples';
@@ -39,7 +40,7 @@ for (const theme of ['light', 'dark']) {
             // Published DTO examples stay inside this browser test. No candidate writes.
             await page.route('**/api/v1/client/resumes/**', async (route) => {
                 const url = new URL(route.request().url());
-                if (url.pathname === '/api/v1/client/resumes/') {
+                if (apiPath(url) === '/api/v1/client/resumes/') {
                     expect(url.searchParams.has('q')).toBe(false);
                     await route.fulfill({
                         json: {
