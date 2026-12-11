@@ -34,11 +34,14 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
         onSkip,
     } = props;
 
-    const { busy, processed, hasContent, name } = getModerationViewState(
-        state,
-        review,
-    );
+    const {
+        busy: decisionBusy,
+        processed,
+        hasContent,
+        name,
+    } = getModerationViewState(state, review);
 
+    const busy = decisionBusy || Boolean(props.moving);
     const candidate = review?.candidate;
     const source = candidate ? sourceLabel(candidate.source) : undefined;
 
@@ -99,7 +102,7 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
                     phone={phone}
                     onPhone={onPhone}
                     actionTime={actionTime}
-                    busy={busy}
+                    busy={busy || Boolean(props.decisionComplete)}
                     onApprove={onApprove}
                     onReject={onReject}
                     onSkip={onSkip}
@@ -121,9 +124,11 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
             <ModerationNavigation
                 state={state}
                 review={review}
-                processed={processed}
+                processed={processed || Boolean(props.decisionComplete)}
                 busy={busy}
                 onBack={onBack}
+                onNext={onNext}
+                moving={props.moving}
             />
             {renderContent()}
             <ModerationStatus state={state} error={error} />

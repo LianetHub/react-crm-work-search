@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
 
 export interface DraftGuard {
+    /** The same mounted editor retains its draft when only query/hash changes. */
+    preserveDraftOnSearchChange?: boolean;
     dirty: boolean;
     busy: boolean;
     subject?:

@@ -73,7 +73,10 @@ export function useModerationPage({ id }: { id: number }) {
 
     const { profile } = useServiceSession();
 
-    const { register } = useNavigationGuard();
+    const { register, request: requestNavigation } = useNavigationGuard();
+    const [moving, setMoving] = useState(false);
+    const [decisionComplete, setDecisionComplete] = useState(false);
+    const movingRef = useRef(false);
 
     const selection = useMemo(() => parseQueueLocation(search), [search]);
 
@@ -98,6 +101,18 @@ export function useModerationPage({ id }: { id: number }) {
         refetchOnWindowFocus: false,
     });
 
+    const queue = useQuery({
+        queryKey: ['queue', profile?.id, selection],
+        queryFn: () =>
+            runtime.services.moderation.list({
+                page: selection.page,
+                pageSize: selection.pageSize,
+                accepted: false,
+            }),
+        enabled: profile?.role === 'admin',
+        refetchOnWindowFocus: false,
+    });
+
     const baseReview =
         detail.data?.kind === 'ok' ? detail.data.data : undefined;
 
@@ -119,9 +134,19 @@ export function useModerationPage({ id }: { id: number }) {
             ? lastAction.data.data.items[0]
             : undefined;
 
+    const queuePage = queue.data?.kind === 'ok' ? queue.data.data : undefined;
+    const queueIndex =
+        queuePage?.items.findIndex((item) => item.id === id) ?? -1;
     const review = baseReview
         ? {
               ...baseReview,
+              total: queuePage?.count ?? baseReview.total,
+              position:
+                  queueIndex >= 0
+                      ? (selection.page - 1) * selection.pageSize +
+                        queueIndex +
+                        1
+                      : null,
               lastAction: action
                   ? {
                         actor: action.user?.username ?? '',
@@ -161,7 +186,8 @@ export function useModerationPage({ id }: { id: number }) {
     const busy =
         operation === 'saving' ||
         operation === 'skipping' ||
-        reject === 'rejecting';
+        reject === 'rejecting' ||
+        moving;
 
     useLayoutEffect(
         () =>
@@ -215,17 +241,103 @@ export function useModerationPage({ id }: { id: number }) {
     }
 
     async function next() {
-        if (review?.nextId) {
-            navigate(queueUrl(selection, review.nextId), { replace: true });
-
+        if (movingRef.current) {
             return;
         }
-
-        back();
+        movingRef.current = true;
+        setMoving(true);
+        try {
+            const previous =
+                queue.data?.kind === 'ok' ? queue.data.data : undefined;
+            const previousIndex =
+                previous?.items.findIndex((item) => item.id === id) ?? -1;
+            let pageNumber = selection.page;
+            while (true) {
+                const result = await runtime.services.moderation.list({
+                    page: pageNumber,
+                    pageSize: selection.pageSize,
+                    accepted: false,
+                });
+                if (!alive.current) {
+                    return;
+                }
+                if (result.kind !== 'ok') {
+                    if (
+                        result.kind === 'error' &&
+                        result.status === 404 &&
+                        pageNumber > 1
+                    ) {
+                        navigate(
+                            queueUrl({
+                                ...selection,
+                                page: Math.max(1, pageNumber - 1),
+                            }),
+                        );
+                        return;
+                    }
+                    notify({
+                        title: 'Не удалось перейти к следующему резюме',
+                        text:
+                            result.kind === 'error'
+                                ? result.message
+                                : result.reason,
+                        tone: 'danger',
+                        action: { label: 'Повторить', run: () => void next() },
+                    });
+                    return;
+                }
+                const current = result.data;
+                cache.setQueryData(
+                    ['queue', profile?.id, { ...selection, page: pageNumber }],
+                    result,
+                );
+                const index = current.items.findIndex((item) => item.id === id);
+                let nextIndex = 0;
+                if (pageNumber === selection.page) {
+                    nextIndex =
+                        index >= 0 ? index + 1 : Math.max(0, previousIndex);
+                }
+                const candidate = current.items[nextIndex];
+                if (candidate) {
+                    navigate(
+                        queueUrl(
+                            { ...selection, page: pageNumber },
+                            candidate.id,
+                        ),
+                        { replace: true },
+                    );
+                    return;
+                }
+                if (pageNumber >= current.totalPages) {
+                    notify({ title: 'Конец очереди', tone: 'success' });
+                    navigate(
+                        queueUrl({
+                            ...selection,
+                            page: Math.max(1, current.page),
+                        }),
+                    );
+                    return;
+                }
+                pageNumber += 1;
+            }
+        } catch {
+            if (alive.current) {
+                notify({
+                    title: 'Не удалось загрузить очередь',
+                    tone: 'danger',
+                    action: { label: 'Повторить', run: () => void next() },
+                });
+            }
+        } finally {
+            movingRef.current = false;
+            if (alive.current) {
+                setMoving(false);
+            }
+        }
     }
 
     async function decide(kind: 'approve' | 'reject' | 'skip') {
-        if (!review || lock.current) {
+        if (!review || lock.current || movingRef.current || completed.current) {
             return;
         }
 
@@ -283,6 +395,7 @@ export function useModerationPage({ id }: { id: number }) {
                     tone: 'success',
                 });
                 completed.current = true;
+                setDecisionComplete(true);
                 setOperation(undefined);
                 setReject(undefined);
                 invalidate();
@@ -360,7 +473,9 @@ export function useModerationPage({ id }: { id: number }) {
         },
         onBack: back,
         onRetry: refresh,
-        onNext: () => void next(),
+        onNext: () => requestNavigation(() => void next()),
+        moving,
+        decisionComplete,
         onApprove: () => void decide('approve'),
         onReject: () => setReject('confirm'),
         onSkip: () => void decide('skip'),

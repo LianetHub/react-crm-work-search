@@ -113,25 +113,36 @@ export function CandidateListView({
         }
         if (status !== 'ready') {
             return (
-                <div
-                    className={`crm-element crm-layout ${styles.result} ${status === 'error' ? styles.error : ''} ${status === 'seen' ? styles.seen : ''}`}
-                >
-                    <ResultState
-                        title={messages[status][0]!}
-                        text={messages[status][1]}
-                        actionLabel={messages[status][2]}
-                        onAction={action}
-                        actionIcon={
-                            !narrow && status === 'error' ? (
-                                <ArrowClockwiseIcon
-                                    className="crm-element crm-icon"
-                                    data-refresh-icon
-                                    size={20}
-                                />
-                            ) : undefined
-                        }
-                    />
-                </div>
+                <>
+                    <div
+                        className={`crm-element crm-layout ${styles.result} ${status === 'error' ? styles.error : ''} ${status === 'seen' ? styles.seen : ''}`}
+                    >
+                        <ResultState
+                            title={messages[status][0]!}
+                            text={messages[status][1]}
+                            actionLabel={messages[status][2]}
+                            onAction={action}
+                            actionIcon={
+                                !narrow && status === 'error' ? (
+                                    <ArrowClockwiseIcon
+                                        className="crm-element crm-icon"
+                                        data-refresh-icon
+                                        size={20}
+                                    />
+                                ) : undefined
+                            }
+                        />
+                    </div>
+                    {!narrow &&
+                        preview != null &&
+                        (status === 'noresults' || status === 'seen') && (
+                            <div
+                                className={`crm-element crm-layout ${styles.previewPane}`}
+                            >
+                                {preview}
+                            </div>
+                        )}
+                </>
             );
         }
 

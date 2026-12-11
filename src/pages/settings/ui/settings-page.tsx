@@ -5,10 +5,7 @@ import { useTheme } from '@/app/hooks';
 import { Button } from '@/shared/ui/button';
 import styles from './settings.module.scss';
 
-const SETTINGS_TABS = [
-    ['autoload', 'Автовыгрузка'],
-    ['appearance', 'Оформление'],
-] as const;
+const SETTINGS_TABS = [['appearance', 'Оформление']] as const;
 
 const THEME_OPTIONS = [
     ['light', 'Светлая'],
@@ -29,7 +26,7 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
                     Настройки
                 </Title>
                 <Text as="p" className={`crm-element ${styles.text}`}>
-                    Управление приложением и уведомлениями
+                    Оформление приложения
                 </Text>
             </header>
 
@@ -49,7 +46,7 @@ export const SettingsPage: FC<{ children?: ReactNode }> = ({ children }) => {
                 ))}
             </nav>
 
-            {tab === 'autoload' && children}
+            {children}
 
             {tab === 'appearance' && (
                 <section className={`crm-element ${styles.panel}`}>

@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
@@ -105,11 +106,14 @@ const age = (value: string) => {
 };
 
 export function useAutoloadPage({
-    embedded = false,
+    regions = false,
 }: {
-    embedded?: boolean;
+    regions?: boolean;
 }): AutoloadViewProps {
     const { profile } = useServiceSession();
+    const [params, setParams] = useSearchParams();
+    const source: Source =
+        params.get('source') === 'robotaua' ? 'robotaua' : 'work';
 
     const cache = useQueryClient();
 
@@ -144,7 +148,10 @@ export function useAutoloadPage({
 
     const discarded = useRef(false);
 
-    const visibleCities = filterCities(cities, query);
+    const sourceCities = regions
+        ? cities
+        : cities.filter((city) => city.sources[source].externalId.trim());
+    const visibleCities = filterCities(sourceCities, query);
 
     useLayoutEffect(() => {
         alive.current = true;
@@ -167,6 +174,7 @@ export function useAutoloadPage({
     useLayoutEffect(
         () =>
             guard.register({
+                preserveDraftOnSearchChange: true,
                 get dirty() {
                     return !discarded.current && dirty;
                 },
@@ -277,20 +285,29 @@ export function useAutoloadPage({
 
         const outcomes = await Promise.all(
             snapshots.map(async (city) => {
-                const patch: CityPatch = {
-                    sources: {
-                        work: {
-                            ageFrom: city.sources.work.ageFrom,
-                            ageTo: city.sources.work.ageTo,
-                            enabled: city.sources.work.enabled,
-                        },
-                        robotaua: {
-                            ageFrom: city.sources.robotaua.ageFrom,
-                            ageTo: city.sources.robotaua.ageTo,
-                            enabled: city.sources.robotaua.enabled,
-                        },
-                    },
-                };
+                const original = cities.find((item) => item.id === city.id)!;
+                const patch: CityPatch = { sources: {} };
+                for (const source of ['work', 'robotaua'] as const) {
+                    const changes: NonNullable<CityPatch['sources']>[Source] =
+                        {};
+                    for (const field of [
+                        'ageFrom',
+                        'ageTo',
+                        'enabled',
+                    ] as const) {
+                        if (
+                            original.sources[source][field] !==
+                            city.sources[source][field]
+                        ) {
+                            Object.assign(changes, {
+                                [field]: city.sources[source][field],
+                            });
+                        }
+                    }
+                    if (Object.keys(changes).length) {
+                        patch.sources![source] = changes;
+                    }
+                }
 
                 try {
                     return {
@@ -398,10 +415,16 @@ export function useAutoloadPage({
     }
 
     return {
-        embedded,
+        regions,
+        source,
+        onSource: (next) => {
+            if (!lock.current) {
+                setParams({ source: next });
+            }
+        },
         state,
         cities: visibleCities,
-        hasCities: cities.length > 0,
+        hasCities: sourceCities.length > 0,
         dirty,
         drafts,
         query,

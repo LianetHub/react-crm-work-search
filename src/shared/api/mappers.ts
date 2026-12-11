@@ -1,4 +1,5 @@
 import type * as DTO from './generated/dto';
+import { buildResumeUrl } from '../lib/resume-link';
 import {
     unavailable,
     type Candidate,
@@ -36,6 +37,7 @@ export function candidate(
         id: data.id,
         source: source(data.source),
         externalId: data.external_id,
+        originalUrl: buildResumeUrl(source(data.source), data.external_id),
         fullName: data.full_name,
         jobTitle: data.job_title,
         age: data.age,

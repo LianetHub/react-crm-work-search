@@ -3,7 +3,7 @@ import { runtime } from '@/app/runtime';
 import type { Candidate } from '@/shared/api/contracts';
 import { seedCandidateDetail } from './seed-candidate-detail';
 
-/** Read-only warming: opening a card remains the only automatic status write. */
+/** Warming and opening cards never change the personal status. */
 export async function prefetchCandidate(
     cache: QueryClient,
     owner: string | undefined,

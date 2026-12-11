@@ -53,6 +53,8 @@ const adminLinks = [
         label: 'Добавить резюме',
         icon: BriefcaseIcon,
     },
+    { to: '/admin/regions', label: 'Регионы', icon: HouseIcon },
+    { to: '/admin/autoload', label: 'Автовыгрузка', icon: StackIcon },
     { to: '/admin/accounts', label: 'Аккаунты', icon: UsersIcon },
     { to: '/admin/statistics', label: 'Статистика', icon: HouseIcon },
     { to: '/admin/activity', label: 'История действий', icon: BellIcon },
@@ -267,35 +269,38 @@ export function Shell({
                             {admin ? 'АДМИНИСТРИРОВАНИЕ' : 'КАБИНЕТ КЛИЕНТА'}
                         </Text>
                     )}
-                    {(admin ? adminLinks : clientLinks).map(
-                        ({ to, label, icon: Icon }) => (
-                            <SidebarItem
-                                key={to}
-                                to={to}
-                                label={label}
-                                icon={<Icon size={24} />}
-                                onClick={follow}
-                                count={
-                                    narrow &&
-                                    closeOnly &&
-                                    to === '/app/notifications' &&
-                                    typeof newCount === 'number' &&
-                                    newCount > 0
-                                        ? newCount
-                                        : undefined
-                                }
-                                isActive={
-                                    to === '/admin/resumes'
-                                        ? pathname === to ||
-                                          /^\/admin\/resumes\/\d+$/.test(
-                                              pathname,
-                                          )
-                                        : pathname === to ||
-                                          pathname.startsWith(to + '/')
-                                }
-                            />
-                        ),
-                    )}
+                    {(admin
+                        ? adminLinks.filter(
+                              (link) =>
+                                  link.to !== '/admin/accounts' ||
+                                  profile.canManageAccounts,
+                          )
+                        : clientLinks
+                    ).map(({ to, label, icon: Icon }) => (
+                        <SidebarItem
+                            key={to}
+                            to={to}
+                            label={label}
+                            icon={<Icon size={24} />}
+                            onClick={follow}
+                            count={
+                                narrow &&
+                                closeOnly &&
+                                to === '/app/notifications' &&
+                                typeof newCount === 'number' &&
+                                newCount > 0
+                                    ? newCount
+                                    : undefined
+                            }
+                            isActive={
+                                to === '/admin/resumes'
+                                    ? pathname === to ||
+                                      /^\/admin\/resumes\/\d+$/.test(pathname)
+                                    : pathname === to ||
+                                      pathname.startsWith(to + '/')
+                            }
+                        />
+                    ))}
                     {!admin && !compact && (
                         <div
                             className={`crm-element crm-layout ${styles.sources}`}

@@ -27,9 +27,17 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
     const [subject, setSubject] = useState<DraftGuard['subject']>();
     const [clearConfirmation, setClearConfirmation] = useState(false);
     const [error, setError] = useState('');
-    const blocker = useBlocker(() =>
-        Boolean(active.current?.dirty || active.current?.busy),
-    );
+    const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+        const editor = active.current;
+        if (
+            editor?.preserveDraftOnSearchChange &&
+            !editor.busy &&
+            currentLocation.pathname === nextLocation.pathname
+        ) {
+            return false;
+        }
+        return Boolean(editor?.dirty || editor?.busy);
+    });
     const register = useCallback((guard: DraftGuard) => {
         active.current = guard;
         setBusy(guard.busy);

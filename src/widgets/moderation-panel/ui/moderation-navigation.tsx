@@ -1,6 +1,6 @@
 import { Text } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import { ArrowLeftIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import {
@@ -17,6 +17,8 @@ interface ModerationNavigationProps {
     processed: boolean;
     busy: boolean;
     onBack: () => void;
+    onNext: () => void;
+    moving?: boolean;
 }
 
 export const ModerationNavigation: FC<ModerationNavigationProps> = ({
@@ -25,6 +27,8 @@ export const ModerationNavigation: FC<ModerationNavigationProps> = ({
     processed,
     busy,
     onBack,
+    onNext,
+    moving,
 }) => {
     const badgeLabel = getStatusBadgeLabel(state, processed, review?.skipped);
 
@@ -46,6 +50,21 @@ export const ModerationNavigation: FC<ModerationNavigationProps> = ({
                 onClick={onBack}
             >
                 К очереди
+            </Button>
+            <Button
+                variant="secondary"
+                disabled={busy}
+                pending={moving}
+                icon={
+                    <ArrowRightIcon
+                        className="crm-element crm-icon"
+                        size={20}
+                    />
+                }
+                iconPosition="end"
+                onClick={onNext}
+            >
+                Следующее резюме
             </Button>
             <div className="crm-element crm-layout">
                 <Badge variant="tag" tone="warning" label={badgeLabel} />

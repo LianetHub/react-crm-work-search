@@ -13,7 +13,7 @@ for (const theme of ['light', 'dark']) {
                 theme,
             );
             await login(page, 'admin');
-            await page.goto('/admin/settings/autoload');
+            await page.goto('/admin/regions');
             await page
                 .getByRole('button', { name: 'Добавить город', exact: true })
                 .click();

@@ -1,3 +1,4 @@
+import { buildResumeUrl } from '../src/shared/lib/resume-link';
 import { describe, expect, it } from 'vitest';
 import { messengerTarget, originalResumeUrl } from '@/entities/candidate';
 describe('candidate contact destinations', () => {
@@ -40,5 +41,27 @@ describe('candidate contact destinations', () => {
             'https://user:pass@example.com/',
         ])
             expect(originalResumeUrl(value)).toBeUndefined();
+    });
+});
+
+describe('original source URLs', () => {
+    it('uses only supported sources and external numeric IDs', () => {
+        expect(buildResumeUrl('work', '123456')).toBe(
+            'https://www.work.ua/resumes/123456/',
+        );
+        expect(buildResumeUrl('robotaua', '987654')).toBe(
+            'https://robota.ua/candidates/987654',
+        );
+        for (const id of [
+            '',
+            '0',
+            '-12',
+            '07a6b299daaa43bb93d7c581b2e0b90e',
+            '../12',
+            '12?x=1',
+        ]) {
+            expect(buildResumeUrl('work', id)).toBeUndefined();
+        }
+        expect(buildResumeUrl('manual', '123456')).toBeUndefined();
     });
 });

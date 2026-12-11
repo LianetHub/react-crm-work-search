@@ -152,6 +152,7 @@ export function useCandidateList() {
         if (
             !list.isPlaceholderData &&
             page &&
+            !state.selected &&
             state.page > Math.max(1, page.totalPages)
         ) {
             navigate(

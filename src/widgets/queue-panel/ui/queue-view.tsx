@@ -1,5 +1,5 @@
 import { Text } from '@/shared/ui/typography';
-import { PlusIcon } from '@phosphor-icons/react';
+import { PlusIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Metric } from '@/shared/ui/metric';
 import { SkeletonBar } from '@/shared/ui/skeleton';
@@ -98,6 +98,21 @@ export function QueueView(props: QueueViewProps) {
                         />
                     )}
                 </div>
+            )}
+            {state === 'ready' && rows[0] && (
+                <Button
+                    variant="primary"
+                    icon={
+                        <ArrowRightIcon
+                            className="crm-element crm-icon"
+                            size={20}
+                        />
+                    }
+                    iconPosition="end"
+                    onClick={() => props.onOpen(rows[0].candidate.id)}
+                >
+                    Обрабатывать каруселью
+                </Button>
             )}
             {<QueueContent {...props} {...model} footer={footer} />}
         </section>

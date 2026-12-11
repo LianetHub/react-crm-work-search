@@ -46,6 +46,7 @@ const titles: Record<PageId, string> = {
     moderation: 'Модерация резюме',
     import: 'Добавить резюме',
     autoload: 'Автовыгрузка',
+    regions: 'Регионы',
     accounts: 'Аккаунты',
     'account-detail': 'Аккаунт',
     'account-new': 'Новый аккаунт',
@@ -64,6 +65,12 @@ function renderPage(
     navigate: ReturnType<typeof useNavigate>,
     search: string,
 ): ReactNode {
+    if (
+        ['accounts', 'account-detail', 'account-new'].includes(match.page) &&
+        !profile.canManageAccounts
+    ) {
+        return <RouteError code={403} home={homeFor(profile.role)} />;
+    }
     switch (match.page) {
         case 'candidates':
             if (denied) {
@@ -102,11 +109,9 @@ function renderPage(
                 <Navigate to="/admin/accounts" replace />
             );
         case 'autoload':
-            return (
-                <SettingsPage>
-                    <AutoloadPage embedded />
-                </SettingsPage>
-            );
+            return <AutoloadPage key="autoload" />;
+        case 'regions':
+            return <AutoloadPage key="regions" regions />;
         case 'settings':
             return <SettingsPage />;
         case 'import':

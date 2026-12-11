@@ -221,7 +221,7 @@ test('email-only account patch cannot overwrite username or staff permissions', 
 test('old Telegram settings redirect and account detail is staff-only', () => {
     expect(resolveRoute('/admin/settings/telegram', 'admin')).toEqual({
         kind: 'redirect',
-        to: '/admin/settings/autoload',
+        to: '/admin/settings/appearance',
     });
     expect(resolveRoute('/admin/accounts/12', 'admin')).toEqual({
         kind: 'page',

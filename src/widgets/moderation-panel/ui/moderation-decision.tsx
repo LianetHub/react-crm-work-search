@@ -99,7 +99,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
                 icon={approveIcon}
                 pending={state === 'saving'}
                 pendingLabel={narrow ? 'Сохраняем решение' : undefined}
-                disabled={state === 'skipping'}
+                disabled={busy}
                 onClick={onApprove}
             >
                 {approveLabel}

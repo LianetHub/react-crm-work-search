@@ -28,6 +28,8 @@ export interface ModerationViewProps {
     onBack: () => void;
     onRetry: () => void;
     onNext: () => void;
+    moving?: boolean;
+    decisionComplete?: boolean;
     onApprove: () => void;
     onReject: () => void;
     onSkip: () => void;

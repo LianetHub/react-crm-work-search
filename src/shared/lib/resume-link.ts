@@ -6,6 +6,22 @@ export interface ResumeLink {
     url: string;
 }
 
+export function buildResumeUrl(
+    source: Source | 'manual',
+    externalId: string,
+): string | undefined {
+    if (!/^[1-9]\d*$/.test(externalId)) {
+        return undefined;
+    }
+    if (source === 'work') {
+        return `https://www.work.ua/resumes/${externalId}/`;
+    }
+    if (source === 'robotaua') {
+        return `https://robota.ua/candidates/${externalId}`;
+    }
+    return undefined;
+}
+
 /** Local address validation only. The service fetches the source and checks availability. */
 export function parseResumeLink(value: string): ResumeLink | null {
     try {

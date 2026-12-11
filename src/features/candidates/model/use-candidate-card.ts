@@ -1,5 +1,5 @@
 import { useToasts } from '@/shared/ui/toasts';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession, useNavigationGuard } from '@/app/hooks';
@@ -52,7 +52,6 @@ export function useCandidateCard(id: number | undefined) {
     }>();
     const [clear, setClear] = useState<{ leave: boolean }>();
     const reminder = useCandidateReminder(id, profile?.id, denied);
-    const viewed = useRef(new Set<number>());
     const savingState = useRef(false);
     const noteReady = !denied && note.data?.kind === 'ok';
     const savedNote = note.data?.kind === 'ok' ? note.data.data : '';
@@ -77,20 +76,25 @@ export function useCandidateCard(id: number | undefined) {
         latest.current = value;
     }, [value]);
     const setStatus = useMutation({
-        mutationFn: ({
+        mutationFn: async ({
             candidateId,
+            owner,
             next,
         }: {
             candidateId: number;
             owner: string | undefined;
             next: Status;
-            automatic?: boolean;
             errorDuration?: number;
-        }) => runtime.services.candidates.setStatus(candidateId, next),
-        onSuccess: (
-            result,
-            { candidateId, owner, next, automatic, errorDuration },
-        ) => {
+        }) => {
+            await cache.cancelQueries({
+                queryKey: ['candidates', owner, 'status', candidateId],
+            });
+            await cache.cancelQueries({
+                queryKey: ['candidates', owner, 'list'],
+            });
+            return runtime.services.candidates.setStatus(candidateId, next);
+        },
+        onSuccess: (result, { candidateId, owner, next, errorDuration }) => {
             if (result.kind === 'ok') {
                 // The user can select another candidate while this request is pending.
                 // Its response must update the original candidate and account cache.
@@ -103,7 +107,12 @@ export function useCandidateCard(id: number | undefined) {
                 });
                 void cache.invalidateQueries({
                     queryKey: ['candidates', owner, 'list'],
-                    refetchType: 'none',
+                });
+                void cache.invalidateQueries({
+                    queryKey: ['candidates', owner, 'detail', candidateId],
+                });
+                void cache.invalidateQueries({
+                    queryKey: ['candidate-cities', owner],
                 });
                 // A changed status can remove a card from a filtered carousel.
                 // Keep its current snapshot until navigation resolves surviving neighbours.
@@ -116,13 +125,11 @@ export function useCandidateCard(id: number | undefined) {
                         ),
                     refetchType: 'none',
                 });
-                if (!automatic) {
-                    setStatusDraft((current) =>
-                        current?.id === candidateId && current.value === next
-                            ? undefined
-                            : current,
-                    );
-                }
+                setStatusDraft((current) =>
+                    current?.id === candidateId && current.value === next
+                        ? undefined
+                        : current,
+                );
             } else {
                 setToast({
                     title: 'Статус не сохранён',
@@ -192,36 +199,6 @@ export function useCandidateCard(id: number | undefined) {
             });
         },
     });
-    const mutateStatus = setStatus.mutate;
-    useEffect(() => {
-        if (
-            !denied &&
-            id &&
-            detail.data?.kind === 'ok' &&
-            status.data?.kind === 'ok' &&
-            !status.isFetching &&
-            !viewed.current.has(id)
-        ) {
-            viewed.current.add(id);
-            if ((status.data.data ?? 'new') === 'new') {
-                mutateStatus({
-                    candidateId: id,
-                    owner: profile?.id,
-                    next: 'viewed',
-                    automatic: true,
-                });
-            }
-        }
-    }, [
-        id,
-        profile?.id,
-        detail.data,
-        status.data,
-        status.isFetching,
-        mutateStatus,
-        denied,
-    ]);
-
     async function saveNow(text = value): Promise<boolean> {
         if (!noteReady || save.isPending) {
             return false;

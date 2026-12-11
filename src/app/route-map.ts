@@ -9,6 +9,7 @@ export type PageId =
     | 'moderation'
     | 'import'
     | 'autoload'
+    | 'regions'
     | 'accounts'
     | 'account-new'
     | 'account-detail'
@@ -31,11 +32,11 @@ const aliases: Readonly<Record<string, string>> = {
     '/client/subscriptions': '/app/subscriptions',
     '/admin/queue': '/admin/resumes',
     '/admin/intake': '/admin/resumes/import',
-    '/admin/cities': '/admin/settings/autoload',
-    '/admin/autoload': '/admin/settings/autoload',
-    '/admin/settings/telegram': '/admin/settings/autoload',
-    '/admin/settings': '/admin/settings/autoload',
-    '/admin/settings/support': '/admin/settings/autoload',
+    '/admin/cities': '/admin/regions',
+    '/admin/settings/autoload': '/admin/autoload',
+    '/admin/settings/telegram': '/admin/settings/appearance',
+    '/admin/settings': '/admin/settings/appearance',
+    '/admin/settings/support': '/admin/settings/appearance',
     '/admin/audit': '/admin/activity',
     '/app': '/app/candidates',
     '/admin': '/admin/resumes',
@@ -47,7 +48,8 @@ const pages: Readonly<Record<string, PageId>> = {
     '/app/subscriptions': 'subscriptions',
     '/admin/resumes': 'queue',
     '/admin/resumes/import': 'import',
-    '/admin/settings/autoload': 'autoload',
+    '/admin/autoload': 'autoload',
+    '/admin/regions': 'regions',
 
     '/admin/settings/appearance': 'settings',
     '/admin/accounts': 'accounts',

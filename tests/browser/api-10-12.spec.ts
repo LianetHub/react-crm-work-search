@@ -279,12 +279,17 @@ function list(
     };
 }
 
-async function setup(page: Page, role: 'client' | 'admin', superuser = true) {
+async function setup(
+    page: Page,
+    role: 'client' | 'admin',
+    superuser = true,
+    initialStatus = 'viewed',
+) {
     let callAt: string | null = null;
     let serverNow = Date.now();
     let read = false;
     let note = 'Сохранённая заметка';
-    let status = 'viewed';
+    let status = initialStatus;
     let username = 'test_account';
     let staff = false;
     let rejected = false;
@@ -659,27 +664,29 @@ for (const theme of ['light', 'dark']) {
     }
 }
 
-test('staff can inspect accounts but cannot open creation or password editing', async ({
+test('staff cannot access accounts through menu or direct routes', async ({
     page,
 }) => {
-    await setup(page, 'admin', false);
-    await page.goto('/admin/accounts');
+    const fixture = await setup(page, 'admin', false);
     await expect(
-        page.getByRole('link', { name: 'test_account', exact: true }).first(),
-    ).toBeVisible();
-    await expect(
-        page.getByRole('button', { name: 'Создать аккаунт', exact: true }),
+        page.getByRole('link', { name: 'Аккаунты', exact: true }),
     ).toHaveCount(0);
-    await page.goto('/admin/accounts/2');
-    await expect(page.locator('#edit-username')).toHaveAttribute(
-        'readonly',
-        '',
-    );
-    await expect(
-        page.getByRole('button', { name: 'Изменить пароль' }),
-    ).toHaveCount(0);
-    await page.goto('/admin/accounts/new');
-    await expect(page).toHaveURL(/\/admin\/accounts$/);
+    const initial = fixture.requests.length;
+    for (const path of [
+        '/admin/accounts',
+        '/admin/accounts/2',
+        '/admin/accounts/new',
+    ]) {
+        await page.goto(path);
+        await expect(
+            page.getByText('Нет доступа', { exact: false }).first(),
+        ).toBeVisible();
+    }
+    expect(
+        fixture.requests
+            .slice(initial)
+            .filter((request) => request.path.includes('/admin/users/')),
+    ).toEqual([]);
 });
 
 test('notifications recover after the last item on page two is read and after a stale URL', async ({
@@ -846,12 +853,12 @@ test('new calls beyond page one still trigger a notification during polling', as
     await expect(page.getByText('Непрочитанных напоминаний: 10')).toBeVisible();
 });
 
-test('legacy Telegram settings redirect to autoload without Telegram controls', async ({
+test('legacy Telegram settings redirect to appearance without Telegram controls', async ({
     page,
 }) => {
     const fixture = await setup(page, 'admin');
     await page.goto('/admin/settings/telegram');
-    await expect(page).toHaveURL(/admin\/settings\/autoload$/);
+    await expect(page).toHaveURL(/admin\/settings\/appearance$/);
     await expect(
         page.getByRole('heading', { name: 'Подключение бота' }),
     ).toHaveCount(0);
@@ -1783,3 +1790,416 @@ for (const theme of ['light', 'dark']) {
         );
     }
 }
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(`December feedback regions and independent source patches / ${theme} / ${width}`, async ({
+            page,
+        }, info) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.addInitScript(
+                (theme) => localStorage.setItem('crm-theme', theme),
+                theme,
+            );
+            await setup(page, 'admin');
+            const cityExample = Object.values(
+                spec.paths['/api/v1/admin/cities/{id}/'].get.responses['200']
+                    .content['application/json'].examples,
+            )[0].value;
+            const city = {
+                ...cityExample,
+                id: 1,
+                name: 'Київ',
+                work_ua_id: 'kyiv',
+                robota_ua_id: '1',
+                work_ua_age_from: 18,
+                work_ua_age_to: 60,
+                robota_ua_age_from: 21,
+                robota_ua_age_to: 55,
+                work_ua_enabled: true,
+                robota_ua_enabled: false,
+            };
+            const workOnly = {
+                ...city,
+                id: 2,
+                name: 'Львів',
+                robota_ua_id: '',
+            };
+            let fail = true;
+            const patches: unknown[] = [];
+            await page.route('**/api/v1/admin/cities/**', async (route) => {
+                if (route.request().method() === 'PATCH') {
+                    const patch = route.request().postDataJSON();
+                    patches.push(patch);
+                    if (fail) {
+                        fail = false;
+                        city.robota_ua_age_from = 22;
+                        return route.fulfill({
+                            status: 500,
+                            json: { detail: 'Попробуйте ещё раз' },
+                        });
+                    }
+                    Object.assign(city, patch);
+                    return route.fulfill({ json: city });
+                }
+                return route.fulfill({ json: list([city, workOnly], 100) });
+            });
+            await page.goto('/admin/cities');
+            await expect(page).toHaveURL(/admin\/regions$/);
+            await expect(
+                page.getByRole('heading', { name: 'Регионы', exact: true }),
+            ).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Добавить город', exact: true })
+                .click();
+            await expect(
+                page.getByRole('dialog', {
+                    name: 'Добавить город',
+                    exact: true,
+                }),
+            ).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Отмена', exact: true })
+                .click();
+            await page.screenshot({
+                path: info.outputPath('regions.png'),
+                fullPage: true,
+            });
+            await page.goto('/admin/settings/autoload?source=robotaua');
+            await expect(page).toHaveURL(/admin\/autoload\?source=robotaua$/);
+            await expect(
+                page.getByRole('button', { name: 'Robota.ua', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(page.getByText('Львів', { exact: true })).toHaveCount(
+                0,
+            );
+            await page
+                .getByRole('button', { name: 'Work.ua', exact: true })
+                .click();
+            await expect(
+                page.getByText('Львів', { exact: true }),
+            ).toBeVisible();
+            await page
+                .getByRole('textbox', {
+                    name: 'Київ Work.ua От, лет',
+                    exact: true,
+                })
+                .fill('19');
+            await page
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            const robotAge = page.getByRole('textbox', {
+                name: 'Київ Robota.ua От, лет',
+                exact: true,
+            });
+            await expect(robotAge).toHaveValue('21');
+            await page
+                .getByRole('button', { name: 'Work.ua', exact: true })
+                .click();
+            const workAge = page.getByRole('textbox', {
+                name: 'Київ Work.ua От, лет',
+                exact: true,
+            });
+            await expect(workAge).toHaveValue('19');
+            await page
+                .getByRole('button', {
+                    name: 'Сохранить настройки',
+                    exact: true,
+                })
+                .click();
+            await expect(workAge).toBeEnabled();
+            await expect(workAge).toHaveValue('19');
+            await expect(
+                page.getByRole('group', { name: 'Несохранённые настройки' }),
+            ).toBeVisible();
+            await page
+                .getByRole('button', {
+                    name: 'Сохранить настройки',
+                    exact: true,
+                })
+                .click();
+            await expect(
+                page.getByRole('group', { name: 'Несохранённые настройки' }),
+            ).toHaveCount(0);
+            expect(patches).toEqual([
+                { work_ua_age_from: 19 },
+                { work_ua_age_from: 19 },
+            ]);
+            await page
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            await expect(robotAge).toHaveValue('22');
+            await page
+                .getByRole('button', { name: 'Work.ua', exact: true })
+                .click();
+            await page.screenshot({
+                path: info.outputPath('autoload.png'),
+                fullPage: true,
+            });
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+        });
+    }
+}
+
+test('December feedback opening any client view never writes status and manual status moves filters', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'client', true, 'new');
+    for (const path of [
+        '/app/candidates?status=new&selected=12',
+        '/app/candidates/12',
+        '/app/candidates?view=carousel&selected=12&status=new',
+    ]) {
+        await page.goto(path);
+        await expect(page.locator('#candidate-status-12')).toBeVisible();
+        await expect(page.locator('#candidate-status-12')).toContainText(
+            'Новый',
+        );
+    }
+    expect(
+        fixture.requests.filter(
+            (item) => item.path.endsWith('/status/') && item.method === 'PATCH',
+        ),
+    ).toEqual([]);
+    await page.goto('/app/candidates?status=new&selected=12');
+    await page.locator('#candidate-status-12').click();
+    await page.getByRole('option', { name: 'Недозвон', exact: true }).click();
+    await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+    await expect
+        .poll(() =>
+            fixture.requests
+                .filter(
+                    (item) =>
+                        item.path.endsWith('/status/') &&
+                        item.method === 'PATCH',
+                )
+                .map((item) => item.body),
+        )
+        .toEqual([{ status: 'no_answer' }]);
+    await page.getByRole('button', { name: /^Недозвон/ }).click();
+    await expect(page.locator('#candidate-status-12')).toContainText(
+        'Недозвон',
+    );
+    await expect(
+        page
+            .getByRole('link', {
+                name: /Оригинал|резюме на сайте|Открыть резюме/i,
+            })
+            .first(),
+    ).toHaveAttribute(
+        'href',
+        `https://www.work.ua/resumes/${resumeExample.external_id}/`,
+    );
+    await page.goto('/app/subscriptions');
+    await expect(
+        page.getByRole('link', { name: 'Помощь', exact: true }),
+    ).toHaveAttribute('href', 'https://t.me/dmburko');
+});
+
+test('December feedback queue carousel crosses pages without mutations and recovers after failure', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'admin');
+    let fail = true;
+    await page.route('**/api/v1/admin/resumes/**', async (route) => {
+        const url = new URL(route.request().url());
+        if (/statistics/.test(url.pathname)) {
+            return route.fallback();
+        }
+        const detail = url.pathname.match(/resumes\/(\d+)\/$/);
+        if (detail) {
+            return route.fulfill({
+                json: {
+                    ...resumeExample,
+                    id: Number(detail[1]),
+                    full_name: 'Кандидат ' + detail[1],
+                    accepted_at: null,
+                    is_trash: false,
+                },
+            });
+        }
+        const pageNumber = Number(url.searchParams.get('page')) || 1;
+        if (pageNumber === 2 && fail) {
+            fail = false;
+            return route.fulfill({
+                status: 500,
+                json: { detail: 'Временная ошибка' },
+            });
+        }
+        const size = Number(url.searchParams.get('page_size')) || 5;
+        const items = Array.from(
+            { length: pageNumber === 1 ? 5 : 1 },
+            (_, index) => ({
+                ...resumeExample,
+                id: (pageNumber - 1) * 5 + index + 12,
+                full_name: 'Кандидат ' + ((pageNumber - 1) * 5 + index + 12),
+                accepted_at: null,
+                is_trash: false,
+            }),
+        );
+        return route.fulfill({
+            json: { ...list(items, size, 6), current_page: pageNumber },
+        });
+    });
+    await page.goto('/admin/resumes?pageSize=5');
+    await page
+        .getByRole('button', { name: 'Обрабатывать каруселью', exact: true })
+        .click();
+    for (const id of [13, 14, 15, 16]) {
+        await page
+            .getByRole('button', { name: 'Следующее резюме', exact: true })
+            .click();
+        await expect(page).toHaveURL(new RegExp(`/admin/resumes/${id}\\?`));
+    }
+    await page
+        .getByRole('button', { name: 'Следующее резюме', exact: true })
+        .click();
+    await expect(
+        page.getByText('Не удалось перейти к следующему резюме', {
+            exact: true,
+        }),
+    ).toBeVisible();
+    await page
+        .getByRole('button', { name: 'Следующее резюме', exact: true })
+        .click();
+    await expect(page).toHaveURL(/admin\/resumes\/17\?.*page=2/);
+    await page
+        .getByRole('button', { name: 'Следующее резюме', exact: true })
+        .click();
+    await expect(page).toHaveURL(/admin\/resumes\?/);
+    expect(
+        fixture.requests.filter((item) =>
+            ['DELETE', 'PATCH'].includes(item.method),
+        ),
+    ).toEqual([]);
+});
+
+test('December feedback partial status and note save retains the editor after leaving its filter', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'client', true, 'new');
+    let failNote = true;
+    await page.route('**/api/v1/client/resumes/12/note/', (route) => {
+        if (route.request().method() === 'PATCH' && failNote) {
+            failNote = false;
+            return route.fulfill({
+                status: 500,
+                json: { detail: 'Попробуйте позже' },
+            });
+        }
+        return route.fallback();
+    });
+    await page.goto('/app/candidates?selected=12&status=new');
+    await page
+        .getByRole('textbox', { name: 'Текст заметки', exact: true })
+        .fill('Сохранить этот черновик');
+    await page.locator('#candidate-status-12').click();
+    await page.getByRole('option', { name: 'Недозвон', exact: true }).click();
+    await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+    await expect(
+        page.getByText('Заметка не сохранена', { exact: true }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('textbox', { name: 'Текст заметки', exact: true }),
+    ).toHaveValue('Сохранить этот черновик');
+    await expect(page.locator('#candidate-status-12')).toContainText(
+        'Недозвон',
+    );
+    await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+    await expect(
+        page.getByText('Изменения сохранены', { exact: true }),
+    ).toBeVisible();
+    expect(
+        fixture.requests.filter(
+            (item) => item.path.endsWith('/status/') && item.method === 'PATCH',
+        ),
+    ).toHaveLength(1);
+    await page.getByRole('button', { name: /^Недозвон/ }).click();
+    await expect(
+        page.getByRole('textbox', { name: 'Текст заметки', exact: true }),
+    ).toHaveValue('Сохранить этот черновик');
+});
+
+test('December feedback confirmed approval survives a failed next-page fetch without approving twice', async ({
+    page,
+}) => {
+    await setup(page, 'admin');
+    let approved = false;
+    let fail = true;
+    let approvals = 0;
+    const candidates = Array.from({ length: 6 }, (_, index) => ({
+        ...resumeExample,
+        id: index + 12,
+        full_name: 'Кандидат ' + (index + 12),
+        accepted_at: null,
+        is_trash: false,
+    }));
+    await page.route('**/api/v1/admin/resumes/**', async (route) => {
+        const url = new URL(route.request().url());
+        if (/statistics/.test(url.pathname)) {
+            return route.fallback();
+        }
+        if (url.pathname.endsWith('/16/approve/')) {
+            approvals++;
+            approved = true;
+            return route.fulfill({
+                json: { ...candidates[4], accepted_at: stamp },
+            });
+        }
+        const detail = url.pathname.match(/resumes\/(\d+)\/$/);
+        if (detail) {
+            return route.fulfill({
+                json: candidates.find(
+                    (candidate) => candidate.id === Number(detail[1]),
+                ),
+            });
+        }
+        if (approved && fail) {
+            fail = false;
+            return route.fulfill({
+                status: 500,
+                json: { detail: 'Временная ошибка' },
+            });
+        }
+        const pageNumber = Number(url.searchParams.get('page')) || 1;
+        const size = Number(url.searchParams.get('page_size')) || 5;
+        const available = candidates.filter(
+            (candidate) => !approved || candidate.id !== 16,
+        );
+        return route.fulfill({
+            json: {
+                ...list(
+                    available.slice((pageNumber - 1) * size, pageNumber * size),
+                    size,
+                    available.length,
+                ),
+                current_page: pageNumber,
+            },
+        });
+    });
+    await page.goto('/admin/resumes/16?pageSize=5');
+    await expect(page.getByText('5 из 6', { exact: false })).toBeVisible();
+    await page
+        .getByLabel('Контактный телефон', { exact: true })
+        .fill('+380501112233');
+    await page
+        .getByRole('button', { name: 'Одобрить резюме', exact: true })
+        .click();
+    await expect(
+        page.getByText('Не удалось перейти к следующему резюме', {
+            exact: true,
+        }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Одобрить резюме', exact: true }),
+    ).toBeDisabled();
+    await page
+        .getByRole('button', { name: 'Следующее резюме', exact: true })
+        .click();
+    await expect(page).toHaveURL(/admin\/resumes\/17\?/);
+    expect(approvals).toBe(1);
+});

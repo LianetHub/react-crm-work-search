@@ -3,7 +3,9 @@ import { type CityDraft, type SourceDraft } from '@/features/autoload';
 import type { AutoloadState } from '../model';
 
 export interface AutoloadViewProps {
-    embedded?: boolean;
+    regions?: boolean;
+    source: Source;
+    onSource: (source: Source) => void;
     state: AutoloadState;
     cities: City[];
     hasCities?: boolean;
