@@ -48,18 +48,22 @@ export function useStatisticsPage({
     const refresh = () => setRevision((value) => value + 1);
 
     useEffect(() => {
-        const focus = () => setRevision((value) => value + 1);
+        const visibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                setRevision((value) => value + 1);
+            }
+        };
         const timer = window.setInterval(() => {
             if (kyivDate(readNow()) !== kyivDate(request.now)) {
                 setRevision((value) => value + 1);
             }
         }, 1000);
 
-        window.addEventListener('focus', focus);
+        document.addEventListener('visibilitychange', visibilityChange);
 
         return () => {
             window.clearInterval(timer);
-            window.removeEventListener('focus', focus);
+            document.removeEventListener('visibilitychange', visibilityChange);
         };
     }, [request.now]);
 

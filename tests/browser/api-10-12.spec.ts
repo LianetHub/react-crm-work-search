@@ -12,6 +12,57 @@ const stats = Object.values(
 )[0].value;
 const stamp = '2026-12-10T10:00:00Z';
 
+test('Statistics reload and window focus do not duplicate requests', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'admin');
+    const sources: string[] = [];
+    await page.route('**/api/v1/admin/resumes/statistics/**', async (route) => {
+        const query = new URL(route.request().url()).searchParams;
+        const source = query.get('source')!;
+        sources.push(source);
+        const total = source === 'all' ? 2 : 1;
+        await route.fulfill({
+            json: {
+                source,
+                start_at: query.get('start_at'),
+                end_at: query.get('end_at'),
+                manually_approved: total,
+                automatically_approved: 0,
+                pending_approval: 0,
+                total_approved: total,
+            },
+        });
+    });
+    await page.goto('/admin/statistics?source=all&period=7');
+    const total = page
+        .locator('[data-statistics] article')
+        .filter({
+            has: page.getByRole('heading', {
+                name: 'Всего одобрено',
+                exact: true,
+            }),
+        })
+        .locator('strong');
+    await expect(total).toHaveText('2');
+    sources.length = 0;
+    fixture.requests.length = 0;
+    await page.reload();
+    await expect(total).toHaveText('2');
+    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+    expect(
+        fixture.requests.filter((request) =>
+            request.path.endsWith('/users/me/'),
+        ),
+    ).toHaveLength(1);
+    await page.evaluate(() => {
+        window.dispatchEvent(new Event('blur'));
+        window.dispatchEvent(new Event('focus'));
+    });
+    await page.waitForLoadState('networkidle');
+    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+});
+
 for (const theme of ['light', 'dark']) {
     for (const width of [390, 1440]) {
         test(`Statistics period switch / ${theme} / ${width}`, async ({
