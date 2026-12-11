@@ -91,7 +91,8 @@ for (const theme of ['light', 'dark']) {
             await calendar
                 .getByRole('button', { name: 'Применить период', exact: true })
                 .click();
-            await expect(calendar.getByRole('alert')).toHaveText(
+            await expect(calendar.getByRole('alert')).toHaveCount(0);
+            await expect(page.getByRole('alert')).toContainText(
                 'Выберите начало и конец периода',
             );
             expect(requests.length).toBe(initialCount);

@@ -32,6 +32,7 @@ export function useStatisticsPage({
     search: string;
 }): StatisticsViewProps {
     const selection = statisticsLocation(search);
+    const selectionUrl = statisticsUrl(selection);
 
     const navigate = useNavigate();
 
@@ -47,18 +48,22 @@ export function useStatisticsPage({
     const refresh = () => setRevision((value) => value + 1);
 
     useEffect(() => {
-        const focus = () => setRevision((value) => value + 1);
+        const visibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                setRevision((value) => value + 1);
+            }
+        };
         const timer = window.setInterval(() => {
             if (kyivDate(readNow()) !== kyivDate(request.now)) {
                 setRevision((value) => value + 1);
             }
         }, 1000);
 
-        window.addEventListener('focus', focus);
+        document.addEventListener('visibilitychange', visibilityChange);
 
         return () => {
             window.clearInterval(timer);
-            window.removeEventListener('focus', focus);
+            document.removeEventListener('visibilitychange', visibilityChange);
         };
     }, [request.now]);
 
@@ -132,7 +137,7 @@ export function useStatisticsPage({
         queryKey: [
             'statistics',
             profile?.id,
-            selection.source,
+            selectionUrl,
             range?.startAt,
             range?.endAt,
             request.revision,
@@ -142,6 +147,7 @@ export function useStatisticsPage({
         refetchOnWindowFocus: false,
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === profile?.id &&
+            previousQuery?.queryKey[2] === selectionUrl &&
             previous?.result.kind === 'ok'
                 ? previous
                 : undefined,

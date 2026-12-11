@@ -1,19 +1,4 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
-    "rewrites": [
-        {
-            "source": "/api/:path*",
-            "destination": "http://23.27.246.236:8001/api/:path*"
-        },
-        { "source": "/(.*)", "destination": "/index.html" }
-    ],
-    "headers": [
-        {
-            "source": "/api/:path*",
-            "headers": [
-                { "key": "Cache-Control", "value": "private, no-store" },
-                { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
-            ]
-        }
-    ]
+    "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

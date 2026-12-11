@@ -1,25 +1,21 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
-import { useNavigationGuard, useServiceSession } from '@/app/hooks';
+import { useNavigationGuard } from '@/app/hooks';
 import { parseResumeLink } from '@/shared/lib/resume-link';
 import { normalizedPhone } from '@/shared/lib/phone';
-import type { Candidate } from '@/shared/api/contracts';
-import { buildQueueReview, seedQueueReview } from '@/features/queue';
+import { useToasts } from '@/shared/ui/toasts';
 import type { ImportViewProps } from '@/widgets/import-panel';
 
 export function useResumeImport(): ImportViewProps {
-    const navigate = useNavigate();
     const cache = useQueryClient();
     const guard = useNavigationGuard();
-    const { profile } = useServiceSession();
+    const { notify } = useToasts();
     const [url, setUrl] = useState('');
     const [phone, setPhone] = useState('');
-    const [state, setState] = useState<ImportViewProps['state']>('link');
-    const [created, setCreated] = useState<Candidate>();
-    const [preparedUrl, setPreparedUrl] = useState('');
-    const [error, setError] = useState('');
+    const [pending, setPending] = useState(false);
+    const [urlError, setUrlError] = useState('');
+    const [phoneError, setPhoneError] = useState('');
     const lock = useRef(false);
     const alive = useRef(true);
     const completed = useRef(false);
@@ -27,7 +23,6 @@ export function useResumeImport(): ImportViewProps {
 
     useLayoutEffect(() => {
         alive.current = true;
-
         return () => {
             alive.current = false;
         };
@@ -47,69 +42,58 @@ export function useResumeImport(): ImportViewProps {
                     completed.current = true;
                 },
             }),
-        [guard, dirty],
+        [guard, dirty, pending],
     );
 
-    function prepare() {
+    async function submit() {
         if (lock.current) {
             return;
         }
-        if (!parseResumeLink(url)) {
-            setState('invalid');
-
-            return;
-        }
-        completed.current = false;
-        setCreated(undefined);
-        setPreparedUrl(url);
-        setError('');
-        setState('direct');
-    }
-
-    async function add() {
-        if (lock.current || url !== preparedUrl) {
-            return;
-        }
         const link = parseResumeLink(url);
-        if (!link) {
-            setState('invalid');
-
-            return;
-        }
-        if (!normalizedPhone(phone)) {
-            setState('phoneinvalid');
-
+        const validPhone = normalizedPhone(phone);
+        setUrlError(
+            link ? '' : 'Укажите ссылку на резюме Work.ua или Robota.ua.',
+        );
+        setPhoneError(
+            validPhone ? '' : 'Укажите полный международный номер телефона.',
+        );
+        if (!link || !validPhone) {
             return;
         }
         lock.current = true;
-        setState('adding');
-        setError('');
+        setPending(true);
         try {
             const result = await runtime.services.import.importResume({
                 source: link.source,
                 externalId: link.externalId,
-                phone,
+                phone: validPhone,
             });
             if (!alive.current) {
                 return;
             }
             if (result.kind !== 'ok') {
-                setError(
-                    result.kind === 'unavailable'
-                        ? result.reason
-                        : result.message,
-                );
-                setState(
-                    result.kind === 'error' && result.fields?.phone
-                        ? 'phoneinvalid'
-                        : 'adderror',
-                );
-
+                if (result.kind === 'error') {
+                    setPhoneError(result.fields?.phone ?? '');
+                    setUrlError(
+                        result.fields?.external_id ??
+                            result.fields?.source ??
+                            '',
+                    );
+                }
+                notify({
+                    title: 'Не удалось добавить резюме',
+                    text:
+                        result.kind === 'unavailable'
+                            ? result.reason
+                            : result.message,
+                    tone: 'danger',
+                });
                 return;
             }
             completed.current = true;
-            setCreated(result.data.candidate);
-            setState('success');
+            setUrl('');
+            setPhone('');
+            notify({ title: 'Резюме добавлено', tone: 'success' });
             for (const key of [
                 'candidates',
                 'queue',
@@ -125,63 +109,36 @@ export function useResumeImport(): ImportViewProps {
             }
         } catch {
             if (alive.current) {
-                setError('Проверьте соединение и повторите попытку');
-                setState('adderror');
+                notify({
+                    title: 'Не удалось добавить резюме',
+                    text: 'Проверьте соединение и попробуйте ещё раз.',
+                    tone: 'danger',
+                });
             }
         } finally {
             lock.current = false;
+            if (alive.current) {
+                setPending(false);
+            }
         }
     }
 
     return {
-        state,
         url,
         phone,
-        candidate: created,
-        error,
-        stale: Boolean(preparedUrl && preparedUrl !== url),
+        pending,
+        urlError,
+        phoneError,
         onUrl: (value) => {
             setUrl(value);
+            setUrlError('');
             completed.current = false;
-            if (state === 'invalid') {
-                setState('link');
-            }
         },
         onPhone: (value) => {
             setPhone(value);
-            if (state === 'phoneinvalid' || state === 'adderror') {
-                setState('direct');
-            }
+            setPhoneError('');
+            completed.current = false;
         },
-        onLoad: prepare,
-        onAdd: () => void add(),
-        onCancel: () => {
-            if (lock.current) {
-                return;
-            }
-            guard.request(() => {
-                completed.current = false;
-                setUrl('');
-                setPhone('');
-                setCreated(undefined);
-                setPreparedUrl('');
-                setError('');
-                setState('link');
-            });
-        },
-        onOpen: () => {
-            if (!created) {
-                return;
-            }
-            seedQueueReview(
-                cache,
-                profile?.id,
-                created.id,
-                'all',
-                'pending',
-                buildQueueReview(created, [created]),
-            );
-            navigate(`/admin/resumes/${created.id}?from=import`);
-        },
+        onSubmit: () => void submit(),
     };
 }

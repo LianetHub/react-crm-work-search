@@ -36,6 +36,7 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
     const [reason, setReason] = useState<'expired' | null>(null);
     const revision = useRef(0);
     const loginTask = useRef<Promise<Result<Profile>> | null>(null);
+    const restoreTask = useRef<Promise<Result<Profile | null>> | null>(null);
     const logoutTask = useRef<Promise<void> | null>(null);
     const queries = useQueryClient();
     const clear = useCallback(
@@ -82,9 +83,15 @@ export function ServiceSessionProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         let active = true;
         const generation = revision.current;
+        // StrictMode replays this effect; both subscribers share the same request.
+        const task = restoreTask.current ?? runtime.services.auth.restore();
+        restoreTask.current = task;
 
         async function restore() {
-            const result = await runtime.services.auth.restore();
+            const result = await task;
+            if (restoreTask.current === task) {
+                restoreTask.current = null;
+            }
             if (!active || generation !== revision.current) {
                 return;
             }

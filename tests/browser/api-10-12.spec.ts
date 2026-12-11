@@ -1,3 +1,4 @@
+import { apiPath } from '../support/api-path';
 import { expect, test, type Page } from '@playwright/test';
 import spec from '../../scripts/contracts/openapi.json' with { type: 'json' };
 
@@ -11,6 +12,255 @@ const stats = Object.values(
         .content['application/json'].examples,
 )[0].value;
 const stamp = '2026-12-10T10:00:00Z';
+
+test('Statistics reload and window focus do not duplicate requests', async ({
+    page,
+}) => {
+    const fixture = await setup(page, 'admin');
+    const sources: string[] = [];
+    await page.route('**/api/v1/admin/resumes/statistics/**', async (route) => {
+        const query = new URL(route.request().url()).searchParams;
+        const source = query.get('source')!;
+        sources.push(source);
+        const total = source === 'all' ? 2 : 1;
+        await route.fulfill({
+            json: {
+                source,
+                start_at: query.get('start_at'),
+                end_at: query.get('end_at'),
+                manually_approved: total,
+                automatically_approved: 0,
+                pending_approval: 0,
+                total_approved: total,
+            },
+        });
+    });
+    await page.goto('/admin/statistics?source=all&period=7');
+    const total = page
+        .locator('[data-statistics] article')
+        .filter({
+            has: page.getByRole('heading', {
+                name: 'Всего одобрено',
+                exact: true,
+            }),
+        })
+        .locator('strong');
+    await expect(total).toHaveText('2');
+    sources.length = 0;
+    fixture.requests.length = 0;
+    await page.reload();
+    await expect(total).toHaveText('2');
+    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+    expect(
+        fixture.requests.filter((request) =>
+            request.path.endsWith('/users/me/'),
+        ),
+    ).toHaveLength(1);
+    await page.evaluate(() => {
+        window.dispatchEvent(new Event('blur'));
+        window.dispatchEvent(new Event('focus'));
+    });
+    await page.waitForLoadState('networkidle');
+    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+});
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(`Statistics period switch / ${theme} / ${width}`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
+            const requests: Record<string, string>[] = [];
+            let release!: () => void;
+            const pending = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            await page.route(
+                '**/api/v1/admin/resumes/statistics/**',
+                async (route) => {
+                    const query = Object.fromEntries(
+                        new URL(route.request().url()).searchParams,
+                    );
+                    requests.push(query);
+                    if (query.start_at === '2026-12-09T12:00:00.000Z')
+                        await pending;
+                    const hours =
+                        (Date.parse(query.end_at) -
+                            Date.parse(query.start_at)) /
+                        3600000;
+                    await route.fulfill({
+                        json: {
+                            source: query.source,
+                            start_at: query.start_at,
+                            end_at: query.end_at,
+                            manually_approved: hours,
+                            automatically_approved: 0,
+                            pending_approval: 0,
+                            total_approved: hours,
+                        },
+                    });
+                },
+            );
+            await page.goto('/admin/statistics?source=robotaua&period=today');
+            const total = page
+                .locator('[data-statistics] article')
+                .filter({
+                    has: page.getByRole('heading', {
+                        name: 'Всего одобрено',
+                        exact: true,
+                    }),
+                })
+                .locator('strong');
+            const filters = page.getByRole('group', {
+                name: 'Период статистики',
+            });
+            await expect(total).toHaveText('14');
+            await filters
+                .getByRole('button', { name: '1 день', exact: true })
+                .click();
+            try {
+                await expect
+                    .poll(() => requests.at(-1)?.start_at)
+                    .toBe('2026-12-09T12:00:00.000Z');
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
+                await expect(total).not.toHaveText('14');
+            } finally {
+                release();
+            }
+            await expect(total).toHaveText('24');
+            for (const [period, label, startAt] of [
+                ['2', '2 дня', '2026-12-08T12:00:00.000Z'],
+                ['3', '3 дня', '2026-12-07T12:00:00.000Z'],
+                ['7', '7 дней', '2026-12-03T12:00:00.000Z'],
+                ['30', '30 дней', '2026-11-10T12:00:00.000Z'],
+            ]) {
+                await filters
+                    .getByRole('button', { name: label, exact: true })
+                    .click();
+                await expect(page).toHaveURL(
+                    new RegExp(`source=robotaua&period=${period}$`),
+                );
+                await expect(total).toHaveText(String(Number(period) * 24));
+                expect(requests.at(-1)).toEqual({
+                    source: 'robota_ua',
+                    start_at: startAt,
+                    end_at: '2026-12-10T12:00:00.000Z',
+                });
+            }
+            await page.reload();
+            await expect(
+                filters.getByRole('button', { name: '30 дней', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(total).toHaveText('720');
+            await filters
+                .getByRole('button', { name: 'Сегодня', exact: true })
+                .click();
+            await expect(total).toHaveText('14');
+            expect(requests.at(-1)).toEqual({
+                source: 'robota_ua',
+                start_at: '2026-12-09T22:00:00.000Z',
+                end_at: '2026-12-10T12:00:00.000Z',
+            });
+        });
+
+        test(`Statistics source switch / ${theme} / ${width}`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            let release!: () => void;
+            const pending = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            const sources: string[] = [];
+            await page.route(
+                '**/api/v1/admin/resumes/statistics/**',
+                async (route) => {
+                    const query = new URL(route.request().url()).searchParams;
+                    const source = query.get('source')!;
+                    sources.push(source);
+                    if (source === 'robota_ua') await pending;
+                    const count = source === 'robota_ua' ? 0 : 4;
+                    await route.fulfill({
+                        json: {
+                            source,
+                            start_at: query.get('start_at'),
+                            end_at: query.get('end_at'),
+                            manually_approved: count,
+                            automatically_approved: 0,
+                            pending_approval: 0,
+                            total_approved: count,
+                        },
+                    });
+                },
+            );
+            await page.goto('/admin/statistics?source=work&period=today');
+            const section = page.locator('[data-statistics]');
+            const total = section
+                .locator('article')
+                .filter({
+                    has: page.getByRole('heading', {
+                        name: 'Всего одобрено',
+                        exact: true,
+                    }),
+                })
+                .locator('strong');
+            await expect(total).toHaveText('4');
+            const filters = page.getByRole('group', {
+                name: 'Источник статистики',
+            });
+            await filters
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            await expect(page).toHaveURL(/source=robotaua&period=today$/);
+            try {
+                await expect
+                    .poll(() => sources.includes('robota_ua'))
+                    .toBe(true);
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
+                await expect(total).not.toHaveText('4');
+            } finally {
+                release();
+            }
+            await expect(
+                page.getByText('За этот период нет событий', { exact: true }),
+            ).toBeVisible();
+            if (width === 1440) await expect(total).toHaveText('0');
+            await page.reload();
+            await expect(
+                filters.getByRole('button', { name: 'Robota.ua', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(
+                page.getByText('За этот период нет событий', { exact: true }),
+            ).toBeVisible();
+            await filters
+                .getByRole('button', { name: 'Все источники', exact: true })
+                .click();
+            await expect(total).toHaveText('4');
+            expect(sources).toContain('all');
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+        });
+    }
+}
+
 function list(
     results: unknown[],
     pageSize = 9,
@@ -62,7 +312,7 @@ async function setup(page: Page, role: 'client' | 'admin', superuser = true) {
     ];
     await page.route('**/api/v1/**', async (route) => {
         const url = new URL(route.request().url());
-        const path = url.pathname;
+        const path = apiPath(url);
         const method = route.request().method();
         const body = route.request().postDataJSON();
         requests.push({ path, method, body });
@@ -978,7 +1228,7 @@ for (const theme of ['light', 'dark']) {
                 });
                 await page.route('**/client/resumes/**', async (route) => {
                     const url = new URL(route.request().url());
-                    if (url.pathname === '/api/v1/client/resumes/') {
+                    if (apiPath(url) === '/api/v1/client/resumes/') {
                         if (
                             url.searchParams.has('status') ||
                             url.searchParams.get('page_size') === '1'
@@ -1004,7 +1254,7 @@ for (const theme of ['light', 'dark']) {
                             ),
                         });
                     }
-                    const match = url.pathname.match(
+                    const match = apiPath(url).match(
                         /resumes\/(10[1-7])\/(status\/|note\/|call\/)?$/,
                     );
                     if (!match) return route.fallback();
@@ -1128,7 +1378,7 @@ test('carousel refreshes a changed status filter and retries a failed page immed
     });
     await page.route('**/client/resumes/**', async (route) => {
         const url = new URL(route.request().url());
-        const path = url.pathname;
+        const path = apiPath(url);
         if (path === '/api/v1/client/resumes/') {
             if (url.searchParams.get('page_size') === '1')
                 return route.fallback();
@@ -1201,7 +1451,7 @@ test('a slow reminder does not block the next carousel card', async ({
     });
     let requested = false;
     await page.route('**/client/resumes/**', async (route) => {
-        const path = new URL(route.request().url()).pathname;
+        const path = apiPath(route.request().url());
         if (path === '/api/v1/client/resumes/')
             return route.fulfill({
                 json: list(
@@ -1244,3 +1494,292 @@ test('a slow reminder does not block the next carousel card', async ({
         }),
     ).toBeEnabled();
 });
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [320, 390, 1440]) {
+        test(
+            'Single-step link import / ' + theme + ' / ' + width,
+            async ({ page }, info) => {
+                await page.setViewportSize({ width, height: 1000 });
+                await page.addInitScript(
+                    (value) => localStorage.setItem('crm-theme', value),
+                    theme,
+                );
+                const fixture = await setup(page, 'admin');
+                const payloads: unknown[] = [];
+                let release!: () => void;
+                const gate = new Promise<void>((resolve) => {
+                    release = resolve;
+                });
+                await page.route(
+                    '**/api/v1/admin/resumes/import/',
+                    async (route) => {
+                        payloads.push(route.request().postDataJSON());
+                        await gate;
+                        await route.fulfill({
+                            status: 201,
+                            json: {
+                                ...resumeExample,
+                                id: 9001,
+                                accepted_at: stamp,
+                                full_name: 'Тестовый импорт',
+                                phone: '+380671234567',
+                            },
+                        });
+                    },
+                );
+                await page.goto('/admin/resumes/import');
+                const url = page.getByLabel('Прямая ссылка на резюме');
+                const phone = page.getByLabel('Телефон кандидата');
+                const submit = page.getByRole('button', {
+                    name: 'Продолжить',
+                    exact: true,
+                });
+                await expect(phone).toBeVisible();
+                await expect(
+                    page.getByText(/Шаг [123]|Ссылка на резюме проверена/),
+                ).toHaveCount(0);
+                await url.fill('https://www.work.ua/resumes/1234567/');
+                await expect(submit).toBeDisabled();
+                await phone.fill('+380671234567');
+                await url.fill('https://www.work.ua/jobs/1234567/');
+                await submit.click();
+                await expect(url).toHaveAttribute('aria-invalid', 'true');
+                expect(payloads).toHaveLength(0);
+                const isRobota = theme === 'dark';
+                const link = isRobota
+                    ? 'https://robota.ua/candidates/1234567'
+                    : 'https://www.work.ua/resumes/1234567/';
+                await url.fill(link);
+                await phone.fill('+123');
+                await submit.click();
+                await expect(phone).toHaveAttribute('aria-invalid', 'true');
+                expect(payloads).toHaveLength(0);
+                await phone.fill('+380671234567');
+                await submit.click();
+                await expect(submit).toHaveAttribute('aria-busy', 'true');
+                await expect(submit).toBeDisabled();
+                await expect(url).toBeDisabled();
+                await expect(phone).toBeDisabled();
+                await expect(
+                    page.getByText('Резюме добавлено', { exact: true }),
+                ).toHaveCount(0);
+                // Submitting the form again must not duplicate a pending import.
+                await page
+                    .locator('form[data-import]')
+                    .evaluate((form: HTMLFormElement) => form.requestSubmit());
+                expect(payloads).toEqual([
+                    {
+                        source: isRobota ? 'robota_ua' : 'work_ua',
+                        external_id: '1234567',
+                        phone: '+380671234567',
+                    },
+                ]);
+                await page.screenshot({
+                    path: info.outputPath('pending.png'),
+                    fullPage: true,
+                });
+                release();
+                await expect(
+                    page.getByText('Резюме добавлено', { exact: true }),
+                ).toBeVisible();
+                await expect(url).toHaveValue('');
+                await expect(phone).toHaveValue('');
+                await expect(submit).not.toHaveAttribute('aria-busy', 'true');
+                expect(payloads).toHaveLength(1);
+                expect(fixture.unexpected).toEqual([]);
+                expect(
+                    await page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth >
+                            innerWidth + 1,
+                    ),
+                ).toBe(false);
+                await page.screenshot({
+                    path: info.outputPath('success.png'),
+                    fullPage: true,
+                });
+            },
+        );
+    }
+}
+
+test('Single-step link import preserves input after server errors and allows retry', async ({
+    page,
+}) => {
+    await setup(page, 'admin');
+    const outcomes = [400, 409, 502, 201];
+    let attempts = 0;
+    await page.route('**/api/v1/admin/resumes/import/', async (route) => {
+        const status = outcomes[attempts++];
+        const errors: Record<number, unknown> = {
+            400: { phone: ['Проверьте номер телефона.'] },
+            409: { detail: 'Резюме уже есть в базе.' },
+            502: { detail: 'Источник временно недоступен.' },
+        };
+        await route.fulfill({
+            status,
+            json:
+                status === 201
+                    ? { ...resumeExample, id: 9001, accepted_at: stamp }
+                    : errors[status],
+        });
+    });
+    await page.goto('/admin/resumes/import');
+    const url = page.getByLabel('Прямая ссылка на резюме');
+    const phone = page.getByLabel('Телефон кандидата');
+    const submit = page.getByRole('button', {
+        name: 'Продолжить',
+        exact: true,
+    });
+    const link = 'https://www.work.ua/resumes/1234567/';
+    await url.fill(link);
+    await phone.fill('+380671234567');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        await submit.click();
+        await expect(
+            page.getByText('Не удалось добавить резюме', { exact: true }),
+        ).toHaveCount(attempt);
+        await expect(url).toHaveValue(link);
+        expect((await phone.inputValue()).replace(/[^+0-9]/g, '')).toBe(
+            '+380671234567',
+        );
+        await expect(submit).toBeEnabled();
+        await expect(
+            page.getByText('Резюме добавлено', { exact: true }),
+        ).toHaveCount(0);
+        if (attempt === 1)
+            await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    }
+    await submit.click();
+    await expect(
+        page.getByText('Резюме добавлено', { exact: true }),
+    ).toBeVisible();
+    await expect(url).toHaveValue('');
+    expect(attempts).toBe(4);
+});
+
+for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1440]) {
+        test(
+            'Statistics calendar toast / ' + theme + ' / ' + width,
+            async ({ page }, info) => {
+                await page.setViewportSize({ width, height: 1000 });
+                await page.addInitScript(
+                    (value) => localStorage.setItem('crm-theme', value),
+                    theme,
+                );
+                const fixture = await setup(page, 'admin');
+                await page.clock.install({
+                    time: new Date('2026-12-10T12:00:00Z'),
+                });
+                const requests: string[] = [];
+                let release!: () => void;
+                const gate = new Promise<void>((resolve) => {
+                    release = resolve;
+                });
+                let delay = false;
+                await page.route(
+                    '**/api/v1/admin/resumes/statistics/**',
+                    async (route) => {
+                        const url = new URL(route.request().url());
+                        requests.push(url.search);
+                        if (delay) await gate;
+                        await route.fulfill({
+                            json: {
+                                ...stats,
+                                source: url.searchParams.get('source'),
+                                start_at: url.searchParams.get('start_at'),
+                                end_at: url.searchParams.get('end_at'),
+                            },
+                        });
+                    },
+                );
+                await page.goto('/admin/statistics?source=work&period=7');
+                const section = page.locator('[data-statistics]');
+                await expect(
+                    section.getByRole('heading', {
+                        name: 'Повторные поднятия',
+                        exact: true,
+                    }),
+                ).toBeVisible();
+                await expect(section).not.toHaveAttribute('aria-busy', 'true');
+                await expect(
+                    page.getByText('Обновление…', { exact: true }),
+                ).toHaveCount(0);
+                await page
+                    .getByRole('button', { name: 'Выбрать дату', exact: true })
+                    .click();
+                const calendar = page.getByRole('dialog', {
+                    name: 'Выбор периода',
+                });
+                await calendar
+                    .getByRole('gridcell', { name: /^1 декабря 2026/ })
+                    .click();
+                const initialCount = requests.length;
+                await calendar
+                    .getByRole('button', {
+                        name: 'Применить период',
+                        exact: true,
+                    })
+                    .click();
+                const toast = page
+                    .getByRole('alert')
+                    .filter({ hasText: 'Выберите начало и конец периода' });
+                await expect(toast).toBeVisible();
+                await expect(
+                    calendar.getByText('Выберите начало и конец периода'),
+                ).toHaveCount(0);
+                await expect(calendar).toBeVisible();
+                expect(requests.length).toBe(initialCount);
+                await page.screenshot({
+                    path: info.outputPath('calendar-error-toast.png'),
+                    fullPage: true,
+                });
+                await page.clock.fastForward(5100);
+                await expect(toast).toHaveCount(0);
+                await calendar
+                    .getByRole('gridcell', { name: /^3 декабря 2026/ })
+                    .click();
+                delay = true;
+                await calendar
+                    .getByRole('button', {
+                        name: 'Применить период',
+                        exact: true,
+                    })
+                    .click();
+                await expect(calendar).toHaveCount(0);
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toBeVisible();
+                await expect(
+                    page.getByText('Обновление…', { exact: true }),
+                ).toHaveCount(0);
+                await expect(
+                    page.getByRole('button', {
+                        name: '01.12.2026 — 03.12.2026',
+                        exact: true,
+                    }),
+                ).toHaveAttribute('aria-pressed', 'true');
+                release();
+                await expect(
+                    page.getByLabel('Загрузка статистики', { exact: true }),
+                ).toHaveCount(0);
+                expect(
+                    new URLSearchParams(requests.at(-1)).get('start_at'),
+                ).toBe('2026-11-30T22:00:00.000Z');
+                expect(new URLSearchParams(requests.at(-1)).get('end_at')).toBe(
+                    '2026-12-03T22:00:00.000Z',
+                );
+                expect(
+                    await page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth >
+                            innerWidth + 1,
+                    ),
+                ).toBe(false);
+                expect(fixture.unexpected).toEqual([]);
+            },
+        );
+    }
+}
