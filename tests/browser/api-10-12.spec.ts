@@ -853,17 +853,67 @@ test('new calls beyond page one still trigger a notification during polling', as
     await expect(page.getByText('Непрочитанных напоминаний: 10')).toBeVisible();
 });
 
-test('legacy Telegram settings redirect to appearance without Telegram controls', async ({
-    page,
-}) => {
-    const fixture = await setup(page, 'admin');
-    await page.goto('/admin/settings/telegram');
-    await expect(page).toHaveURL(/admin\/settings\/appearance$/);
-    await expect(
-        page.getByRole('heading', { name: 'Подключение бота' }),
-    ).toHaveCount(0);
-    expect(fixture.unexpected).toEqual([]);
-});
+for (const width of [390, 1440]) {
+    test(`removed settings redirect and shell theme persists / ${width}`, async ({
+        page,
+    }, info) => {
+        await page.setViewportSize({ width, height: 900 });
+        const fixture = await setup(page, 'admin');
+        for (const path of [
+            '/admin/settings',
+            '/admin/settings/appearance',
+            '/admin/settings/telegram',
+            '/admin/settings/support',
+        ]) {
+            await page.goto(path);
+            await expect(page).toHaveURL(/admin\/resumes$/);
+        }
+        await expect(
+            page.getByRole('heading', {
+                name: 'Обработка резюме',
+                exact: true,
+            }),
+        ).toBeVisible();
+        const themeSwitch = page.getByRole('switch', {
+            name: 'Тёмная тема',
+            exact: true,
+        });
+        for (const theme of ['dark', 'light']) {
+            if (width < 1024) {
+                await page
+                    .getByRole('button', { name: 'Меню', exact: true })
+                    .click();
+            }
+            await expect(
+                page.getByRole('link', { name: 'Настройки', exact: true }),
+            ).toHaveCount(0);
+            await expect(themeSwitch).toBeVisible();
+            if (
+                (await themeSwitch.getAttribute('aria-checked')) !==
+                String(theme === 'dark')
+            ) {
+                await themeSwitch.click();
+            }
+            await expect(page.locator('html')).toHaveAttribute(
+                'data-theme',
+                theme,
+            );
+            await expect(page.locator('html')).not.toHaveAttribute(
+                'data-theme-transition',
+            );
+            await page.screenshot({
+                path: info.outputPath(`shell-${theme}.png`),
+                fullPage: true,
+            });
+            await page.reload();
+            await expect(page.locator('html')).toHaveAttribute(
+                'data-theme',
+                theme,
+            );
+        }
+        expect(fixture.unexpected).toEqual([]);
+    });
+}
 
 test('call failure expires after five seconds and does not replace the draft', async ({
     page,

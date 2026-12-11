@@ -13,7 +13,6 @@ export type PageId =
     | 'account-new'
     | 'account-detail'
     | 'statistics'
-    | 'settings'
     | 'activity';
 
 export type RouteMatch =
@@ -34,9 +33,10 @@ const aliases: Readonly<Record<string, string>> = {
     '/admin/cities': '/admin/regions',
     '/admin/settings/autoload': '/admin/regions',
     '/admin/autoload': '/admin/regions',
-    '/admin/settings/telegram': '/admin/settings/appearance',
-    '/admin/settings': '/admin/settings/appearance',
-    '/admin/settings/support': '/admin/settings/appearance',
+    '/admin/settings/telegram': '/admin/resumes',
+    '/admin/settings': '/admin/resumes',
+    '/admin/settings/support': '/admin/resumes',
+    '/admin/settings/appearance': '/admin/resumes',
     '/admin/audit': '/admin/activity',
     '/app': '/app/candidates',
     '/admin': '/admin/resumes',
@@ -50,7 +50,6 @@ const pages: Readonly<Record<string, PageId>> = {
     '/admin/resumes/import': 'import',
     '/admin/regions': 'regions',
 
-    '/admin/settings/appearance': 'settings',
     '/admin/accounts': 'accounts',
     '/admin/accounts/new': 'account-new',
     '/admin/statistics': 'statistics',

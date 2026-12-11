@@ -8,7 +8,6 @@ import {
     AccountDetailPage,
 } from '@/pages/accounts';
 import { AutoloadPage } from '@/pages/autoload';
-import { SettingsPage } from '@/pages/settings';
 import { ImportPage } from '@/pages/import';
 import { ModerationPage } from '@/pages/moderation';
 import { QueuePage } from '@/pages/queue';
@@ -37,7 +36,6 @@ import type { ReactNode } from 'react';
 import type { Profile } from '@/shared/api/contracts';
 
 const titles: Record<PageId, string> = {
-    settings: 'Настройки',
     candidates: 'Кандидаты',
     candidate: 'Карточка кандидата',
     notifications: 'Уведомления',
@@ -109,8 +107,6 @@ function renderPage(
             );
         case 'regions':
             return <AutoloadPage />;
-        case 'settings':
-            return <SettingsPage />;
         case 'import':
             return <ImportPage />;
         case 'moderation':

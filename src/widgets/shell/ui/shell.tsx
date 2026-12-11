@@ -13,7 +13,6 @@ import {
     CaretDoubleLeftIcon,
     CaretDoubleRightIcon,
     FolderIcon,
-    GearIcon,
     HouseIcon,
     ListIcon,
     SignOutIcon,
@@ -57,7 +56,6 @@ const adminLinks = [
     { to: '/admin/accounts', label: 'Аккаунты', icon: UsersIcon },
     { to: '/admin/statistics', label: 'Статистика', icon: HouseIcon },
     { to: '/admin/activity', label: 'История действий', icon: BellIcon },
-    { to: '/admin/settings', label: 'Настройки', icon: GearIcon },
 ];
 
 export interface ShellProps {
@@ -96,7 +94,6 @@ export function Shell({
         pathname === '/admin/activity' ||
         pathname === '/admin/statistics' ||
         pathname.startsWith('/admin/accounts') ||
-        pathname.startsWith('/admin/settings') ||
         pathname.startsWith('/admin/resumes') ||
         pathname.startsWith('/app/candidates') ||
         pathname === '/app/notifications' ||

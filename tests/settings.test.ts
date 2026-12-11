@@ -26,13 +26,19 @@ it('protects regions and autoload and preserves legacy query/hash', () => {
         '/admin/settings',
         '/admin/settings/support',
         '/admin/settings/telegram',
+        '/admin/settings/appearance',
     ]) {
         expect(resolveRoute(path, 'admin')).toEqual({
             kind: 'redirect',
-            to: '/admin/settings/appearance',
+            to: '/admin/resumes',
         });
+        expect(resolveRoute(path, 'client')).toEqual({
+            kind: 'error',
+            code: 403,
+        });
+        expect(safeReturnTo('admin', path)).toBe('/admin/resumes');
     }
-    for (const path of ['/admin/regions', '/admin/settings/appearance']) {
+    for (const path of ['/admin/regions', '/admin/resumes']) {
         expect(resolveRoute(path, 'client')).toEqual({
             kind: 'error',
             code: 403,
