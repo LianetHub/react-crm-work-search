@@ -1,3 +1,4 @@
+import { formatAge } from '@/shared/lib';
 import { originalResumeUrl } from '@/entities/candidate';
 import type { CandidateCardProps } from './types';
 
@@ -31,7 +32,7 @@ export function getCandidateCardView(
     const source = getCandidateSource(candidate.source);
     const metadata = [
         city,
-        candidate.age !== null ? candidate.age + ' лет' : '',
+        candidate.age !== null ? formatAge(candidate.age) : '',
         source,
     ]
         .filter(Boolean)

@@ -1,3 +1,4 @@
+import { formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
@@ -49,7 +50,7 @@ export function ImportProfile({
                     <Text as="p" className="crm-element crm-text">
                         {c.jobTitle || 'Должность не указана'},{' '}
                         {c.city || 'Город не указан'}
-                        {c.age !== null ? `, ${c.age} лет` : ''}
+                        {c.age !== null ? `, ${formatAge(c.age)}` : ''}
                     </Text>
                 </div>
             </div>

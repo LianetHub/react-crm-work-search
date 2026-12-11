@@ -8,7 +8,12 @@ import {
 } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/hooks';
-import { formatShortDateTime, kyivDate, localMidnight } from '@/shared/lib';
+import {
+    formatAge,
+    formatShortDateTime,
+    kyivDate,
+    localMidnight,
+} from '@/shared/lib';
 import type { Candidate, Page, Result } from '@/shared/api/contracts';
 import {
     parseQueueLocation,
@@ -46,7 +51,7 @@ function resolveQueueViewState(
 function buildRowMeta(candidate: Candidate): string {
     const city = candidate.city || 'Город не указан';
     const age =
-        candidate.age === null ? 'Возраст не указан' : `${candidate.age} лет`;
+        candidate.age === null ? 'Возраст не указан' : formatAge(candidate.age);
 
     return [city, age].join(', ');
 }

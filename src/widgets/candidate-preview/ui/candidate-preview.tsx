@@ -1,3 +1,4 @@
+import { formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import {
@@ -103,7 +104,7 @@ export function CandidatePreview({
                             {[
                                 city,
                                 candidate.age !== null
-                                    ? candidate.age + ' лет'
+                                    ? formatAge(candidate.age)
                                     : '',
                             ]
                                 .filter(Boolean)

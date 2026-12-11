@@ -1,3 +1,4 @@
+export * from './format-age';
 export * from './format-date';
 export * from './phone';
 export * from './resume-link';

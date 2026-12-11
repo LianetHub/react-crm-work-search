@@ -1,3 +1,4 @@
+import { formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
@@ -55,7 +56,9 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
                     </Text>
                     <Text as="small" className="crm-element crm-metadata">
                         {source}, {candidate.city ?? 'Город не указан'}
-                        {candidate.age !== null ? `, ${candidate.age} лет` : ''}
+                        {candidate.age !== null
+                            ? `, ${formatAge(candidate.age)}`
+                            : ''}
                     </Text>
                 </div>
             </div>
