@@ -25,36 +25,29 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
             data-state={props.state}
         >
             <PageHeader
-                title={props.regions ? 'Регионы' : 'Автовыгрузка'}
-                subtitle={
-                    props.regions
-                        ? 'Города и подключённые источники'
-                        : 'Возраст кандидатов и автоматическая загрузка по источникам'
-                }
+                title="Регионы"
+                subtitle="Управляйте городами, автовыгрузкой и возрастом кандидатов"
+                className={styles.heading}
             />
-            {!props.regions && (
-                <div
-                    className={`crm-element ${styles.tabs}`}
-                    role="group"
-                    aria-label="Источник автовыгрузки"
-                >
-                    {(['work', 'robotaua'] as const).map((source) => (
-                        <Button
-                            key={source}
-                            variant={
-                                props.source === source
-                                    ? 'primary'
-                                    : 'secondary'
-                            }
-                            aria-pressed={props.source === source}
-                            disabled={busy}
-                            onClick={() => props.onSource(source)}
-                        >
-                            {source === 'work' ? 'Work.ua' : 'Robota.ua'}
-                        </Button>
-                    ))}
-                </div>
-            )}
+            <div
+                className={`crm-element ${styles.tabs}`}
+                role="group"
+                aria-label="Источник автовыгрузки"
+            >
+                {(['work', 'robotaua'] as const).map((source) => (
+                    <Button
+                        key={source}
+                        variant={
+                            props.source === source ? 'primary' : 'secondary'
+                        }
+                        aria-pressed={props.source === source}
+                        disabled={busy}
+                        onClick={() => props.onSource(source)}
+                    >
+                        {source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                    </Button>
+                ))}
+            </div>
             <div className={`crm-element ${styles.toolbar}`}>
                 <TextField
                     id="city-search"
@@ -66,21 +59,16 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                     autoComplete="off"
                     clearable={Boolean(props.query)}
                 />
-                {props.regions && (
-                    <Button
-                        variant="secondary"
-                        icon={
-                            <PlusIcon
-                                className="crm-element crm-icon"
-                                size={20}
-                            />
-                        }
-                        disabled={busy}
-                        onClick={props.onOpenAdd}
-                    >
-                        Добавить город
-                    </Button>
-                )}
+                <Button
+                    variant="secondary"
+                    icon={
+                        <PlusIcon className="crm-element crm-icon" size={20} />
+                    }
+                    disabled={busy}
+                    onClick={props.onOpenAdd}
+                >
+                    Добавить город
+                </Button>
                 {props.state === 'search-empty' && (
                     <Text
                         as="p"
@@ -92,7 +80,7 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                 )}
             </div>
             <AutoloadContent p={props} model={model} />
-            {props.addOpen && props.regions && (
+            {props.addOpen && (
                 <CityCreateDialog
                     busy={props.state === 'adding'}
                     error={

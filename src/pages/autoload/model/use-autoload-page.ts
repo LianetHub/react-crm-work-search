@@ -105,11 +105,7 @@ const age = (value: string) => {
     return NaN;
 };
 
-export function useAutoloadPage({
-    regions = false,
-}: {
-    regions?: boolean;
-}): AutoloadViewProps {
+export function useAutoloadPage(): AutoloadViewProps {
     const { profile } = useServiceSession();
     const [params, setParams] = useSearchParams();
     const source: Source =
@@ -148,10 +144,7 @@ export function useAutoloadPage({
 
     const discarded = useRef(false);
 
-    const sourceCities = regions
-        ? cities
-        : cities.filter((city) => city.sources[source].externalId.trim());
-    const visibleCities = filterCities(sourceCities, query);
+    const visibleCities = filterCities(cities, query);
 
     useLayoutEffect(() => {
         alive.current = true;
@@ -415,7 +408,6 @@ export function useAutoloadPage({
     }
 
     return {
-        regions,
         source,
         onSource: (next) => {
             if (!lock.current) {
@@ -424,7 +416,7 @@ export function useAutoloadPage({
         },
         state,
         cities: visibleCities,
-        hasCities: sourceCities.length > 0,
+        hasCities: cities.length > 0,
         dirty,
         drafts,
         query,

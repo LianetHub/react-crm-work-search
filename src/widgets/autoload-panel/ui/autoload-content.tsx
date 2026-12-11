@@ -1,6 +1,5 @@
 import { AutoloadCityRow } from './autoload-city-row';
 import type { FC } from 'react';
-import { Link } from 'react-router-dom';
 import { Text } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { ArrowClockwiseIcon, FloppyDiskIcon } from '@phosphor-icons/react';
@@ -52,29 +51,13 @@ export const AutoloadContent: FC<AutoloadContentProps> = ({ p, model }) => {
                 ))}
             {!hasCities && (
                 <div className={`crm-element ${styles.empty}`}>
-                    <Text as="p">
-                        {p.regions
-                            ? 'Города ещё не добавлены'
-                            : 'Для этого источника ещё нет городов'}
-                    </Text>
-                    {!p.regions && (
-                        <Link
-                            className={`crm-element ${styles.link}`}
-                            to="/admin/regions"
-                        >
-                            Перейти в регионы
-                        </Link>
-                    )}
+                    <Text as="p">Города ещё не добавлены</Text>
                 </div>
             )}
             {p.cities.length > 0 && (
                 <table
                     className={`crm-element ${styles.table}`}
-                    aria-label={
-                        p.regions
-                            ? 'Регионы и источники'
-                            : 'Настройки автовыгрузки'
-                    }
+                    aria-label="Настройки регионов"
                 >
                     <thead className={`crm-element ${styles.head}`}>
                         <tr className={`crm-element ${styles.row}`}>
@@ -88,13 +71,13 @@ export const AutoloadContent: FC<AutoloadContentProps> = ({ p, model }) => {
                                 className={`crm-element ${styles.cell}`}
                                 scope="col"
                             >
-                                {p.regions ? 'Work.ua' : 'Возраст, лет'}
+                                Возраст, лет
                             </th>
                             <th
                                 className={`crm-element ${styles.cell}`}
                                 scope="col"
                             >
-                                {p.regions ? 'Robota.ua' : 'Автовыгрузка'}
+                                Автовыгрузка
                             </th>
                         </tr>
                     </thead>

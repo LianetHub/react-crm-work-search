@@ -45,7 +45,6 @@ const titles: Record<PageId, string> = {
     queue: 'Очередь резюме',
     moderation: 'Модерация резюме',
     import: 'Добавить резюме',
-    autoload: 'Автовыгрузка',
     regions: 'Регионы',
     accounts: 'Аккаунты',
     'account-detail': 'Аккаунт',
@@ -108,10 +107,8 @@ function renderPage(
             ) : (
                 <Navigate to="/admin/accounts" replace />
             );
-        case 'autoload':
-            return <AutoloadPage key="autoload" />;
         case 'regions':
-            return <AutoloadPage key="regions" regions />;
+            return <AutoloadPage />;
         case 'settings':
             return <SettingsPage />;
         case 'import':

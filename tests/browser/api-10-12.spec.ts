@@ -1793,7 +1793,7 @@ for (const theme of ['light', 'dark']) {
 
 for (const theme of ['light', 'dark']) {
     for (const width of [390, 1440]) {
-        test(`December feedback regions and independent source patches / ${theme} / ${width}`, async ({
+        test(`December feedback unified regions and independent source patches / ${theme} / ${width}`, async ({
             page,
         }, info) => {
             await page.setViewportSize({ width, height: 900 });
@@ -1842,7 +1842,18 @@ for (const theme of ['light', 'dark']) {
                     Object.assign(city, patch);
                     return route.fulfill({ json: city });
                 }
-                return route.fulfill({ json: list([city, workOnly], 100) });
+                const requestedPage = Number(
+                    new URL(route.request().url()).searchParams.get('page') ??
+                        1,
+                );
+                return route.fulfill({
+                    json: {
+                        ...list(requestedPage === 1 ? [city] : [workOnly], 1),
+                        count: 2,
+                        total_pages: 2,
+                        current_page: requestedPage,
+                    },
+                });
             });
             await page.goto('/admin/cities');
             await expect(page).toHaveURL(/admin\/regions$/);
@@ -1861,18 +1872,48 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByRole('button', { name: 'Отмена', exact: true })
                 .click();
+            const heading = page.getByRole('heading', {
+                name: 'Регионы',
+                exact: true,
+            });
+            await expect(heading).toHaveCSS(
+                'font-size',
+                width < 1024 ? '24px' : '36px',
+            );
+            await expect(heading).toHaveCSS(
+                'line-height',
+                width < 1024 ? '36px' : '52px',
+            );
+            await expect(
+                page.getByRole('link', { name: 'Автовыгрузка', exact: true }),
+            ).toHaveCount(0);
+            await expect(
+                page.getByRole('switch', { name: 'Київ Work.ua', exact: true }),
+            ).toBeChecked();
             await page.screenshot({
                 path: info.outputPath('regions.png'),
                 fullPage: true,
             });
             await page.goto('/admin/settings/autoload?source=robotaua');
-            await expect(page).toHaveURL(/admin\/autoload\?source=robotaua$/);
+            await expect(page).toHaveURL(/admin\/regions\?source=robotaua$/);
             await expect(
                 page.getByRole('button', { name: 'Robota.ua', exact: true }),
             ).toHaveAttribute('aria-pressed', 'true');
-            await expect(page.getByText('Львів', { exact: true })).toHaveCount(
-                0,
-            );
+            await expect(
+                page.getByText('Львів', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole('switch', {
+                    name: 'Львів Robota.ua',
+                    exact: true,
+                }),
+            ).toBeEnabled();
+            await expect(
+                page.getByRole('textbox', {
+                    name: 'Львів Robota.ua До, лет',
+                    exact: true,
+                }),
+            ).toHaveValue('55');
             await page
                 .getByRole('button', { name: 'Work.ua', exact: true })
                 .click();
@@ -1932,8 +1973,76 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByRole('button', { name: 'Work.ua', exact: true })
                 .click();
+            const workToggle = page.getByRole('switch', {
+                name: 'Київ Work.ua',
+                exact: true,
+            });
+            await workToggle.click();
+            await page
+                .getByRole('textbox', {
+                    name: 'Київ Work.ua До, лет',
+                    exact: true,
+                })
+                .fill('');
+            await page
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            const robotToggle = page.getByRole('switch', {
+                name: 'Київ Robota.ua',
+                exact: true,
+            });
+            await robotToggle.click();
+            await robotAge.fill('23');
+            await page
+                .getByRole('button', {
+                    name: 'Сохранить настройки',
+                    exact: true,
+                })
+                .click();
+            await expect(
+                page.getByRole('group', { name: 'Несохранённые настройки' }),
+            ).toHaveCount(0);
+            expect(patches.at(-1)).toEqual({
+                work_ua_enabled: false,
+                work_ua_age_to: null,
+                robota_ua_enabled: true,
+                robota_ua_age_from: 23,
+            });
+            await page.reload();
+            await expect(robotToggle).toBeChecked();
+            await expect(robotAge).toHaveValue('23');
+            await page
+                .getByRole('button', { name: 'Work.ua', exact: true })
+                .click();
+            await expect(workToggle).not.toBeChecked();
+            await expect(
+                page.getByRole('textbox', {
+                    name: 'Київ Work.ua До, лет',
+                    exact: true,
+                }),
+            ).toHaveValue('');
+            await workToggle.click();
+            await page
+                .getByRole('button', {
+                    name: 'Сбросить изменения',
+                    exact: true,
+                })
+                .click();
+            await expect(workToggle).not.toBeChecked();
+            await page
+                .getByRole('textbox', { name: 'Город', exact: true })
+                .fill('Львів');
+            await expect(page.getByText('Київ', { exact: true })).toHaveCount(
+                0,
+            );
+            await expect(
+                page.getByText('Львів', { exact: true }),
+            ).toBeVisible();
+            await page
+                .getByRole('textbox', { name: 'Город', exact: true })
+                .fill('');
             await page.screenshot({
-                path: info.outputPath('autoload.png'),
+                path: info.outputPath('regions-saved.png'),
                 fullPage: true,
             });
             expect(

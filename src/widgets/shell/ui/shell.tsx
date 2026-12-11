@@ -54,7 +54,6 @@ const adminLinks = [
         icon: BriefcaseIcon,
     },
     { to: '/admin/regions', label: 'Регионы', icon: HouseIcon },
-    { to: '/admin/autoload', label: 'Автовыгрузка', icon: StackIcon },
     { to: '/admin/accounts', label: 'Аккаунты', icon: UsersIcon },
     { to: '/admin/statistics', label: 'Статистика', icon: HouseIcon },
     { to: '/admin/activity', label: 'История действий', icon: BellIcon },
