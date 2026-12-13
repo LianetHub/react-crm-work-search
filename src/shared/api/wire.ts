@@ -3,7 +3,7 @@ import { operations, schemas } from './generated/schemas';
 import { matchesSchema } from './schema';
 import { readApiError } from './errors';
 import { serializeQuery, type QueryValue } from './query';
-import { unavailable, type Result } from './contracts';
+import { type Result } from './contracts';
 
 export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
 export type OperationId = keyof Operations;
@@ -24,6 +24,16 @@ function normalizeRequestBody(body: unknown): unknown {
         return undefined;
     }
 
+    if (
+        body &&
+        typeof body === 'object' &&
+        'photo' in body &&
+        body.photo instanceof File
+    ) {
+        return Object.fromEntries(
+            Object.entries(body).filter(([, value]) => value !== undefined),
+        );
+    }
     return JSON.parse(
         JSON.stringify(body, (_key, value: unknown) => {
             // JSON.stringify otherwise silently turns these numbers into null.
@@ -36,6 +46,31 @@ function normalizeRequestBody(body: unknown): unknown {
     );
 }
 
+function encodeBody(body: unknown): RequestInit {
+    if (body === undefined) {
+        return {};
+    }
+    if (
+        body &&
+        typeof body === 'object' &&
+        'photo' in body &&
+        body.photo instanceof File
+    ) {
+        const form = new FormData();
+        for (const [field, value] of Object.entries(body)) {
+            if (value === null) {
+                throw new TypeError('Clear fields with JSON');
+            }
+            form.append(field, value instanceof File ? value : String(value));
+        }
+        return { body: form };
+    }
+    return {
+        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json' },
+    };
+}
+
 /** A typed HTTP boundary. Domain/UI adapters never choose response schemas themselves. */
 export function createWireClient(transport: Transport) {
     return async function request<K extends OperationId>(
@@ -43,12 +78,6 @@ export function createWireClient(transport: Transport) {
         input: OperationInput<K>,
     ): Promise<Result<OperationResponse<K>>> {
         const operation = operations[operationId];
-        if (operation.unavailable) {
-            return unavailable(
-                'A16',
-                'Местоположение и схема параметров purge не опубликованы.',
-            );
-        }
         const args = input as {
             path?: Record<string, number>;
             query?: Record<string, QueryValue>;
@@ -72,8 +101,11 @@ export function createWireClient(transport: Transport) {
             Object.values(pathParams).some(
                 (value) => !Number.isInteger(value) || value < 1,
             ) ||
-            (query.page !== undefined &&
-                (!Number.isInteger(query.page) || Number(query.page) < 1)) ||
+            [query.page, query.admins_page, query.users_page].some(
+                (value) =>
+                    value !== undefined &&
+                    (!Number.isInteger(value) || Number(value) < 1),
+            ) ||
             (query.page_size !== undefined &&
                 (!Number.isInteger(query.page_size) ||
                     Number(query.page_size) < 1 ||
@@ -82,6 +114,18 @@ export function createWireClient(transport: Transport) {
                 ? operation.bodyRequired
                 : !operation.body ||
                   !matchesSchema(body, operation.body, schemas));
+        if (operationId === 'admin_resumes_purge_destroy') {
+            const sources = (
+                input as OperationInput<'admin_resumes_purge_destroy'>
+            ).body?.source;
+            if (
+                !Array.isArray(sources) ||
+                !sources.length ||
+                new Set(sources).size !== sources.length
+            ) {
+                return invalidRequest();
+            }
+        }
         if (invalid) {
             return invalidRequest();
         }
@@ -89,16 +133,17 @@ export function createWireClient(transport: Transport) {
             encodeURIComponent(String(pathParams[key])),
         );
         const search = serializeQuery(query);
+        let encoded: RequestInit;
+        try {
+            encoded = encodeBody(body);
+        } catch {
+            return invalidRequest();
+        }
         let response: Response;
         try {
             response = await transport(search ? `${path}?${search}` : path, {
                 method: operation.method,
-                ...(body === undefined
-                    ? {}
-                    : {
-                          body: JSON.stringify(body),
-                          headers: { 'Content-Type': 'application/json' },
-                      }),
+                ...encoded,
             });
         } catch {
             return {

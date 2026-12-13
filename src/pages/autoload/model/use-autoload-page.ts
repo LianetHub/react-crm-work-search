@@ -31,12 +31,14 @@ const patched = (city: City, draft: CityDraft): City => ({
             ageFrom: age(draft.work.ageFrom),
             ageTo: age(draft.work.ageTo),
             enabled: draft.work.enabled,
+            remote: draft.work.remote,
         },
         robotaua: {
             ...city.sources.robotaua,
             ageFrom: age(draft.robotaua.ageFrom),
             ageTo: age(draft.robotaua.ageTo),
             enabled: draft.robotaua.enabled,
+            remote: draft.robotaua.remote,
         },
     },
 });
@@ -287,6 +289,7 @@ export function useAutoloadPage(): AutoloadViewProps {
                         'ageFrom',
                         'ageTo',
                         'enabled',
+                        'remote',
                     ] as const) {
                         if (
                             original.sources[source][field] !==

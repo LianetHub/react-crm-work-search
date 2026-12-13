@@ -30,6 +30,9 @@ export const map = <T, U>(
 ): Result<U> =>
     result.kind === 'ok' ? { ...result, data: convert(result.data) } : result;
 
+function duplicate(data: DTO.ClientResumeDuplicate) {
+    return { id: data.id, source: source(data.source) };
+}
 export function candidate(
     data: DTO.ResumeRead | DTO.ClientResumeRead,
 ): Candidate {
@@ -49,13 +52,20 @@ export function candidate(
         education: data.education,
         createdAt: data.created_at,
         filledAt: data.filled_at,
-        bumpedAt: data.bumped_at,
+        gender: data.gender,
         claimedAt: data.claimed_at,
         acceptedAt: data.accepted_at,
         isTrash: data.is_trash,
         ...('visible_at' in data ? { visibleAt: data.visible_at } : {}),
         ...('note' in data
             ? {
+                  duplicates: {
+                      externalId: data.duplicates.external_id.map(duplicate),
+                      samePhone:
+                          data.duplicates.same_source_phone.map(duplicate),
+                      otherPhone:
+                          data.duplicates.other_source_phone.map(duplicate),
+                  },
                   personal: data.note
                       ? {
                             comment: data.note.comment,
@@ -78,6 +88,7 @@ export function city(data: DTO.CityRead): City {
                 ageFrom: data.work_ua_age_from,
                 ageTo: data.work_ua_age_to,
                 enabled: data.work_ua_enabled,
+                remote: data.work_ua_remote,
                 processedAt: data.work_ua_processed_at,
             },
             robotaua: {
@@ -85,6 +96,7 @@ export function city(data: DTO.CityRead): City {
                 ageFrom: data.robota_ua_age_from,
                 ageTo: data.robota_ua_age_to,
                 enabled: data.robota_ua_enabled,
+                remote: data.robota_ua_remote,
                 processedAt: data.robota_ua_processed_at,
             },
         },
@@ -97,10 +109,12 @@ export function cityBody(input: CityPatch): DTO.PatchedCityWriteRequest {
         work_ua_age_from: input.sources?.work?.ageFrom,
         work_ua_age_to: input.sources?.work?.ageTo,
         work_ua_enabled: input.sources?.work?.enabled,
+        work_ua_remote: input.sources?.work?.remote,
         robota_ua_id: input.sources?.robotaua?.externalId,
         robota_ua_age_from: input.sources?.robotaua?.ageFrom,
         robota_ua_age_to: input.sources?.robotaua?.ageTo,
         robota_ua_enabled: input.sources?.robotaua?.enabled,
+        robota_ua_remote: input.sources?.robotaua?.remote,
     };
 }
 export function page<T, U>(

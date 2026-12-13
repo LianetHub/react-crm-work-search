@@ -120,7 +120,7 @@ export function createClientResumesServices(
                     return params;
                 }
                 const entries: [Status, number][] = [];
-                // Keep list/card requests responsive while obtaining 22 independent counts.
+                // Keep list/card requests responsive while obtaining independent counts.
                 const concurrency = 4;
                 for (
                     let offset = 0;
@@ -161,9 +161,11 @@ export function createClientResumesServices(
                         sources: data.sources.map((s) => ({
                             source: knownSource(s.source),
                             count: s.new_count,
+                            duplicateCount: s.duplicate_count,
                             cities: s.cities.map((c) => ({
                                 city: c.residence_city,
                                 count: c.new_count,
+                                duplicateCount: c.duplicate_count,
                             })),
                         })),
                     }),

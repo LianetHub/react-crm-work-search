@@ -39,7 +39,7 @@ export function useCandidateNotices({
         counts.data?.kind === 'ok'
             ? counts.data.data.sources.find(
                   (item) =>
-                      item.count > 0 &&
+                      (item.count > 0 || item.duplicateCount > 0) &&
                       (subscriptions.data?.kind !== 'ok' ||
                           sourceAccess(
                               subscriptions.data.data.find(
@@ -50,7 +50,9 @@ export function useCandidateNotices({
               )
             : undefined;
 
-    const incomingCity = source?.cities.find((item) => item.count > 0);
+    const incomingCity = source?.cities.find(
+        (item) => item.count > 0 || item.duplicateCount > 0,
+    );
 
     const city = cities.find(
         (item) => item.residenceCity === incomingCity?.city,
@@ -95,7 +97,7 @@ export function useCandidateNotices({
         onFilter({
             source: source.source,
             city: incomingCity?.city || undefined,
-            statuses: ['new'],
+            statuses: [],
         });
         try {
             const result = await runtime.services.notifications.acknowledge(
@@ -132,6 +134,7 @@ export function useCandidateNotices({
         city,
         count,
         noun,
+        duplicates: incomingCity?.duplicateCount ?? source?.duplicateCount ?? 0,
         expiring,
         days,
         openArrivals,

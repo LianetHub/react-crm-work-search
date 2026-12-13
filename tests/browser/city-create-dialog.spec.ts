@@ -98,6 +98,8 @@ for (const theme of ['light', 'dark']) {
                     work_ua_age_to: 60,
                     robota_ua_age_from: 18,
                     robota_ua_age_to: 60,
+                    work_ua_remote: false,
+                    robota_ua_remote: false,
                     work_ua_enabled: true,
                     robota_ua_enabled: false,
                 });

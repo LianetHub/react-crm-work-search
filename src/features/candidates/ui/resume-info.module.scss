@@ -1,0 +1,27 @@
+.info {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+    grid-column: 1/-1;
+}
+.matches {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    display: grid;
+    gap: 0.25rem;
+    max-height: 12rem;
+    overflow: auto;
+    .link,
+    .retry {
+        color: var(--color-accent);
+        text-decoration: underline;
+    }
+    .retry {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+}

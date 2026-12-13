@@ -735,3 +735,45 @@
         }
     }
 }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    .folders {
+        display: flex;
+        gap: 0.5rem;
+        > :global(.crm-action) {
+            width: auto;
+        }
+        @media (max-width: 767px) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1.2fr)) minmax(0, 1fr);
+            width: 100%;
+            gap: 0.25rem;
+            > :global(.crm-action) {
+                font-size: 0.75rem;
+                min-width: 0;
+                padding: 0 0.25rem;
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+    .mode {
+        width: 13rem;
+        max-width: 100%;
+    }
+    > :global(.crm-action) {
+        width: auto;
+        max-width: 100%;
+        margin-left: auto;
+    }
+    @media (max-width: 479px) {
+        gap: 0.75rem;
+        .mode,
+        > :global(.crm-action) {
+            width: 100%;
+        }
+    }
+}

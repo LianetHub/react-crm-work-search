@@ -205,8 +205,8 @@ describe('OpenAPI 10.12 operation parity', () => {
         }
     }
 
-    it('covers exactly all 37 operations', () => {
-        expect(ids).toHaveLength(37);
+    it('covers exactly all 38 operations', () => {
+        expect(ids).toHaveLength(38);
         expect(Object.keys(operations).sort()).toEqual(ids.sort());
     });
 });

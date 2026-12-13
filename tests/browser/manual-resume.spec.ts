@@ -76,7 +76,7 @@ for (const theme of ['light', 'dark']) {
                         is_trash: false,
                         created_at: date,
                         filled_at: date,
-                        bumped_at: date,
+                        gender: null,
                         claimed_at: date,
                         accepted_at: date,
                     },

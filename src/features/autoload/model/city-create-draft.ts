@@ -6,6 +6,7 @@ export interface SourceCreateDraft {
     ageFrom: string;
     ageTo: string;
     enabled: boolean;
+    remote: boolean;
 }
 
 export type CityCreateDraft = {
@@ -20,11 +21,13 @@ export const emptyCityCreateDraft = (): CityCreateDraft => ({
             ageFrom: '',
             ageTo: '',
             enabled: false,
+            remote: false,
         },
         robotaua: {
             ageFrom: '',
             ageTo: '',
             enabled: false,
+            remote: false,
         },
     },
 });
@@ -51,12 +54,14 @@ export function cityCreateInput(draft: CityCreateDraft): CityInput {
                 ageFrom: age(draft.sources.work.ageFrom),
                 ageTo: age(draft.sources.work.ageTo),
                 enabled: draft.sources.work.enabled,
+                remote: draft.sources.work.remote,
             },
             robotaua: {
                 externalId,
                 ageFrom: age(draft.sources.robotaua.ageFrom),
                 ageTo: age(draft.sources.robotaua.ageTo),
                 enabled: draft.sources.robotaua.enabled,
+                remote: draft.sources.robotaua.remote,
             },
         },
     };

@@ -1,3 +1,4 @@
+import { photoError } from '../lib/photo-error';
 export interface Schema {
     [metadata: string]: unknown;
     $ref?: string;
@@ -13,6 +14,7 @@ export interface Schema {
     additionalProperties?: boolean | Schema;
     minimum?: number;
     maximum?: number;
+    maxItems?: number;
     minLength?: number;
     maxLength?: number;
     pattern?: string;
@@ -27,7 +29,6 @@ export interface OperationSchema {
     body: Schema | null;
     bodyRequired: boolean;
     responses: Record<string, Schema | null>;
-    unavailable: boolean;
 }
 
 /** Validate the subset of OpenAPI 3.0 used by the checked-in contract. */
@@ -68,6 +69,9 @@ export function matchesSchema(
     }
     switch (schema.type) {
         case 'string':
+            if (schema.format === 'binary') {
+                return value instanceof File && !photoError(value);
+            }
             return (
                 typeof value === 'string' &&
                 (schema.minLength === undefined ||
@@ -92,6 +96,8 @@ export function matchesSchema(
         case 'array':
             return (
                 Array.isArray(value) &&
+                (schema.maxItems === undefined ||
+                    value.length <= schema.maxItems) &&
                 value.every((v) =>
                     matchesSchema(v, schema.items || {}, schemas),
                 )

@@ -54,26 +54,42 @@ export function useAccountsPage(): AccountsViewProps {
 
     const { notify } = useToasts();
 
-    const { page } = accountLocation(location.search);
-    const role = undefined;
+    const {
+        page,
+        role = 'client',
+        otherPage,
+    } = accountLocation(location.search);
 
     const list = useQuery({
-        queryKey: ['accounts', profile?.id, role, page],
+        queryKey: ['accounts', profile?.id, role, page, otherPage],
         queryFn: () =>
             runtime.services.accounts.list({
                 page,
                 pageSize: ACCOUNT_PAGE_SIZE,
+                adminsPage: role === 'admin' ? page : otherPage,
+                usersPage: role === 'client' ? page : otherPage,
                 role,
             }),
-        enabled: profile?.role === 'admin',
+        enabled: profile?.canManageAccounts === true,
         // Changing a filter must not replace settled content with the initial skeleton.
         placeholderData: (previous, previousQuery) =>
-            previousQuery?.queryKey[1] === profile?.id ? previous : undefined,
+            previousQuery?.queryKey[1] === profile?.id &&
+            previousQuery?.queryKey[2] === role
+                ? previous
+                : undefined,
     });
 
     const data = list.data?.kind === 'ok' ? list.data.data : undefined;
 
     useEffect(() => {
+        if (
+            list.data?.kind === 'error' &&
+            list.data.status === 404 &&
+            (page > 1 || otherPage > 1)
+        ) {
+            navigate(accountsUrl({ role, page: 1 }), { replace: true });
+            return;
+        }
         if (!data || list.isPlaceholderData) {
             return;
         }
@@ -81,9 +97,19 @@ export function useAccountsPage(): AccountsViewProps {
         const lastPage = Math.max(1, data.totalPages);
 
         if (page > lastPage) {
-            navigate(accountsUrl({ role, page: lastPage }), { replace: true });
+            navigate(accountsUrl({ role, page: lastPage, otherPage }), {
+                replace: true,
+            });
         }
-    }, [data, page, role, navigate, list.isPlaceholderData]);
+    }, [
+        data,
+        page,
+        role,
+        navigate,
+        list.isPlaceholderData,
+        list.data,
+        otherPage,
+    ]);
 
     const alive = useRef(true);
 
@@ -131,15 +157,23 @@ export function useAccountsPage(): AccountsViewProps {
         message:
             list.data?.kind === 'unavailable' ? list.data.reason : undefined,
         activity: (account) => account.email || '—',
-        onRole: (role) => {
-            navigate(accountsUrl({ role, page: 1 }));
+        onRole: (next) => {
+            if (next !== role) {
+                navigate(
+                    accountsUrl({
+                        role: next,
+                        page: otherPage,
+                        otherPage: page,
+                    }),
+                );
+            }
         },
         onPage: (page) => {
-            navigate(accountsUrl({ role, page }));
+            navigate(accountsUrl({ role, page, otherPage }));
         },
         onCreate: () =>
             navigate('/admin/accounts/new', {
-                state: { returnTo: accountsUrl({ role, page }) },
+                state: { returnTo: accountsUrl({ role, page, otherPage }) },
             }),
         onRetry: () => {
             void list.refetch();

@@ -4,7 +4,7 @@ import type { Candidate, Status } from '@/shared/api/contracts';
 export interface CandidatePreviewProps {
     candidate: Candidate;
     city: string;
-    status: Status | undefined;
+    status: Status | null | undefined;
     note: string;
     experienceTitle?: string;
     phoneLabel?: string;

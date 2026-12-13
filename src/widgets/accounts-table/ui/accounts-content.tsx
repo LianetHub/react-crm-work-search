@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { FC, ReactNode } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { ArrowClockwiseIcon, UserPlusIcon } from '@phosphor-icons/react';
@@ -10,6 +10,28 @@ import styles from './accounts.module.scss';
 import type { AccountsViewProps } from '../model/view-props';
 import type { useAccountsView } from '../model/use-accounts-view';
 
+import type { Account } from '@/shared/api/contracts';
+const AccountSubscriptions: FC<{ account: Account }> = ({ account }) => (
+    <>
+        {account.subscriptions?.map((item) => (
+            <div
+                key={item.id}
+                className={
+                    item.state === 'expiring'
+                        ? styles.expiring
+                        : styles.subscription
+                }
+            >
+                {item.source === 'work' ? 'Work.ua' : 'Robota.ua'} до{' '}
+                {item.endsAt &&
+                    new Date(item.endsAt).toLocaleDateString('ru-RU', {
+                        timeZone: 'Europe/Kyiv',
+                    })}
+                {item.state === 'expiring' ? ' · истекает' : ''}
+            </div>
+        ))}
+    </>
+);
 type AccountsContentProps = Pick<
     AccountsViewProps,
     | 'state'
@@ -45,6 +67,8 @@ export const AccountsContent: FC<AccountsContentProps> = ({
     getResultAction,
     footer,
 }) => {
+    const location = useLocation();
+    const stateLink = { returnTo: location.pathname + location.search };
     function getActionIcon() {
         if (narrow) {
             return undefined;
@@ -76,13 +100,15 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                     as="h2"
                                     className="crm-element crm-section-title"
                                 >
-                                    <Link to={`/admin/accounts/${account.id}`}>
+                                    <Link
+                                        className={styles.accountName}
+                                        to={`/admin/accounts/${account.id}`}
+                                        state={stateLink}
+                                    >
                                         {account.username}
                                     </Link>
                                 </Title>
-                                <Text as="p" className="crm-element crm-text">
-                                    {account.username}
-                                </Text>
+                                <AccountSubscriptions account={account} />
                                 <Text
                                     as="small"
                                     className="crm-element crm-metadata"
@@ -161,11 +187,17 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                                 scope="row"
                                             >
                                                 <Link
+                                                    className={
+                                                        styles.accountName
+                                                    }
                                                     to={`/admin/accounts/${account.id}`}
+                                                    state={stateLink}
                                                 >
                                                     {account.username}
                                                 </Link>
-                                                , {account.username}
+                                                <AccountSubscriptions
+                                                    account={account}
+                                                />
                                             </th>
                                             <td className="crm-element crm-table-cell">
                                                 {account.id}

@@ -31,7 +31,7 @@ export function candidateListModel({
             case 'noresults':
                 return reset;
             case 'seen':
-                return () => onFilter({ statuses: ['viewed'] });
+                return reset;
             default:
                 return onRetry;
         }

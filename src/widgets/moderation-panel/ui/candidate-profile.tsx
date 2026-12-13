@@ -1,4 +1,4 @@
-import { formatAge } from '@/shared/lib';
+import { resumeStamp, formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
@@ -62,6 +62,7 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
                     </Text>
                 </div>
             </div>
+            <Text as="small">{resumeStamp(candidate)}</Text>
             <hr className="crm-element crm-divider" />
             <Title as="h3" className="crm-element crm-subheading">
                 Опыт и исходные данные

@@ -1,4 +1,4 @@
-import type { ModerationReview } from '@/shared/api/contracts';
+import type { Candidate, ModerationReview } from '@/shared/api/contracts';
 
 export type ReviewState =
     | 'ready'
@@ -21,6 +21,11 @@ export interface ModerationViewProps {
     state: ReviewState;
     review?: ModerationReview;
     phone: string;
+    gender: Candidate['gender'];
+    photo?: File;
+    onGender: (gender: Candidate['gender']) => void;
+    onPhoto: (file?: File) => void;
+    onEdit: () => void;
     onPhone: (value: string) => void;
     arrival?: string;
     actionTime?: string;

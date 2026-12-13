@@ -3,14 +3,14 @@ import type { Source } from '@/shared/api/contracts';
 
 export const labels = [
     'Одобрено вручную',
-    'Повторные поднятия',
+    'Повторные резюме',
     'Без одобрения',
     'Всего одобрено',
 ];
 
 export const columns = [
     'Вручную',
-    'Повторные поднятия',
+    'Повторные резюме',
     'Без одобрения',
     'Всего одобрено',
 ];
@@ -22,11 +22,11 @@ export const sourceLabel = (source: Source | 'all') =>
 
 export const bumps = (n: number) => {
     if (n % 10 === 1 && n % 100 !== 11) {
-        return 'поднятие';
+        return 'повтор';
     }
     if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) {
-        return 'поднятия';
+        return 'повтора';
     }
 
-    return 'поднятий';
+    return 'повторов';
 };

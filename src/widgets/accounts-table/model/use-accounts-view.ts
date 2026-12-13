@@ -5,7 +5,6 @@ import type { AccountsViewProps } from '../model/view-props';
 export function useAccountsView({
     state,
     role,
-    onRole,
     onCreate,
     onRetry,
 }: AccountsViewProps) {
@@ -16,10 +15,6 @@ export function useAccountsView({
 
     function getResultAction() {
         if (state === 'empty') {
-            if (narrow) {
-                return () => onRole(undefined);
-            }
-
             return onCreate;
         }
 

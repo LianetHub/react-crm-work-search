@@ -75,6 +75,7 @@ function typeName(schema) {
     if (!schema) return 'undefined';
     let type;
     if (schema.$ref) type = schema.$ref.split('/').at(-1);
+    else if (schema.format === 'binary') type = 'File';
     else if (schema.enum)
         type = schema.enum.map((value) => JSON.stringify(value)).join(' | ');
     else if (schema.allOf)
@@ -173,8 +174,6 @@ for (const [path, item] of Object.entries(spec.paths)) {
             body: body ?? null,
             bodyRequired: operation.requestBody?.required ?? false,
             responses,
-            unavailable:
-                operation.operationId === 'admin_resumes_purge_destroy',
         };
         const inputParts = [];
         for (const location of ['query', 'path']) {

@@ -18,6 +18,7 @@ export function CandidateNotices({
         city,
         count,
         noun,
+        duplicates,
         expiring,
         days,
         openArrivals,
@@ -35,7 +36,8 @@ export function CandidateNotices({
                     {city?.label ??
                         incomingCity?.city ??
                         (source.source === 'work' ? 'Work.ua' : 'Robota.ua')}
-                    , +{count} {noun}
+                    {count > 0 && `, +${count} ${noun}`}
+                    {duplicates > 0 && ` · Повторные: ${duplicates}`}
                 </button>
             )}
             {expiring && (

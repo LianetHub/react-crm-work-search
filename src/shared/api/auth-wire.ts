@@ -28,9 +28,7 @@ export function mapCurrentUserProfile(user: CurrentUser): Profile {
         displayName,
         role: mapCurrentUserRole(user),
         canManageAccounts:
-            user.is_active === true &&
-            user.is_staff === true &&
-            user.is_superuser === true,
+            user.is_active === true && user.is_superuser === true,
     };
 }
 

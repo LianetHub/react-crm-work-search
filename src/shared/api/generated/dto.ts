@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: cda8a8e8fdd03ac8feab56d303968ca189c7035c17ed224881c42659c31d378c
+// SHA256: 0f9e19cfbe54992f22cd9dc116809cef29381d36743cebb691c4e2897414b6db
 export type ActiveSubscription = {
   id: number;
   source: Source45dEnum;
@@ -40,6 +40,7 @@ export type AdminUser = {
   email?: string | string;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
+  active_subscriptions: Array<ActiveSubscription>;
 };
 export type AdminUserRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
@@ -100,6 +101,11 @@ export type AdminUserDetailRequest = {
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
 };
+export type AdminUserGroups = { admins: AdminUserPage; users: AdminUserPage };
+export type AdminUserGroupsRequest = {
+  admins: AdminUserPageRequest;
+  users: AdminUserPageRequest;
+};
 export type AdminUserManage = {
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
@@ -134,6 +140,30 @@ export type AdminUserManageRequest = {
   is_superuser?: boolean;
   groups?: Array<number>;
   user_permissions?: Array<number>;
+};
+export type AdminUserPage = {
+  count: number;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+  /** Format: uri */
+  next: string | null;
+  /** Format: uri */
+  previous: string | null;
+  results: Array<AdminUser>;
+};
+export type AdminUserPageRequest = {
+  count: number;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+  /** Format: uri */
+  next: string | null;
+  /** Format: uri */
+  previous: string | null;
+  results: Array<AdminUserRequest>;
 };
 export type AdminUserPassword = Record<string, unknown>;
 export type AdminUserPasswordRequest = { password: string };
@@ -171,10 +201,12 @@ export type CityRead = {
   work_ua_age_from: number | null;
   work_ua_age_to: number | null;
   work_ua_enabled: boolean;
+  work_ua_remote: boolean;
   robota_ua_id: string;
   robota_ua_age_from: number | null;
   robota_ua_age_to: number | null;
   robota_ua_enabled: boolean;
+  robota_ua_remote: boolean;
   /** Format: date-time */
   work_ua_processed_at: string | null;
   /** Format: date-time */
@@ -187,10 +219,12 @@ export type CityWrite = {
   work_ua_age_from?: number | null;
   work_ua_age_to?: number | null;
   work_ua_enabled?: boolean;
+  work_ua_remote?: boolean;
   robota_ua_id?: string;
   robota_ua_age_from?: number | null;
   robota_ua_age_to?: number | null;
   robota_ua_enabled?: boolean;
+  robota_ua_remote?: boolean;
 };
 export type CityWriteRequest = {
   name: string;
@@ -198,10 +232,12 @@ export type CityWriteRequest = {
   work_ua_age_from?: number | null;
   work_ua_age_to?: number | null;
   work_ua_enabled?: boolean;
+  work_ua_remote?: boolean;
   robota_ua_id?: string;
   robota_ua_age_from?: number | null;
   robota_ua_age_to?: number | null;
   robota_ua_enabled?: boolean;
+  robota_ua_remote?: boolean;
 };
 export type ClientPersonalNote = {
   comment: string | null;
@@ -211,6 +247,21 @@ export type ClientPersonalNote = {
   call_reminder_read: boolean;
 };
 export type ClientPersonalNoteRequest = Record<string, unknown>;
+export type ClientResumeDuplicate = { id: number; source: Source49cEnum };
+export type ClientResumeDuplicateRequest = {
+  id: number;
+  source: Source49cEnumRequest;
+};
+export type ClientResumeDuplicates = {
+  external_id: Array<ClientResumeDuplicate>;
+  same_source_phone: Array<ClientResumeDuplicate>;
+  other_source_phone: Array<ClientResumeDuplicate>;
+};
+export type ClientResumeDuplicatesRequest = {
+  external_id: Array<ClientResumeDuplicateRequest>;
+  same_source_phone: Array<ClientResumeDuplicateRequest>;
+  other_source_phone: Array<ClientResumeDuplicateRequest>;
+};
 export type ClientResumeRead = {
   id: number;
   source: Source373Enum;
@@ -218,7 +269,8 @@ export type ClientResumeRead = {
   full_name: string | null;
   job_title: string | null;
   age: number | null;
-  /** Format: uri */
+  gender: (GenderEnum | NullEnum) | null;
+  /** URL загруженной фотографии или фотографии из источника. Format: uri */
   photo_url: string | null;
   phone: string | null;
   residence_city: string | null;
@@ -230,16 +282,16 @@ export type ClientResumeRead = {
   created_at: string;
   /** Format: date-time */
   filled_at: string | null;
-  /** Последнее поднятие в период подписки на источник резюме. Format: date-time */
-  bumped_at: string | null;
   /** Format: date-time */
   claimed_at: string | null;
   /** Format: date-time */
   accepted_at: string | null;
-  /** Дата последней доступной публикации или поднятия для сортировки. Format: date-time */
+  /** Дата публикации резюме для сортировки. Format: date-time */
   visible_at: string;
   /** Личные данные текущего пользователя или null. */
   note: ClientPersonalNote | null;
+  /** Другие доступные резюме с совпадающим телефоном из Work.ua и Robota.ua. */
+  duplicates: ClientResumeDuplicates;
 };
 export type ClientResumeReadRequest = Record<string, unknown>;
 export type CurrentUser = {
@@ -280,6 +332,8 @@ export type CurrentUserRequest = {
   /** Format: date-time */
   last_login?: string | null;
 };
+export type GenderEnum = 'male' | 'female';
+export type GenderEnumRequest = 'male' | 'female';
 export type ImportedResumeConflict = { detail: string };
 export type ImportedResumeConflictRequest = { detail: string };
 export type ImportedResumeNotFound = { detail: string };
@@ -309,30 +363,6 @@ export type PaginatedAdminAuditLogListRequest = {
   /** Format: uri */
   previous?: string | null;
   results: Array<AdminAuditLogRequest>;
-  total_pages: number;
-  current_page: number;
-  page_size: number;
-  items_on_page: number;
-};
-export type PaginatedAdminUserList = {
-  count: number;
-  /** Format: uri */
-  next?: string | null;
-  /** Format: uri */
-  previous?: string | null;
-  results: Array<AdminUser>;
-  total_pages: number;
-  current_page: number;
-  page_size: number;
-  items_on_page: number;
-};
-export type PaginatedAdminUserListRequest = {
-  count: number;
-  /** Format: uri */
-  next?: string | null;
-  /** Format: uri */
-  previous?: string | null;
-  results: Array<AdminUserRequest>;
   total_pages: number;
   current_page: number;
   page_size: number;
@@ -475,10 +505,12 @@ export type PatchedCityWrite = {
   work_ua_age_from?: number | null;
   work_ua_age_to?: number | null;
   work_ua_enabled?: boolean;
+  work_ua_remote?: boolean;
   robota_ua_id?: string;
   robota_ua_age_from?: number | null;
   robota_ua_age_to?: number | null;
   robota_ua_enabled?: boolean;
+  robota_ua_remote?: boolean;
 };
 export type PatchedCityWriteRequest = {
   name?: string;
@@ -486,10 +518,12 @@ export type PatchedCityWriteRequest = {
   work_ua_age_from?: number | null;
   work_ua_age_to?: number | null;
   work_ua_enabled?: boolean;
+  work_ua_remote?: boolean;
   robota_ua_id?: string;
   robota_ua_age_from?: number | null;
   robota_ua_age_to?: number | null;
   robota_ua_enabled?: boolean;
+  robota_ua_remote?: boolean;
 };
 export type PatchedResumeNote = {
   /** Полный текст личной заметки. */
@@ -522,6 +556,9 @@ export type PatchedResumeStatus = {
 * `working` - Работает
 * `rejected` - Отклонён
 * `declined` - Отказался
+* `blacklist` - Чёрный список
+* `wrong_number` - Неправильный номер
+* `not_relevant` - Неактуально
 * `dismissed` - Уволен
 * `archived` - Архив */
   status?: (StatusEnum | NullEnum) | null;
@@ -549,25 +586,96 @@ export type PatchedResumeStatusRequest = {
 * `working` - Работает
 * `rejected` - Отклонён
 * `declined` - Отказался
+* `blacklist` - Чёрный список
+* `wrong_number` - Неправильный номер
+* `not_relevant` - Неактуально
 * `dismissed` - Уволен
 * `archived` - Архив */
   status?: (StatusEnumRequest | NullEnumRequest) | null;
 };
+export type PatchedResumeUpdate = {
+  source?: Source373Enum;
+  external_id?: string;
+  full_name?: string | null;
+  job_title?: string | null;
+  age?: number | null;
+  gender?: (GenderEnum | NullEnum) | null;
+  photo_url?: (string | string) | null;
+  /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
+  photo?: File | null;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone?: string | null;
+  residence_city?: string | null;
+  work_locations?: string | null;
+  work_experience?: string | null;
+  education?: string | null;
+  is_trash?: boolean;
+  /** Format: date-time */
+  created_at?: string;
+  /** Format: date-time */
+  filled_at?: string | null;
+  /** Format: date-time */
+  claimed_at?: string | null;
+  /** Format: date-time */
+  accepted_at?: string | null;
+};
+export type PatchedResumeUpdateRequest = {
+  source?: Source373EnumRequest;
+  external_id?: string;
+  full_name?: string | null;
+  job_title?: string | null;
+  age?: number | null;
+  gender?: (GenderEnumRequest | NullEnumRequest) | null;
+  photo_url?: (string | string) | null;
+  /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
+  photo?: File | null;
+  /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
+  phone?: string | null;
+  residence_city?: string | null;
+  work_locations?: string | null;
+  work_experience?: string | null;
+  education?: string | null;
+  is_trash?: boolean;
+  /** Format: date-time */
+  created_at?: string;
+  /** Format: date-time */
+  filled_at?: string | null;
+  /** Format: date-time */
+  claimed_at?: string | null;
+  /** Format: date-time */
+  accepted_at?: string | null;
+};
 export type ResumeApprove = {
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** Пол кандидата: male, female или null, если не указан.
+
+* `male` - Мужской
+* `female` - Женский */
+  gender?: (GenderEnum | NullEnum) | null;
+  /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
+  photo?: File;
 };
 export type ResumeApproveRequest = {
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** Пол кандидата: male, female или null, если не указан.
+
+* `male` - Мужской
+* `female` - Женский */
+  gender?: (GenderEnumRequest | NullEnumRequest) | null;
+  /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
+  photo?: File;
 };
 export type ResumeCityCount = {
   residence_city: string | null;
   new_count: number;
+  duplicate_count: number;
 };
 export type ResumeCityCountRequest = {
   residence_city: string | null;
   new_count: number;
+  duplicate_count: number;
 };
 export type ResumeCountsAck = {
   source: Source45dEnum;
@@ -651,6 +759,18 @@ export type ResumeNoteValidationErrors = { comment: Array<string> };
 export type ResumeNoteValidationErrorsRequest = { comment: Array<string> };
 export type ResumePageNotFound = { detail: string };
 export type ResumePageNotFoundRequest = { detail: string };
+export type ResumePurge = {
+  /** Один или оба источника: work_ua, robota_ua. */
+  source: Array<Source49cEnum>;
+  /** Начало периода включительно, ISO 8601. Без поля удаляются все неодобренные резюме. Format: date-time */
+  created_from?: string;
+};
+export type ResumePurgeRequest = {
+  /** Один или оба источника: work_ua, robota_ua. */
+  source: Array<Source49cEnumRequest>;
+  /** Начало периода включительно, ISO 8601. Без поля удаляются все неодобренные резюме. Format: date-time */
+  created_from?: string;
+};
 export type ResumePurgeResult = {
   source: Array<Source49cEnum>;
   /** Format: date-time */
@@ -674,7 +794,8 @@ export type ResumeRead = {
   full_name: string | null;
   job_title: string | null;
   age: number | null;
-  /** Format: uri */
+  gender: (GenderEnum | NullEnum) | null;
+  /** URL загруженной фотографии или фотографии из источника. Format: uri */
   photo_url: string | null;
   phone: string | null;
   residence_city: string | null;
@@ -687,8 +808,6 @@ export type ResumeRead = {
   /** Format: date-time */
   filled_at: string | null;
   /** Format: date-time */
-  bumped_at: string | null;
-  /** Format: date-time */
   claimed_at: string | null;
   /** Format: date-time */
   accepted_at: string | null;
@@ -699,11 +818,13 @@ export type ResumeRejectConflictRequest = { detail: string };
 export type ResumeSourceCount = {
   source: Source45dEnum;
   new_count: number;
+  duplicate_count: number;
   cities: Array<ResumeCityCount>;
 };
 export type ResumeSourceCountRequest = {
   source: Source45dEnumRequest;
   new_count: number;
+  duplicate_count: number;
   cities: Array<ResumeCityCountRequest>;
 };
 export type ResumeStatistics = {
@@ -714,7 +835,7 @@ export type ResumeStatistics = {
   end_at: string;
   /** Резюме, одобренные вручную за период. */
   manually_approved: number;
-  /** Повторные поднятия за период. */
+  /** Автоматически созданные повторные резюме за период. */
   automatically_approved: number;
   /** Созданные за период резюме без одобрения. */
   pending_approval: number;
@@ -729,7 +850,7 @@ export type ResumeStatisticsRequest = {
   end_at: string;
   /** Резюме, одобренные вручную за период. */
   manually_approved: number;
-  /** Повторные поднятия за период. */
+  /** Автоматически созданные повторные резюме за период. */
   automatically_approved: number;
   /** Созданные за период резюме без одобрения. */
   pending_approval: number;
@@ -761,6 +882,9 @@ export type ResumeStatus = {
 * `working` - Работает
 * `rejected` - Отклонён
 * `declined` - Отказался
+* `blacklist` - Чёрный список
+* `wrong_number` - Неправильный номер
+* `not_relevant` - Неактуально
 * `dismissed` - Уволен
 * `archived` - Архив */
   status: (StatusEnum | NullEnum) | null;
@@ -788,6 +912,9 @@ export type ResumeStatusRequest = {
 * `working` - Работает
 * `rejected` - Отклонён
 * `declined` - Отказался
+* `blacklist` - Чёрный список
+* `wrong_number` - Неправильный номер
+* `not_relevant` - Неактуально
 * `dismissed` - Уволен
 * `archived` - Архив */
   status: (StatusEnumRequest | NullEnumRequest) | null;
@@ -823,6 +950,9 @@ export type StatusEnum =
   | 'working'
   | 'rejected'
   | 'declined'
+  | 'blacklist'
+  | 'wrong_number'
+  | 'not_relevant'
   | 'dismissed'
   | 'archived';
 export type StatusEnumRequest =
@@ -846,6 +976,9 @@ export type StatusEnumRequest =
   | 'working'
   | 'rejected'
   | 'declined'
+  | 'blacklist'
+  | 'wrong_number'
+  | 'not_relevant'
   | 'dismissed'
   | 'archived';
 export type TokenPairResponse = { access: string; refresh: string };
@@ -867,6 +1000,7 @@ export interface Operations {
           | 'resume.imported'
           | 'resume.pending_deleted'
           | 'resume.approved'
+          | 'resume.updated'
           | 'resume.rejected'
           | 'resume.trashed'
           | 'user.created'
@@ -974,6 +1108,17 @@ export interface Operations {
       '404': ResumeNotFound;
     };
   };
+  admin_resumes_partial_update: {
+    input: { path: { id: number }; body?: PatchedResumeUpdateRequest };
+    response: ResumeRead;
+    responses: {
+      '200': ResumeRead;
+      '400': { [key: string]: unknown };
+      '401': { detail: string; [key: string]: unknown };
+      '403': { detail: string; [key: string]: unknown };
+      '404': ResumeNotFound;
+    };
+  };
   admin_resumes_destroy: {
     input: { path: { id: number } };
     response: undefined;
@@ -1021,7 +1166,7 @@ export interface Operations {
     };
   };
   admin_resumes_purge_destroy: {
-    input: Record<string, never>;
+    input: { body: ResumePurgeRequest };
     response: ResumePurgeResult;
     responses: {
       '200': ResumePurgeResult;
@@ -1049,10 +1194,12 @@ export interface Operations {
     };
   };
   admin_users_list: {
-    input: { query?: { page?: number; page_size?: number } };
-    response: PaginatedAdminUserList;
+    input: {
+      query?: { admins_page?: number; page_size?: number; users_page?: number };
+    };
+    response: AdminUserGroups;
     responses: {
-      '200': PaginatedAdminUserList;
+      '200': AdminUserGroups;
       '401': { detail: string; [key: string]: unknown };
       '403': { detail: string; [key: string]: unknown };
       '404': { detail: string; [key: string]: unknown };
@@ -1143,6 +1290,9 @@ export interface Operations {
           | 'working'
           | 'rejected'
           | 'declined'
+          | 'blacklist'
+          | 'wrong_number'
+          | 'not_relevant'
           | 'dismissed'
           | 'archived'
         >;
@@ -1272,6 +1422,9 @@ export interface Operations {
           | 'working'
           | 'rejected'
           | 'declined'
+          | 'blacklist'
+          | 'wrong_number'
+          | 'not_relevant'
           | 'dismissed'
           | 'archived'
         >;

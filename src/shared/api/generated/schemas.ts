@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: cda8a8e8fdd03ac8feab56d303968ca189c7035c17ed224881c42659c31d378c
+// SHA256: 0f9e19cfbe54992f22cd9dc116809cef29381d36743cebb691c4e2897414b6db
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -129,8 +129,13 @@ export const schemas: Record<string, Schema> = {
         description:
           'Отметьте, если пользователь может входить в административную часть сайта.',
       },
+      active_subscriptions: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ActiveSubscription' },
+        readOnly: true,
+      },
     },
-    required: ['id', 'username'],
+    required: ['active_subscriptions', 'id', 'username'],
   },
   AdminUserRequest: {
     type: 'object',
@@ -323,6 +328,23 @@ export const schemas: Record<string, Schema> = {
     required: ['username'],
     additionalProperties: false,
   },
+  AdminUserGroups: {
+    type: 'object',
+    properties: {
+      admins: { $ref: '#/components/schemas/AdminUserPage' },
+      users: { $ref: '#/components/schemas/AdminUserPage' },
+    },
+    required: ['admins', 'users'],
+  },
+  AdminUserGroupsRequest: {
+    type: 'object',
+    properties: {
+      admins: { $ref: '#/components/schemas/AdminUserPageRequest' },
+      users: { $ref: '#/components/schemas/AdminUserPageRequest' },
+    },
+    required: ['admins', 'users'],
+    additionalProperties: false,
+  },
   AdminUserManage: {
     type: 'object',
     properties: {
@@ -424,6 +446,59 @@ export const schemas: Record<string, Schema> = {
     required: ['username'],
     additionalProperties: false,
   },
+  AdminUserPage: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer' },
+      total_pages: { type: 'integer' },
+      current_page: { type: 'integer' },
+      page_size: { type: 'integer' },
+      items_on_page: { type: 'integer' },
+      next: { type: 'string', format: 'uri', nullable: true },
+      previous: { type: 'string', format: 'uri', nullable: true },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminUser' },
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
+  },
+  AdminUserPageRequest: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer' },
+      total_pages: { type: 'integer' },
+      current_page: { type: 'integer' },
+      page_size: { type: 'integer' },
+      items_on_page: { type: 'integer' },
+      next: { type: 'string', format: 'uri', nullable: true },
+      previous: { type: 'string', format: 'uri', nullable: true },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminUserRequest' },
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
+    additionalProperties: false,
+  },
   AdminUserPassword: { type: 'object', properties: {}, required: [] },
   AdminUserPasswordRequest: {
     type: 'object',
@@ -498,10 +573,20 @@ export const schemas: Record<string, Schema> = {
       work_ua_age_from: { type: 'integer', readOnly: true, nullable: true },
       work_ua_age_to: { type: 'integer', readOnly: true, nullable: true },
       work_ua_enabled: { type: 'boolean', readOnly: true },
+      work_ua_remote: {
+        type: 'boolean',
+        readOnly: true,
+        title: 'Удалённая работа Work.ua',
+      },
       robota_ua_id: { type: 'string', readOnly: true },
       robota_ua_age_from: { type: 'integer', readOnly: true, nullable: true },
       robota_ua_age_to: { type: 'integer', readOnly: true, nullable: true },
       robota_ua_enabled: { type: 'boolean', readOnly: true },
+      robota_ua_remote: {
+        type: 'boolean',
+        readOnly: true,
+        title: 'Удалённая работа Robota.ua',
+      },
       work_ua_processed_at: {
         type: 'string',
         format: 'date-time',
@@ -523,11 +608,13 @@ export const schemas: Record<string, Schema> = {
       'robota_ua_enabled',
       'robota_ua_id',
       'robota_ua_processed_at',
+      'robota_ua_remote',
       'work_ua_age_from',
       'work_ua_age_to',
       'work_ua_enabled',
       'work_ua_id',
       'work_ua_processed_at',
+      'work_ua_remote',
     ],
   },
   CityReadRequest: {
@@ -554,6 +641,7 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       work_ua_enabled: { type: 'boolean' },
+      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
       robota_ua_id: { type: 'string', maxLength: 255 },
       robota_ua_age_from: {
         type: 'integer',
@@ -568,6 +656,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       robota_ua_enabled: { type: 'boolean' },
+      robota_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Robota.ua',
+      },
     },
     required: ['name'],
   },
@@ -589,6 +681,7 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       work_ua_enabled: { type: 'boolean' },
+      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
       robota_ua_id: { type: 'string', maxLength: 255 },
       robota_ua_age_from: {
         type: 'integer',
@@ -603,6 +696,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       robota_ua_enabled: { type: 'boolean' },
+      robota_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Robota.ua',
+      },
     },
     required: ['name'],
     additionalProperties: false,
@@ -633,6 +730,60 @@ export const schemas: Record<string, Schema> = {
     type: 'object',
     properties: {},
     required: [],
+    additionalProperties: false,
+  },
+  ClientResumeDuplicate: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      source: { $ref: '#/components/schemas/Source49cEnum' },
+    },
+    required: ['id', 'source'],
+  },
+  ClientResumeDuplicateRequest: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      source: { $ref: '#/components/schemas/Source49cEnumRequest' },
+    },
+    required: ['id', 'source'],
+    additionalProperties: false,
+  },
+  ClientResumeDuplicates: {
+    type: 'object',
+    properties: {
+      external_id: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+      },
+      same_source_phone: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+      },
+      other_source_phone: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+      },
+    },
+    required: ['external_id', 'other_source_phone', 'same_source_phone'],
+  },
+  ClientResumeDuplicatesRequest: {
+    type: 'object',
+    properties: {
+      external_id: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+      },
+      same_source_phone: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+      },
+      other_source_phone: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+      },
+    },
+    required: ['external_id', 'other_source_phone', 'same_source_phone'],
     additionalProperties: false,
   },
   ClientResumeRead: {
@@ -667,12 +818,21 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Возраст',
       },
+      gender: {
+        readOnly: true,
+        nullable: true,
+        title: 'Пол',
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnum' },
+          { $ref: '#/components/schemas/NullEnum' },
+        ],
+      },
       photo_url: {
         type: 'string',
         format: 'uri',
-        readOnly: true,
         nullable: true,
-        title: 'Ссылка на фотографию',
+        readOnly: true,
+        description: 'URL загруженной фотографии или фотографии из источника.',
       },
       phone: {
         type: 'string',
@@ -718,13 +878,6 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Дата и время заполнения',
       },
-      bumped_at: {
-        type: 'string',
-        format: 'date-time',
-        readOnly: true,
-        nullable: true,
-        description: 'Последнее поднятие в период подписки на источник резюме.',
-      },
       claimed_at: {
         type: 'string',
         format: 'date-time',
@@ -743,8 +896,7 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         format: 'date-time',
         readOnly: true,
-        description:
-          'Дата последней доступной публикации или поднятия для сортировки.',
+        description: 'Дата публикации резюме для сортировки.',
       },
       note: {
         allOf: [{ $ref: '#/components/schemas/ClientPersonalNote' }],
@@ -752,17 +904,24 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         description: 'Личные данные текущего пользователя или null.',
       },
+      duplicates: {
+        allOf: [{ $ref: '#/components/schemas/ClientResumeDuplicates' }],
+        readOnly: true,
+        description:
+          'Другие доступные резюме с совпадающим телефоном из Work.ua и Robota.ua.',
+      },
     },
     required: [
       'accepted_at',
       'age',
-      'bumped_at',
       'claimed_at',
       'created_at',
+      'duplicates',
       'education',
       'external_id',
       'filled_at',
       'full_name',
+      'gender',
       'id',
       'is_trash',
       'job_title',
@@ -909,6 +1068,16 @@ export const schemas: Record<string, Schema> = {
     required: ['username'],
     additionalProperties: false,
   },
+  GenderEnum: {
+    enum: ['male', 'female'],
+    type: 'string',
+    description: '* `male` - Мужской\n* `female` - Женский',
+  },
+  GenderEnumRequest: {
+    enum: ['male', 'female'],
+    type: 'string',
+    description: '* `male` - Мужской\n* `female` - Женский',
+  },
   ImportedResumeConflict: {
     type: 'object',
     properties: { detail: { type: 'string' } },
@@ -1005,65 +1174,6 @@ export const schemas: Record<string, Schema> = {
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/AdminAuditLogRequest' },
-      },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
-    },
-    additionalProperties: false,
-  },
-  PaginatedAdminUserList: {
-    type: 'object',
-    required: [
-      'count',
-      'results',
-      'total_pages',
-      'current_page',
-      'page_size',
-      'items_on_page',
-    ],
-    properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
-      previous: {
-        type: 'string',
-        nullable: true,
-        format: 'uri',
-        example: null,
-      },
-      results: {
-        type: 'array',
-        items: { $ref: '#/components/schemas/AdminUser' },
-      },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
-    },
-  },
-  PaginatedAdminUserListRequest: {
-    type: 'object',
-    required: [
-      'count',
-      'results',
-      'total_pages',
-      'current_page',
-      'page_size',
-      'items_on_page',
-    ],
-    properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
-      previous: {
-        type: 'string',
-        nullable: true,
-        format: 'uri',
-        example: null,
-      },
-      results: {
-        type: 'array',
-        items: { $ref: '#/components/schemas/AdminUserRequest' },
       },
       total_pages: { type: 'integer', example: 1 },
       current_page: { type: 'integer', example: 1 },
@@ -1427,6 +1537,7 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       work_ua_enabled: { type: 'boolean' },
+      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
       robota_ua_id: { type: 'string', maxLength: 255 },
       robota_ua_age_from: {
         type: 'integer',
@@ -1441,6 +1552,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       robota_ua_enabled: { type: 'boolean' },
+      robota_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Robota.ua',
+      },
     },
     required: [],
   },
@@ -1462,6 +1577,7 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       work_ua_enabled: { type: 'boolean' },
+      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
       robota_ua_id: { type: 'string', maxLength: 255 },
       robota_ua_age_from: {
         type: 'integer',
@@ -1476,6 +1592,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
       },
       robota_ua_enabled: { type: 'boolean' },
+      robota_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Robota.ua',
+      },
     },
     required: [],
     additionalProperties: false,
@@ -1501,7 +1621,7 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnum' },
           { $ref: '#/components/schemas/NullEnum' },
@@ -1516,11 +1636,184 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnumRequest' },
           { $ref: '#/components/schemas/NullEnumRequest' },
         ],
+      },
+    },
+    required: [],
+    additionalProperties: false,
+  },
+  PatchedResumeUpdate: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source373Enum' }],
+        title: 'Источник',
+      },
+      external_id: { type: 'string', title: 'Внешний идентификатор' },
+      full_name: { type: 'string', nullable: true, title: 'ФИО' },
+      job_title: {
+        type: 'string',
+        nullable: true,
+        title: 'Желаемая должность',
+      },
+      age: {
+        type: 'integer',
+        maximum: 2147483647,
+        minimum: 0,
+        nullable: true,
+        title: 'Возраст',
+      },
+      gender: {
+        nullable: true,
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnum' },
+          { $ref: '#/components/schemas/NullEnum' },
+        ],
+      },
+      photo_url: {
+        nullable: true,
+        title: 'Ссылка на фотографию',
+        oneOf: [
+          { type: 'string', format: 'uri', maxLength: 200 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      photo: {
+        type: 'string',
+        format: 'binary',
+        nullable: true,
+        description:
+          'Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data.',
+      },
+      phone: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс.',
+        maxLength: 32,
+        pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
+      },
+      residence_city: {
+        type: 'string',
+        nullable: true,
+        title: 'Город проживания',
+      },
+      work_locations: {
+        type: 'string',
+        nullable: true,
+        title: 'Желаемые места работы',
+      },
+      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
+      education: { type: 'string', nullable: true, title: 'Образование' },
+      is_trash: { type: 'boolean', title: 'В корзине' },
+      created_at: { type: 'string', format: 'date-time' },
+      filled_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время заполнения',
+      },
+      claimed_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время взятия в обработку',
+      },
+      accepted_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время одобрения',
+      },
+    },
+    required: [],
+  },
+  PatchedResumeUpdateRequest: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source373EnumRequest' }],
+        title: 'Источник',
+      },
+      external_id: { type: 'string', title: 'Внешний идентификатор' },
+      full_name: { type: 'string', nullable: true, title: 'ФИО' },
+      job_title: {
+        type: 'string',
+        nullable: true,
+        title: 'Желаемая должность',
+      },
+      age: {
+        type: 'integer',
+        maximum: 2147483647,
+        minimum: 0,
+        nullable: true,
+        title: 'Возраст',
+      },
+      gender: {
+        nullable: true,
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnumRequest' },
+          { $ref: '#/components/schemas/NullEnumRequest' },
+        ],
+      },
+      photo_url: {
+        nullable: true,
+        title: 'Ссылка на фотографию',
+        oneOf: [
+          { type: 'string', format: 'uri', maxLength: 200 },
+          { type: 'string', maxLength: 0 },
+        ],
+      },
+      photo: {
+        type: 'string',
+        format: 'binary',
+        nullable: true,
+        description:
+          'Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data.',
+      },
+      phone: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс.',
+        maxLength: 32,
+        pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
+      },
+      residence_city: {
+        type: 'string',
+        nullable: true,
+        title: 'Город проживания',
+      },
+      work_locations: {
+        type: 'string',
+        nullable: true,
+        title: 'Желаемые места работы',
+      },
+      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
+      education: { type: 'string', nullable: true, title: 'Образование' },
+      is_trash: { type: 'boolean', title: 'В корзине' },
+      created_at: { type: 'string', format: 'date-time' },
+      filled_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время заполнения',
+      },
+      claimed_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время взятия в обработку',
+      },
+      accepted_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        title: 'Дата и время одобрения',
       },
     },
     required: [],
@@ -1536,6 +1829,21 @@ export const schemas: Record<string, Schema> = {
         maxLength: 32,
         pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
       },
+      gender: {
+        nullable: true,
+        description:
+          'Пол кандидата: male, female или null, если не указан.\n\n* `male` - Мужской\n* `female` - Женский',
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnum' },
+          { $ref: '#/components/schemas/NullEnum' },
+        ],
+      },
+      photo: {
+        type: 'string',
+        format: 'binary',
+        description:
+          'Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data.',
+      },
     },
     required: ['phone'],
   },
@@ -1549,6 +1857,21 @@ export const schemas: Record<string, Schema> = {
         maxLength: 32,
         pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
       },
+      gender: {
+        nullable: true,
+        description:
+          'Пол кандидата: male, female или null, если не указан.\n\n* `male` - Мужской\n* `female` - Женский',
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnumRequest' },
+          { $ref: '#/components/schemas/NullEnumRequest' },
+        ],
+      },
+      photo: {
+        type: 'string',
+        format: 'binary',
+        description:
+          'Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data.',
+      },
     },
     required: ['phone'],
     additionalProperties: false,
@@ -1558,16 +1881,18 @@ export const schemas: Record<string, Schema> = {
     properties: {
       residence_city: { type: 'string', nullable: true },
       new_count: { type: 'integer' },
+      duplicate_count: { type: 'integer' },
     },
-    required: ['new_count', 'residence_city'],
+    required: ['duplicate_count', 'new_count', 'residence_city'],
   },
   ResumeCityCountRequest: {
     type: 'object',
     properties: {
       residence_city: { type: 'string', nullable: true },
       new_count: { type: 'integer' },
+      duplicate_count: { type: 'integer' },
     },
-    required: ['new_count', 'residence_city'],
+    required: ['duplicate_count', 'new_count', 'residence_city'],
     additionalProperties: false,
   },
   ResumeCountsAck: {
@@ -1788,6 +2113,43 @@ export const schemas: Record<string, Schema> = {
     required: ['detail'],
     additionalProperties: false,
   },
+  ResumePurge: {
+    type: 'object',
+    properties: {
+      source: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/Source49cEnum' },
+        description: 'Один или оба источника: work_ua, robota_ua.',
+        maxItems: 2,
+      },
+      created_from: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Начало периода включительно, ISO 8601. Без поля удаляются все неодобренные резюме.',
+      },
+    },
+    required: ['source'],
+  },
+  ResumePurgeRequest: {
+    type: 'object',
+    properties: {
+      source: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/Source49cEnumRequest' },
+        description: 'Один или оба источника: work_ua, robota_ua.',
+        maxItems: 2,
+      },
+      created_from: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Начало периода включительно, ISO 8601. Без поля удаляются все неодобренные резюме.',
+      },
+    },
+    required: ['source'],
+    additionalProperties: false,
+  },
   ResumePurgeResult: {
     type: 'object',
     properties: {
@@ -1847,12 +2209,21 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Возраст',
       },
+      gender: {
+        readOnly: true,
+        nullable: true,
+        title: 'Пол',
+        oneOf: [
+          { $ref: '#/components/schemas/GenderEnum' },
+          { $ref: '#/components/schemas/NullEnum' },
+        ],
+      },
       photo_url: {
         type: 'string',
         format: 'uri',
-        readOnly: true,
         nullable: true,
-        title: 'Ссылка на фотографию',
+        readOnly: true,
+        description: 'URL загруженной фотографии или фотографии из источника.',
       },
       phone: {
         type: 'string',
@@ -1898,13 +2269,6 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Дата и время заполнения',
       },
-      bumped_at: {
-        type: 'string',
-        format: 'date-time',
-        readOnly: true,
-        nullable: true,
-        title: 'Дата и время поднятия резюме',
-      },
       claimed_at: {
         type: 'string',
         format: 'date-time',
@@ -1923,13 +2287,13 @@ export const schemas: Record<string, Schema> = {
     required: [
       'accepted_at',
       'age',
-      'bumped_at',
       'claimed_at',
       'created_at',
       'education',
       'external_id',
       'filled_at',
       'full_name',
+      'gender',
       'id',
       'is_trash',
       'job_title',
@@ -1963,24 +2327,26 @@ export const schemas: Record<string, Schema> = {
     properties: {
       source: { $ref: '#/components/schemas/Source45dEnum' },
       new_count: { type: 'integer' },
+      duplicate_count: { type: 'integer' },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCount' },
       },
     },
-    required: ['cities', 'new_count', 'source'],
+    required: ['cities', 'duplicate_count', 'new_count', 'source'],
   },
   ResumeSourceCountRequest: {
     type: 'object',
     properties: {
       source: { $ref: '#/components/schemas/Source45dEnumRequest' },
       new_count: { type: 'integer' },
+      duplicate_count: { type: 'integer' },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCountRequest' },
       },
     },
-    required: ['cities', 'new_count', 'source'],
+    required: ['cities', 'duplicate_count', 'new_count', 'source'],
     additionalProperties: false,
   },
   ResumeStatistics: {
@@ -1997,7 +2363,7 @@ export const schemas: Record<string, Schema> = {
       automatically_approved: {
         type: 'integer',
         minimum: 0,
-        description: 'Повторные поднятия за период.',
+        description: 'Автоматически созданные повторные резюме за период.',
       },
       pending_approval: {
         type: 'integer',
@@ -2036,7 +2402,7 @@ export const schemas: Record<string, Schema> = {
       automatically_approved: {
         type: 'integer',
         minimum: 0,
-        description: 'Повторные поднятия за период.',
+        description: 'Автоматически созданные повторные резюме за период.',
       },
       pending_approval: {
         type: 'integer',
@@ -2078,7 +2444,7 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnum' },
           { $ref: '#/components/schemas/NullEnum' },
@@ -2093,7 +2459,7 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnumRequest' },
           { $ref: '#/components/schemas/NullEnumRequest' },
@@ -2179,12 +2545,15 @@ export const schemas: Record<string, Schema> = {
       'working',
       'rejected',
       'declined',
+      'blacklist',
+      'wrong_number',
+      'not_relevant',
       'dismissed',
       'archived',
     ],
     type: 'string',
     description:
-      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
   },
   StatusEnumRequest: {
     enum: [
@@ -2208,12 +2577,15 @@ export const schemas: Record<string, Schema> = {
       'working',
       'rejected',
       'declined',
+      'blacklist',
+      'wrong_number',
+      'not_relevant',
       'dismissed',
       'archived',
     ],
     type: 'string',
     description:
-      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
   },
   TokenPairResponse: {
     type: 'object',
@@ -2271,6 +2643,7 @@ export const operations: Record<string, OperationSchema> = {
             'resume.imported',
             'resume.pending_deleted',
             'resume.approved',
+            'resume.updated',
             'resume.rejected',
             'resume.trashed',
             'user.created',
@@ -2315,7 +2688,6 @@ export const operations: Record<string, OperationSchema> = {
       '403': { $ref: '#/components/schemas/AdminAuditLogDetailError' },
       '404': { $ref: '#/components/schemas/AdminAuditLogDetailError' },
     },
-    unavailable: false,
   },
   admin_cities_list: {
     method: 'GET',
@@ -2355,7 +2727,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_cities_create: {
     method: 'POST',
@@ -2394,7 +2765,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_cities_retrieve: {
     method: 'GET',
@@ -2429,7 +2799,6 @@ export const operations: Record<string, OperationSchema> = {
       },
       '404': { $ref: '#/components/schemas/CityNotFound' },
     },
-    unavailable: false,
   },
   admin_cities_partial_update: {
     method: 'PATCH',
@@ -2469,7 +2838,6 @@ export const operations: Record<string, OperationSchema> = {
       },
       '404': { $ref: '#/components/schemas/CityNotFound' },
     },
-    unavailable: false,
   },
   admin_resumes_list: {
     method: 'GET',
@@ -2515,7 +2883,6 @@ export const operations: Record<string, OperationSchema> = {
       },
       '404': { $ref: '#/components/schemas/ResumePageNotFound' },
     },
-    unavailable: false,
   },
   admin_resumes_create: {
     method: 'POST',
@@ -2554,7 +2921,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_resumes_retrieve: {
     method: 'GET',
@@ -2589,7 +2955,45 @@ export const operations: Record<string, OperationSchema> = {
       },
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
     },
-    unavailable: false,
+  },
+  admin_resumes_partial_update: {
+    method: 'PATCH',
+    path: '/api/v1/admin/resumes/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer' } },
+      required: ['id'],
+    },
+    body: { $ref: '#/components/schemas/PatchedResumeUpdateRequest' },
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ResumeRead' },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': { $ref: '#/components/schemas/ResumeNotFound' },
+    },
   },
   admin_resumes_destroy: {
     method: 'DELETE',
@@ -2625,7 +3029,6 @@ export const operations: Record<string, OperationSchema> = {
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
       '409': { $ref: '#/components/schemas/ResumeRejectConflict' },
     },
-    unavailable: false,
   },
   admin_resumes_approve_create: {
     method: 'POST',
@@ -2665,7 +3068,6 @@ export const operations: Record<string, OperationSchema> = {
       },
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
     },
-    unavailable: false,
   },
   admin_resumes_trash_create: {
     method: 'POST',
@@ -2701,7 +3103,6 @@ export const operations: Record<string, OperationSchema> = {
       '404': { $ref: '#/components/schemas/ResumeNotFound' },
       '409': { $ref: '#/components/schemas/ResumeTrashConflict' },
     },
-    unavailable: false,
   },
   admin_resumes_import_create: {
     method: 'POST',
@@ -2743,7 +3144,6 @@ export const operations: Record<string, OperationSchema> = {
       '409': { $ref: '#/components/schemas/ImportedResumeConflict' },
       '502': { $ref: '#/components/schemas/ImportedResumeSourceError' },
     },
-    unavailable: false,
   },
   admin_resumes_purge_destroy: {
     method: 'DELETE',
@@ -2760,8 +3160,8 @@ export const operations: Record<string, OperationSchema> = {
       properties: {},
       required: [],
     },
-    body: null,
-    bodyRequired: false,
+    body: { $ref: '#/components/schemas/ResumePurgeRequest' },
+    bodyRequired: true,
     responses: {
       '200': { $ref: '#/components/schemas/ResumePurgeResult' },
       '400': {
@@ -2782,7 +3182,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: true,
   },
   admin_resumes_statistics_retrieve: {
     method: 'GET',
@@ -2829,7 +3228,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_users_list: {
     method: 'GET',
@@ -2837,7 +3235,11 @@ export const operations: Record<string, OperationSchema> = {
     query: {
       type: 'object',
       additionalProperties: false,
-      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      properties: {
+        admins_page: { type: 'integer' },
+        page_size: { type: 'integer' },
+        users_page: { type: 'integer' },
+      },
       required: [],
     },
     pathParams: {
@@ -2849,7 +3251,7 @@ export const operations: Record<string, OperationSchema> = {
     body: null,
     bodyRequired: false,
     responses: {
-      '200': { $ref: '#/components/schemas/PaginatedAdminUserList' },
+      '200': { $ref: '#/components/schemas/AdminUserGroups' },
       '401': {
         type: 'object',
         properties: { detail: { type: 'string' } },
@@ -2869,7 +3271,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_users_create: {
     method: 'POST',
@@ -2908,7 +3309,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_users_retrieve: {
     method: 'GET',
@@ -2948,7 +3348,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_users_partial_update: {
     method: 'PATCH',
@@ -2993,7 +3392,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   admin_users_password_create: {
     method: 'POST',
@@ -3038,7 +3436,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_notifications_list: {
     method: 'GET',
@@ -3072,7 +3469,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_list: {
     method: 'GET',
@@ -3125,12 +3521,15 @@ export const operations: Record<string, OperationSchema> = {
               'working',
               'rejected',
               'declined',
+              'blacklist',
+              'wrong_number',
+              'not_relevant',
               'dismissed',
               'archived',
             ],
             type: 'string',
             description:
-              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
           },
         },
       },
@@ -3160,7 +3559,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_retrieve: {
     method: 'GET',
@@ -3194,7 +3592,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_call_retrieve: {
     method: 'GET',
@@ -3228,7 +3625,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_call_update: {
     method: 'PUT',
@@ -3267,7 +3663,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_call_reminder_read_create: {
     method: 'POST',
@@ -3301,7 +3696,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_note_retrieve: {
     method: 'GET',
@@ -3325,7 +3719,6 @@ export const operations: Record<string, OperationSchema> = {
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
-    unavailable: false,
   },
   client_resumes_note_partial_update: {
     method: 'PATCH',
@@ -3350,7 +3743,6 @@ export const operations: Record<string, OperationSchema> = {
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
-    unavailable: false,
   },
   client_resumes_note_destroy: {
     method: 'DELETE',
@@ -3374,7 +3766,6 @@ export const operations: Record<string, OperationSchema> = {
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
-    unavailable: false,
   },
   client_resumes_status_retrieve: {
     method: 'GET',
@@ -3398,7 +3789,6 @@ export const operations: Record<string, OperationSchema> = {
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
-    unavailable: false,
   },
   client_resumes_status_partial_update: {
     method: 'PATCH',
@@ -3423,7 +3813,6 @@ export const operations: Record<string, OperationSchema> = {
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
-    unavailable: false,
   },
   client_resumes_cities_retrieve: {
     method: 'GET',
@@ -3469,12 +3858,15 @@ export const operations: Record<string, OperationSchema> = {
               'working',
               'rejected',
               'declined',
+              'blacklist',
+              'wrong_number',
+              'not_relevant',
               'dismissed',
               'archived',
             ],
             type: 'string',
             description:
-              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив',
+              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
           },
         },
       },
@@ -3530,7 +3922,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_new_counts_retrieve: {
     method: 'GET',
@@ -3558,7 +3949,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   client_resumes_new_counts_ack_create: {
     method: 'POST',
@@ -3591,7 +3981,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   token_create: {
     method: 'POST',
@@ -3624,7 +4013,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   token_refresh_create: {
     method: 'POST',
@@ -3657,7 +4045,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   token_verify_create: {
     method: 'POST',
@@ -3690,7 +4077,6 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
   users_me_retrieve: {
     method: 'GET',
@@ -3718,6 +4104,5 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
     },
-    unavailable: false,
   },
 };

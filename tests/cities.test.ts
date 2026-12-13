@@ -53,6 +53,8 @@ it('serializes explicit CityWrite fields and does not expose city deletion', asy
                 robota_ua_age_from: 18,
                 robota_ua_age_to: 60,
                 robota_ua_enabled: true,
+                work_ua_remote: false,
+                robota_ua_remote: false,
                 work_ua_processed_at: null,
                 robota_ua_processed_at: null,
             }),

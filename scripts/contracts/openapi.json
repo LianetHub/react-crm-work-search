@@ -36,6 +36,7 @@
                 "resume.imported",
                 "resume.pending_deleted",
                 "resume.approved",
+                "resume.updated",
                 "resume.rejected",
                 "resume.trashed",
                 "user.created",
@@ -47,7 +48,7 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "* `resume.created` - Резюме добавлено вручную\n* `resume.imported` - Резюме получено из источника и добавлено\n* `resume.pending_deleted` - Неодобренные резюме удалены\n* `resume.approved` - Резюме одобрено\n* `resume.rejected` - Резюме отклонено и удалено\n* `resume.trashed` - Резюме помещено в корзину\n* `user.created` - Пользователь создан\n* `user.updated` - Пользователь изменён\n* `user.password_changed` - Пароль пользователя изменён\n* `city.created` - Город создан\n* `city.updated` - Город изменён"
+            "description": "* `resume.created` - Резюме добавлено вручную\n* `resume.imported` - Резюме получено из источника и добавлено\n* `resume.pending_deleted` - Неодобренные резюме удалены\n* `resume.approved` - Резюме одобрено\n* `resume.updated` - Резюме изменено\n* `resume.rejected` - Резюме отклонено и удалено\n* `resume.trashed` - Резюме помещено в корзину\n* `user.created` - Пользователь создан\n* `user.updated` - Пользователь изменён\n* `user.password_changed` - Пароль пользователя изменён\n* `city.created` - Город создан\n* `city.updated` - Город изменён"
           },
           {
             "in": "query",
@@ -302,7 +303,7 @@
     "/api/v1/admin/cities/": {
       "get": {
         "operationId": "admin_cities_list",
-        "description": "Возвращает города по названию с настройками источников и датами обработки.",
+        "description": "Возвращает города по названию с настройками источников, признаками удалённой работы и датами обработки.",
         "summary": "Получить список городов",
         "parameters": [
           {
@@ -353,10 +354,12 @@
                           "work_ua_age_from": 18,
                           "work_ua_age_to": 60,
                           "work_ua_enabled": true,
+                          "work_ua_remote": false,
                           "robota_ua_id": "1",
                           "robota_ua_age_from": 18,
                           "robota_ua_age_to": 60,
                           "robota_ua_enabled": true,
+                          "robota_ua_remote": false,
                           "work_ua_processed_at": null,
                           "robota_ua_processed_at": null
                         }
@@ -473,7 +476,7 @@
       },
       "post": {
         "operationId": "admin_cities_create",
-        "description": "Создаёт город с настройками источников. Даты обработки выставляют обработчики. Действие фиксируется в журнале администратора.",
+        "description": "Создаёт город с настройками источников. work_ua_remote и robota_ua_remote — признаки удалённой работы, по умолчанию false. Даты обработки выставляют обработчики. Действие фиксируется в журнале администратора.",
         "summary": "Создать город",
         "tags": [
           "Города"
@@ -492,10 +495,12 @@
                     "work_ua_age_from": 18,
                     "work_ua_age_to": 60,
                     "work_ua_enabled": true,
+                    "work_ua_remote": false,
                     "robota_ua_id": "1",
                     "robota_ua_age_from": 18,
                     "robota_ua_age_to": 60,
-                    "robota_ua_enabled": true
+                    "robota_ua_enabled": true,
+                    "robota_ua_remote": false
                   },
                   "summary": "Настройки города"
                 }
@@ -535,10 +540,12 @@
                       "work_ua_age_from": 18,
                       "work_ua_age_to": 60,
                       "work_ua_enabled": true,
+                      "work_ua_remote": false,
                       "robota_ua_id": "1",
                       "robota_ua_age_from": 18,
                       "robota_ua_age_to": 60,
                       "robota_ua_enabled": true,
+                      "robota_ua_remote": false,
                       "work_ua_processed_at": null,
                       "robota_ua_processed_at": null
                     },
@@ -645,7 +652,7 @@
     "/api/v1/admin/cities/{id}/": {
       "get": {
         "operationId": "admin_cities_retrieve",
-        "description": "Возвращает настройки и даты обработки города по ID.",
+        "description": "Возвращает настройки, признаки удалённой работы и даты обработки города по ID.",
         "summary": "Получить город",
         "parameters": [
           {
@@ -681,10 +688,12 @@
                       "work_ua_age_from": 18,
                       "work_ua_age_to": 60,
                       "work_ua_enabled": true,
+                      "work_ua_remote": false,
                       "robota_ua_id": "1",
                       "robota_ua_age_from": 18,
                       "robota_ua_age_to": 60,
                       "robota_ua_enabled": true,
+                      "robota_ua_remote": false,
                       "work_ua_processed_at": null,
                       "robota_ua_processed_at": null
                     }
@@ -794,7 +803,7 @@
       },
       "patch": {
         "operationId": "admin_cities_partial_update",
-        "description": "Обновляет только переданные настройки. Чтобы очистить `work_ua_id` или `robota_ua_id`, передайте пустую строку `\"\"`. Для очистки возрастных границ `*_age_from` и `*_age_to` передайте `null`. Чтобы отключить источник, передайте `false` в соответствующем поле `*_enabled`. Название города должно быть непустым. Даты обработки доступны только для чтения. Действие фиксируется в журнале администратора.",
+        "description": "Обновляет только переданные настройки. Чтобы очистить `work_ua_id` или `robota_ua_id`, передайте пустую строку `\"\"`. Для очистки возрастных границ `*_age_from` и `*_age_to` передайте `null`. Чтобы отключить источник, передайте `false` в соответствующем поле `*_enabled`. Признаки удалённой работы задаются полями work_ua_remote и robota_ua_remote. Название города должно быть непустым. Даты обработки доступны только для чтения. Действие фиксируется в журнале администратора.",
         "summary": "Изменить город",
         "parameters": [
           {
@@ -823,12 +832,21 @@
                     "work_ua_age_from": 18,
                     "work_ua_age_to": 60,
                     "work_ua_enabled": false,
+                    "work_ua_remote": false,
                     "robota_ua_id": "1",
                     "robota_ua_age_from": 18,
                     "robota_ua_age_to": 60,
-                    "robota_ua_enabled": true
+                    "robota_ua_enabled": true,
+                    "robota_ua_remote": false
                   },
                   "summary": "Все редактируемые поля города"
+                },
+                "УказатьУдалённуюРаботу": {
+                  "value": {
+                    "work_ua_remote": true,
+                    "robota_ua_remote": true
+                  },
+                  "summary": "Указать удалённую работу"
                 },
                 "ОчиститьIDИВозрастныеГраницыWork.ua": {
                   "value": {
@@ -873,10 +891,12 @@
                       "work_ua_age_from": 18,
                       "work_ua_age_to": 60,
                       "work_ua_enabled": false,
+                      "work_ua_remote": false,
                       "robota_ua_id": "1",
                       "robota_ua_age_from": 18,
                       "robota_ua_age_to": 60,
                       "robota_ua_enabled": true,
+                      "robota_ua_remote": false,
                       "work_ua_processed_at": null,
                       "robota_ua_processed_at": null
                     },
@@ -1089,6 +1109,7 @@
                           "full_name": "Олена Приклад",
                           "job_title": "Менеджер",
                           "age": 30,
+                          "gender": null,
                           "photo_url": null,
                           "phone": null,
                           "residence_city": "Киев",
@@ -1098,7 +1119,6 @@
                           "is_trash": false,
                           "created_at": "2026-11-24T10:00:00Z",
                           "filled_at": "2026-11-24T10:02:00Z",
-                          "bumped_at": null,
                           "claimed_at": "2026-11-24T10:01:00Z",
                           "accepted_at": null
                         }
@@ -1237,7 +1257,7 @@
       },
       "post": {
         "operationId": "admin_resumes_create",
-        "description": "Обязательны источник (work_ua или robota_ua), ФИО, должность и телефон. Сервер генерирует внешний идентификатор и выставляет одно текущее время в created_at, filled_at, bumped_at, claimed_at и accepted_at. Действие фиксируется в журнале администратора.",
+        "description": "Обязательны источник (work_ua или robota_ua), ФИО, должность и телефон. Сервер генерирует внешний идентификатор и выставляет одно текущее время в created_at, filled_at, claimed_at и accepted_at. Действие фиксируется в журнале администратора.",
         "summary": "Добавить резюме вручную",
         "tags": [
           "Резюме"
@@ -1305,11 +1325,11 @@
                       "id": 13,
                       "external_id": "07a6b299daaa43bb93d7c581b2e0b90e",
                       "photo_url": null,
+                      "gender": null,
                       "is_trash": false,
                       "created_at": "2026-11-24T10:05:00Z",
                       "filled_at": "2026-11-24T10:05:00Z",
                       "accepted_at": "2026-11-24T10:05:00Z",
-                      "bumped_at": "2026-11-24T10:05:00Z",
                       "claimed_at": "2026-11-24T10:05:00Z"
                     },
                     "summary": "Резюме добавлено"
@@ -1451,6 +1471,7 @@
                       "full_name": "Олена Приклад",
                       "job_title": "Менеджер",
                       "age": 30,
+                      "gender": null,
                       "photo_url": null,
                       "phone": null,
                       "residence_city": "Киев",
@@ -1460,7 +1481,6 @@
                       "is_trash": false,
                       "created_at": "2026-11-24T10:00:00Z",
                       "filled_at": "2026-11-24T10:02:00Z",
-                      "bumped_at": null,
                       "claimed_at": "2026-11-24T10:01:00Z",
                       "accepted_at": null
                     }
@@ -1477,6 +1497,228 @@
                   "pattern": "^[0-9a-f]{32}$"
                 },
                 "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Требуется доступ сотрудника.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeNotFound"
+                },
+                "examples": {
+                  "РезюмеНеНайдено": {
+                    "value": {
+                      "detail": "Резюме не найдено."
+                    },
+                    "summary": "Резюме не найдено"
+                  }
+                }
+              }
+            },
+            "description": "Резюме не найдено.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "admin_resumes_partial_update",
+        "description": "Частично изменяет поля резюме. Передавайте только поля, которые нужно изменить. Для загрузки photo используйте multipart/form-data, для удаления загруженного фото передайте photo: null в JSON. Загруженное фото имеет приоритет над photo_url из источника. Можно изменить источник, внешний ID, данные кандидата, корзину и даты состояния. Изменение дат и источника влияет на видимость и статистику. Действие фиксируется в журнале.",
+        "summary": "Изменить резюме",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Резюме"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedResumeUpdate"
+              },
+              "examples": {
+                "ИзменитьДанныеКандидата": {
+                  "value": {
+                    "full_name": "Олена Приклад",
+                    "gender": "female",
+                    "residence_city": "Киев"
+                  },
+                  "summary": "Изменить данные кандидата"
+                },
+                "УдалитьЗагруженнуюФотографию": {
+                  "value": {
+                    "photo": null
+                  },
+                  "summary": "Удалить загруженную фотографию"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedResumeUpdate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedResumeUpdate"
+              },
+              "examples": {
+                "ЗагрузитьФотографию": {
+                  "value": {
+                    "gender": "female",
+                    "photo": "<файл фотографии>"
+                  },
+                  "summary": "Загрузить фотографию"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeRead"
+                },
+                "examples": {
+                  "ИзменённоеРезюме": {
+                    "value": {
+                      "id": 12,
+                      "source": "work_ua",
+                      "external_id": "123456",
+                      "full_name": "Олена Приклад",
+                      "job_title": "Менеджер",
+                      "age": 30,
+                      "gender": "female",
+                      "photo_url": null,
+                      "phone": null,
+                      "residence_city": "Киев",
+                      "work_locations": "Киев",
+                      "work_experience": "Три года в продажах",
+                      "education": null,
+                      "is_trash": false,
+                      "created_at": "2026-11-24T10:00:00Z",
+                      "filled_at": "2026-11-24T10:02:00Z",
+                      "claimed_at": "2026-11-24T10:01:00Z",
+                      "accepted_at": null
+                    },
+                    "summary": "Изменённое резюме"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "description": "Недопустимые значения полей резюме.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Ошибки полей или общая ошибка запроса."
+                }
               }
             }
           },
@@ -1724,7 +1966,7 @@
     "/api/v1/admin/resumes/{id}/approve/": {
       "post": {
         "operationId": "admin_resumes_approve_create",
-        "description": "Сохраняет телефон и ставит текущее время в accepted_at и bumped_at. Действие фиксируется в журнале администратора.",
+        "description": "Сохраняет телефон и необязательный пол (male, female или null), ставит текущее время в accepted_at. Если пол не передан, прежнее значение сохраняется. Для загрузки необязательного файла photo передайте запрос multipart/form-data. Загруженное фото имеет приоритет над ссылкой из источника в поле photo_url. Действие фиксируется в журнале администратора.",
         "summary": "Одобрить резюме",
         "parameters": [
           {
@@ -1751,6 +1993,13 @@
                     "phone": "+12025550123"
                   },
                   "summary": "Номер телефона для одобрения"
+                },
+                "ОдобрениеСУказаниемПола": {
+                  "value": {
+                    "phone": "+12025550123",
+                    "gender": "female"
+                  },
+                  "summary": "Одобрение с указанием пола"
                 }
               }
             },
@@ -1762,6 +2011,16 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/ResumeApprove"
+              },
+              "examples": {
+                "ОдобрениеСФотографией": {
+                  "value": {
+                    "phone": "+12025550123",
+                    "gender": "female",
+                    "photo": "<файл фотографии>"
+                  },
+                  "summary": "Одобрение с фотографией"
+                }
               }
             }
           },
@@ -1788,6 +2047,7 @@
                       "full_name": "Олена Приклад",
                       "job_title": "Менеджер",
                       "age": 30,
+                      "gender": "female",
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
@@ -1797,7 +2057,6 @@
                       "is_trash": false,
                       "created_at": "2026-11-24T10:00:00Z",
                       "filled_at": "2026-11-24T10:02:00Z",
-                      "bumped_at": "2026-11-24T10:05:00Z",
                       "claimed_at": "2026-11-24T10:01:00Z",
                       "accepted_at": "2026-11-24T10:05:00Z"
                     },
@@ -1819,7 +2078,7 @@
             }
           },
           "400": {
-            "description": "Телефон отсутствует или имеет недопустимый формат.",
+            "description": "Телефон отсутствует или переданы недопустимые телефон, пол или фотография.",
             "headers": {
               "X-Request-ID": {
                 "description": "Идентификатор запроса. В логах это поле request_id.",
@@ -1968,6 +2227,7 @@
                       "full_name": "Олена Приклад",
                       "job_title": "Менеджер",
                       "age": 30,
+                      "gender": null,
                       "photo_url": null,
                       "phone": null,
                       "residence_city": "Киев",
@@ -1977,7 +2237,6 @@
                       "is_trash": true,
                       "created_at": "2026-11-24T10:00:00Z",
                       "filled_at": "2026-11-24T10:02:00Z",
-                      "bumped_at": null,
                       "claimed_at": "2026-11-24T10:01:00Z",
                       "accepted_at": null
                     },
@@ -2174,6 +2433,7 @@
                       "full_name": "Олена Приклад",
                       "job_title": "Менеджер",
                       "age": 30,
+                      "gender": null,
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
@@ -2183,7 +2443,6 @@
                       "is_trash": false,
                       "created_at": "2026-11-24T10:00:00Z",
                       "filled_at": "2026-11-25T10:05:00Z",
-                      "bumped_at": "2026-11-25T10:05:00Z",
                       "claimed_at": "2026-11-25T10:05:00Z",
                       "accepted_at": "2026-11-25T10:05:00Z"
                     },
@@ -2371,6 +2630,46 @@
         "tags": [
           "Резюме"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumePurge"
+              },
+              "examples": {
+                "УдалитьНеодобренныеРезюмеОбоихИсточниковЗаПериод": {
+                  "value": {
+                    "source": [
+                      "work_ua",
+                      "robota_ua"
+                    ],
+                    "created_from": "2026-11-20T00:00:00Z"
+                  },
+                  "summary": "Удалить неодобренные резюме обоих источников за период"
+                },
+                "УдалитьВсеНеодобренныеРезюмеWork.ua": {
+                  "value": {
+                    "source": [
+                      "work_ua"
+                    ]
+                  },
+                  "summary": "Удалить все неодобренные резюме Work.ua"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumePurge"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumePurge"
+              }
+            }
+          },
+          "required": true
+        },
         "security": [
           {
             "jwtAuth": []
@@ -2497,7 +2796,7 @@
     "/api/v1/admin/resumes/statistics/": {
       "get": {
         "operationId": "admin_resumes_statistics_retrieve",
-        "description": "Отчёт по Work.ua, Robota.ua или обоим источникам. По умолчанию учитываются оба источника. Передайте обе границы интервала, start_at и end_at, в формате ISO 8601. Время без смещения считается UTC. Границы интервала возвращаются в UTC. Начало включается, конец исключается.\n\nРучные одобрения считаются по accepted_at, включая резюме, добавленные вручную через API. Автоматические одобрения считаются по времени каждого повторного поднятия. В ожидающие входят созданные за период резюме без accepted_at, включая корзину. Всего одобрено — сумма ручных одобрений и повторных поднятий.",
+        "description": "Отчёт по Work.ua, Robota.ua или обоим источникам. По умолчанию учитываются оба источника. Передайте обе границы интервала, start_at и end_at, в формате ISO 8601. Время без смещения считается UTC. Границы интервала возвращаются в UTC. Начало включается, конец исключается.\n\nРучные одобрения считаются по accepted_at, включая резюме, добавленные вручную через API. Автоматические одобрения считаются по времени создания повторных записей. В ожидающие входят созданные за период резюме без accepted_at, включая корзину. Всего одобрено — сумма ручных и автоматических одобрений.",
         "summary": "Получить статистику резюме",
         "parameters": [
           {
@@ -2691,26 +2990,32 @@
     "/api/v1/admin/users/": {
       "get": {
         "operationId": "admin_users_list",
-        "description": "Возвращает пользователей по возрастанию ID с пагинацией (по умолчанию 9, максимум 100).",
+        "description": "Доступно активному суперпользователю. admins содержит пользователей с is_staff или is_superuser, users — остальных. Каждый список пагинируется отдельно. Общий page_size по умолчанию 9, максимум 100. Сначала идут пользователи, у которых хотя бы одна действующая подписка истекает менее чем через 7 дней, затем остальные. Внутри каждой группы сортировка по ID. Возвращаются только действующие подписки.",
         "summary": "Список пользователей",
         "parameters": [
           {
-            "name": "page",
-            "required": false,
             "in": "query",
-            "description": "Номер страницы в выдаче.",
+            "name": "admins_page",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Страница администраторов, по умолчанию 1."
           },
           {
-            "name": "page_size",
-            "required": false,
             "in": "query",
-            "description": "Количество записей на странице. Максимум — 100.",
+            "name": "page_size",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Размер каждой страницы, по умолчанию 9, максимум 100."
+          },
+          {
+            "in": "query",
+            "name": "users_page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Страница пользователей, по умолчанию 1."
           }
         ],
         "tags": [
@@ -2726,27 +3031,57 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedAdminUserList"
+                  "$ref": "#/components/schemas/AdminUserGroups"
                 },
                 "examples": {
-                  "Пользователь": {
+                  "АдминистраторыИПользователи": {
                     "value": {
-                      "count": 1,
-                      "next": null,
-                      "previous": null,
-                      "results": [
-                        {
-                          "id": 1,
-                          "username": "client",
-                          "email": "client@example.com",
-                          "is_staff": false
-                        }
-                      ],
-                      "total_pages": 1,
-                      "current_page": 1,
-                      "page_size": 9,
-                      "items_on_page": 1
-                    }
+                      "admins": {
+                        "count": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 1,
+                        "next": null,
+                        "previous": null,
+                        "results": [
+                          {
+                            "id": 2,
+                            "username": "admin",
+                            "email": "admin@example.com",
+                            "is_staff": true,
+                            "active_subscriptions": []
+                          }
+                        ]
+                      },
+                      "users": {
+                        "count": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 1,
+                        "next": null,
+                        "previous": null,
+                        "results": [
+                          {
+                            "id": 1,
+                            "username": "client",
+                            "email": "client@example.com",
+                            "is_staff": false,
+                            "active_subscriptions": [
+                              {
+                                "id": 1,
+                                "source": "work_ua",
+                                "starts_at": "2026-01-01T00:00:00Z",
+                                "ends_at": "2027-01-01T00:00:00Z",
+                                "created_at": "2026-01-01T00:00:00Z"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "summary": "Администраторы и пользователи"
                   }
                 }
               }
@@ -2793,7 +3128,7 @@
             }
           },
           "403": {
-            "description": "Требуется доступ сотрудника.",
+            "description": "Требуется доступ суперпользователя.",
             "headers": {
               "X-Request-ID": {
                 "description": "Идентификатор запроса. В логах это поле request_id.",
@@ -2854,7 +3189,7 @@
       },
       "post": {
         "operationId": "admin_users_create",
-        "description": "Доступно активному суперпользователю с правами сотрудника. Пароль проверяется стандартными правилами Django и сохраняется как хеш. Группы и индивидуальные разрешения задаются списками ID. Действие записывается в аудит без персональных данных и пароля.",
+        "description": "Доступно активному суперпользователю независимо от is_staff. Пароль проверяется стандартными правилами Django и сохраняется как хеш. Группы и индивидуальные разрешения задаются списками ID. Действие записывается в аудит без персональных данных и пароля.",
         "summary": "Создать пользователя",
         "tags": [
           "Пользователи"
@@ -3020,7 +3355,7 @@
     "/api/v1/admin/users/{id}/": {
       "get": {
         "operationId": "admin_users_retrieve",
-        "description": "Возвращает пользователя и его действующие подписки. Начало подписки включается, окончание исключается.",
+        "description": "Доступно активному суперпользователю независимо от is_staff. Возвращает пользователя и его действующие подписки. Начало подписки включается, окончание исключается.",
         "summary": "Получить пользователя",
         "parameters": [
           {
@@ -3111,7 +3446,7 @@
             }
           },
           "403": {
-            "description": "Требуется доступ сотрудника.",
+            "description": "Требуется доступ суперпользователя.",
             "headers": {
               "X-Request-ID": {
                 "description": "Идентификатор запроса. В логах это поле request_id.",
@@ -3172,7 +3507,7 @@
       },
       "patch": {
         "operationId": "admin_users_partial_update",
-        "description": "Частично изменяет профиль, флаги, группы и индивидуальные разрешения. Группы и разрешения передаются полными списками ID. Пароль меняется отдельным запросом. Доступно активному суперпользователю с правами сотрудника.",
+        "description": "Частично изменяет профиль, флаги is_staff и is_superuser, группы и индивидуальные разрешения. Флаги принимают true или false. Группы и разрешения передаются полными списками ID. Пароль меняется отдельным запросом. Доступно активному суперпользователю независимо от is_staff.",
         "summary": "Изменить пользователя",
         "parameters": [
           {
@@ -3196,7 +3531,8 @@
               "examples": {
                 "ИзменитьПрава": {
                   "value": {
-                    "is_staff": true
+                    "is_staff": true,
+                    "is_superuser": true
                   },
                   "summary": "Изменить права"
                 }
@@ -3236,7 +3572,7 @@
                       "email": "client@example.com",
                       "is_active": true,
                       "is_staff": true,
-                      "is_superuser": false,
+                      "is_superuser": true,
                       "groups": [],
                       "user_permissions": [],
                       "date_joined": "2026-01-01T00:00:00Z",
@@ -3374,7 +3710,7 @@
     "/api/v1/admin/users/{id}/password/": {
       "post": {
         "operationId": "admin_users_password_create",
-        "description": "Устанавливает новый пароль после проверки стандартными правилами Django. Доступно активному суперпользователю с правами сотрудника. Ранее выданные JWT не отзываются.",
+        "description": "Устанавливает новый пароль после проверки стандартными правилами Django. Доступно активному суперпользователю независимо от is_staff. Ранее выданные JWT не отзываются.",
         "summary": "Сменить пароль пользователя",
         "parameters": [
           {
@@ -3688,7 +4024,7 @@
     "/api/v1/client/resumes/": {
       "get": {
         "operationId": "client_resumes_list",
-        "description": "В выдачу попадают одобренные резюме вне корзины, если первая публикация или хотя бы одно повторное поднятие произошло в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате доступа к резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Это дата последней доступной публикации или поднятия за все периоды подписки на источник. Параметр ordering=oldest меняет направление. bumped_at содержит последнее доступное поднятие или null. note содержит личный комментарий, статус и созвон текущего пользователя или null.",
+        "description": "В выдачу попадают одобренные резюме вне корзины, если публикация произошла в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате публикации резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Параметр ordering=oldest меняет направление. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие.",
         "summary": "Получить доступные резюме",
         "parameters": [
           {
@@ -3726,7 +4062,7 @@
               "default": "newest",
               "minLength": 1
             },
-            "description": "Сортировка по последней доступной публикации или поднятию.\n\n* `newest` - newest\n* `oldest` - oldest"
+            "description": "Сортировка по дате публикации доступного резюме.\n\n* `newest` - newest\n* `oldest` - oldest"
           },
           {
             "name": "page",
@@ -3822,11 +4158,14 @@
                   "working",
                   "rejected",
                   "declined",
+                  "blacklist",
+                  "wrong_number",
+                  "not_relevant",
                   "dismissed",
                   "archived"
                 ],
                 "type": "string",
-                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив"
+                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
               }
             },
             "description": "Личные статусы. Можно повторить параметр status для выбора нескольких статусов.",
@@ -3857,7 +4196,7 @@
                   "$ref": "#/components/schemas/PaginatedClientResumeReadList"
                 },
                 "examples": {
-                  "Резюме,ПоднятоеВоВремяПодписки": {
+                  "Резюме,ОпубликованноеВоВремяПодписки": {
                     "value": {
                       "count": 1,
                       "next": null,
@@ -3870,6 +4209,7 @@
                           "full_name": "Олена Приклад",
                           "job_title": "Менеджер",
                           "age": 30,
+                          "gender": null,
                           "photo_url": null,
                           "phone": "+12025550123",
                           "residence_city": "Киев",
@@ -3879,15 +4219,29 @@
                           "is_trash": false,
                           "created_at": "2026-11-24T10:00:00Z",
                           "filled_at": "2026-11-24T10:02:00Z",
-                          "bumped_at": "2026-11-26T10:05:00Z",
                           "claimed_at": "2026-11-24T10:01:00Z",
                           "accepted_at": "2026-11-24T10:05:00Z",
-                          "visible_at": "2026-11-26T10:05:00Z",
+                          "visible_at": "2026-11-24T10:05:00Z",
                           "note": {
                             "comment": "Связаться с кандидатом",
                             "status": "call",
                             "call_at": "2026-11-27T10:00:00Z",
                             "call_reminder_read": false
+                          },
+                          "duplicates": {
+                            "external_id": [
+                              {
+                                "id": 457,
+                                "source": "work_ua"
+                              }
+                            ],
+                            "same_source_phone": [],
+                            "other_source_phone": [
+                              {
+                                "id": 456,
+                                "source": "robota_ua"
+                              }
+                            ]
                           }
                         }
                       ],
@@ -3896,7 +4250,7 @@
                       "page_size": 9,
                       "items_on_page": 1
                     },
-                    "summary": "Резюме, поднятое во время подписки"
+                    "summary": "Резюме, опубликованное во время подписки"
                   }
                 }
               }
@@ -3998,7 +4352,7 @@
     "/api/v1/client/resumes/{id}/": {
       "get": {
         "operationId": "client_resumes_retrieve",
-        "description": "Возвращает резюме, доступное пользователю по тем же правилам подписки, что и в списке. note содержит личный комментарий, статус и созвон текущего пользователя или null. Недоступное или отсутствующее резюме возвращает 404.",
+        "description": "Возвращает резюме, доступное пользователю по тем же правилам подписки, что и в списке. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие. Недоступное или отсутствующее резюме возвращает 404.",
         "summary": "Получить доступное резюме по ID",
         "parameters": [
           {
@@ -4034,6 +4388,7 @@
                       "full_name": "Олена Приклад",
                       "job_title": "Менеджер",
                       "age": 30,
+                      "gender": null,
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
@@ -4043,11 +4398,15 @@
                       "is_trash": false,
                       "created_at": "2026-11-24T10:00:00Z",
                       "filled_at": "2026-11-24T10:02:00Z",
-                      "bumped_at": null,
                       "claimed_at": "2026-11-24T10:01:00Z",
                       "accepted_at": "2026-11-24T10:05:00Z",
                       "visible_at": "2026-11-24T10:05:00Z",
-                      "note": null
+                      "note": null,
+                      "duplicates": {
+                        "external_id": [],
+                        "same_source_phone": [],
+                        "other_source_phone": []
+                      }
                     },
                     "summary": "Доступное резюме"
                   }
@@ -4531,7 +4890,7 @@
     "/api/v1/client/resumes/{id}/note/": {
       "get": {
         "operationId": "client_resumes_note_retrieve",
-        "description": "Возвращает полный текст заметки текущего пользователя. Резюме должно быть опубликовано или поднято в период подписки пользователя на его источник.",
+        "description": "Возвращает полный текст заметки текущего пользователя. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Получить личную заметку",
         "parameters": [
           {
@@ -4638,7 +4997,7 @@
       },
       "patch": {
         "operationId": "client_resumes_note_partial_update",
-        "description": "Создаёт заметку или заменяет её полным непустым текстом из поля comment. Резюме должно быть опубликовано или поднято в период подписки пользователя на его источник.",
+        "description": "Создаёт заметку или заменяет её полным непустым текстом из поля comment. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Сохранить личную заметку",
         "parameters": [
           {
@@ -4796,7 +5155,7 @@
       },
       "delete": {
         "operationId": "client_resumes_note_destroy",
-        "description": "Удаляет только текст заметки текущего пользователя. Личный статус и созвон сохраняются. Если текста заметки нет, возвращается 404. Резюме должно быть опубликовано или поднято в период подписки пользователя на его источник.",
+        "description": "Удаляет только текст заметки текущего пользователя. Личный статус и созвон сохраняются. Если текста заметки нет, возвращается 404. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Удалить личную заметку",
         "parameters": [
           {
@@ -4890,7 +5249,7 @@
     "/api/v1/client/resumes/{id}/status/": {
       "get": {
         "operationId": "client_resumes_status_retrieve",
-        "description": "Возвращает статус текущего пользователя. Если он ещё не выбран, status равен null. Резюме должно быть опубликовано или поднято в период подписки пользователя на его источник.",
+        "description": "Возвращает статус текущего пользователя. Если он ещё не выбран, status равен null. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Получить личный статус",
         "parameters": [
           {
@@ -4997,7 +5356,7 @@
       },
       "patch": {
         "operationId": "client_resumes_status_partial_update",
-        "description": "Сохраняет один статус из списка. Передайте status со значением null, чтобы его сбросить. Резюме должно быть опубликовано или поднято в период подписки пользователя на его источник.",
+        "description": "Сохраняет один статус из списка, в том числе blacklist (чёрный список), wrong_number (неправильный номер) и not_relevant (неактуально). Передайте status со значением null, чтобы его сбросить. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Установить или сбросить личный статус",
         "parameters": [
           {
@@ -5024,6 +5383,23 @@
                     "status": "interview"
                   },
                   "summary": "Выбрать статус"
+                },
+                "ЧёрныйСписок": {
+                  "value": {
+                    "status": "blacklist"
+                  },
+                  "summary": "Чёрный список"
+                },
+                "НеправильныйНомер": {
+                  "value": {
+                    "status": "wrong_number"
+                  },
+                  "summary": "Неправильный номер"
+                },
+                "Неактуально": {
+                  "value": {
+                    "status": "not_relevant"
+                  }
                 },
                 "СброситьСтатус": {
                   "value": {
@@ -5247,11 +5623,14 @@
                   "working",
                   "rejected",
                   "declined",
+                  "blacklist",
+                  "wrong_number",
+                  "not_relevant",
                   "dismissed",
                   "archived"
                 ],
                 "type": "string",
-                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив"
+                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
               }
             },
             "description": "Личные статусы. Можно повторить параметр status для выбора нескольких статусов."
@@ -5431,7 +5810,7 @@
     "/api/v1/client/resumes/new-counts/": {
       "get": {
         "operationId": "client_resumes_new_counts_retrieve",
-        "description": "Считает резюме, впервые доступные клиенту после его отметки, отдельно по каждому источнику и городу. До первого подтверждения учитываются все доступные резюме. Передайте as_of из ответа при подтверждении просмотра выбранного источника.",
+        "description": "Считает доступные клиенту записи после его отметки отдельно по источнику и городу. duplicate_count содержит записи, у которых есть другая доступная запись с тем же external_id на том же сайте. Остальные входят в new_count. Дубли ищутся среди всех доступных записей на момент as_of, в том числе уже отмеченных просмотренными. Если доступных версий несколько, каждая неотмеченная версия считается дублем. До первого подтверждения учитываются все доступные резюме. Передайте as_of из ответа при подтверждении просмотра выбранного источника.",
         "summary": "Получить число новых кандидатов",
         "tags": [
           "Резюме клиента"
@@ -5449,28 +5828,31 @@
                   "$ref": "#/components/schemas/ResumeNewCounts"
                 },
                 "examples": {
-                  "ДваНовыхКандидатаИзДнепра": {
+                  "НовыеИПовторныеРезюмеИзДнепра": {
                     "value": {
                       "as_of": "2026-11-26T10:00:00Z",
                       "sources": [
                         {
                           "source": "work_ua",
                           "new_count": 2,
+                          "duplicate_count": 1,
                           "cities": [
                             {
                               "residence_city": "Дніпро",
-                              "new_count": 2
+                              "new_count": 2,
+                              "duplicate_count": 1
                             }
                           ]
                         },
                         {
                           "source": "robota_ua",
                           "new_count": 0,
+                          "duplicate_count": 0,
                           "cities": []
                         }
                       ]
                     },
-                    "summary": "Два новых кандидата из Днепра"
+                    "summary": "Новые и повторные резюме из Днепра"
                   }
                 }
               }
@@ -6251,9 +6633,17 @@
             "type": "boolean",
             "title": "Статус персонала",
             "description": "Отметьте, если пользователь может входить в административную часть сайта."
+          },
+          "active_subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActiveSubscription"
+            },
+            "readOnly": true
           }
         },
         "required": [
+          "active_subscriptions",
           "id",
           "username"
         ]
@@ -6396,6 +6786,21 @@
           "username"
         ]
       },
+      "AdminUserGroups": {
+        "type": "object",
+        "properties": {
+          "admins": {
+            "$ref": "#/components/schemas/AdminUserPage"
+          },
+          "users": {
+            "$ref": "#/components/schemas/AdminUserPage"
+          }
+        },
+        "required": [
+          "admins",
+          "users"
+        ]
+      },
       "AdminUserManage": {
         "type": "object",
         "properties": {
@@ -6480,6 +6885,52 @@
           "id",
           "last_login",
           "username"
+        ]
+      },
+      "AdminUserPage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "items_on_page": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "current_page",
+          "items_on_page",
+          "next",
+          "page_size",
+          "previous",
+          "results",
+          "total_pages"
         ]
       },
       "AdminUserPassword": {
@@ -6595,6 +7046,11 @@
             "type": "boolean",
             "readOnly": true
           },
+          "work_ua_remote": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Удалённая работа Work.ua"
+          },
           "robota_ua_id": {
             "type": "string",
             "readOnly": true
@@ -6612,6 +7068,11 @@
           "robota_ua_enabled": {
             "type": "boolean",
             "readOnly": true
+          },
+          "robota_ua_remote": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Удалённая работа Robota.ua"
           },
           "work_ua_processed_at": {
             "type": "string",
@@ -6634,11 +7095,13 @@
           "robota_ua_enabled",
           "robota_ua_id",
           "robota_ua_processed_at",
+          "robota_ua_remote",
           "work_ua_age_from",
           "work_ua_age_to",
           "work_ua_enabled",
           "work_ua_id",
-          "work_ua_processed_at"
+          "work_ua_processed_at",
+          "work_ua_remote"
         ]
       },
       "CityWrite": {
@@ -6667,6 +7130,10 @@
           "work_ua_enabled": {
             "type": "boolean"
           },
+          "work_ua_remote": {
+            "type": "boolean",
+            "title": "Удалённая работа Work.ua"
+          },
           "robota_ua_id": {
             "type": "string",
             "maxLength": 255
@@ -6685,6 +7152,10 @@
           },
           "robota_ua_enabled": {
             "type": "boolean"
+          },
+          "robota_ua_remote": {
+            "type": "boolean",
+            "title": "Удалённая работа Robota.ua"
           }
         },
         "required": [
@@ -6729,6 +7200,49 @@
           "status"
         ]
       },
+      "ClientResumeDuplicate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source49cEnum"
+          }
+        },
+        "required": [
+          "id",
+          "source"
+        ]
+      },
+      "ClientResumeDuplicates": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientResumeDuplicate"
+            }
+          },
+          "same_source_phone": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientResumeDuplicate"
+            }
+          },
+          "other_source_phone": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientResumeDuplicate"
+            }
+          }
+        },
+        "required": [
+          "external_id",
+          "other_source_phone",
+          "same_source_phone"
+        ]
+      },
       "ClientResumeRead": {
         "type": "object",
         "properties": {
@@ -6768,12 +7282,25 @@
             "nullable": true,
             "title": "Возраст"
           },
+          "gender": {
+            "readOnly": true,
+            "nullable": true,
+            "title": "Пол",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GenderEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
           "photo_url": {
             "type": "string",
             "format": "uri",
-            "readOnly": true,
             "nullable": true,
-            "title": "Ссылка на фотографию"
+            "readOnly": true,
+            "description": "URL загруженной фотографии или фотографии из источника."
           },
           "phone": {
             "type": "string",
@@ -6823,13 +7350,6 @@
             "nullable": true,
             "title": "Дата и время заполнения"
           },
-          "bumped_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true,
-            "nullable": true,
-            "description": "Последнее поднятие в период подписки на источник резюме."
-          },
           "claimed_at": {
             "type": "string",
             "format": "date-time",
@@ -6848,7 +7368,7 @@
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "description": "Дата последней доступной публикации или поднятия для сортировки."
+            "description": "Дата публикации резюме для сортировки."
           },
           "note": {
             "allOf": [
@@ -6859,18 +7379,28 @@
             "nullable": true,
             "readOnly": true,
             "description": "Личные данные текущего пользователя или null."
+          },
+          "duplicates": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientResumeDuplicates"
+              }
+            ],
+            "readOnly": true,
+            "description": "Другие доступные резюме с совпадающим телефоном из Work.ua и Robota.ua."
           }
         },
         "required": [
           "accepted_at",
           "age",
-          "bumped_at",
           "claimed_at",
           "created_at",
+          "duplicates",
           "education",
           "external_id",
           "filled_at",
           "full_name",
+          "gender",
           "id",
           "is_trash",
           "job_title",
@@ -6979,6 +7509,14 @@
           "username"
         ]
       },
+      "GenderEnum": {
+        "enum": [
+          "male",
+          "female"
+        ],
+        "type": "string",
+        "description": "* `male` - Мужской\n* `female` - Женский"
+      },
       "ImportedResumeConflict": {
         "type": "object",
         "properties": {
@@ -7065,57 +7603,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminAuditLog"
-            }
-          },
-          "total_pages": {
-            "type": "integer",
-            "example": 1
-          },
-          "current_page": {
-            "type": "integer",
-            "example": 1
-          },
-          "page_size": {
-            "type": "integer",
-            "example": 9
-          },
-          "items_on_page": {
-            "type": "integer",
-            "example": 1
-          }
-        }
-      },
-      "PaginatedAdminUserList": {
-        "type": "object",
-        "required": [
-          "count",
-          "results",
-          "total_pages",
-          "current_page",
-          "page_size",
-          "items_on_page"
-        ],
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 1
-          },
-          "next": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": null
-          },
-          "previous": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": null
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AdminUser"
             }
           },
           "total_pages": {
@@ -7446,6 +7933,10 @@
           "work_ua_enabled": {
             "type": "boolean"
           },
+          "work_ua_remote": {
+            "type": "boolean",
+            "title": "Удалённая работа Work.ua"
+          },
           "robota_ua_id": {
             "type": "string",
             "maxLength": 255
@@ -7464,6 +7955,10 @@
           },
           "robota_ua_enabled": {
             "type": "boolean"
+          },
+          "robota_ua_remote": {
+            "type": "boolean",
+            "title": "Удалённая работа Robota.ua"
           }
         }
       },
@@ -7481,7 +7976,7 @@
         "properties": {
           "status": {
             "nullable": true,
-            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив",
+            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/StatusEnum"
@@ -7493,6 +7988,125 @@
           }
         }
       },
+      "PatchedResumeUpdate": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source373Enum"
+              }
+            ],
+            "title": "Источник"
+          },
+          "external_id": {
+            "type": "string",
+            "title": "Внешний идентификатор"
+          },
+          "full_name": {
+            "type": "string",
+            "nullable": true,
+            "title": "ФИО"
+          },
+          "job_title": {
+            "type": "string",
+            "nullable": true,
+            "title": "Желаемая должность"
+          },
+          "age": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "nullable": true,
+            "title": "Возраст"
+          },
+          "gender": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GenderEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "photo_url": {
+            "nullable": true,
+            "title": "Ссылка на фотографию",
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 200
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true,
+            "description": "Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс.",
+            "maxLength": 32,
+            "pattern": "^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$"
+          },
+          "residence_city": {
+            "type": "string",
+            "nullable": true,
+            "title": "Город проживания"
+          },
+          "work_locations": {
+            "type": "string",
+            "nullable": true,
+            "title": "Желаемые места работы"
+          },
+          "work_experience": {
+            "type": "string",
+            "nullable": true,
+            "title": "Опыт работы"
+          },
+          "education": {
+            "type": "string",
+            "nullable": true,
+            "title": "Образование"
+          },
+          "is_trash": {
+            "type": "boolean",
+            "title": "В корзине"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "filled_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Дата и время заполнения"
+          },
+          "claimed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Дата и время взятия в обработку"
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Дата и время одобрения"
+          }
+        }
+      },
       "ResumeApprove": {
         "type": "object",
         "properties": {
@@ -7501,6 +8115,23 @@
             "description": "Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс.",
             "maxLength": 32,
             "pattern": "^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$"
+          },
+          "gender": {
+            "nullable": true,
+            "description": "Пол кандидата: male, female или null, если не указан.\n\n* `male` - Мужской\n* `female` - Женский",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GenderEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "description": "Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data."
           }
         },
         "required": [
@@ -7516,9 +8147,13 @@
           },
           "new_count": {
             "type": "integer"
+          },
+          "duplicate_count": {
+            "type": "integer"
           }
         },
         "required": [
+          "duplicate_count",
           "new_count",
           "residence_city"
         ]
@@ -7710,6 +8345,27 @@
           "detail"
         ]
       },
+      "ResumePurge": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source49cEnum"
+            },
+            "description": "Один или оба источника: work_ua, robota_ua.",
+            "maxItems": 2
+          },
+          "created_from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Начало периода включительно, ISO 8601. Без поля удаляются все неодобренные резюме."
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
       "ResumePurgeResult": {
         "type": "object",
         "properties": {
@@ -7779,12 +8435,25 @@
             "nullable": true,
             "title": "Возраст"
           },
+          "gender": {
+            "readOnly": true,
+            "nullable": true,
+            "title": "Пол",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GenderEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
           "photo_url": {
             "type": "string",
             "format": "uri",
-            "readOnly": true,
             "nullable": true,
-            "title": "Ссылка на фотографию"
+            "readOnly": true,
+            "description": "URL загруженной фотографии или фотографии из источника."
           },
           "phone": {
             "type": "string",
@@ -7834,13 +8503,6 @@
             "nullable": true,
             "title": "Дата и время заполнения"
           },
-          "bumped_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true,
-            "nullable": true,
-            "title": "Дата и время поднятия резюме"
-          },
           "claimed_at": {
             "type": "string",
             "format": "date-time",
@@ -7859,13 +8521,13 @@
         "required": [
           "accepted_at",
           "age",
-          "bumped_at",
           "claimed_at",
           "created_at",
           "education",
           "external_id",
           "filled_at",
           "full_name",
+          "gender",
           "id",
           "is_trash",
           "job_title",
@@ -7897,6 +8559,9 @@
           "new_count": {
             "type": "integer"
           },
+          "duplicate_count": {
+            "type": "integer"
+          },
           "cities": {
             "type": "array",
             "items": {
@@ -7906,6 +8571,7 @@
         },
         "required": [
           "cities",
+          "duplicate_count",
           "new_count",
           "source"
         ]
@@ -7932,7 +8598,7 @@
           "automatically_approved": {
             "type": "integer",
             "minimum": 0,
-            "description": "Повторные поднятия за период."
+            "description": "Автоматически созданные повторные резюме за период."
           },
           "pending_approval": {
             "type": "integer",
@@ -7969,7 +8635,7 @@
         "properties": {
           "status": {
             "nullable": true,
-            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив",
+            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/StatusEnum"
@@ -8056,11 +8722,14 @@
           "working",
           "rejected",
           "declined",
+          "blacklist",
+          "wrong_number",
+          "not_relevant",
           "dismissed",
           "archived"
         ],
         "type": "string",
-        "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `dismissed` - Уволен\n* `archived` - Архив"
+        "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
       },
       "TokenPairResponse": {
         "type": "object",

@@ -1,3 +1,4 @@
+import { resumeStamp } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import { memo, useMemo } from 'react';
 import { MapPinIcon } from '@phosphor-icons/react';
@@ -63,6 +64,8 @@ const CandidateRow = memo(function CandidateRow({
                 </Text>
                 <Text as="small" className="crm-element crm-metadata">
                     {city}, {source}
+                    <br />
+                    {resumeStamp(candidate)}
                 </Text>
                 <Button
                     variant="secondary"
@@ -99,6 +102,9 @@ const CandidateRow = memo(function CandidateRow({
                     >
                         {jobTitle}
                     </span>
+                    <Text as="small" className="crm-element crm-metadata">
+                        {resumeStamp(candidate)}
+                    </Text>
                     {summary && (
                         <Text as="small" className="crm-element crm-metadata">
                             {summary}

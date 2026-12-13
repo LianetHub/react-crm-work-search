@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import type { FC } from 'react';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Button, ButtonLink } from '@/shared/ui/button';
@@ -10,12 +11,21 @@ import { useAccountDetail } from '../model/use-account-detail';
 
 export const AccountDetailPage: FC<{ id: number }> = ({ id }) => {
     const model = useAccountDetail(id);
+    const back = useLocation().state?.returnTo;
     const { value, account, pending, canEdit, errors } = model;
     return (
         <section className={styles.page}>
             <PageHeader title="Аккаунт" subtitle={`ID ${id}`} />
             <div>
-                <ButtonLink variant="secondary" to="/admin/accounts">
+                <ButtonLink
+                    variant="secondary"
+                    to={
+                        typeof back === 'string' &&
+                        back.startsWith('/admin/accounts?')
+                            ? back
+                            : '/admin/accounts'
+                    }
+                >
                     К аккаунтам
                 </ButtonLink>
             </div>
@@ -62,7 +72,7 @@ export const AccountDetailPage: FC<{ id: number }> = ({ id }) => {
                         />
                         <SelectField
                             id="edit-role"
-                            label="Роль"
+                            label="Доступ сотрудника"
                             value={value.role}
                             disabled={!canEdit || Boolean(pending)}
                             options={[
@@ -76,6 +86,10 @@ export const AccountDetailPage: FC<{ id: number }> = ({ id }) => {
                             }
                             error={errors.is_staff}
                         />
+                        <Text>
+                            Изменяется только доступ сотрудника. Права
+                            суперпользователя сохраняются.
+                        </Text>
                         {canEdit && (
                             <Button
                                 variant="primary"
@@ -89,7 +103,14 @@ export const AccountDetailPage: FC<{ id: number }> = ({ id }) => {
                         <Title as="h2">Действующие подписки</Title>
                         {account.subscriptions?.length ? (
                             account.subscriptions.map((subscription) => (
-                                <Text key={subscription.source}>
+                                <Text
+                                    key={subscription.id}
+                                    className={
+                                        subscription.state === 'expiring'
+                                            ? styles.expiring
+                                            : undefined
+                                    }
+                                >
                                     {subscription.source === 'work'
                                         ? 'Work.ua'
                                         : 'Robota.ua'}

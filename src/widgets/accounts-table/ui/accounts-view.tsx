@@ -34,14 +34,36 @@ export function AccountsView(props: AccountsViewProps) {
                 title="Аккаунты"
                 subtitle={
                     narrow
-                        ? 'Пользователи и администраторы'
-                        : 'Пользователи и администраторы системы'
+                        ? 'Клиенты и администраторы'
+                        : 'Клиенты и администраторы системы'
                 }
                 className={styles.heading}
             />
             {notice && <ToastNotice title={notice} tone="success" />}
             {
                 <div className={`crm-element crm-layout ${styles.filters}`}>
+                    <div
+                        className="crm-element crm-layout"
+                        role="group"
+                        aria-label="Группа аккаунтов"
+                    >
+                        {(['client', 'admin'] as const).map((role) => (
+                            <Button
+                                key={role}
+                                variant={
+                                    role === props.role
+                                        ? 'primary'
+                                        : 'secondary'
+                                }
+                                aria-pressed={props.role === role}
+                                onClick={() => props.onRole(role)}
+                            >
+                                {role === 'client'
+                                    ? 'Клиенты'
+                                    : 'Администраторы'}
+                            </Button>
+                        ))}
+                    </div>
                     {props.canCreate && (
                         <Button
                             variant="primary"

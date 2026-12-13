@@ -15,8 +15,13 @@ it('passes the captured server as_of unchanged for the new resume counter ACK', 
                           {
                               source: 'work_ua',
                               new_count: 2,
+                              duplicate_count: 1,
                               cities: [
-                                  { residence_city: 'Дніпро', new_count: 2 },
+                                  {
+                                      residence_city: 'Дніпро',
+                                      new_count: 2,
+                                      duplicate_count: 1,
+                                  },
                               ],
                           },
                       ],

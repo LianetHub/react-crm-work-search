@@ -90,7 +90,7 @@ for (const theme of ['light', 'dark']) {
                     name: 'Статусы кандидатов',
                 });
                 await expect(chips.getByRole('button')).toHaveCount(23);
-                await expect(chips.getByRole('status')).toHaveCount(22);
+                await expect(chips.getByRole('status')).toHaveCount(25);
                 await expect(
                     chips.getByRole('button', {
                         name: /^Перезвон/,
@@ -101,7 +101,7 @@ for (const theme of ['light', 'dark']) {
             if (width > 1024) {
                 await expect(
                     page.getByRole('button', {
-                        name: 'Перезвон 12',
+                        name: 'Перезвон (думает) 12',
                         exact: true,
                     }),
                 ).toBeVisible();

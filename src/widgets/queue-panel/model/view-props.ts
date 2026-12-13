@@ -12,5 +12,6 @@ export interface QueueViewProps {
     onChange: (location: QueueLocation) => void;
     onOpen: (id: number) => void;
     onAdd: () => void;
+    onPurge: () => void;
     onRetry: () => void;
 }

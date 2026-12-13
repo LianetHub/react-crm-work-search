@@ -22,7 +22,7 @@ function accessLabel(
 
 export function useCandidatePage(id: number) {
     const model = useCandidateCard(id);
-    const { search } = useLocation();
+    const { search, state } = useLocation();
     const navigate = useNavigate();
     const subscriptions = useSubscriptions();
     const now = useSubscriptionClock();
@@ -37,6 +37,10 @@ export function useCandidatePage(id: number) {
     const city = candidate?.city ?? '';
 
     function back() {
+        if (state?.fromDuplicate) {
+            navigate(-1);
+            return;
+        }
         navigate(
             candidateUrl({ ...parseCandidateLocation(search), selected: id }),
         );

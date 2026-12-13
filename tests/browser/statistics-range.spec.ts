@@ -69,7 +69,7 @@ for (const theme of ['light', 'dark']) {
             await expect.poll(() => requests.length).toBeGreaterThan(0);
             await expect(
                 section.getByRole('heading', {
-                    name: 'Повторные поднятия',
+                    name: 'Повторные резюме',
                     exact: true,
                 }),
             ).toBeVisible();

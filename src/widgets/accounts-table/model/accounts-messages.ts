@@ -12,14 +12,6 @@ export function getAccountsResultMessage({
     narrow,
 }: AccountsResultContext): AccountsResultMessage {
     if (state === 'empty') {
-        if (narrow) {
-            return {
-                title: 'Аккаунты не найдены',
-                text: 'Измените фильтр роли или создайте аккаунт.',
-                actionLabel: 'Все аккаунты',
-            };
-        }
-
         if (role === 'client') {
             return {
                 title: 'Пользователей пока нет',

@@ -57,7 +57,7 @@ it('gets each status count from the complete filtered list with bounded concurre
         kind: 'ok',
         data: { callback: 12, hired: 0, new: 0 },
     });
-    expect(calls).toHaveLength(22);
+    expect(calls).toHaveLength(25);
     expect(peak).toBeLessThanOrEqual(4);
     expect(calls.map((url) => url.searchParams.get('status'))).toEqual([
         ...RESUME_STATUS_CODES,

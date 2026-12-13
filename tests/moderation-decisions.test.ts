@@ -18,7 +18,7 @@ it('approve and skip call their documented paths', async () => {
         is_trash: false,
         created_at: '2026-12-07T00:00:00Z',
         filled_at: null,
-        bumped_at: null,
+        gender: null,
         claimed_at: null,
         accepted_at: '2026-12-07T00:00:00Z',
     };

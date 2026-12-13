@@ -43,8 +43,12 @@ export function AdminAccountConfirmation({
         <Dialog
             backdrop
             panelClassName={styles.adminDialog}
-            title="Создать аккаунт администратора?"
-            text={`${draft.displayName.trim()} получит доступ к обработке резюме, настройкам автовыгрузки и журналу действий.`}
+            title={
+                draft.superuser
+                    ? 'Создать администратора с полным доступом?'
+                    : 'Создать аккаунт администратора?'
+            }
+            text={`${draft.displayName.trim()} получит доступ к обработке резюме, настройкам регионов и журналу действий.`}
             cancelLabel="Проверить данные"
             confirmLabel="Создать администратора"
             confirmIcon={
@@ -65,7 +69,10 @@ export function AdminAccountConfirmation({
                     Логин: {draft.username.trim()}
                 </Text>
                 <span className="crm-element crm-content">
-                    Роль: администратор
+                    Роль:{' '}
+                    {draft.superuser
+                        ? 'администратор с полным доступом к аккаунтам'
+                        : 'администратор без доступа к аккаунтам'}
                 </span>
             </div>
             <Text as="p" className="crm-element crm-text">
@@ -162,7 +169,9 @@ export function AccountFormView({
                                     type="button"
                                     aria-pressed={draft.role === role}
                                     disabled={busy}
-                                    onClick={() => onChange({ role })}
+                                    onClick={() =>
+                                        onChange({ role, superuser: false })
+                                    }
                                 >
                                     <span className="crm-element crm-content">
                                         {role === 'client'
@@ -172,6 +181,21 @@ export function AccountFormView({
                                 </button>
                             ))}
                         </div>
+                        {admin && (
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={draft.superuser === true}
+                                    disabled={busy}
+                                    onChange={(event) =>
+                                        onChange({
+                                            superuser: event.target.checked,
+                                        })
+                                    }
+                                />{' '}
+                                Полный доступ, включая управление аккаунтами
+                            </label>
+                        )}
                     </div>
                     <div
                         className={`crm-element crm-layout ${styles.identityRow}`}
@@ -289,7 +313,7 @@ export function AccountFormView({
                     </Title>
                     <Text as="p" className="crm-element crm-text">
                         {admin
-                            ? 'Обработка базы, настройка автовыгрузки и история действий.'
+                            ? 'Обработка резюме, настройка регионов, статистика и история действий.'
                             : 'Работа с доступными резюме, личными статусами и комментариями.'}
                     </Text>
                     <hr className="crm-element crm-divider" />

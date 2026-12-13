@@ -1,21 +1,20 @@
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
-import {
-    ArrowClockwiseIcon,
-    ArrowRightIcon,
-    CheckIcon,
-    XIcon,
-} from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, CheckIcon, XIcon } from '@phosphor-icons/react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import type { ModerationReview } from '@/shared/api/contracts';
 import { eventLabel } from '@/shared/api/activity';
 import { formatModerationDate } from '../model/moderation-formatters';
-import type { ReviewState } from '../model/types';
+import { ResumeFields } from '@/features/queue';
+import type { ModerationViewProps, ReviewState } from '../model/types';
 import styles from './moderation.module.scss';
 
-interface ModerationDecisionProps {
+interface ModerationDecisionProps extends Pick<
+    ModerationViewProps,
+    'gender' | 'onGender' | 'photo' | 'onPhoto' | 'onEdit'
+> {
     state: ReviewState;
     review: ModerationReview;
     phone: string;
@@ -32,6 +31,11 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
     review,
     phone,
     onPhone,
+    gender,
+    onGender,
+    photo,
+    onPhoto,
+    onEdit,
     actionTime,
     busy,
     onApprove,
@@ -54,7 +58,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
     const approveLabel =
         state === 'saveerror' ? 'Повторить одобрение' : 'Одобрить резюме';
 
-    const skipLabel = state === 'skiperror' ? 'Повторить' : 'Пропустить';
+    const skipLabel = state === 'skiperror' ? 'Повторить удаление' : 'Удалить';
 
     const lastActionTime =
         actionTime ??
@@ -70,6 +74,9 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
             <Title as="h3" className="crm-element crm-subheading">
                 Решение администратора
             </Title>
+            <Button variant="secondary" disabled={busy} onClick={onEdit}>
+                Редактировать резюме
+            </Button>
             <div className={`crm-element crm-layout ${styles.phone}`}>
                 <TextField
                     id="moderation-phone"
@@ -93,6 +100,14 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
                     </Text>
                 )}
             </div>
+            <ResumeFields
+                id="approve-gender"
+                gender={gender}
+                onGender={onGender}
+                photo={photo}
+                onPhoto={onPhoto}
+                disabled={busy}
+            />{' '}
             <Button
                 className={styles.approve}
                 variant="primary"
@@ -116,14 +131,7 @@ export const ModerationDecision: FC<ModerationDecisionProps> = ({
                 <Button
                     variant="secondary"
                     pending={state === 'skipping'}
-                    disabled={state === 'saving'}
-                    icon={
-                        <ArrowRightIcon
-                            className="crm-element crm-icon"
-                            size={20}
-                        />
-                    }
-                    iconPosition="end"
+                    disabled={busy}
                     onClick={onSkip}
                 >
                     {skipLabel}

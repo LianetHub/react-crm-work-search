@@ -1,8 +1,7 @@
 import type { Services, Account } from '../contracts';
 import type { AdminUser, AdminUserManage } from '../generated/dto';
 import type { WireClient } from '../wire';
-import { map, page } from '../mappers';
-import { mapActiveSubscriptions } from '../auth-wire';
+import { map, page, knownSource } from '../mappers';
 
 function account(data: AdminUser | AdminUserManage): Account {
     return {
@@ -10,7 +9,27 @@ function account(data: AdminUser | AdminUserManage): Account {
         username: data.username,
         displayName: data.username,
         email: data.email,
-        role: data.is_staff ? 'admin' : 'client',
+        role:
+            data.is_staff || ('is_superuser' in data && data.is_superuser)
+                ? 'admin'
+                : 'client',
+        ...('active_subscriptions' in data
+            ? {
+                  subscriptions: data.active_subscriptions.map((item) => {
+                      const remaining = Date.parse(item.ends_at) - Date.now();
+                      return {
+                          id: item.id,
+                          source: knownSource(item.source),
+                          endsAt: item.ends_at,
+                          hasHistory: null,
+                          state:
+                              remaining > 0 && remaining <= 7 * 86400000
+                                  ? ('expiring' as const)
+                                  : ('active' as const),
+                      };
+                  }),
+              }
+            : {}),
         ...('date_joined' in data
             ? { createdAt: data.date_joined, lastActiveAt: data.last_login }
             : {}),
@@ -25,19 +44,28 @@ export function createAccountsServices(
             list: async (query) =>
                 map(
                     await wire('admin_users_list', {
-                        query: { page: query.page, page_size: query.pageSize },
+                        query: {
+                            admins_page:
+                                query.adminsPage ??
+                                (query.role === 'admin' ? query.page : 1),
+                            users_page:
+                                query.usersPage ??
+                                (query.role === 'admin' ? 1 : query.page),
+                            page_size: query.pageSize,
+                        },
                     }),
-                    (data) => page(data, account),
+                    (data) =>
+                        query.role === 'admin'
+                            ? page(data.admins, (row) => ({
+                                  ...account(row),
+                                  role: 'admin' as const,
+                              }))
+                            : page(data.users, account),
                 ),
             detail: async (id) =>
                 map(
                     await wire('admin_users_retrieve', { path: { id } }),
-                    (data) => ({
-                        ...account(data),
-                        subscriptions: mapActiveSubscriptions(
-                            data.active_subscriptions,
-                        ),
-                    }),
+                    account,
                 ),
             create: async (input) =>
                 map(
@@ -48,6 +76,9 @@ export function createAccountsServices(
                             first_name: input.displayName || undefined,
                             email: input.email,
                             is_staff: input.role === 'admin',
+                            is_superuser:
+                                input.role === 'admin' &&
+                                input.superuser === true,
                         },
                     }),
                     account,

@@ -11,7 +11,14 @@ export function useQueueView({ state, location, onChange }: QueueViewProps) {
     const change = (patch: Partial<QueueLocation>) =>
         onChange({ ...location, page: 1, ...patch });
 
-    const resultMessage = getQueueResultMessage(state, skipped);
+    const resultMessage =
+        state === 'empty' && (location.status !== 'pending' || location.filled)
+            ? {
+                  title: 'Резюме не найдены',
+                  text: 'Измените параметры выборки.',
+                  actionLabel: 'Обновить',
+              }
+            : getQueueResultMessage(state, skipped);
 
     return { narrow, skipped, change, resultMessage };
 }

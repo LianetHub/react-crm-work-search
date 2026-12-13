@@ -52,7 +52,11 @@ export interface Candidate {
     education: string | null;
     createdAt: string;
     filledAt: string | null;
-    bumpedAt: string | null;
+    gender: 'male' | 'female' | null;
+    duplicates?: Record<
+        'externalId' | 'samePhone' | 'otherPhone',
+        { id: number; source: Candidate['source'] }[]
+    >;
     claimedAt: string | null;
     acceptedAt: string | null;
     visibleAt?: string;
@@ -83,7 +87,8 @@ export interface CityOption {
 export interface SourceCount {
     source: Source;
     count: number;
-    cities: { city: string | null; count: number }[];
+    duplicateCount: number;
+    cities: { city: string | null; count: number; duplicateCount: number }[];
 }
 export interface NewCounts {
     asOf: string;
@@ -111,11 +116,27 @@ export interface CallReminder {
     read: boolean;
 }
 export interface Subscription {
+    id?: number;
     source: Source;
     state: 'active' | 'expiring' | 'expired' | 'none';
     endsAt: string | null;
     hasHistory: boolean | null;
 }
+export type ResumePatch = Partial<
+    Pick<
+        Candidate,
+        | 'fullName'
+        | 'jobTitle'
+        | 'phone'
+        | 'age'
+        | 'gender'
+        | 'city'
+        | 'workLocations'
+        | 'experience'
+        | 'education'
+        | 'photoUrl'
+    >
+> & { photo?: File | null };
 export interface ModerationQuery extends PageQuery {
     accepted?: boolean;
     filled?: boolean;
@@ -169,6 +190,7 @@ export interface SourceSettings {
     ageFrom: number | null;
     ageTo: number | null;
     enabled: boolean;
+    remote: boolean;
 }
 export interface City {
     id: number;
@@ -202,10 +224,13 @@ export interface AccountInput {
     username: string;
     password: string;
     role: Role;
+    superuser?: boolean;
     email?: string;
 }
 export interface AccountQuery extends PageQuery {
     role?: Role;
+    adminsPage?: number;
+    usersPage?: number;
     q?: string;
 }
 export interface StatisticsQuery {
@@ -279,7 +304,14 @@ export interface Services {
             endAt: string;
         }): Task<QueueSummary>;
         detail(id: number): Task<Candidate>;
-        approve(id: number, phone: string): Task<Candidate>;
+        approve(
+            id: number,
+            phone: string,
+            gender?: Candidate['gender'],
+            photo?: File,
+        ): Task<Candidate>;
+        edit(id: number, patch: ResumePatch): Task<Candidate>;
+        purge(sources: Source[], createdFrom?: string): Task<number>;
         reject(id: number): Task<void>;
         skip(id: number): Task<void>;
     };

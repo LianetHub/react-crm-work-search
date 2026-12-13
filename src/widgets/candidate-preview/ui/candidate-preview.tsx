@@ -10,6 +10,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
 import {
+    ResumeInfo,
     CandidateStatus,
     CandidateContacts,
     CallbackReminder,
@@ -68,6 +69,7 @@ export function CandidatePreview({
             aria-label="Превью кандидата"
             data-candidate-preview
         >
+            <ResumeInfo candidate={candidate} />{' '}
             <div className={`crm-element crm-layout ${styles.profile}`}>
                 <CandidateAvatar
                     className={styles.portrait}
@@ -141,7 +143,6 @@ export function CandidatePreview({
                     {getSourceLabel()}
                 </span>
             </div>
-
             <div className={`crm-element crm-layout ${styles.status}`}>
                 <CandidateStatus
                     id={candidate.id}
@@ -151,7 +152,6 @@ export function CandidatePreview({
                     onChange={onStatus}
                 />
             </div>
-
             {reminderVisible &&
                 onOpenReminder &&
                 onCloseReminder &&
@@ -171,7 +171,6 @@ export function CandidatePreview({
                         />
                     </div>
                 )}
-
             {(candidate.experience || original) && (
                 <div className={`crm-element crm-layout ${styles.experience}`}>
                     {candidate.experience && (
@@ -210,7 +209,6 @@ export function CandidatePreview({
                     </div>
                 </div>
             )}
-
             <div className={`crm-element crm-layout ${styles.note}`}>
                 <Title as="h3" className="crm-element crm-subheading">
                     Личная заметка

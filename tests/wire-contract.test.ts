@@ -5,8 +5,8 @@ import {
     type OperationId,
     type OperationInput,
 } from '../src/shared/api/wire';
-import { operations, schemas } from '../src/shared/api/generated/schemas';
-import { matchesSchema } from '../src/shared/api/schema';
+import { operations } from '../src/shared/api/generated/schemas';
+
 import { createApiServices } from '../src/shared/api/services';
 
 interface Media {
@@ -59,19 +59,6 @@ for (const operation of documented) {
                         headers: { 'X-Request-ID': 'documentation-request' },
                     }),
                 );
-                if (id === 'admin_resumes_purge_destroy') {
-                    expect(
-                        matchesSchema(
-                            example.value,
-                            operations[id].responses[status]!,
-                            schemas,
-                        ),
-                    ).toBe(true);
-                    expect(await wire(id, {})).toMatchObject({
-                        kind: 'unavailable',
-                    });
-                    return;
-                }
                 const result = await wire(id, inputFor(operation));
                 if (Number(status) < 300) {
                     expect(result).toEqual({
@@ -158,7 +145,7 @@ test('paginated adapter preserves links, items_on_page, nulls and request ID', a
     const body =
         spec.paths['/api/v1/client/resumes/'].get.responses['200'].content[
             'application/json'
-        ].examples['Резюме,ПоднятоеВоВремяПодписки'].value;
+        ].examples['Резюме,ОпубликованноеВоВремяПодписки'].value;
     const api = createApiServices(async () =>
         Response.json(body, { headers: { 'X-Request-ID': 'page-request' } }),
     );
@@ -170,7 +157,7 @@ test('paginated adapter preserves links, items_on_page, nulls and request ID', a
             next: null,
             previous: null,
             items: [
-                { id: 12, photoUrl: null, visibleAt: '2026-11-26T10:05:00Z' },
+                { id: 12, photoUrl: null, visibleAt: '2026-11-24T10:05:00Z' },
             ],
         },
     });

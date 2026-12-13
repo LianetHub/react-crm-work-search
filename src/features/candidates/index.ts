@@ -1,3 +1,4 @@
+export * from './ui/resume-info';
 export * from './model/callback-reminder';
 export * from './model/carousel-navigation';
 export * from './model/find-cached-candidate';

@@ -61,7 +61,7 @@ it('sends every manual field from API 08.12 and preserves server-generated respo
                 isTrash: false,
                 createdAt: responseExample.created_at,
                 filledAt: responseExample.filled_at,
-                bumpedAt: responseExample.bumped_at,
+                gender: responseExample.gender,
                 claimedAt: responseExample.claimed_at,
                 acceptedAt: responseExample.accepted_at,
             },

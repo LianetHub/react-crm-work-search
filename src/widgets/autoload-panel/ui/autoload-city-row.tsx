@@ -25,7 +25,24 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                 className={`crm-element ${styles.cell} ${styles.cityName}`}
                 scope="row"
             >
-                {city.name}
+                <div className={styles.cityTitle}>
+                    <span>{city.name}</span>
+                    <label className={styles.remote}>
+                        <input
+                            className={styles.inputField}
+                            type="checkbox"
+                            aria-label={`${city.name} ${sourceLabel} · Удалённая работа`}
+                            disabled={busy}
+                            checked={draft.remote}
+                            onChange={(event) =>
+                                p.onChange(city.id, p.source, {
+                                    remote: event.target.checked,
+                                })
+                            }
+                        />
+                        Удалённо
+                    </label>
+                </div>
             </th>
             <td className={`crm-element ${styles.cell}`}>
                 <div className={`crm-element ${styles.ages}`}>

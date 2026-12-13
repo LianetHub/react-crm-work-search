@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Metric } from '@/shared/ui/metric';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import { Pagination } from '@/shared/ui/pagination';
+import { SelectField } from '@/shared/ui/select-field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QUEUE_PAGE_SIZES, sourceLabel } from '@/features/queue';
 import styles from './queue.module.scss';
@@ -55,6 +56,53 @@ export function QueueView(props: QueueViewProps) {
                 subtitle="Проверяйте новые резюме и пополняйте клиентскую базу"
                 className={styles.heading}
             />
+            <div className={styles.controls}>
+                <div
+                    className={styles.folders}
+                    role="group"
+                    aria-label="Раздел резюме"
+                >
+                    {(['pending', 'accepted', 'trash'] as const).map(
+                        (status) => (
+                            <Button
+                                key={status}
+                                aria-pressed={location.status === status}
+                                variant={
+                                    location.status === status
+                                        ? 'primary'
+                                        : 'secondary'
+                                }
+                                onClick={() => change({ status })}
+                            >
+                                {
+                                    {
+                                        pending: 'На проверке',
+                                        accepted: 'Одобренные',
+                                        trash: 'Корзина',
+                                    }[status]
+                                }
+                            </Button>
+                        ),
+                    )}
+                </div>
+                <div className={styles.mode}>
+                    <SelectField
+                        id="queue-filled"
+                        label="Заполнение"
+                        value={location.filled ? 'filled' : 'empty'}
+                        options={[
+                            { value: 'empty', label: 'Незаполненные' },
+                            { value: 'filled', label: 'Заполненные' },
+                        ]}
+                        onChange={(value) =>
+                            change({ filled: value === 'filled' })
+                        }
+                    />
+                </div>
+                <Button variant="dangerSoft" onClick={props.onPurge}>
+                    Очистить выгрузку
+                </Button>
+            </div>
             {(state === 'loading' || summary) && (
                 <div className={`crm-element crm-layout ${styles.summary}`}>
                     {(state === 'loading' ||
@@ -87,7 +135,7 @@ export function QueueView(props: QueueViewProps) {
                                     <SkeletonBar width={92} height={52} />
                                 )
                             }
-                            note="Ручные одобрения и повторные поднятия"
+                            note="Ручные одобрения и повторные записи"
                         />
                     )}
                     {summary?.skipped !== undefined && (
@@ -99,7 +147,7 @@ export function QueueView(props: QueueViewProps) {
                     )}
                 </div>
             )}
-            {state === 'ready' && rows[0] && (
+            {location.status === 'pending' && state === 'ready' && rows[0] && (
                 <Button
                     variant="primary"
                     icon={

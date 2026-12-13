@@ -2,7 +2,8 @@ import type { Source } from '@/shared/api/contracts';
 
 export interface QueueLocation {
     source: Source | 'all';
-    status: 'pending' | 'skipped';
+    status: 'pending' | 'skipped' | 'accepted' | 'trash';
+    filled?: boolean;
     page: number;
     pageSize: number;
 }
@@ -13,9 +14,12 @@ export function parseQueueLocation(search: string): QueueLocation {
     const page = Number(params.get('page'));
     const pageSize = Number(params.get('pageSize'));
 
+    const status = params.get('status');
     return {
         source: 'all',
-        status: 'pending',
+        status:
+            status === 'accepted' || status === 'trash' ? status : 'pending',
+        ...(params.get('filled') === 'true' ? { filled: true } : {}),
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
         pageSize:
             QUEUE_PAGE_SIZES.find((size) => size === pageSize) ??
@@ -27,6 +31,9 @@ export function queueUrl(location: QueueLocation, id?: number) {
         source: location.source,
         status: location.status,
     });
+    if (location.filled) {
+        params.set('filled', 'true');
+    }
     if (location.page > 1) {
         params.set('page', String(location.page));
     }
@@ -50,3 +57,11 @@ export const sourceLabel = (source: Source | 'all' | 'manual') => {
 
     return 'Все источники';
 };
+
+export function queueFilters(location: QueueLocation) {
+    return {
+        accepted: location.status === 'accepted',
+        filled: location.filled || undefined,
+        isTrash: location.status === 'trash' || undefined,
+    };
+}

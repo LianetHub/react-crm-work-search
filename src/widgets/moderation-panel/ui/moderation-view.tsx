@@ -100,6 +100,11 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
                     state={state}
                     review={review!}
                     phone={phone}
+                    gender={props.gender}
+                    photo={props.photo}
+                    onGender={props.onGender}
+                    onPhoto={props.onPhoto}
+                    onEdit={props.onEdit}
                     onPhone={onPhone}
                     actionTime={actionTime}
                     busy={busy || Boolean(props.decisionComplete)}

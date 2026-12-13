@@ -23,10 +23,17 @@ export const QueueContent: FC<QueueContentProps> = ({
     onOpen,
     onRetry,
     narrow,
-    skipped,
     resultMessage,
     footer,
 }) => {
+    const heading =
+        location.status === 'pending'
+            ? 'Очередь на обработку'
+            : {
+                  accepted: 'Одобренные резюме',
+                  trash: 'Корзина',
+                  skipped: 'Пропущенные резюме',
+              }[location.status];
     if (state === 'loading') {
         return (
             <>
@@ -36,9 +43,7 @@ export const QueueContent: FC<QueueContentProps> = ({
                     aria-label="Загрузка очереди"
                 >
                     <Title as="h2" className="crm-element crm-section-title">
-                        {skipped
-                            ? 'Пропущенные резюме'
-                            : 'Очередь на обработку'}
+                        {heading}
                     </Title>
                     <div
                         className={`crm-element crm-layout ${styles.tableViewport}`}
@@ -100,7 +105,7 @@ export const QueueContent: FC<QueueContentProps> = ({
         <>
             <div className={`crm-element crm-layout ${styles.tableCard}`}>
                 <Title as="h2" className="crm-element crm-section-title">
-                    {skipped ? 'Пропущенные резюме' : 'Очередь на обработку'}
+                    {heading}
                 </Title>
                 <div
                     className={`crm-element crm-layout ${styles.tableViewport}`}

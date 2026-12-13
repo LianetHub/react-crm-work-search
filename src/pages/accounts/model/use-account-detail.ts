@@ -19,7 +19,7 @@ export function useAccountDetail(id: number) {
     const query = useQuery({
         queryKey: ['account', profile?.id, id],
         queryFn: () => runtime.services.accounts.detail(id),
-        enabled: profile?.role === 'admin',
+        enabled: profile?.canManageAccounts === true,
     });
     const account = query.data?.kind === 'ok' ? query.data.data : undefined;
     const [draft, setDraft] = useState<Partial<AccountDraft>>();

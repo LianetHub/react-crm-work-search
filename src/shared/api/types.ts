@@ -21,6 +21,9 @@ export const RESUME_STATUS_CODES = [
     'working',
     'rejected',
     'declined',
+    'blacklist',
+    'wrong_number',
+    'not_relevant',
     'dismissed',
     'archived',
 ] as const satisfies readonly StatusEnum[];

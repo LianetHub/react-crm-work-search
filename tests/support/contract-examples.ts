@@ -5,7 +5,7 @@ import type { Candidate } from '../../src/shared/api/contracts';
 export const resumeExample =
     spec.paths['/api/v1/client/resumes/'].get.responses['200'].content[
         'application/json'
-    ].examples['Резюме,ПоднятоеВоВремяПодписки'].value.results[0];
+    ].examples['Резюме,ОпубликованноеВоВремяПодписки'].value.results[0];
 export const candidateExample: Candidate = {
     id: resumeExample.id,
     source: 'work',
@@ -21,7 +21,7 @@ export const candidateExample: Candidate = {
     education: resumeExample.education,
     createdAt: resumeExample.created_at,
     filledAt: resumeExample.filled_at,
-    bumpedAt: resumeExample.bumped_at,
+    gender: resumeExample.gender,
     claimedAt: resumeExample.claimed_at,
     acceptedAt: resumeExample.accepted_at,
     visibleAt: resumeExample.visible_at,

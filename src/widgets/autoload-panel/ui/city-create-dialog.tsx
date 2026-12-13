@@ -63,6 +63,7 @@ export function CityCreateDialog({
                 ageFrom: input.sources?.work?.ageFrom ?? null,
                 ageTo: input.sources?.work?.ageTo ?? null,
                 enabled: input.sources?.work?.enabled ?? false,
+                remote: input.sources?.work?.remote ?? false,
                 processedAt: null,
             },
             robotaua: {
@@ -70,6 +71,7 @@ export function CityCreateDialog({
                 ageFrom: input.sources?.robotaua?.ageFrom ?? null,
                 ageTo: input.sources?.robotaua?.ageTo ?? null,
                 enabled: input.sources?.robotaua?.enabled ?? false,
+                remote: input.sources?.robotaua?.remote ?? false,
                 processedAt: null,
             },
         } satisfies City['sources'];
@@ -187,6 +189,20 @@ export function CityCreateDialog({
                                 </span>
                             </div>
                         </div>
+                        <label className={styles.remote}>
+                            <input
+                                className={styles.inputField}
+                                type="checkbox"
+                                checked={draft.sources[key].remote}
+                                onChange={(event) =>
+                                    patchSource(key, {
+                                        remote: event.target.checked,
+                                    })
+                                }
+                                disabled={busy}
+                            />
+                            Удалённая работа
+                        </label>
                     </fieldset>
                 ))}
                 {error ? <ToastNotice title={error} tone="danger" /> : null}

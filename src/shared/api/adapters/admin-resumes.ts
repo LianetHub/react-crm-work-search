@@ -81,11 +81,41 @@ export function createAdminResumesServices(
                     await wire('admin_resumes_retrieve', { path: { id } }),
                     candidate,
                 ),
-            approve: async (id, phone) =>
+            edit: async (id, patch) =>
+                map(
+                    await wire('admin_resumes_partial_update', {
+                        path: { id },
+                        body: {
+                            full_name: patch.fullName,
+                            job_title: patch.jobTitle,
+                            age: patch.age,
+                            gender: patch.gender,
+                            photo_url: patch.photoUrl,
+                            photo: patch.photo,
+                            phone: patch.phone,
+                            residence_city: patch.city,
+                            work_locations: patch.workLocations,
+                            work_experience: patch.experience,
+                            education: patch.education,
+                        },
+                    }),
+                    candidate,
+                ),
+            purge: async (sources, createdFrom) =>
+                map(
+                    await wire('admin_resumes_purge_destroy', {
+                        body: {
+                            source: sources.map(apiSource),
+                            created_from: createdFrom,
+                        },
+                    }),
+                    (data) => data.deleted,
+                ),
+            approve: async (id, phone, gender, photo) =>
                 map(
                     await wire('admin_resumes_approve_create', {
                         path: { id },
-                        body: { phone },
+                        body: { phone, gender, photo },
                     }),
                     candidate,
                 ),

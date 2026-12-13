@@ -8,15 +8,11 @@ import {
 } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/hooks';
-import {
-    formatAge,
-    formatShortDateTime,
-    kyivDate,
-    localMidnight,
-} from '@/shared/lib';
+import { formatAge, resumeStamp, kyivDate, localMidnight } from '@/shared/lib';
 import type { Candidate, Page, Result } from '@/shared/api/contracts';
 import {
     parseQueueLocation,
+    queueFilters,
     queueUrl,
     seedQueueReviews,
 } from '@/features/queue';
@@ -90,7 +86,7 @@ export function useQueuePage() {
             runtime.services.moderation.list({
                 page: location.page,
                 pageSize: location.pageSize,
-                accepted: false,
+                ...queueFilters(location),
                 skipped: location.status === 'skipped',
                 source,
             }),
@@ -151,13 +147,14 @@ export function useQueuePage() {
 
     const rows = (data?.items ?? []).map((candidate) => ({
         candidate,
-        arrival: formatShortDateTime(candidate.createdAt),
+        arrival: resumeStamp(candidate),
         meta: buildRowMeta(candidate),
     }));
 
     const summaryData =
         summary.data?.kind === 'ok' ? summary.data.data : undefined;
 
+    const [purging, setPurging] = useState(false);
     const view: QueueViewProps = {
         state,
         location,
@@ -175,7 +172,8 @@ export function useQueuePage() {
                     }),
             ),
         onRetry: refresh,
+        onPurge: () => setPurging(true),
     };
 
-    return { view };
+    return { view, purging, close: () => setPurging(false) };
 }

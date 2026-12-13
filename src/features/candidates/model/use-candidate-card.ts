@@ -58,7 +58,7 @@ export function useCandidateCard(id: number | undefined) {
     const value = draft && draft.id === id ? draft.text : savedNote;
     const noteDirty = enabled && noteReady && value !== savedNote;
     const savedStatus =
-        status.data?.kind === 'ok' ? (status.data.data ?? 'new') : undefined;
+        status.data?.kind === 'ok' ? status.data.data : undefined;
     const displayedStatus =
         statusDraft && statusDraft.id === id ? statusDraft.value : savedStatus;
     const statusDirty = Boolean(

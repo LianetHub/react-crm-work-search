@@ -9,6 +9,7 @@ import {
     buildQueueReview,
     findCachedQueueCandidate,
     parseQueueLocation,
+    queueFilters,
     queueUrl,
 } from '@/features/queue';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -19,7 +20,12 @@ import { useServiceSession, useNavigationGuard } from '@/app/hooks';
 import { normalizedPhone } from '@/shared/lib/phone';
 import { useToasts } from '@/shared/ui/toasts';
 
-import { ok, type ModerationReview, type Result } from '@/shared/api/contracts';
+import {
+    ok,
+    type Candidate,
+    type ModerationReview,
+    type Result,
+} from '@/shared/api/contracts';
 
 function resolveBaseReviewState(
     isPending: boolean,
@@ -107,7 +113,7 @@ export function useModerationPage({ id }: { id: number }) {
             runtime.services.moderation.list({
                 page: selection.page,
                 pageSize: selection.pageSize,
-                accepted: false,
+                ...queueFilters(selection),
             }),
         enabled: profile?.role === 'admin',
         refetchOnWindowFocus: false,
@@ -158,6 +164,10 @@ export function useModerationPage({ id }: { id: number }) {
         : undefined;
 
     const [draft, setDraft] = useState<string>();
+    const [gender, setGender] = useState<Candidate['gender']>();
+    const [photo, setPhoto] = useState<File>();
+    const [editing, setEditing] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const [operation, setOperation] = useState<ReviewState>();
 
@@ -181,7 +191,11 @@ export function useModerationPage({ id }: { id: number }) {
         };
     }, []);
 
-    const dirty = phone !== (review?.candidate.phone ?? '');
+    const dirty =
+        editing ||
+        Boolean(photo) ||
+        gender !== undefined ||
+        phone !== (review?.candidate.phone ?? '');
 
     const busy =
         operation === 'saving' ||
@@ -203,6 +217,9 @@ export function useModerationPage({ id }: { id: number }) {
                 discard: () => {
                     completed.current = true;
                     setDraft(undefined);
+                    setPhoto(undefined);
+                    setGender(undefined);
+                    setEditing(false);
                 },
             }),
         [register, dirty, busy],
@@ -256,7 +273,7 @@ export function useModerationPage({ id }: { id: number }) {
                 const result = await runtime.services.moderation.list({
                     page: pageNumber,
                     pageSize: selection.pageSize,
-                    accepted: false,
+                    ...queueFilters(selection),
                 });
                 if (!alive.current) {
                     return;
@@ -362,7 +379,7 @@ export function useModerationPage({ id }: { id: number }) {
             function submitDecision() {
                 switch (kind) {
                     case 'approve':
-                        return service.approve(id, phone);
+                        return service.approve(id, phone, gender, photo);
                     case 'reject':
                         return service.reject(id);
                     default:
@@ -370,7 +387,27 @@ export function useModerationPage({ id }: { id: number }) {
                 }
             }
 
-            const result = await submitDecision();
+            if (kind === 'approve' && gender === null && photo) {
+                const uploaded = await service.edit(id, { photo });
+                if (!alive.current) {
+                    return;
+                }
+                if (uploaded.kind !== 'ok') {
+                    setError(
+                        uploaded.kind === 'error'
+                            ? uploaded.message
+                            : uploaded.reason,
+                    );
+                    setOperation('saveerror');
+                    return;
+                }
+                onSaved(uploaded.data);
+                setPhoto(undefined);
+            }
+            const result =
+                kind === 'approve' && gender === null && photo
+                    ? await service.approve(id, phone, null)
+                    : await submitDecision();
 
             if (!alive.current) {
                 return;
@@ -386,7 +423,7 @@ export function useModerationPage({ id }: { id: number }) {
                         case 'reject':
                             return 'Резюме отклонено';
                         default:
-                            return 'Резюме пропущено';
+                            return 'Резюме удалено';
                     }
                 }
 
@@ -454,8 +491,26 @@ export function useModerationPage({ id }: { id: number }) {
         }
     }
 
+    function onSaved(saved: Candidate) {
+        if (!alive.current || !review) {
+            return;
+        }
+        invalidate();
+        cache.setQueryData(
+            ['moderation', profile?.id, id, selection.source, selection.status],
+            ok({ ...review, candidate: saved }),
+        );
+        if (saved.phone !== review.candidate.phone) {
+            setDraft(undefined);
+        }
+        if (saved.gender !== review.candidate.gender) {
+            setGender(undefined);
+        }
+        void queue.refetch();
+        void lastAction.refetch();
+    }
     const isPublished =
-        Boolean(review?.candidate.acceptedAt) &&
+        Boolean(review?.candidate.acceptedAt || review?.candidate.isTrash) &&
         !(review?.duplicate.kind === 'exact' && review.duplicate.automatic) &&
         !operation;
 
@@ -463,6 +518,13 @@ export function useModerationPage({ id }: { id: number }) {
         state,
         review,
         phone,
+        gender:
+            gender === undefined ? (review?.candidate.gender ?? null) : gender,
+        photo,
+        onPhoto: setPhoto,
+        onGender: (value) =>
+            setGender(value === review?.candidate.gender ? undefined : value),
+        onEdit: () => setEditing(true),
         error,
         onPhone: (value) => {
             setDraft(value);
@@ -478,7 +540,7 @@ export function useModerationPage({ id }: { id: number }) {
         decisionComplete,
         onApprove: () => void decide('approve'),
         onReject: () => setReject('confirm'),
-        onSkip: () => void decide('skip'),
+        onSkip: () => setDeleting(true),
     };
     const rejection: RejectDialogProps | undefined =
         reject && review
@@ -499,5 +561,20 @@ export function useModerationPage({ id }: { id: number }) {
     const publishedReview = isPublished ? review : undefined;
     const onPublishedBack = () => navigate('/admin/resumes/import');
 
-    return { view, rejection, publishedReview, onPublishedBack };
+    return {
+        view,
+        rejection,
+        publishedReview,
+        onPublishedBack,
+        fromQueue: new URLSearchParams(search).get('from') !== 'import',
+        editing,
+        onSaved,
+        closeEdit: () => setEditing(false),
+        deleting,
+        closeDelete: () => setDeleting(false),
+        confirmDelete: () => {
+            setDeleting(false);
+            void decide('skip');
+        },
+    };
 }
