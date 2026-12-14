@@ -27,9 +27,10 @@ export function usePurge(close: () => void) {
                 : [...current, source],
         );
     }
+    const dateLabel = date.split('-').reverse().join('.');
     const period = allTime
         ? 'за всё время'
-        : `с ${date.split('-').reverse().join('.')} включительно по текущий момент (Киев)`;
+        : `с ${dateLabel} включительно по текущий момент (Киев)`;
     async function submit() {
         if (lock.current || !valid) {
             return;
@@ -80,6 +81,7 @@ export function usePurge(close: () => void) {
         sources,
         toggle,
         date,
+        dateLabel,
         setDate,
         today,
         allTime,

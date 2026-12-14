@@ -2465,6 +2465,100 @@ test('December feedback confirmed approval survives a failed next-page fetch wit
 });
 
 for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+    ['light', 320],
+] as const) {
+    test(`Purge date selection / ${theme} / ${width}`, async ({
+        page,
+    }, info) => {
+        await page.setViewportSize({ width, height: 820 });
+        await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
+        await page.addInitScript(
+            (value) => localStorage.setItem('crm-theme', value),
+            theme,
+        );
+        await setup(page, 'admin');
+        const requests: unknown[] = [];
+        await page.route('**/api/v1/admin/resumes/purge/', (route) => {
+            const body = route.request().postDataJSON();
+            requests.push(body);
+            return route.fulfill({
+                json: {
+                    ...body,
+                    created_until: '2026-12-14T12:00:00Z',
+                    deleted: 4,
+                },
+            });
+        });
+        await page.goto('/admin/resumes');
+        await page.getByRole('button', { name: 'Очистить выгрузку' }).click();
+        const dialog = page.getByRole('dialog');
+        const date = dialog.getByRole('button', { name: /Дата начала/ });
+        const check = dialog.getByRole('button', { name: 'Проверить условия' });
+        await dialog.getByText('Work.ua', { exact: true }).click();
+        await expect(dialog.getByLabel('Work.ua')).toBeChecked();
+        await expect(check).toBeDisabled();
+        await page.screenshot({
+            path: info.outputPath('purge.png'),
+            animations: 'disabled',
+        });
+        await date.click();
+        await expect(
+            dialog.getByRole('gridcell', {
+                name: '15 декабря 2026',
+                exact: true,
+            }),
+        ).toBeDisabled();
+        const day = dialog.getByRole('gridcell', {
+            name: '10 декабря 2026',
+            exact: true,
+        });
+        await day.click();
+        await expect(day).toHaveAttribute('aria-selected', 'true');
+        expect(
+            await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        ).toBe(true);
+        await page.screenshot({
+            path: info.outputPath('calendar.png'),
+            animations: 'disabled',
+        });
+        await dialog.getByRole('button', { name: 'Применить' }).click();
+        await expect(date).toHaveText('10.12.2026');
+        await expect(date).toBeFocused();
+        await date.click();
+        await dialog.getByRole('textbox', { name: 'Дата' }).fill('16.12.2026');
+        await page.keyboard.press('Enter');
+        await expect(dialog.getByRole('alert')).toHaveText(
+            'Будущую дату выбрать нельзя',
+        );
+        await expect(
+            dialog.getByRole('button', { name: 'Применить' }),
+        ).toBeDisabled();
+        await dialog.getByRole('button', { name: 'Назад' }).click();
+        const allTime = dialog.getByLabel('За всё время');
+        await allTime.check();
+        await expect(date).toBeDisabled();
+        await allTime.uncheck();
+        await expect(date).toHaveText('10.12.2026');
+        await dialog.getByLabel('Robota.ua').check();
+        await check.click();
+        await expect(
+            dialog.getByText(/с 10.12.2026 включительно/),
+        ).toBeVisible();
+        expect(requests).toEqual([]);
+        await dialog.getByRole('button', { name: 'Удалить навсегда' }).click();
+        await expect(page.getByText('Удалено резюме: 4')).toBeVisible();
+        expect(requests).toEqual([
+            {
+                source: ['work_ua', 'robota_ua'],
+                created_from: '2026-12-09T22:00:00.000Z',
+            },
+        ]);
+    });
+}
+
+for (const [theme, width] of [
     ['light', 390],
     ['dark', 1440],
     ['dark', 390],
