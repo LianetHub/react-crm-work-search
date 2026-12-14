@@ -118,7 +118,7 @@ export function QueueView(props: QueueViewProps) {
                         <Metric
                             label={
                                 location.cityIds?.length
-                                    ? 'Ожидают проверки · все города'
+                                    ? 'Ожидают проверки (все города)'
                                     : 'Ожидают проверки'
                             }
                             value={
@@ -141,7 +141,7 @@ export function QueueView(props: QueueViewProps) {
                         <Metric
                             label={
                                 location.cityIds?.length
-                                    ? 'Одобрено сегодня · все города'
+                                    ? 'Одобрено сегодня (все города)'
                                     : 'Одобрено сегодня'
                             }
                             value={

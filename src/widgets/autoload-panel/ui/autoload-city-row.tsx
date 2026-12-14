@@ -31,7 +31,7 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                         <input
                             className={styles.inputField}
                             type="checkbox"
-                            aria-label={`${city.name} ${sourceLabel} · Удалённая работа`}
+                            aria-label={`${city.name} ${sourceLabel} Удалённая работа`}
                             disabled={busy}
                             checked={draft.remote}
                             onChange={(event) =>

@@ -51,7 +51,7 @@ export const StatisticsContent: FC<StatisticsContentProps> = ({
                     {sources.map((row) => (
                         <StatisticsTable
                             key={row.source}
-                            title={'По городам · ' + sourceLabel(row.source)}
+                            title={'По городам ' + sourceLabel(row.source)}
                             column="Город поиска"
                             rows={row.cities.map((city) => ({
                                 key: String(city.id),

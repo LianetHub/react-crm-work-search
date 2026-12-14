@@ -72,11 +72,7 @@ export const NotificationContent: FC<NotificationContentProps> = ({
                                                 as="p"
                                                 className="crm-element crm-text"
                                             >
-                                                {row.source} ·{' '}
-                                                {row.time.replace(
-                                                    ', Не прочитано',
-                                                    ' · Не прочитано',
-                                                )}
+                                                {row.source}, {row.time}
                                             </Text>
                                             <button
                                                 className={`crm-element crm-action crm-control ${styles.action}`}

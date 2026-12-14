@@ -25,5 +25,7 @@ export function candidateCityLabel(residence: string | null, search?: string) {
     if (!search || search === residence) {
         return residence || search || '';
     }
-    return [residence, 'Поиск — ' + search].filter(Boolean).join(' · ');
+    return residence
+        ? residence + ' (поиск — ' + search + ')'
+        : 'Поиск — ' + search;
 }

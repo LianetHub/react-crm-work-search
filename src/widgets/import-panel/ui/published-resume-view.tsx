@@ -83,7 +83,7 @@ export function PublishedResumeView({
                             <Text as="p" className="crm-element crm-text">
                                 {when}
                                 {review.lastAction
-                                    ? ` · ${review.lastAction.actor}`
+                                    ? `, ${review.lastAction.actor}`
                                     : ''}
                                 <br className="crm-element crm-line-break" />
                                 {review.lastAction?.event === 'resume.imported'

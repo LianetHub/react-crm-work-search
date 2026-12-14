@@ -253,8 +253,8 @@ export function useActivityPage({ search }: { search: string }) {
             ? selection.from.split('-').reverse().join('.') +
               ' — ' +
               (selection.to ?? '').split('-').reverse().join('.') +
-              ' · Europe/Kyiv'
-            : 'Сегодня · Europe/Kyiv',
+              ' (Europe/Kyiv)'
+            : 'Сегодня (Europe/Kyiv)',
         errorText,
         onEvent: () => open('event'),
         onPeriod: () => open('calendar'),

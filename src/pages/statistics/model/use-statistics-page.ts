@@ -90,7 +90,7 @@ export function useStatisticsPage({
 
     const zoneLabel = range
         ? STATISTICS_ZONE +
-          ' · ' +
+          ', ' +
           ((selection.period ?? 'today') === 'today' && !selectedDateLabel
               ? 'до ' + localTime(range.endAt)
               : numericDate(kyivDate(range.startAt)) +

@@ -61,7 +61,7 @@ export function CandidateListView({
             : '',
     ]
         .filter(Boolean)
-        .join(' · ');
+        .join(', ');
     const { total, source, statusLabel, action } = candidateListModel({
         state,
         page,
@@ -474,7 +474,7 @@ export function CandidateListView({
                                 {source}
                                 {[citySummary(cities, state.cityIds), details]
                                     .filter(Boolean)
-                                    .map((text) => ' · ' + text)}
+                                    .map((text) => ', ' + text)}
                             </Text>
                             <Text
                                 as="strong"

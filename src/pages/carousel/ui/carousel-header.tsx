@@ -80,7 +80,7 @@ export function CarouselHeader({
                 >
                     {narrow && (
                         <Text as="p" className="crm-element crm-text">
-                            {source} · {status}
+                            {source}, {status}
                         </Text>
                     )}
                     <Button

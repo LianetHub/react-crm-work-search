@@ -89,6 +89,6 @@ export function usePurge(close: () => void) {
         busy,
         valid,
         submit,
-        summary: sources.map(sourceLabel).join(', ') + ' · ' + period,
+        summary: sources.map(sourceLabel).join(', ') + ', ' + period,
     };
 }

@@ -16,7 +16,7 @@ export function resumeStamp(
         two: 'дня',
     }[dayForms.select(days)];
     const label =
-        '№ ' + candidate.id + ' · ' + date.split('-').reverse().join('.');
+        '№ ' + candidate.id + ' от ' + date.split('-').reverse().join('.');
     if (days < 0) {
         return label;
     }

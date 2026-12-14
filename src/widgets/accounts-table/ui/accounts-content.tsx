@@ -27,7 +27,7 @@ const AccountSubscriptions: FC<{ account: Account }> = ({ account }) => (
                     new Date(item.endsAt).toLocaleDateString('ru-RU', {
                         timeZone: 'Europe/Kyiv',
                     })}
-                {item.state === 'expiring' ? ' · истекает' : ''}
+                {item.state === 'expiring' ? ' (истекает)' : ''}
             </div>
         ))}
     </>
@@ -113,7 +113,7 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                     as="small"
                                     className="crm-element crm-metadata"
                                 >
-                                    ID {account.id} ·{' '}
+                                    ID {account.id},{' '}
                                     {account.role === 'admin'
                                         ? 'Администратор'
                                         : 'Пользователь'}

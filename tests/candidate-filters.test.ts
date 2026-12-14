@@ -20,7 +20,7 @@ describe('candidate city options', () => {
         ]);
         expect(citySummary(cities, [1, 2])).toBe('Київ, Уд. Работа');
         expect(candidateCityLabel('Львів', 'Київ')).toBe(
-            'Львів · Поиск — Київ',
+            'Львів (поиск — Київ)',
         );
         expect(candidateCityLabel('Львів', 'Львів')).toBe('Львів');
     });

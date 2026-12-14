@@ -2120,7 +2120,7 @@ for (const theme of ['light', 'dark']) {
                 .click();
             await page
                 .getByRole('checkbox', {
-                    name: 'Київ Work.ua · Удалённая работа',
+                    name: 'Київ Work.ua Удалённая работа',
                 })
                 .check();
             const workToggle = page.getByRole('switch', {
@@ -2935,7 +2935,7 @@ for (const [theme, width] of [
             await page.goto('/admin/statistics?source=all&period=7');
             for (const site of ['Work.ua', 'Robota.ua']) {
                 const group = page.getByRole('region', {
-                    name: 'По городам · ' + site,
+                    name: 'По городам ' + site,
                 });
                 await expect(group).toContainText('Київ');
                 await expect(group).toContainText('Дубли');

@@ -14,7 +14,7 @@ export const ResumeInfo: FC<{ candidate: Candidate }> = ({ candidate }) => {
             <span>
                 {resumeStamp(candidate)}
                 {candidate.gender &&
-                    (candidate.gender === 'male' ? ' · Мужской' : ' · Женский')}
+                    (candidate.gender === 'male' ? ', Мужской' : ', Женский')}
             </span>
             {matches.length > 0 && (
                 <div className={styles.matches}>
@@ -37,7 +37,7 @@ export const ResumeInfo: FC<{ candidate: Candidate }> = ({ candidate }) => {
                                 >
                                     № {id} ({label})
                                 </Link>{' '}
-                                · {source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                                {source === 'work' ? 'Work.ua' : 'Robota.ua'}
                                 {!status.isPending &&
                                     status.data?.kind !== 'ok' && (
                                         <button

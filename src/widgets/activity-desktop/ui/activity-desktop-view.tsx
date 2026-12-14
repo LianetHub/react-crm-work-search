@@ -63,7 +63,7 @@ export function ActivityDesktopView(p: ActivityDesktopProps) {
                     as="p"
                     className={`crm-element crm-text ${styles.periodLabel}`}
                 >
-                    {p.periodLabel ?? 'Сегодня · Europe/Kyiv'}
+                    {p.periodLabel ?? 'Сегодня (Europe/Kyiv)'}
                 </Text>
             )}
             {p.popover}

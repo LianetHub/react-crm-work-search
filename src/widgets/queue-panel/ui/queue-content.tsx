@@ -203,7 +203,7 @@ export const QueueContent: FC<QueueContentProps> = ({
                             {c.jobTitle || 'Должность не указана'}
                         </Text>
                         <Text as="small" className="crm-element crm-metadata">
-                            {sourceLabel(c.source)} · {meta}
+                            {sourceLabel(c.source)}, {meta}
                         </Text>
                         <Text as="small" className="crm-element crm-metadata">
                             {arrival}

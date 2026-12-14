@@ -209,5 +209,5 @@ test('Kyiv midnight on daylight saving change', () => {
             { id: 9, createdAt: '2026-03-29T20:59:00Z' },
             Date.parse('2026-03-29T21:01:00Z'),
         ),
-    ).toBe('№ 9 · 29.03.2026 (1 день назад)');
+    ).toBe('№ 9 от 29.03.2026 (1 день назад)');
 });

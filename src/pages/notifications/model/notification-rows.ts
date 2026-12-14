@@ -40,7 +40,7 @@ export function buildNotificationRows({
                                 (city) =>
                                     `${city.city || 'Без города'} — новых ${city.count}`,
                             ),
-                    ].join(' · '),
+                    ].join(', '),
                     // as_of is a read checkpoint, not an event creation date.
                     time: 'Не прочитано',
                     action: 'Посмотреть',
