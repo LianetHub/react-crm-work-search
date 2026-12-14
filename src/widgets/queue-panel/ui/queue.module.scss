@@ -740,7 +740,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
-    align-items: flex-end;
+    align-items: center;
     .folders {
         display: flex;
         gap: 0.5rem;
@@ -763,6 +763,14 @@
     .mode {
         width: 13rem;
         max-width: 100%;
+
+        :global(.crm-control) {
+            min-height: 2.75rem;
+            padding-block: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
     > :global(.crm-action) {
         width: auto;

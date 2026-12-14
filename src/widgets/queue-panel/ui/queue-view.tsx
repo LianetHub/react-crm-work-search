@@ -88,7 +88,6 @@ export function QueueView(props: QueueViewProps) {
                 </div>
                 <div className={styles.mode}>
                     <CandidateCityFilter
-                        hideLabel={false}
                         value={location.cityIds}
                         onChange={(cityIds) => change({ cityIds })}
                     />
@@ -97,6 +96,7 @@ export function QueueView(props: QueueViewProps) {
                     <SelectField
                         id="queue-filled"
                         label="Заполнение"
+                        hideLabel
                         value={location.filled ? 'filled' : 'empty'}
                         options={[
                             { value: 'empty', label: 'Незаполненные' },

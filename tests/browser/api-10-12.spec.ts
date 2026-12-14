@@ -2900,12 +2900,59 @@ for (const [theme, width] of [
                 theme,
             );
             await setup(page, 'admin');
+            await page.route('**/api/v1/admin/resumes/?*', async (route) => {
+                const query = new URL(route.request().url()).searchParams;
+                if (
+                    query.getAll('city_id').join(',') === '13' &&
+                    query.get('filled') !== 'true'
+                ) {
+                    return route.fulfill({ json: list([], 20) });
+                }
+                return route.fallback();
+            });
             await page.goto('/admin/resumes');
-            await page.locator('#filter-city').click();
+            const city = page.getByRole('combobox', { name: 'Город поиска' });
+            const filled = page.getByRole('combobox', { name: 'Заполнение' });
+            await expect(city).toHaveText('Все города');
+            const folder = page.getByRole('button', {
+                name: 'На проверке',
+                exact: true,
+            });
+            const height = await folder.evaluate(
+                (button) => getComputedStyle(button).height,
+            );
+            await expect(city).toHaveCSS('height', height);
+            await expect(filled).toHaveCSS('height', height);
+            await expect(
+                page.getByRole('button', {
+                    name: 'Очистить выгрузку',
+                    exact: true,
+                }),
+            ).toHaveCSS('height', height);
+            await city.click();
+            await page.getByRole('option', { name: 'Львів' }).click();
+            await city.click();
+            await expect(city).toHaveText('Львів');
+            await expect(
+                page.getByText(/Фильтр учитывает город поиска/),
+            ).toBeVisible();
+            await page.screenshot({ path: info.outputPath('queue-empty.png') });
+            await page
+                .getByRole('button', { name: 'Показать все города' })
+                .click();
+            await expect(city).toHaveText('Все города');
+            await expect(filled).toHaveText('Незаполненные');
+            await expect(
+                page
+                    .getByText('Тестовый кандидат', { exact: true })
+                    .filter({ visible: true })
+                    .first(),
+            ).toBeVisible();
+            await city.click();
             await page.getByRole('option', { name: 'Київ' }).click();
             await page.getByRole('option', { name: 'Львів' }).click();
-            await page.locator('#filter-city').click();
-            await page.locator('#queue-filled').click();
+            await city.click();
+            await filled.click();
             await page
                 .getByRole('option', { name: 'Заполненные', exact: true })
                 .click();
@@ -2923,6 +2970,9 @@ for (const [theme, width] of [
                 .getByRole('button', { name: 'Одобренные', exact: true })
                 .click();
             await sent;
+            await expect(city).toHaveText('Города (2)');
+            await expect(city).toHaveCSS('height', height);
+            await expect(filled).toHaveCSS('height', height);
             await page.screenshot({ path: info.outputPath('queue.png') });
             await page.route(
                 '**/api/v1/admin/resumes/statistics/**',

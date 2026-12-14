@@ -12,7 +12,7 @@ import type { useQueueView } from '../model/use-queue-view';
 
 type QueueContentProps = Pick<
     QueueViewProps,
-    'state' | 'location' | 'rows' | 'onOpen' | 'onRetry'
+    'state' | 'location' | 'rows' | 'onOpen'
 > &
     ReturnType<typeof useQueueView> & { footer: ReactNode };
 
@@ -21,7 +21,7 @@ export const QueueContent: FC<QueueContentProps> = ({
     location,
     rows,
     onOpen,
-    onRetry,
+    onResultAction,
     narrow,
     resultMessage,
     footer,
@@ -96,7 +96,7 @@ export const QueueContent: FC<QueueContentProps> = ({
                         />
                     )
                 }
-                onAction={onRetry}
+                onAction={onResultAction}
             />
         );
     }

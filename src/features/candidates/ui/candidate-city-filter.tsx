@@ -42,7 +42,7 @@ export const CandidateCityFilter: FC<CandidateCityFilterProps> = ({
             selectedValues={value.length ? value.map(String) : ['']}
             summary={
                 value.length > 1
-                    ? 'Городов выбрано — ' + value.length
+                    ? `Города (${value.length})`
                     : citySummary(cities, value) || allLabel
             }
             disabled={!options.length && !value.length}
