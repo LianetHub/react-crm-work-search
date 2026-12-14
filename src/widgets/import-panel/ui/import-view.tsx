@@ -1,3 +1,4 @@
+import { SearchCityField } from '@/features/candidates';
 import type { FC } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
@@ -10,6 +11,10 @@ import styles from './link-import.module.scss';
 export const ImportView: FC<ImportViewProps> = ({
     url,
     phone,
+    source,
+    searchCityId,
+    onCity,
+    cityError,
     pending,
     urlError,
     phoneError,
@@ -40,6 +45,15 @@ export const ImportView: FC<ImportViewProps> = ({
                 disabled={pending}
                 autoComplete="off"
                 error={urlError}
+            />
+            <SearchCityField
+                id="import-search-city"
+                required
+                source={source}
+                value={searchCityId}
+                onChange={onCity}
+                disabled={pending}
+                error={cityError}
             />
             <ManualPhoneField
                 id="import-phone"

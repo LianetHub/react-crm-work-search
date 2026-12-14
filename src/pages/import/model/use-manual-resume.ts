@@ -19,6 +19,7 @@ const wireFields: Record<string, ManualResumeField | 'source'> = {
     job_title: 'jobTitle',
     phone: 'phone',
     age: 'age',
+    search_city_id: 'searchCityId',
     residence_city: 'city',
     work_locations: 'workLocations',
     work_experience: 'experience',
@@ -153,8 +154,15 @@ export function useManualResume(): ManualResumeViewProps {
         canOpen: Boolean(created),
         onSource: (value) => {
             if (!lock.current) {
+                if (value !== source) {
+                    setValues((current) => ({ ...current, searchCityId: '' }));
+                }
                 setSource(value);
-                setErrors((current) => ({ ...current, source: undefined }));
+                setErrors((current) => ({
+                    ...current,
+                    source: undefined,
+                    searchCityId: undefined,
+                }));
             }
         },
         onField: (field, value) => {

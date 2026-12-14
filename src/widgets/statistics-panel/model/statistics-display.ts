@@ -10,12 +10,21 @@ export const labels = [
 
 export const columns = [
     'Вручную',
-    'Повторные резюме',
+    'Автоматически',
     'Без одобрения',
     'Всего одобрено',
+    'Новые',
+    'Дубли',
 ];
 
-export const keys = ['manual', 'automatic', 'pending', 'total'] as const;
+export const keys = [
+    'manual',
+    'automatic',
+    'pending',
+    'total',
+    'newCount',
+    'duplicateCount',
+] as const;
 
 export const sourceLabel = (source: Source | 'all') =>
     source === 'all' ? 'Общий итог' : baseSourceLabel(source);

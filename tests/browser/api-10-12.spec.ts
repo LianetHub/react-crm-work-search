@@ -11,6 +11,24 @@ const stats = Object.values(
     spec.paths['/api/v1/admin/resumes/statistics/'].get.responses['200']
         .content['application/json'].examples,
 )[0].value;
+function reportRows(source: string, total: number) {
+    const names = source === 'all' ? ['work_ua', 'robota_ua'] : [source];
+    const amount = total / names.length;
+    return {
+        new_count: total,
+        duplicate_count: 0,
+        sources: names.map((name) => ({
+            source: name,
+            manually_approved: amount,
+            automatically_approved: 0,
+            pending_approval: 0,
+            total_approved: amount,
+            new_count: amount,
+            duplicate_count: 0,
+            cities: [],
+        })),
+    };
+}
 const stamp = '2026-12-10T10:00:00Z';
 
 test('Statistics reload and window focus do not duplicate requests', async ({
@@ -28,6 +46,7 @@ test('Statistics reload and window focus do not duplicate requests', async ({
                 source,
                 start_at: query.get('start_at'),
                 end_at: query.get('end_at'),
+                ...reportRows(source, total),
                 manually_approved: total,
                 automatically_approved: 0,
                 pending_approval: 0,
@@ -50,7 +69,7 @@ test('Statistics reload and window focus do not duplicate requests', async ({
     fixture.requests.length = 0;
     await page.reload();
     await expect(total).toHaveText('2');
-    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+    expect(sources.toSorted()).toEqual(['all']);
     expect(
         fixture.requests.filter((request) =>
             request.path.endsWith('/users/me/'),
@@ -61,7 +80,7 @@ test('Statistics reload and window focus do not duplicate requests', async ({
         window.dispatchEvent(new Event('focus'));
     });
     await page.waitForLoadState('networkidle');
-    expect(sources.toSorted()).toEqual(['all', 'robota_ua', 'work_ua']);
+    expect(sources.toSorted()).toEqual(['all']);
 });
 
 for (const theme of ['light', 'dark']) {
@@ -99,6 +118,7 @@ for (const theme of ['light', 'dark']) {
                             source: query.source,
                             start_at: query.start_at,
                             end_at: query.end_at,
+                            ...reportRows(query.source, hours),
                             manually_approved: hours,
                             automatically_approved: 0,
                             pending_approval: 0,
@@ -198,6 +218,7 @@ for (const theme of ['light', 'dark']) {
                             source,
                             start_at: query.get('start_at'),
                             end_at: query.get('end_at'),
+                            ...reportRows(source, count),
                             manually_approved: count,
                             automatically_approved: 0,
                             pending_approval: 0,
@@ -385,8 +406,20 @@ async function setup(
             call_at: callAt,
             call_reminder_read: read,
         };
-        if (path === '/api/v1/client/resumes/cities/')
-            return json(list(['Київ', 'Львів'], 100));
+        if (path === '/api/v1/cities/')
+            return json({
+                work_ua: list(
+                    [
+                        { id: 12, name: 'Київ', source_id: 'kyiv' },
+                        { id: 13, name: 'Львів', source_id: '' },
+                    ],
+                    100,
+                ),
+                robota_ua: list(
+                    [{ id: 13, name: 'Львів', source_id: '199' }],
+                    100,
+                ),
+            });
         if (path === '/api/v1/client/resumes/12/')
             return json({
                 ...resume,
@@ -1033,7 +1066,6 @@ test('late new-count ACK does not change the route selected while waiting', asyn
                 sources: [
                     {
                         source: 'work_ua',
-                        duplicate_count: 0,
                         new_count: 2,
                         cities: [],
                     },
@@ -1171,7 +1203,6 @@ for (const theme of ['light', 'dark']) {
                         sources: [
                             {
                                 source: 'work_ua',
-                                duplicate_count: 0,
                                 new_count: newCount,
                                 cities: [],
                             },
@@ -1267,7 +1298,6 @@ test('new candidates stay visible when the call endpoint fails', async ({
                 sources: [
                     {
                         source: 'work_ua',
-                        duplicate_count: 0,
                         new_count: 2,
                         cities: [],
                     },
@@ -1668,6 +1698,10 @@ for (const theme of ['light', 'dark']) {
                 await submit.click();
                 await expect(phone).toHaveAttribute('aria-invalid', 'true');
                 expect(payloads).toHaveLength(0);
+                await page.locator('#import-search-city').click();
+                await page
+                    .getByRole('option', { name: isRobota ? 'Львів' : 'Київ' })
+                    .click();
                 await phone.fill('+380671234567');
                 await submit.click();
                 await expect(submit).toHaveAttribute('aria-busy', 'true');
@@ -1684,6 +1718,7 @@ for (const theme of ['light', 'dark']) {
                 expect(payloads).toEqual([
                     {
                         source: isRobota ? 'robota_ua' : 'work_ua',
+                        search_city_id: isRobota ? 13 : 12,
                         external_id: '1234567',
                         phone: '+380671234567',
                     },
@@ -1748,6 +1783,8 @@ test('Single-step link import preserves input after server errors and allows ret
     const link = 'https://www.work.ua/resumes/1234567/';
     await url.fill(link);
     await phone.fill('+380671234567');
+    await page.locator('#import-search-city').click();
+    await page.getByRole('option', { name: 'Київ' }).click();
     for (let attempt = 1; attempt <= 3; attempt++) {
         await submit.click();
         await expect(
@@ -2451,6 +2488,7 @@ for (const [theme, width] of [
             accepted_at: null,
             is_trash: false,
             gender: null,
+            search_city_id: null,
             phone: '+380500000000',
         };
         await page.route('**/api/v1/admin/resumes/12/', (route) => {
@@ -2483,6 +2521,8 @@ for (const [theme, width] of [
             .click();
         const dialog = page.getByRole('dialog');
         await dialog.getByLabel('ФИО', { exact: true }).fill('Пример');
+        await page.locator('#edit-search-city').click();
+        await page.getByRole('option', { name: 'Львів' }).click();
         await dialog.getByLabel('Возраст', { exact: true }).fill('61');
         await expect
             .poll(() =>
@@ -2494,7 +2534,11 @@ for (const [theme, width] of [
             .getByRole('button', { name: 'Сохранить', exact: true })
             .click();
         await expect(dialog).toHaveCount(0);
-        expect(payload).toEqual({ full_name: 'Пример', age: 61 });
+        expect(payload).toEqual({
+            full_name: 'Пример',
+            age: 61,
+            search_city_id: 13,
+        });
         await expect(
             page.getByText('Пример', { exact: true }).first(),
         ).toBeVisible();
@@ -2755,3 +2799,209 @@ for (const [theme, width] of [
         ).toHaveCount(0);
     });
 }
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+    ['light', 320],
+    ['dark', 1024],
+] as const) {
+    test(
+        '14.12 client city and age filters ' + theme + ' ' + width,
+        async ({ page }, info) => {
+            await page.setViewportSize({ width, height: 820 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'client');
+            const queries: URLSearchParams[] = [];
+            page.on('request', (req) => {
+                const url = new URL(req.url());
+                if (url.pathname.endsWith('/client/resumes/'))
+                    queries.push(url.searchParams);
+            });
+            await page.goto('/app/candidates?source=all');
+            await page
+                .getByRole('button', {
+                    name: width < 1024 ? 'Фильтры' : 'Возраст и пол',
+                    exact: true,
+                })
+                .click();
+            await page.locator('#filter-city').click();
+            for (const name of ['Київ', 'Львів'])
+                await page.getByRole('option', { name }).click();
+            await page.locator('#filter-ageFrom').fill('61');
+            await page.locator('#filter-ageTo').fill('18');
+            const apply = page.getByRole('button', {
+                name: 'Применить',
+                exact: true,
+            });
+            await expect(apply).toBeDisabled();
+            await page.locator('#filter-ageTo').fill('65');
+            await page.locator('#filter-gender').click();
+            await page.getByRole('option', { name: 'Женский' }).click();
+            await page.screenshot({ path: info.outputPath('filters.png') });
+            await apply.click();
+            await expect
+                .poll(() =>
+                    queries.some(
+                        (q) =>
+                            q.getAll('city_id').join(',') === '12,13' &&
+                            q.get('age_from') === '61' &&
+                            q.get('age_to') === '65' &&
+                            q.get('gender') === 'female' &&
+                            q.get('page_size') === '5',
+                    ),
+                )
+                .toBe(true);
+            await expect(page).toHaveURL(/city=12&city=13/);
+            await expect(page.getByRole('dialog')).toHaveCount(0);
+            await expect
+                .poll(() =>
+                    page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth <=
+                            innerWidth + 1,
+                    ),
+                )
+                .toBe(true);
+            await expect(
+                page.getByText('Тестовый кандидат', { exact: true }).first(),
+            ).toBeVisible();
+            await page.screenshot({ path: info.outputPath('list.png') });
+        },
+    );
+    test(
+        '14.12 admin cities and report ' + theme + ' ' + width,
+        async ({ page }, info) => {
+            await page.setViewportSize({ width, height: 820 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            await page.goto('/admin/resumes');
+            await page.locator('#filter-city').click();
+            await page.getByRole('option', { name: 'Київ' }).click();
+            await page.getByRole('option', { name: 'Львів' }).click();
+            await page.locator('#filter-city').click();
+            await page.locator('#queue-filled').click();
+            await page
+                .getByRole('option', { name: 'Заполненные', exact: true })
+                .click();
+            const sent = page.waitForRequest((req) => {
+                const url = new URL(req.url());
+                const q = url.searchParams;
+                return (
+                    url.pathname.endsWith('/admin/resumes/') &&
+                    q.getAll('city_id').join(',') === '12,13' &&
+                    q.get('accepted') === 'true' &&
+                    q.get('filled') === 'true'
+                );
+            });
+            await page
+                .getByRole('button', { name: 'Одобренные', exact: true })
+                .click();
+            await sent;
+            await page.screenshot({ path: info.outputPath('queue.png') });
+            await page.route(
+                '**/api/v1/admin/resumes/statistics/**',
+                (route) => {
+                    const q = new URL(route.request().url()).searchParams;
+                    const metrics = {
+                        new_count: 0,
+                        duplicate_count: 0,
+                        manually_approved: 0,
+                        automatically_approved: 0,
+                        pending_approval: 0,
+                        total_approved: 0,
+                    };
+                    return route.fulfill({
+                        json: {
+                            ...metrics,
+                            source: 'all',
+                            start_at: q.get('start_at'),
+                            end_at: q.get('end_at'),
+                            sources: ['work_ua', 'robota_ua'].map((source) => ({
+                                ...metrics,
+                                source,
+                                cities: [{ ...metrics, id: 12, name: 'Київ' }],
+                            })),
+                        },
+                    });
+                },
+            );
+            await page.goto('/admin/statistics?source=all&period=7');
+            for (const site of ['Work.ua', 'Robota.ua']) {
+                const group = page.getByRole('region', {
+                    name: 'По городам · ' + site,
+                });
+                await expect(group).toContainText('Київ');
+                await expect(group).toContainText('Дубли');
+            }
+            await expect
+                .poll(() =>
+                    page.evaluate(
+                        () =>
+                            document.documentElement.scrollWidth <=
+                            innerWidth + 1,
+                    ),
+                )
+                .toBe(true);
+            await page.screenshot({
+                path: info.outputPath('report.png'),
+                fullPage: true,
+            });
+        },
+    );
+}
+
+test('14.12 manual form requires an active city for the selected source', async ({
+    page,
+}) => {
+    await setup(page, 'admin');
+    let payload: unknown;
+    await page.route('**/api/v1/admin/resumes/', (route) => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        payload = route.request().postDataJSON();
+        return route.fulfill({
+            status: 201,
+            json: { ...resumeExample, search_city_id: 13 },
+        });
+    });
+    await page.goto('/admin/resumes/import');
+    await page.getByText('Вручную', { exact: true }).click();
+    await page.locator('#manual-search-city').click();
+    await page.getByRole('option', { name: 'Київ' }).click();
+    await page.getByText('Robota.ua', { exact: true }).click();
+    await expect(page.locator('#manual-search-city')).toHaveText(
+        'Выберите город',
+    );
+    await page.locator('#manual-fullName').fill('Тестовый кандидат');
+    await page.locator('#manual-jobTitle').fill('Менеджер');
+    await page.locator('#manual-phone').fill('+380671234567');
+    await page.locator('#manual-city').fill('Одеса');
+    const submit = page.getByRole('button', {
+        name: 'Добавить резюме',
+        exact: true,
+    });
+    await submit.click();
+    await expect(page.locator('#manual-search-city')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+    );
+    expect(payload).toBeUndefined();
+    await page.locator('#manual-search-city').click();
+    await expect(page.getByRole('option', { name: 'Київ' })).toHaveCount(0);
+    await page.getByRole('option', { name: 'Львів' }).click();
+    await submit.click();
+    await expect(
+        page.getByText('Резюме добавлено', { exact: true }),
+    ).toBeVisible();
+    expect(payload).toMatchObject({
+        source: 'robota_ua',
+        search_city_id: 13,
+        residence_city: 'Одеса',
+    });
+});

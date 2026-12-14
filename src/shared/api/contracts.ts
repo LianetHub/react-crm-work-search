@@ -47,6 +47,7 @@ export interface Candidate {
     photoUrl: string | null;
     phone: string | null;
     city: string | null;
+    searchCityId: number | null;
     workLocations: string | null;
     experience: string | null;
     education: string | null;
@@ -72,7 +73,10 @@ export interface Candidate {
 export interface CandidateQuery extends PageQuery {
     sources?: readonly Source[];
     statuses?: readonly Status[];
-    city?: string;
+    cityIds?: number[];
+    ageFrom?: number;
+    ageTo?: number;
+    gender?: 'male' | 'female';
     q?: string;
     startAt?: string;
     endAt?: string;
@@ -80,15 +84,14 @@ export interface CandidateQuery extends PageQuery {
     ordering?: 'newest' | 'oldest';
 }
 export interface CityOption {
-    code: string;
+    id: number;
     label: string;
-    residenceCity: string;
+    sources: Source[];
 }
 export interface SourceCount {
     source: Source;
     count: number;
-    duplicateCount: number;
-    cities: { city: string | null; count: number; duplicateCount: number }[];
+    cities: { city: string | null; count: number }[];
 }
 export interface NewCounts {
     asOf: string;
@@ -136,8 +139,9 @@ export type ResumePatch = Partial<
         | 'education'
         | 'photoUrl'
     >
-> & { photo?: File | null };
+> & { searchCityId?: number; photo?: File | null };
 export interface ModerationQuery extends PageQuery {
+    cityIds?: number[];
     accepted?: boolean;
     filled?: boolean;
     isTrash?: boolean;
@@ -166,6 +170,7 @@ export interface QueueSummary {
     approvedToday?: number;
 }
 export interface ResumeInput {
+    searchCityId: number;
     source: Source | 'manual';
     fullName: string;
     jobTitle: string;
@@ -177,6 +182,7 @@ export interface ResumeInput {
     education?: string | null;
 }
 export interface ImportInput {
+    searchCityId: number;
     phone: string;
     source: Source;
     externalId: string;
@@ -238,14 +244,20 @@ export interface StatisticsQuery {
     startAt: string;
     endAt: string;
 }
-export interface Statistics {
-    source: Source | 'all';
-    startAt: string;
-    endAt: string;
+export interface StatisticsMetrics {
+    newCount: number;
+    duplicateCount: number;
     manual: number;
     automatic: number;
     pending: number;
     total: number;
+}
+export interface SourceStatistics extends StatisticsMetrics {
+    source: Source;
+    cities: (StatisticsMetrics & { id: number; name: string })[];
+}
+export interface Statistics extends StatisticsQuery, StatisticsMetrics {
+    sources: SourceStatistics[];
 }
 export interface AuditQuery extends PageQuery {
     startAt?: string;
@@ -280,7 +292,6 @@ export interface Services {
     candidates: {
         list(query: CandidateQuery): Task<Page<Candidate>>;
         detail(id: number): Task<Candidate>;
-        cities(query: CandidateQuery): Task<CityOption[]>;
         status(id: number): Task<Status | null>;
         setStatus(id: number, status: Status | null): Task<Status | null>;
         note(id: number): Task<string>;
@@ -320,6 +331,7 @@ export interface Services {
         createManual(input: ResumeInput): Task<Candidate>;
     };
     cities: {
+        active(): Task<CityOption[]>;
         search(query: string): Task<CatalogCityOption[]>;
         list(query: PageQuery): Task<Page<City>>;
         detail(id: number): Task<City>;

@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 0f9e19cfbe54992f22cd9dc116809cef29381d36743cebb691c4e2897414b6db
+// SHA256: fdcfb215ab0d3d8c65fc6e704736b8e5254d7f7c0842bb485b9ac2105d80fb34
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -704,6 +704,101 @@ export const schemas: Record<string, Schema> = {
     required: ['name'],
     additionalProperties: false,
   },
+  ClientCity: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', description: 'ID города в нашей базе.' },
+      name: { type: 'string' },
+      source_id: {
+        type: 'string',
+        description: 'ID города на соответствующем сайте.',
+      },
+    },
+    required: ['id', 'name', 'source_id'],
+  },
+  ClientCityRequest: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', description: 'ID города в нашей базе.' },
+      name: { type: 'string' },
+      source_id: {
+        type: 'string',
+        description: 'ID города на соответствующем сайте.',
+      },
+    },
+    required: ['id', 'name', 'source_id'],
+    additionalProperties: false,
+  },
+  ClientCityGroups: {
+    type: 'object',
+    properties: {
+      work_ua: { $ref: '#/components/schemas/ClientCityPage' },
+      robota_ua: { $ref: '#/components/schemas/ClientCityPage' },
+    },
+    required: ['robota_ua', 'work_ua'],
+  },
+  ClientCityGroupsRequest: {
+    type: 'object',
+    properties: {
+      work_ua: { $ref: '#/components/schemas/ClientCityPageRequest' },
+      robota_ua: { $ref: '#/components/schemas/ClientCityPageRequest' },
+    },
+    required: ['robota_ua', 'work_ua'],
+    additionalProperties: false,
+  },
+  ClientCityPage: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer' },
+      total_pages: { type: 'integer' },
+      current_page: { type: 'integer' },
+      page_size: { type: 'integer' },
+      items_on_page: { type: 'integer' },
+      next: { type: 'string', format: 'uri', nullable: true },
+      previous: { type: 'string', format: 'uri', nullable: true },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientCity' },
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
+  },
+  ClientCityPageRequest: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer' },
+      total_pages: { type: 'integer' },
+      current_page: { type: 'integer' },
+      page_size: { type: 'integer' },
+      items_on_page: { type: 'integer' },
+      next: { type: 'string', format: 'uri', nullable: true },
+      previous: { type: 'string', format: 'uri', nullable: true },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ClientCityRequest' },
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
+    additionalProperties: false,
+  },
   ClientPersonalNote: {
     type: 'object',
     properties: {
@@ -846,6 +941,13 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Город проживания',
       },
+      search_city_id: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'ID нашего города, в выдаче которого найдено резюме, или null.',
+      },
       work_locations: {
         type: 'string',
         readOnly: true,
@@ -929,6 +1031,7 @@ export const schemas: Record<string, Schema> = {
       'phone',
       'photo_url',
       'residence_city',
+      'search_city_id',
       'source',
       'visible_at',
       'work_experience',
@@ -1702,6 +1805,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Город проживания',
       },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
+      },
       work_locations: {
         type: 'string',
         nullable: true,
@@ -1787,6 +1894,10 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Город проживания',
+      },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
       },
       work_locations: {
         type: 'string',
@@ -1881,18 +1992,115 @@ export const schemas: Record<string, Schema> = {
     properties: {
       residence_city: { type: 'string', nullable: true },
       new_count: { type: 'integer' },
-      duplicate_count: { type: 'integer' },
     },
-    required: ['duplicate_count', 'new_count', 'residence_city'],
+    required: ['new_count', 'residence_city'],
   },
   ResumeCityCountRequest: {
     type: 'object',
     properties: {
       residence_city: { type: 'string', nullable: true },
       new_count: { type: 'integer' },
-      duplicate_count: { type: 'integer' },
     },
-    required: ['duplicate_count', 'new_count', 'residence_city'],
+    required: ['new_count', 'residence_city'],
+    additionalProperties: false,
+  },
+  ResumeCityStatistics: {
+    type: 'object',
+    properties: {
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
+      },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
+      manually_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Резюме, одобренные вручную за период.',
+      },
+      automatically_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Автоматически одобренные повторные резюме за период.',
+      },
+      pending_approval: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Созданные за период резюме без одобрения.',
+      },
+      total_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Ручные и автоматические одобрения в сумме.',
+      },
+      id: { type: 'integer', minimum: 1, description: 'ID города поиска.' },
+      name: { type: 'string', description: 'Название города.' },
+    },
+    required: [
+      'automatically_approved',
+      'duplicate_count',
+      'id',
+      'manually_approved',
+      'name',
+      'new_count',
+      'pending_approval',
+      'total_approved',
+    ],
+  },
+  ResumeCityStatisticsRequest: {
+    type: 'object',
+    properties: {
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
+      },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
+      manually_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Резюме, одобренные вручную за период.',
+      },
+      automatically_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Автоматически одобренные повторные резюме за период.',
+      },
+      pending_approval: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Созданные за период резюме без одобрения.',
+      },
+      total_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Ручные и автоматические одобрения в сумме.',
+      },
+      id: { type: 'integer', minimum: 1, description: 'ID города поиска.' },
+      name: { type: 'string', description: 'Название города.' },
+    },
+    required: [
+      'automatically_approved',
+      'duplicate_count',
+      'id',
+      'manually_approved',
+      'name',
+      'new_count',
+      'pending_approval',
+      'total_approved',
+    ],
     additionalProperties: false,
   },
   ResumeCountsAck: {
@@ -1954,6 +2162,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Город проживания',
       },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
+      },
       work_locations: {
         type: 'string',
         nullable: true,
@@ -1962,7 +2174,7 @@ export const schemas: Record<string, Schema> = {
       work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
       education: { type: 'string', nullable: true, title: 'Образование' },
     },
-    required: ['full_name', 'job_title', 'phone', 'source'],
+    required: ['full_name', 'job_title', 'phone', 'search_city_id', 'source'],
   },
   ResumeCreateRequest: {
     type: 'object',
@@ -1989,6 +2201,10 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Город проживания',
       },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
+      },
       work_locations: {
         type: 'string',
         nullable: true,
@@ -1997,7 +2213,7 @@ export const schemas: Record<string, Schema> = {
       work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
       education: { type: 'string', nullable: true, title: 'Образование' },
     },
-    required: ['full_name', 'job_title', 'phone', 'source'],
+    required: ['full_name', 'job_title', 'phone', 'search_city_id', 'source'],
     additionalProperties: false,
   },
   ResumeImport: {
@@ -2012,8 +2228,12 @@ export const schemas: Record<string, Schema> = {
         maxLength: 32,
         pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
       },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
+      },
     },
-    required: ['external_id', 'phone', 'source'],
+    required: ['external_id', 'phone', 'search_city_id', 'source'],
   },
   ResumeImportRequest: {
     type: 'object',
@@ -2027,8 +2247,12 @@ export const schemas: Record<string, Schema> = {
         maxLength: 32,
         pattern: '^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$',
       },
+      search_city_id: {
+        type: 'integer',
+        description: 'ID города из GET /api/v1/cities/.',
+      },
     },
-    required: ['external_id', 'phone', 'source'],
+    required: ['external_id', 'phone', 'search_city_id', 'source'],
     additionalProperties: false,
   },
   ResumeNewCounts: {
@@ -2237,6 +2461,13 @@ export const schemas: Record<string, Schema> = {
         nullable: true,
         title: 'Город проживания',
       },
+      search_city_id: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'ID нашего города, в выдаче которого найдено резюме, или null.',
+      },
       work_locations: {
         type: 'string',
         readOnly: true,
@@ -2300,6 +2531,7 @@ export const schemas: Record<string, Schema> = {
       'phone',
       'photo_url',
       'residence_city',
+      'search_city_id',
       'source',
       'work_experience',
       'work_locations',
@@ -2327,34 +2559,41 @@ export const schemas: Record<string, Schema> = {
     properties: {
       source: { $ref: '#/components/schemas/Source45dEnum' },
       new_count: { type: 'integer' },
-      duplicate_count: { type: 'integer' },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCount' },
       },
     },
-    required: ['cities', 'duplicate_count', 'new_count', 'source'],
+    required: ['cities', 'new_count', 'source'],
   },
   ResumeSourceCountRequest: {
     type: 'object',
     properties: {
       source: { $ref: '#/components/schemas/Source45dEnumRequest' },
       new_count: { type: 'integer' },
-      duplicate_count: { type: 'integer' },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCountRequest' },
       },
     },
-    required: ['cities', 'duplicate_count', 'new_count', 'source'],
+    required: ['cities', 'new_count', 'source'],
     additionalProperties: false,
   },
-  ResumeStatistics: {
+  ResumeSourceStatistics: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/ResumeStatisticsSourceEnum' },
-      start_at: { type: 'string', format: 'date-time' },
-      end_at: { type: 'string', format: 'date-time' },
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
+      },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
       manually_approved: {
         type: 'integer',
         minimum: 0,
@@ -2363,7 +2602,7 @@ export const schemas: Record<string, Schema> = {
       automatically_approved: {
         type: 'integer',
         minimum: 0,
-        description: 'Автоматически созданные повторные резюме за период.',
+        description: 'Автоматически одобренные повторные резюме за период.',
       },
       pending_approval: {
         type: 'integer',
@@ -2375,13 +2614,131 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         description: 'Ручные и автоматические одобрения в сумме.',
       },
+      source: { $ref: '#/components/schemas/Source45dEnum' },
+      cities: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ResumeCityStatistics' },
+        description: 'Статистика активных городов источника.',
+      },
     },
     required: [
       'automatically_approved',
-      'end_at',
+      'cities',
+      'duplicate_count',
       'manually_approved',
+      'new_count',
       'pending_approval',
       'source',
+      'total_approved',
+    ],
+  },
+  ResumeSourceStatisticsRequest: {
+    type: 'object',
+    properties: {
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
+      },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
+      manually_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Резюме, одобренные вручную за период.',
+      },
+      automatically_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Автоматически одобренные повторные резюме за период.',
+      },
+      pending_approval: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Созданные за период резюме без одобрения.',
+      },
+      total_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Ручные и автоматические одобрения в сумме.',
+      },
+      source: { $ref: '#/components/schemas/Source45dEnumRequest' },
+      cities: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ResumeCityStatisticsRequest' },
+        description: 'Статистика активных городов источника.',
+      },
+    },
+    required: [
+      'automatically_approved',
+      'cities',
+      'duplicate_count',
+      'manually_approved',
+      'new_count',
+      'pending_approval',
+      'source',
+      'total_approved',
+    ],
+    additionalProperties: false,
+  },
+  ResumeStatistics: {
+    type: 'object',
+    properties: {
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
+      },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
+      manually_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Резюме, одобренные вручную за период.',
+      },
+      automatically_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Автоматически одобренные повторные резюме за период.',
+      },
+      pending_approval: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Созданные за период резюме без одобрения.',
+      },
+      total_approved: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Ручные и автоматические одобрения в сумме.',
+      },
+      source: { $ref: '#/components/schemas/ResumeStatisticsSourceEnum' },
+      start_at: { type: 'string', format: 'date-time' },
+      end_at: { type: 'string', format: 'date-time' },
+      sources: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ResumeSourceStatistics' },
+        description: 'Статистика по источникам и их активным городам.',
+      },
+    },
+    required: [
+      'automatically_approved',
+      'duplicate_count',
+      'end_at',
+      'manually_approved',
+      'new_count',
+      'pending_approval',
+      'source',
+      'sources',
       'start_at',
       'total_approved',
     ],
@@ -2389,11 +2746,18 @@ export const schemas: Record<string, Schema> = {
   ResumeStatisticsRequest: {
     type: 'object',
     properties: {
-      source: {
-        $ref: '#/components/schemas/ResumeStatisticsSourceEnumRequest',
+      new_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи без другого резюме с тем же external_id у того же источника.',
       },
-      start_at: { type: 'string', format: 'date-time' },
-      end_at: { type: 'string', format: 'date-time' },
+      duplicate_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Записи с другим резюме с тем же external_id у того же источника.',
+      },
       manually_approved: {
         type: 'integer',
         minimum: 0,
@@ -2402,7 +2766,7 @@ export const schemas: Record<string, Schema> = {
       automatically_approved: {
         type: 'integer',
         minimum: 0,
-        description: 'Автоматически созданные повторные резюме за период.',
+        description: 'Автоматически одобренные повторные резюме за период.',
       },
       pending_approval: {
         type: 'integer',
@@ -2414,13 +2778,26 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         description: 'Ручные и автоматические одобрения в сумме.',
       },
+      source: {
+        $ref: '#/components/schemas/ResumeStatisticsSourceEnumRequest',
+      },
+      start_at: { type: 'string', format: 'date-time' },
+      end_at: { type: 'string', format: 'date-time' },
+      sources: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ResumeSourceStatisticsRequest' },
+        description: 'Статистика по источникам и их активным городам.',
+      },
     },
     required: [
       'automatically_approved',
+      'duplicate_count',
       'end_at',
       'manually_approved',
+      'new_count',
       'pending_approval',
       'source',
+      'sources',
       'start_at',
       'total_approved',
     ],
@@ -2847,6 +3224,15 @@ export const operations: Record<string, OperationSchema> = {
       additionalProperties: false,
       properties: {
         accepted: { type: 'boolean', default: false },
+        city_id: {
+          type: 'array',
+          items: {
+            type: 'integer',
+            maximum: 9223372036854776000,
+            minimum: 1,
+            format: 'int64',
+          },
+        },
         filled: { type: 'boolean', default: false },
         is_trash: { type: 'boolean', default: false },
         page: { type: 'integer' },
@@ -3437,6 +3823,43 @@ export const operations: Record<string, OperationSchema> = {
       },
     },
   },
+  cities_retrieve: {
+    method: 'GET',
+    path: '/api/v1/cities/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        page_size: { type: 'integer' },
+        robota_ua_page: { type: 'integer' },
+        work_ua_page: { type: 'integer' },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ClientCityGroups' },
+      '401': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+  },
   client_notifications_list: {
     method: 'GET',
     path: '/api/v1/client/notifications/',
@@ -3477,7 +3900,19 @@ export const operations: Record<string, OperationSchema> = {
       type: 'object',
       additionalProperties: false,
       properties: {
+        age_from: { type: 'integer', minimum: 0 },
+        age_to: { type: 'integer', minimum: 0 },
+        city_id: {
+          type: 'array',
+          items: {
+            type: 'integer',
+            maximum: 9223372036854776000,
+            minimum: 1,
+            format: 'int64',
+          },
+        },
         end_at: { type: 'string', format: 'date-time' },
+        gender: { enum: ['male', 'female'], type: 'string', minLength: 1 },
         has_note: { type: 'boolean' },
         ordering: {
           enum: ['newest', 'oldest'],
@@ -3487,7 +3922,6 @@ export const operations: Record<string, OperationSchema> = {
         },
         page: { type: 'integer' },
         page_size: { type: 'integer' },
-        residence_city: { type: 'string', minLength: 1 },
         source: {
           type: 'array',
           items: {
@@ -3812,115 +4246,6 @@ export const operations: Record<string, OperationSchema> = {
       '400': { $ref: '#/components/schemas/ResumeStatusValidationErrors' },
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
-    },
-  },
-  client_resumes_cities_retrieve: {
-    method: 'GET',
-    path: '/api/v1/client/resumes/cities/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        end_at: { type: 'string', format: 'date-time' },
-        has_note: { type: 'boolean' },
-        page: { type: 'integer' },
-        page_size: { type: 'integer' },
-        source: {
-          type: 'array',
-          items: {
-            enum: ['work_ua', 'robota_ua'],
-            type: 'string',
-            description: '* `work_ua` - work_ua\n* `robota_ua` - robota_ua',
-          },
-        },
-        start_at: { type: 'string', format: 'date-time' },
-        status: {
-          type: 'array',
-          items: {
-            enum: [
-              'new',
-              'viewed',
-              'no_answer',
-              'callback',
-              'call',
-              'considering',
-              'waiting',
-              'interview',
-              'no_show',
-              'rescheduled',
-              'polygraph',
-              'screening',
-              'approved',
-              'reserve',
-              'offer',
-              'hired',
-              'internship',
-              'working',
-              'rejected',
-              'declined',
-              'blacklist',
-              'wrong_number',
-              'not_relevant',
-              'dismissed',
-              'archived',
-            ],
-            type: 'string',
-            description:
-              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
-          },
-        },
-      },
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': {
-        type: 'object',
-        required: [
-          'count',
-          'total_pages',
-          'current_page',
-          'page_size',
-          'items_on_page',
-          'next',
-          'previous',
-          'results',
-        ],
-        properties: {
-          count: { type: 'integer' },
-          total_pages: { type: 'integer' },
-          current_page: { type: 'integer' },
-          page_size: { type: 'integer' },
-          items_on_page: { type: 'integer' },
-          next: { type: 'string', nullable: true },
-          previous: { type: 'string', nullable: true },
-          results: { type: 'array', items: { type: 'string' } },
-        },
-      },
-      '400': {
-        type: 'object',
-        additionalProperties: true,
-        description: 'Ошибки полей или общая ошибка запроса.',
-      },
-      '401': {
-        type: 'object',
-        properties: { detail: { type: 'string' } },
-        required: ['detail'],
-        additionalProperties: true,
-      },
-      '404': {
-        type: 'object',
-        properties: { detail: { type: 'string' } },
-        required: ['detail'],
-        additionalProperties: true,
-      },
     },
   },
   client_resumes_new_counts_retrieve: {

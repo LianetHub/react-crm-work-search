@@ -124,7 +124,7 @@ export function useNotificationsPage(): NotificationsViewProps {
     const unreadSources =
         model.page === 1
             ? (counts?.sources ?? [])
-                  .filter((item) => item.count > 0 || item.duplicateCount > 0)
+                  .filter((item) => item.count > 0)
                   .map((item) => item.source)
             : [];
     function open(id: string) {

@@ -1,5 +1,8 @@
 @use '../../../styles/listbox';
 
+.required {
+    color: var(--color-danger);
+}
 .control {
     position: relative;
     width: 100%;

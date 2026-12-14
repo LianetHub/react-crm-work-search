@@ -1,3 +1,4 @@
+import { CandidateCityFilter } from '@/features/candidates';
 import { Text } from '@/shared/ui/typography';
 import { PlusIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
@@ -86,6 +87,13 @@ export function QueueView(props: QueueViewProps) {
                     )}
                 </div>
                 <div className={styles.mode}>
+                    <CandidateCityFilter
+                        hideLabel={false}
+                        value={location.cityIds}
+                        onChange={(cityIds) => change({ cityIds })}
+                    />
+                </div>
+                <div className={styles.mode}>
                     <SelectField
                         id="queue-filled"
                         label="Заполнение"
@@ -108,7 +116,11 @@ export function QueueView(props: QueueViewProps) {
                     {(state === 'loading' ||
                         summary?.pending !== undefined) && (
                         <Metric
-                            label="Ожидают проверки"
+                            label={
+                                location.cityIds?.length
+                                    ? 'Ожидают проверки · все города'
+                                    : 'Ожидают проверки'
+                            }
                             value={
                                 summary?.pending !== undefined ? (
                                     String(summary.pending)
@@ -127,7 +139,11 @@ export function QueueView(props: QueueViewProps) {
                     {(state === 'loading' ||
                         summary?.approvedToday !== undefined) && (
                         <Metric
-                            label="Одобрено сегодня"
+                            label={
+                                location.cityIds?.length
+                                    ? 'Одобрено сегодня · все города'
+                                    : 'Одобрено сегодня'
+                            }
                             value={
                                 summary?.approvedToday !== undefined ? (
                                     String(summary.approvedToday)

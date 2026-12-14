@@ -8,14 +8,11 @@ import { sourceAccess, subscriptionTiming } from '@/entities/subscription';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/hooks';
 import type { CandidateLocation } from '@/app/candidate-location';
-import type { CityOption } from '@/shared/api/contracts';
 import { useToasts } from '@/shared/ui/toasts';
 
 export function useCandidateNotices({
-    cities,
     onFilter,
 }: {
-    cities: CityOption[];
     onFilter: (patch: Partial<CandidateLocation>) => void;
 }) {
     const { profile } = useServiceSession();
@@ -39,7 +36,7 @@ export function useCandidateNotices({
         counts.data?.kind === 'ok'
             ? counts.data.data.sources.find(
                   (item) =>
-                      (item.count > 0 || item.duplicateCount > 0) &&
+                      item.count > 0 &&
                       (subscriptions.data?.kind !== 'ok' ||
                           sourceAccess(
                               subscriptions.data.data.find(
@@ -50,15 +47,7 @@ export function useCandidateNotices({
               )
             : undefined;
 
-    const incomingCity = source?.cities.find(
-        (item) => item.count > 0 || item.duplicateCount > 0,
-    );
-
-    const city = cities.find(
-        (item) => item.residenceCity === incomingCity?.city,
-    );
-
-    const count = incomingCity?.count ?? source?.count ?? 0;
+    const count = source?.count ?? 0;
 
     function getNoun(): string {
         if (count % 10 === 1 && count % 100 !== 11) {
@@ -96,7 +85,10 @@ export function useCandidateNotices({
         setAckPending(true);
         onFilter({
             source: source.source,
-            city: incomingCity?.city || undefined,
+            cityIds: undefined,
+            ageFrom: undefined,
+            ageTo: undefined,
+            gender: undefined,
             statuses: [],
         });
         try {
@@ -130,11 +122,8 @@ export function useCandidateNotices({
     return {
         ackPending,
         source,
-        incomingCity,
-        city,
         count,
         noun,
-        duplicates: incomingCity?.duplicateCount ?? source?.duplicateCount ?? 0,
         expiring,
         days,
         openArrivals,

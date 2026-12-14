@@ -28,21 +28,17 @@ export function buildNotificationRows({
     const rows: NotificationRowView[] = [];
     if (page === 1) {
         for (const item of counts?.sources ?? []) {
-            if (item.count > 0 || item.duplicateCount > 0) {
+            if (item.count > 0) {
                 rows.push({
                     id: `incoming:${item.source}`,
-                    title:
-                        `Новые кандидаты: ${item.count}` +
-                        (item.duplicateCount
-                            ? ` · Повторные: ${item.duplicateCount}`
-                            : ''),
+                    title: `Новые кандидаты: ${item.count}`,
                     source: [
                         sourceLabel(item.source),
                         ...(item.cities ?? [])
-                            .filter((city) => city.count || city.duplicateCount)
+                            .filter((city) => city.count)
                             .map(
                                 (city) =>
-                                    `${city.city || 'Без города'} — новых ${city.count}, повторных ${city.duplicateCount ?? 0}`,
+                                    `${city.city || 'Без города'} — новых ${city.count}`,
                             ),
                     ].join(' · '),
                     // as_of is a read checkpoint, not an event creation date.

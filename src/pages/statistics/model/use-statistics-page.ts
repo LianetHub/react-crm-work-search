@@ -189,7 +189,8 @@ export function useStatisticsPage({
         if (
             snapshot &&
             snapshot.totals.total === 0 &&
-            snapshot.totals.pending === 0
+            snapshot.totals.pending === 0 &&
+            !snapshot.rows.some((row) => row.cities.length)
         ) {
             return 'empty';
         }

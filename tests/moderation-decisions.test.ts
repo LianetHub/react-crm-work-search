@@ -12,6 +12,7 @@ it('approve and skip call their documented paths', async () => {
         photo_url: null,
         phone: '+380501112233',
         residence_city: null,
+        search_city_id: null,
         work_locations: null,
         work_experience: null,
         education: null,

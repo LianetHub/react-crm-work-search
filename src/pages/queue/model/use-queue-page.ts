@@ -1,3 +1,4 @@
+import { useCandidateCities, candidateCityLabel } from '@/features/candidates';
 import type { QueueViewProps, QueueViewState } from '@/widgets/queue-panel';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -44,8 +45,9 @@ function resolveQueueViewState(
     return 'empty';
 }
 
-function buildRowMeta(candidate: Candidate): string {
-    const city = candidate.city || 'Город не указан';
+function buildRowMeta(candidate: Candidate, search?: string): string {
+    const city =
+        candidateCityLabel(candidate.city, search) || 'Город не указан';
     const age =
         candidate.age === null ? 'Возраст не указан' : formatAge(candidate.age);
 
@@ -145,10 +147,14 @@ export function useQueuePage() {
         void cache.invalidateQueries({ queryKey: ['audit'] });
     };
 
+    const { cities } = useCandidateCities();
     const rows = (data?.items ?? []).map((candidate) => ({
         candidate,
         arrival: resumeStamp(candidate),
-        meta: buildRowMeta(candidate),
+        meta: buildRowMeta(
+            candidate,
+            cities.find((c) => c.id === candidate.searchCityId)?.label,
+        ),
     }));
 
     const summaryData =

@@ -1,3 +1,9 @@
+import {
+    citySummary,
+    CandidateFilters,
+    CandidateCityFilter,
+    CandidateStatusFilters,
+} from '@/features/candidates';
 import { candidateListModel } from '../model/candidate-list-model';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateRows } from '@/widgets/candidate-rows';
@@ -19,11 +25,6 @@ import { Segmented } from '@/shared/ui/segmented';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { CandidateLocation } from '@/app/candidate-location';
-import {
-    CandidateFilters,
-    CandidateCityFilter,
-    CandidateStatusFilters,
-} from '@/features/candidates';
 import { SOURCE_OPTIONS, messages } from '../model/candidate-list-messages';
 import type { CandidateListViewProps } from '../model/candidate-list-types';
 import { PageSkeleton } from './candidate-page-skeleton';
@@ -47,6 +48,20 @@ export function CandidateListView({
 }: CandidateListViewProps) {
     const narrow = useNarrowViewport();
     const [filters, setFilters] = useState(false);
+    const ageRange = [
+        state.ageFrom !== undefined ? 'от ' + state.ageFrom : '',
+        state.ageTo !== undefined ? 'до ' + state.ageTo : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+    const details = [
+        ageRange,
+        state.gender
+            ? { male: 'Мужской', female: 'Женский' }[state.gender]
+            : '',
+    ]
+        .filter(Boolean)
+        .join(' · ');
     const { total, source, statusLabel, action } = candidateListModel({
         state,
         page,
@@ -378,6 +393,7 @@ export function CandidateListView({
                                         onChange={(source) =>
                                             onFilter({
                                                 source: source as CandidateLocation['source'],
+                                                cityIds: undefined,
                                             })
                                         }
                                     />
@@ -422,10 +438,19 @@ export function CandidateListView({
                                 className={`crm-element crm-layout ${styles.city}`}
                             >
                                 <CandidateCityFilter
-                                    cities={cities}
-                                    value={state.city}
-                                    onChange={(city) => onFilter({ city })}
+                                    source={state.source}
+                                    value={state.cityIds}
+                                    onChange={(cityIds) =>
+                                        onFilter({ cityIds })
+                                    }
                                 />
+                                <Button
+                                    variant="secondary"
+                                    icon={<FunnelIcon size={20} />}
+                                    onClick={() => setFilters(true)}
+                                >
+                                    {details || 'Возраст и пол'}
+                                </Button>
                             </div>
                         </div>
                         <div
@@ -447,9 +472,9 @@ export function CandidateListView({
                         <div className="crm-element crm-layout">
                             <Text as="p" className="crm-element crm-text">
                                 {source}
-                                {state.city
-                                    ? ` · ${cities.find((city) => city.code === state.city)?.label ?? state.city}`
-                                    : ''}
+                                {[citySummary(cities, state.cityIds), details]
+                                    .filter(Boolean)
+                                    .map((text) => ' · ' + text)}
                             </Text>
                             <Text
                                 as="strong"
@@ -477,7 +502,6 @@ export function CandidateListView({
             {filters && (
                 <CandidateFilters
                     state={state}
-                    cities={cities}
                     onClose={() => setFilters(false)}
                     onApply={(value) => {
                         onFilter(value);

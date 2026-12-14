@@ -15,12 +15,13 @@ const responseExample =
     operation.responses['201'].content['application/json'].examples
         .РезюмеДобавлено.value;
 
-it('sends every manual field from API 08.12 and preserves server-generated response fields', async () => {
+it('sends every manual field from API 14.12 and preserves server-generated response fields', async () => {
     const values = {
         fullName: requestExample.full_name,
         jobTitle: requestExample.job_title,
         phone: requestExample.phone,
         age: String(requestExample.age),
+        searchCityId: String(requestExample.search_city_id),
         city: requestExample.residence_city,
         workLocations: requestExample.work_locations,
         experience: requestExample.work_experience,
@@ -72,9 +73,10 @@ it('sends every manual field from API 08.12 and preserves server-generated respo
 it('validates required fields and age without losing nullable fields or zero', () => {
     expect(
         Object.keys(manualResumeInput(emptyManualResume(), 'work').errors),
-    ).toEqual(['fullName', 'jobTitle', 'phone']);
+    ).toEqual(['searchCityId', 'fullName', 'jobTitle', 'phone']);
     const values = {
         ...emptyManualResume(),
+        searchCityId: '13',
         fullName: ' Имя ',
         jobTitle: ' Должность ',
         phone: '+1 (202) 555-0123',

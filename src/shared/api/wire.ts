@@ -101,7 +101,13 @@ export function createWireClient(transport: Transport) {
             Object.values(pathParams).some(
                 (value) => !Number.isInteger(value) || value < 1,
             ) ||
-            [query.page, query.admins_page, query.users_page].some(
+            [
+                query.page,
+                query.admins_page,
+                query.users_page,
+                query.work_ua_page,
+                query.robota_ua_page,
+            ].some(
                 (value) =>
                     value !== undefined &&
                     (!Number.isInteger(value) || Number(value) < 1),

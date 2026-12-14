@@ -1,12 +1,18 @@
 import { Title } from '@/shared/ui/typography';
-import type { Statistics } from '@/shared/api/contracts';
-import { columns, keys, sourceLabel } from '../model/statistics-display';
+import type { StatisticsMetrics } from '@/shared/api/contracts';
+import { columns, keys } from '../model/statistics-display';
 
-export function SourceCard({ row }: { row: Statistics }) {
+export function SourceCard({
+    row,
+    label,
+}: {
+    row: StatisticsMetrics;
+    label: string;
+}) {
     return (
         <article className="crm-element crm-card">
             <Title as="h2" className="crm-element crm-section-title">
-                {sourceLabel(row.source)}
+                {label}
             </Title>
             <dl className="crm-element crm-definitions">
                 {keys.map((key, i) => (

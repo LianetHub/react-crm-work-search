@@ -4,6 +4,28 @@ import { unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
 import { map, page, knownSource } from '../mappers';
 
+import type { ResumeStatistics } from '../generated/dto';
+function metrics(
+    data: Pick<
+        ResumeStatistics,
+        | 'new_count'
+        | 'duplicate_count'
+        | 'manually_approved'
+        | 'automatically_approved'
+        | 'pending_approval'
+        | 'total_approved'
+    >,
+) {
+    return {
+        newCount: data.new_count,
+        duplicateCount: data.duplicate_count,
+        manual: data.manually_approved,
+        automatic: data.automatically_approved,
+        pending: data.pending_approval,
+        total: data.total_approved,
+    };
+}
+
 export function createReportsServices(
     wire: WireClient,
 ): Pick<Services, 'statistics' | 'audit'> {
@@ -38,10 +60,16 @@ export function createReportsServices(
                             d.source === 'all' ? 'all' : knownSource(d.source),
                         startAt: d.start_at,
                         endAt: d.end_at,
-                        manual: d.manually_approved,
-                        automatic: d.automatically_approved,
-                        pending: d.pending_approval,
-                        total: d.total_approved,
+                        ...metrics(d),
+                        sources: d.sources.map((row) => ({
+                            source: knownSource(row.source),
+                            ...metrics(row),
+                            cities: row.cities.map((city) => ({
+                                id: city.id,
+                                name: city.name,
+                                ...metrics(city),
+                            })),
+                        })),
                     }),
                 );
             },

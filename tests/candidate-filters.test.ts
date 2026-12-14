@@ -1,85 +1,30 @@
+import type { CityOption } from '../src/shared/api/contracts';
 import { describe, expect, it } from 'vitest';
-import { QueryClient } from '@tanstack/react-query';
-import { createCandidateCitiesStore } from '../src/features/candidates/model/candidate-cities-store';
 import {
     candidateCityOptions,
-    candidateCitySelectOptions,
+    citySummary,
+    candidateCityLabel,
 } from '../src/features/candidates/model/candidate-city-options';
 import { candidateStatusFilters } from '../src/features/candidates/model/candidate-status-filters';
 import { RESUME_STATUS_CODES } from '../src/shared/api/types';
 
 describe('candidate city options', () => {
-    it('combines cached pages without mixing accounts or access scopes', () => {
-        const client = new QueryClient();
-        const store = createCandidateCitiesStore(
-            client,
-            'client-a',
-            'access-a',
+    it('shows only cities enabled for the selected source including empty and remote regions', () => {
+        const cities: CityOption[] = [
+            { id: 1, label: 'Київ', sources: ['work'] },
+            { id: 2, label: 'Уд. Работа', sources: ['robotaua', 'work'] },
+        ];
+        expect(candidateCityOptions(cities)).toHaveLength(2);
+        expect(candidateCityOptions(cities, 'robotaua')).toEqual([
+            { value: '2', label: 'Уд. Работа' },
+        ]);
+        expect(citySummary(cities, [1, 2])).toBe('Київ, Уд. Работа');
+        expect(candidateCityLabel('Львів', 'Київ')).toBe(
+            'Львів · Поиск — Київ',
         );
-        const cachePage = (
-            owner: string,
-            access: string,
-            page: number,
-            city: string,
-        ) => {
-            client.setQueryData(
-                ['candidates', owner, 'list', { page }, access],
-                {
-                    kind: 'ok',
-                    data: { items: [{ city }] },
-                },
-            );
-        };
-
-        cachePage('client-a', 'access-a', 1, 'Львів');
-        cachePage('client-a', 'access-a', 2, 'Одеса');
-        cachePage('client-b', 'access-a', 1, 'Харків');
-        cachePage('client-a', 'old-access', 1, 'Дніпро');
-
-        const snapshot = store.getSnapshot();
-        expect(snapshot.map((city) => city.label)).toEqual(['Львів', 'Одеса']);
-        expect(store.getSnapshot()).toBe(snapshot);
-
-        client.clear();
-        expect(store.getSnapshot()).toEqual([]);
-    });
-
-    it('collects real names, skips empty cities and deduplicates case only', () => {
-        const options = candidateCityOptions([
-            { city: null },
-            { city: ' ' },
-            { city: ' Львів ' },
-            { city: 'ЛЬВІВ' },
-            { city: 'Киев' },
-            { city: 'Київ' },
-            { city: 'Кам’янець-Подільський' },
-        ]);
-
-        expect(options).toHaveLength(4);
-        expect(options.map((option) => option.residenceCity)).toEqual([
-            'Кам’янець-Подільський',
-            'Киев',
-            'Київ',
-            'Львів',
-        ]);
-    });
-
-    it('preserves the selected URL value before its candidates arrive', () => {
-        const options = candidateCitySelectOptions([], 'Одеса');
-
-        expect(options).toEqual([
-            { value: '', label: 'Все города' },
-            { value: 'Одеса', label: 'Одеса' },
-        ]);
-        expect(
-            candidateCitySelectOptions(
-                candidateCityOptions([{ city: 'Одеса' }]),
-                'Одеса',
-            ),
-        ).toEqual(options);
+        expect(candidateCityLabel('Львів', 'Львів')).toBe('Львів');
     });
 });
-
 describe('candidate status filters', () => {
     it('shows placeholders until counts arrive and hides missing or empty counts', () => {
         expect(candidateStatusFilters(undefined, true)).toHaveLength(

@@ -41,7 +41,10 @@ export function useCandidateList() {
             pageSize: state.pageSize,
             sources: state.source === 'all' ? undefined : [state.source],
             statuses: state.statuses,
-            city: state.city,
+            cityIds: state.cityIds,
+            ageFrom: state.ageFrom,
+            ageTo: state.ageTo,
+            gender: state.gender,
         }),
         [state],
     );
@@ -94,7 +97,7 @@ export function useCandidateList() {
         staleTime: 60_000,
         refetchOnWindowFocus: false,
     });
-    const cities = useCandidateCities(profile?.id, access.key, query);
+    const { cities } = useCandidateCities();
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     useEffect(() => {
         if (!profile || !page || list.isPlaceholderData) {

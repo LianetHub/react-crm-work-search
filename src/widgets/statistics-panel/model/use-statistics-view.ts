@@ -51,7 +51,7 @@ export function useStatisticsView({
 
     const notes = [
         'Включая добавленные вручную резюме',
-        'Повторные резюме по дате создания',
+        'По дате автоматического одобрения',
         'Созданы за период, включая корзину',
         (totals?.manual ?? 0) +
             ' вручную + ' +
@@ -78,6 +78,7 @@ export function useStatisticsView({
         totals,
         showMetrics,
         rows,
+        sources: snapshot?.rows ?? [],
         notes,
         resultMessage,
     };

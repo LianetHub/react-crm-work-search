@@ -43,7 +43,10 @@ export function useCarousel() {
             pageSize: state.pageSize,
             sources: state.source === 'all' ? undefined : [state.source],
             statuses: state.statuses,
-            city: state.city,
+            cityIds: state.cityIds,
+            ageFrom: state.ageFrom,
+            ageTo: state.ageTo,
+            gender: state.gender,
         }),
         [state],
     );
@@ -57,7 +60,7 @@ export function useCarousel() {
         refetchOnWindowFocus: false,
         enabled: !end && Boolean(profile) && !access.loading,
     });
-    const cities = useCandidateCities(profile?.id, access.key, query);
+    const { cities } = useCandidateCities();
     const page = list.data?.kind === 'ok' ? list.data.data : undefined;
     const listLoading = usePageLoading(list.isPending && !end, true, 0);
     const [moving, setMoving] = useState(false);

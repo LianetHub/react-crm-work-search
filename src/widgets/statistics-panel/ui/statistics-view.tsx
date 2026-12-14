@@ -111,7 +111,7 @@ export function StatisticsView(props: StatisticsViewProps) {
         >
             <PageHeader
                 title="Статистика"
-                subtitle="Результаты обработки базы по источникам и периодам"
+                subtitle="Результаты обработки по источникам, городам и периодам"
                 className={styles.heading}
             />
             <div

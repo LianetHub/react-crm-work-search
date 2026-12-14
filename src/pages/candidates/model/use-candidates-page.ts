@@ -52,7 +52,10 @@ export function useCandidatesPage() {
         if (
             model.state.statuses.length === 1 &&
             model.state.statuses[0] === 'new' &&
-            !model.state.city
+            !model.state.cityIds?.length &&
+            model.state.ageFrom === undefined &&
+            model.state.ageTo === undefined &&
+            !model.state.gender
         ) {
             return 'seen';
         }

@@ -68,8 +68,28 @@ export function candidateRequest(
     if (query.sources?.length) {
         data.source = query.sources.map(apiSource);
     }
-    if (query.city?.trim()) {
-        data.residence_city = query.city.trim();
+    if (query.cityIds?.length) {
+        data.city_id = query.cityIds;
+    }
+    if (
+        query.ageFrom !== undefined &&
+        query.ageTo !== undefined &&
+        query.ageFrom > query.ageTo
+    ) {
+        return {
+            kind: 'error',
+            code: 'validation',
+            message: 'Минимальный возраст больше максимального.',
+        };
+    }
+    if (query.ageFrom !== undefined) {
+        data.age_from = query.ageFrom;
+    }
+    if (query.ageTo !== undefined) {
+        data.age_to = query.ageTo;
+    }
+    if (query.gender) {
+        data.gender = query.gender;
     }
     if (query.statuses?.length) {
         data.status = [...query.statuses];

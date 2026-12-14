@@ -16,6 +16,7 @@ export const candidateExample: Candidate = {
     photoUrl: resumeExample.photo_url,
     phone: resumeExample.phone,
     city: resumeExample.residence_city,
+    searchCityId: resumeExample.search_city_id,
     workLocations: resumeExample.work_locations,
     experience: resumeExample.work_experience,
     education: resumeExample.education,

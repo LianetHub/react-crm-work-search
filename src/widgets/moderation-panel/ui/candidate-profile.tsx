@@ -1,3 +1,4 @@
+import { useCandidateCities, candidateCityLabel } from '@/features/candidates';
 import { resumeStamp, formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
@@ -23,6 +24,7 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
     const candidate = review.candidate;
     const name = candidate.fullName ?? 'Имя не указано';
     const original = originalResumeUrl(candidate.originalUrl);
+    const { cities } = useCandidateCities();
     const source = sourceLabel(candidate.source);
     const arrivedAt = arrival ?? formatModerationDate(candidate.createdAt);
 
@@ -55,7 +57,12 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
                         {candidate.jobTitle ?? 'Должность не указана'}
                     </Text>
                     <Text as="small" className="crm-element crm-metadata">
-                        {source}, {candidate.city ?? 'Город не указан'}
+                        {source},{' '}
+                        {candidateCityLabel(
+                            candidate.city,
+                            cities.find((c) => c.id === candidate.searchCityId)
+                                ?.label,
+                        ) || 'Город не указан'}
                         {candidate.age !== null
                             ? `, ${formatAge(candidate.age)}`
                             : ''}

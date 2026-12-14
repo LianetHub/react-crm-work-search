@@ -1,9 +1,11 @@
+import { readCityIds, writeCityIds } from '@/shared/lib/city-ids';
 import type { Source } from '@/shared/api/contracts';
 
 export interface QueueLocation {
     source: Source | 'all';
     status: 'pending' | 'skipped' | 'accepted' | 'trash';
     filled?: boolean;
+    cityIds?: number[];
     page: number;
     pageSize: number;
 }
@@ -17,6 +19,7 @@ export function parseQueueLocation(search: string): QueueLocation {
     const status = params.get('status');
     return {
         source: 'all',
+        cityIds: readCityIds(params),
         status:
             status === 'accepted' || status === 'trash' ? status : 'pending',
         ...(params.get('filled') === 'true' ? { filled: true } : {}),
@@ -31,6 +34,7 @@ export function queueUrl(location: QueueLocation, id?: number) {
         source: location.source,
         status: location.status,
     });
+    writeCityIds(params, location.cityIds);
     if (location.filled) {
         params.set('filled', 'true');
     }
@@ -60,6 +64,7 @@ export const sourceLabel = (source: Source | 'all' | 'manual') => {
 
 export function queueFilters(location: QueueLocation) {
     return {
+        cityIds: location.cityIds,
         accepted: location.status === 'accepted',
         filled: location.filled || undefined,
         isTrash: location.status === 'trash' || undefined,

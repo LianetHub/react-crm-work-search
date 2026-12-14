@@ -27,6 +27,9 @@ const statistics = {
     automatically_approved: 3,
     pending_approval: 99,
     total_approved: 7,
+    new_count: 106,
+    duplicate_count: 0,
+    sources: [],
 };
 
 it('gets each status count from the complete filtered list with bounded concurrency', async () => {
@@ -49,7 +52,10 @@ it('gets each status count from the complete filtered list with bounded concurre
         pageSize: 50,
         statuses: ['hired'],
         sources: ['work', 'robotaua'],
-        city: 'Київ',
+        cityIds: [12, 13],
+        gender: 'male',
+        ageFrom: 18,
+        ageTo: 65,
         hasNote: false,
         ...period,
     });
@@ -68,9 +74,13 @@ it('gets each status count from the complete filtered list with bounded concurre
             'work_ua',
             'robota_ua',
         ]);
+        expect(url.searchParams.getAll('city_id')).toEqual(['12', '13']);
         expect(url.searchParams.getAll('status')).toHaveLength(1);
         expect(Object.fromEntries(url.searchParams)).toMatchObject({
-            residence_city: 'Київ',
+            city_id: '13',
+            age_from: '18',
+            age_to: '65',
+            gender: 'male',
             page: '1',
             page_size: '1',
             has_note: 'false',
@@ -151,12 +161,15 @@ it('preserves independently available summary metrics on partial failure or unsu
     );
 });
 
-it('roundtrips city names safely and clears the old page and selected card', () => {
+it('roundtrips city IDs, gender and age safely and clears the old page and selected card', () => {
     const state = parseCandidateLocation(
         '?page=7&selected=123&status=callback',
     );
     const changed = changeCandidateFilters(state, {
-        city: 'Кам’янець-Подільський & Київ',
+        cityIds: [12, 13],
+        ageFrom: 0,
+        ageTo: 61,
+        gender: 'male',
     });
     expect(
         parseCandidateLocation(

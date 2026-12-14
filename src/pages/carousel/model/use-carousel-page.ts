@@ -1,6 +1,10 @@
+import {
+    citySummary,
+    usePageLoading,
+    useCarousel,
+} from '@/features/candidates';
 import type { CarouselState } from './types';
 import { useState } from 'react';
-import { usePageLoading, useCarousel } from '@/features/candidates';
 import { RESUME_STATUS_LABELS } from '@/entities/candidate';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 
@@ -57,9 +61,7 @@ export function useCarouselPage() {
 
     const candidate = card.candidate;
 
-    const selectedCity =
-        model.cities.find((c) => c.code === model.state.city)?.label ??
-        'Выбранный город';
+    const selectedCity = citySummary(model.cities, model.state.cityIds);
 
     function getResultAction() {
         switch (state) {

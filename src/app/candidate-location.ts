@@ -1,10 +1,14 @@
+import { readCityIds, writeCityIds } from '@/shared/lib/city-ids';
 import { RESUME_STATUS_CODES } from '@/shared/api/types';
 import type { Source, Status } from '@/shared/api/contracts';
 
 export interface CandidateLocation {
     source: Source | 'all';
     statuses: Status[];
-    city?: string;
+    cityIds?: number[];
+    ageFrom?: number;
+    ageTo?: number;
+    gender?: 'male' | 'female';
     page: number;
     pageSize: number;
     selected?: number;
@@ -25,14 +29,17 @@ export function parseCandidateLocation(search: string): CandidateLocation {
     const query = new URLSearchParams(search);
 
     const sourceParam = query.get('source');
-    const cityParam = query.get('city');
+    const gender = query.get('gender');
+    const age = (name: string) => {
+        const raw = query.get(name);
+        return raw && /^\d{1,3}$/.test(raw) ? Number(raw) : undefined;
+    };
     const pageSizeRaw = positive(query.get('pageSize'), 5)!;
 
     const source: Source | 'all' =
         sourceParam === 'work' || sourceParam === 'robotaua'
             ? sourceParam
             : 'all';
-    const city = cityParam?.trim() || undefined;
     const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw)
         ? pageSizeRaw
         : 5;
@@ -42,7 +49,10 @@ export function parseCandidateLocation(search: string): CandidateLocation {
         statuses: RESUME_STATUS_CODES.filter((status) =>
             query.getAll('status').includes(status),
         ),
-        city,
+        cityIds: readCityIds(query),
+        gender: gender === 'male' || gender === 'female' ? gender : undefined,
+        ageFrom: age('ageFrom'),
+        ageTo: age('ageTo'),
         page: positive(query.get('page'), 1)!,
         pageSize,
         selected: positive(query.get('selected')),
@@ -59,8 +69,15 @@ export function candidateUrl(state: CandidateLocation, id?: number): string {
         }
     }
 
-    if (state.city) {
-        query.set('city', state.city);
+    writeCityIds(query, state.cityIds);
+    if (state.ageFrom !== undefined) {
+        query.set('ageFrom', String(state.ageFrom));
+    }
+    if (state.ageTo !== undefined) {
+        query.set('ageTo', String(state.ageTo));
+    }
+    if (state.gender) {
+        query.set('gender', state.gender);
     }
     if (state.page !== 1) {
         query.set('page', String(state.page));
@@ -82,7 +99,12 @@ export function candidateUrl(state: CandidateLocation, id?: number): string {
 
 export function changeCandidateFilters(
     state: CandidateLocation,
-    patch: Partial<Pick<CandidateLocation, 'source' | 'statuses' | 'city'>>,
+    patch: Partial<
+        Pick<
+            CandidateLocation,
+            'source' | 'statuses' | 'cityIds' | 'ageFrom' | 'ageTo' | 'gender'
+        >
+    >,
 ): CandidateLocation {
     return { ...state, ...patch, page: 1, selected: undefined };
 }

@@ -111,9 +111,6 @@ export function useCandidateCard(id: number | undefined) {
                 void cache.invalidateQueries({
                     queryKey: ['candidates', owner, 'detail', candidateId],
                 });
-                void cache.invalidateQueries({
-                    queryKey: ['candidate-cities', owner],
-                });
                 // A changed status can remove a card from a filtered carousel.
                 // Keep its current snapshot until navigation resolves surviving neighbours.
                 void cache.invalidateQueries({

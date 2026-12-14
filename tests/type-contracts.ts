@@ -47,6 +47,7 @@ export function checkWireTypes(wire: WireClient) {
             phone: '+12025550123',
             age: null,
             residence_city: null,
+            search_city_id: 12,
             work_locations: null,
             work_experience: null,
             education: null,
@@ -66,7 +67,7 @@ export function checkWireTypes(wire: WireClient) {
         },
     });
     void wire('client_resumes_list', {
-        // @ts-expect-error city is a UI field; the API parameter is residence_city
+        // @ts-expect-error city is a UI field; the API parameter is city_id
         query: { city: 'Київ' },
     });
     void wire('admin_resumes_statistics_retrieve', {

@@ -6,6 +6,7 @@ export type ManualResumeField =
     | 'phone'
     | 'age'
     | 'city'
+    | 'searchCityId'
     | 'workLocations'
     | 'experience'
     | 'education';

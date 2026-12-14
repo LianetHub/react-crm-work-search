@@ -162,7 +162,7 @@ test('only phone links, unique and excluding current resume', () => {
         { id: 3, source: 'robotaua' },
     ]);
 });
-test('duplicate-only deliveries appear in notifications', () => {
+test('notifications use the combined arrival count', () => {
     const rows = buildNotificationRows({
         calls: [],
         subscriptions: [],
@@ -173,14 +173,13 @@ test('duplicate-only deliveries appear in notifications', () => {
             sources: [
                 {
                     source: 'work',
-                    count: 0,
-                    duplicateCount: 1,
-                    cities: [{ city: 'Київ', count: 0, duplicateCount: 1 }],
+                    count: 1,
+                    cities: [{ city: 'Київ', count: 1 }],
                 },
             ],
         },
     });
-    expect(rows[0].title).toContain('Повторные: 1');
+    expect(rows[0].title).toContain('Новые кандидаты: 1');
     expect(rows[0].source).toContain('Київ');
 });
 test.each([

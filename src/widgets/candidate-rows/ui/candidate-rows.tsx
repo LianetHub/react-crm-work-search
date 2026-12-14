@@ -1,3 +1,4 @@
+import { candidateCityLabel } from '@/features/candidates';
 import { resumeStamp } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import { memo, useMemo } from 'react';
@@ -143,7 +144,7 @@ export const CandidateRows = memo(function CandidateRows({
     summaries?: Record<number, string>;
 }) {
     const cityLabels = useMemo(
-        () => new Map(cities.map((city) => [city.residenceCity, city.label])),
+        () => new Map(cities.map((city) => [city.id, city.label])),
         [cities],
     );
 
@@ -151,7 +152,10 @@ export const CandidateRows = memo(function CandidateRows({
         <CandidateRow
             key={candidate.id}
             candidate={candidate}
-            city={cityLabels.get(candidate.city ?? '') ?? candidate.city ?? ''}
+            city={candidateCityLabel(
+                candidate.city,
+                cityLabels.get(candidate.searchCityId ?? 0),
+            )}
             selected={selected === candidate.id}
             narrow={narrow}
             onOpen={onOpen}

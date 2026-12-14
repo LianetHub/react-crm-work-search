@@ -1,4 +1,4 @@
-# Покрытие API 13.12
+# Покрытие API 14.12
 
 38 операций. Все присутствуют в generated/dto.ts и generated/schemas.ts; параметры и все ответы проверяет openapi-parity.test.ts. Примеры из документации проверяет wire-contract.test.ts.
 
@@ -35,7 +35,7 @@
 | DELETE | /api/v1/client/resumes/{id}/note/               | —                      | 204 без тела                      | Подключено                                                            |
 | GET    | /api/v1/client/resumes/{id}/status/             | —                      | 200 ResumeStatus                  | Подключено                                                            |
 | PATCH  | /api/v1/client/resumes/{id}/status/             | PatchedResumeStatus    | 200 ResumeStatus                  | Подключено                                                            |
-| GET    | /api/v1/client/resumes/cities/                  | —                      | 200 inline                        | Подключено                                                            |
+| GET    | /api/v1/cities/                                 | —                      | 200 ClientCityGroups              | Подключено                                                            |
 | GET    | /api/v1/client/resumes/new-counts/              | —                      | 200 ResumeNewCounts               | Подключено                                                            |
 | POST   | /api/v1/client/resumes/new-counts/ack/          | ResumeCountsAck        | 200 ResumeCountsCheckpoint        | Подключено                                                            |
 | POST   | /api/v1/token/                                  | Login                  | 200 TokenPairResponse             | Подключено                                                            |

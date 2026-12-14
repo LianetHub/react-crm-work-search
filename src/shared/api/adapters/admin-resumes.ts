@@ -66,6 +66,7 @@ export function createAdminResumesServices(
                 return map(
                     await wire('admin_resumes_list', {
                         query: {
+                            city_id: q.cityIds,
                             accepted: q.accepted,
                             filled: q.filled,
                             is_trash: q.isTrash,
@@ -93,6 +94,7 @@ export function createAdminResumesServices(
                             photo_url: patch.photoUrl,
                             photo: patch.photo,
                             phone: patch.phone,
+                            search_city_id: patch.searchCityId,
                             residence_city: patch.city,
                             work_locations: patch.workLocations,
                             work_experience: patch.experience,
@@ -136,6 +138,7 @@ export function createAdminResumesServices(
                     await wire('admin_resumes_import_create', {
                         body: {
                             source: apiSource(input.source),
+                            search_city_id: input.searchCityId,
                             external_id: input.externalId,
                             phone: input.phone,
                         },
@@ -158,6 +161,7 @@ export function createAdminResumesServices(
                     await wire('admin_resumes_create', {
                         body: {
                             source: apiSource(input.source),
+                            search_city_id: input.searchCityId,
                             full_name: input.fullName,
                             job_title: input.jobTitle,
                             phone: input.phone,

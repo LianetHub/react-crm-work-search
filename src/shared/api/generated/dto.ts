@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 0f9e19cfbe54992f22cd9dc116809cef29381d36743cebb691c4e2897414b6db
+// SHA256: fdcfb215ab0d3d8c65fc6e704736b8e5254d7f7c0842bb485b9ac2105d80fb34
 export type ActiveSubscription = {
   id: number;
   source: Source45dEnum;
@@ -239,6 +239,52 @@ export type CityWriteRequest = {
   robota_ua_enabled?: boolean;
   robota_ua_remote?: boolean;
 };
+export type ClientCity = {
+  /** ID города в нашей базе. */
+  id: number;
+  name: string;
+  /** ID города на соответствующем сайте. */
+  source_id: string;
+};
+export type ClientCityRequest = {
+  /** ID города в нашей базе. */
+  id: number;
+  name: string;
+  /** ID города на соответствующем сайте. */
+  source_id: string;
+};
+export type ClientCityGroups = {
+  work_ua: ClientCityPage;
+  robota_ua: ClientCityPage;
+};
+export type ClientCityGroupsRequest = {
+  work_ua: ClientCityPageRequest;
+  robota_ua: ClientCityPageRequest;
+};
+export type ClientCityPage = {
+  count: number;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+  /** Format: uri */
+  next: string | null;
+  /** Format: uri */
+  previous: string | null;
+  results: Array<ClientCity>;
+};
+export type ClientCityPageRequest = {
+  count: number;
+  total_pages: number;
+  current_page: number;
+  page_size: number;
+  items_on_page: number;
+  /** Format: uri */
+  next: string | null;
+  /** Format: uri */
+  previous: string | null;
+  results: Array<ClientCityRequest>;
+};
 export type ClientPersonalNote = {
   comment: string | null;
   status: (StatusEnum | NullEnum) | null;
@@ -274,6 +320,8 @@ export type ClientResumeRead = {
   photo_url: string | null;
   phone: string | null;
   residence_city: string | null;
+  /** ID нашего города, в выдаче которого найдено резюме, или null. */
+  search_city_id: number | null;
   work_locations: string | null;
   work_experience: string | null;
   education: string | null;
@@ -606,6 +654,8 @@ export type PatchedResumeUpdate = {
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone?: string | null;
   residence_city?: string | null;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id?: number;
   work_locations?: string | null;
   work_experience?: string | null;
   education?: string | null;
@@ -632,6 +682,8 @@ export type PatchedResumeUpdateRequest = {
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone?: string | null;
   residence_city?: string | null;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id?: number;
   work_locations?: string | null;
   work_experience?: string | null;
   education?: string | null;
@@ -670,12 +722,46 @@ export type ResumeApproveRequest = {
 export type ResumeCityCount = {
   residence_city: string | null;
   new_count: number;
-  duplicate_count: number;
 };
 export type ResumeCityCountRequest = {
   residence_city: string | null;
   new_count: number;
+};
+export type ResumeCityStatistics = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
   duplicate_count: number;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Автоматически одобренные повторные резюме за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
+  /** ID города поиска. */
+  id: number;
+  /** Название города. */
+  name: string;
+};
+export type ResumeCityStatisticsRequest = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
+  duplicate_count: number;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Автоматически одобренные повторные резюме за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
+  /** ID города поиска. */
+  id: number;
+  /** Название города. */
+  name: string;
 };
 export type ResumeCountsAck = {
   source: Source45dEnum;
@@ -705,6 +791,8 @@ export type ResumeCreate = {
   phone: string;
   age?: number | null;
   residence_city?: string | null;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id: number;
   work_locations?: string | null;
   work_experience?: string | null;
   education?: string | null;
@@ -717,6 +805,8 @@ export type ResumeCreateRequest = {
   phone: string;
   age?: number | null;
   residence_city?: string | null;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id: number;
   work_locations?: string | null;
   work_experience?: string | null;
   education?: string | null;
@@ -726,12 +816,16 @@ export type ResumeImport = {
   external_id: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id: number;
 };
 export type ResumeImportRequest = {
   source: Source49cEnumRequest;
   external_id: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** ID города из GET /api/v1/cities/. */
+  search_city_id: number;
 };
 export type ResumeNewCounts = {
   /** Format: date-time */
@@ -799,6 +893,8 @@ export type ResumeRead = {
   photo_url: string | null;
   phone: string | null;
   residence_city: string | null;
+  /** ID нашего города, в выдаче которого найдено резюме, или null. */
+  search_city_id: number | null;
   work_locations: string | null;
   work_experience: string | null;
   education: string | null;
@@ -818,44 +914,88 @@ export type ResumeRejectConflictRequest = { detail: string };
 export type ResumeSourceCount = {
   source: Source45dEnum;
   new_count: number;
-  duplicate_count: number;
   cities: Array<ResumeCityCount>;
 };
 export type ResumeSourceCountRequest = {
   source: Source45dEnumRequest;
   new_count: number;
-  duplicate_count: number;
   cities: Array<ResumeCityCountRequest>;
 };
+export type ResumeSourceStatistics = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
+  duplicate_count: number;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Автоматически одобренные повторные резюме за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
+  source: Source45dEnum;
+  /** Статистика активных городов источника. */
+  cities: Array<ResumeCityStatistics>;
+};
+export type ResumeSourceStatisticsRequest = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
+  duplicate_count: number;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Автоматически одобренные повторные резюме за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
+  source: Source45dEnumRequest;
+  /** Статистика активных городов источника. */
+  cities: Array<ResumeCityStatisticsRequest>;
+};
 export type ResumeStatistics = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
+  duplicate_count: number;
+  /** Резюме, одобренные вручную за период. */
+  manually_approved: number;
+  /** Автоматически одобренные повторные резюме за период. */
+  automatically_approved: number;
+  /** Созданные за период резюме без одобрения. */
+  pending_approval: number;
+  /** Ручные и автоматические одобрения в сумме. */
+  total_approved: number;
   source: ResumeStatisticsSourceEnum;
   /** Format: date-time */
   start_at: string;
   /** Format: date-time */
   end_at: string;
+  /** Статистика по источникам и их активным городам. */
+  sources: Array<ResumeSourceStatistics>;
+};
+export type ResumeStatisticsRequest = {
+  /** Записи без другого резюме с тем же external_id у того же источника. */
+  new_count: number;
+  /** Записи с другим резюме с тем же external_id у того же источника. */
+  duplicate_count: number;
   /** Резюме, одобренные вручную за период. */
   manually_approved: number;
-  /** Автоматически созданные повторные резюме за период. */
+  /** Автоматически одобренные повторные резюме за период. */
   automatically_approved: number;
   /** Созданные за период резюме без одобрения. */
   pending_approval: number;
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
-};
-export type ResumeStatisticsRequest = {
   source: ResumeStatisticsSourceEnumRequest;
   /** Format: date-time */
   start_at: string;
   /** Format: date-time */
   end_at: string;
-  /** Резюме, одобренные вручную за период. */
-  manually_approved: number;
-  /** Автоматически созданные повторные резюме за период. */
-  automatically_approved: number;
-  /** Созданные за период резюме без одобрения. */
-  pending_approval: number;
-  /** Ручные и автоматические одобрения в сумме. */
-  total_approved: number;
+  /** Статистика по источникам и их активным городам. */
+  sources: Array<ResumeSourceStatisticsRequest>;
 };
 export type ResumeStatisticsSourceEnum = 'all' | 'work_ua' | 'robota_ua';
 export type ResumeStatisticsSourceEnumRequest = 'all' | 'work_ua' | 'robota_ua';
@@ -1073,6 +1213,7 @@ export interface Operations {
     input: {
       query?: {
         accepted?: boolean;
+        city_id?: Array<number>;
         filled?: boolean;
         is_trash?: boolean;
         page?: number;
@@ -1247,6 +1388,21 @@ export interface Operations {
       '404': { detail: string; [key: string]: unknown };
     };
   };
+  cities_retrieve: {
+    input: {
+      query?: {
+        page_size?: number;
+        robota_ua_page?: number;
+        work_ua_page?: number;
+      };
+    };
+    response: ClientCityGroups;
+    responses: {
+      '200': ClientCityGroups;
+      '401': { detail: string; [key: string]: unknown };
+      '404': { detail: string; [key: string]: unknown };
+    };
+  };
   client_notifications_list: {
     input: { query?: { page?: number; page_size?: number } };
     response: PaginatedCallNotificationList;
@@ -1259,13 +1415,16 @@ export interface Operations {
   client_resumes_list: {
     input: {
       query?: {
+        age_from?: number;
+        age_to?: number;
+        city_id?: Array<number>;
         /** Format: date-time */
         end_at?: string;
+        gender?: 'male' | 'female';
         has_note?: boolean;
         ordering?: 'newest' | 'oldest';
         page?: number;
         page_size?: number;
-        residence_city?: string;
         source?: Array<'work_ua' | 'robota_ua'>;
         /** Format: date-time */
         start_at?: string;
@@ -1388,72 +1547,6 @@ export interface Operations {
       '400': ResumeStatusValidationErrors;
       '401': ResumeNoteDetail;
       '404': ResumeNoteDetail;
-    };
-  };
-  client_resumes_cities_retrieve: {
-    input: {
-      query?: {
-        /** Format: date-time */
-        end_at?: string;
-        has_note?: boolean;
-        page?: number;
-        page_size?: number;
-        source?: Array<'work_ua' | 'robota_ua'>;
-        /** Format: date-time */
-        start_at?: string;
-        status?: Array<
-          | 'new'
-          | 'viewed'
-          | 'no_answer'
-          | 'callback'
-          | 'call'
-          | 'considering'
-          | 'waiting'
-          | 'interview'
-          | 'no_show'
-          | 'rescheduled'
-          | 'polygraph'
-          | 'screening'
-          | 'approved'
-          | 'reserve'
-          | 'offer'
-          | 'hired'
-          | 'internship'
-          | 'working'
-          | 'rejected'
-          | 'declined'
-          | 'blacklist'
-          | 'wrong_number'
-          | 'not_relevant'
-          | 'dismissed'
-          | 'archived'
-        >;
-      };
-    };
-    response: {
-      count: number;
-      total_pages: number;
-      current_page: number;
-      page_size: number;
-      items_on_page: number;
-      next: string | null;
-      previous: string | null;
-      results: Array<string>;
-    };
-    responses: {
-      '200': {
-        count: number;
-        total_pages: number;
-        current_page: number;
-        page_size: number;
-        items_on_page: number;
-        next: string | null;
-        previous: string | null;
-        results: Array<string>;
-      };
-      '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
     };
   };
   client_resumes_new_counts_retrieve: {

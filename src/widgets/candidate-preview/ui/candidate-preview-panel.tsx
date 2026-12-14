@@ -1,3 +1,4 @@
+import { candidateCityLabel } from '@/features/candidates';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ResultState } from '@/shared/ui/result-state';
 import { CandidatePreview } from './candidate-preview';
@@ -32,12 +33,10 @@ export function CandidatePreviewPanel({
     return (
         <CandidatePreview
             candidate={candidate}
-            city={
-                cities.find((city) => city.residenceCity === candidate.city)
-                    ?.label ??
-                candidate.city ??
-                ''
-            }
+            city={candidateCityLabel(
+                candidate.city,
+                cities.find((c) => c.id === candidate.searchCityId)?.label,
+            )}
             status={model.status}
             statusPending={model.statusPending}
             note={model.value}

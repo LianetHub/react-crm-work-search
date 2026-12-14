@@ -1,9 +1,9 @@
+import { candidateCityLabel, CandidateFilters } from '@/features/candidates';
 import {
     CandidateCard,
     CandidateCardFeedback,
     CandidateClearDialog,
 } from '@/widgets/candidate-card';
-import { CandidateFilters } from '@/features/candidates';
 import styles from './carousel.module.scss';
 import { useCarouselPage } from '../model/use-carousel-page';
 import { CarouselHeader } from './carousel-header';
@@ -55,7 +55,7 @@ export function CarouselPage() {
                     showSkeleton={showSkeleton}
                     variant="carousel"
                     header={header}
-                    context={`Источник ${source}, статус ${status}${model.state.city ? `, город ${selectedCity}` : ''}`}
+                    context={`Источник ${source}, статус ${status}${selectedCity ? `, город ${selectedCity}` : ''}`}
                     footer={
                         <>
                             {narrow && card.hasFeedback && (
@@ -77,13 +77,12 @@ export function CarouselPage() {
                         </>
                     }
                     candidate={candidate}
-                    city={
+                    city={candidateCityLabel(
+                        candidate.city,
                         model.cities.find(
-                            (c) => c.residenceCity === candidate.city,
-                        )?.label ??
-                        candidate.city ??
-                        ''
-                    }
+                            (c) => c.id === candidate.searchCityId,
+                        )?.label,
+                    )}
                     status={card.status}
                     statusPending={card.statusPending}
                     note={card.value}
@@ -122,7 +121,6 @@ export function CarouselPage() {
             {filters && (
                 <CandidateFilters
                     state={model.state}
-                    cities={model.cities}
                     onClose={() => setFilters(false)}
                     onApply={(value) => {
                         setFilters(false);

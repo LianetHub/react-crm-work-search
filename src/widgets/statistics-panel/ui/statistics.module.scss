@@ -129,7 +129,7 @@
 
 .tableViewport {
     width: 100%;
-    min-height: 15rem;
+    overflow-x: auto;
 }
 
 .sources,
@@ -225,7 +225,7 @@
 
     :global(.crm-table) {
         width: 100%;
-        table-layout: fixed;
+        table-layout: auto;
         border-collapse: collapse;
     }
 

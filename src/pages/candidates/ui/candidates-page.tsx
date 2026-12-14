@@ -28,12 +28,7 @@ export function CandidatesPage() {
                 onFilter={model.filter}
                 onOpen={model.open}
                 onRetry={model.retry}
-                notices={
-                    <CandidateNotices
-                        cities={model.cities}
-                        onFilter={model.filter}
-                    />
-                }
+                notices={<CandidateNotices onFilter={model.filter} />}
                 preview={
                     !narrow && previewId !== undefined ? (
                         <CandidatePreviewPanel

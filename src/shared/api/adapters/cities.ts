@@ -1,5 +1,10 @@
 import type { WireClient } from '../wire';
-import { type Services, type CityInput } from '../contracts';
+import {
+    ok,
+    type CityOption,
+    type Services,
+    type CityInput,
+} from '../contracts';
 import { map, missing, page, city, cityBody } from '../mappers';
 
 export function createCitiesServices(
@@ -7,6 +12,55 @@ export function createCitiesServices(
 ): Pick<Services, 'cities'> {
     return {
         cities: {
+            active: async () => {
+                const cities = new Map<number, CityOption>();
+                let workPages = 1;
+                let robotaPages = 1;
+                for (
+                    let current = 1;
+                    current <= Math.max(workPages, robotaPages);
+                    current++
+                ) {
+                    const result = await wire('cities_retrieve', {
+                        query: {
+                            page_size: 100,
+                            work_ua_page: current <= workPages ? current : 1,
+                            robota_ua_page:
+                                current <= robotaPages ? current : 1,
+                        },
+                    });
+                    if (result.kind !== 'ok') {
+                        return result;
+                    }
+                    const { work_ua, robota_ua } = result.data;
+                    workPages = work_ua.total_pages;
+                    robotaPages = robota_ua.total_pages;
+                    for (const [source, group] of [
+                        ['work', work_ua],
+                        ['robotaua', robota_ua],
+                    ] as const) {
+                        if (current > group.total_pages) {
+                            continue;
+                        }
+                        for (const { id, name } of group.results) {
+                            const entry: CityOption = cities.get(id) ?? {
+                                id,
+                                label: name,
+                                sources: [],
+                            };
+                            if (!entry.sources.includes(source)) {
+                                entry.sources.push(source);
+                            }
+                            cities.set(id, entry);
+                        }
+                    }
+                }
+                return ok(
+                    [...cities.values()].sort((a, b) =>
+                        a.label.localeCompare(b.label, 'uk'),
+                    ),
+                );
+            },
             search: missing(
                 'A05',
                 'Каталог городов для поиска не опубликован.',

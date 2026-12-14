@@ -1031,7 +1031,7 @@
     "/api/v1/admin/resumes/": {
       "get": {
         "operationId": "admin_resumes_list",
-        "description": "is_trash отбирает резюме по корзине, accepted — по дате одобрения, filled — по дате заполнения. Все три фильтра применяются одновременно. По умолчанию каждый фильтр равен false. По умолчанию выдаётся 9 записей на страницу, максимум — 100.",
+        "description": "is_trash отбирает резюме по корзине, accepted — по дате одобрения, filled — по дате заполнения. Все три фильтра применяются одновременно. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. По умолчанию каждый фильтр равен false. По умолчанию выдаётся 9 записей на страницу, максимум — 100.",
         "summary": "Получить список резюме",
         "parameters": [
           {
@@ -1042,6 +1042,29 @@
               "default": false
             },
             "description": "true — одобренные, false — без даты одобрения."
+          },
+          {
+            "in": "query",
+            "name": "city_id",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "maximum": 9223372036854776000,
+                "minimum": 1,
+                "format": "int64"
+              }
+            },
+            "description": "ID городов из GET /api/v1/cities/ (поле id). Повторите параметр для нескольких городов.",
+            "examples": {
+              "ГородаПоиска": {
+                "value": [
+                  12,
+                  13
+                ],
+                "summary": "Города поиска"
+              }
+            }
           },
           {
             "in": "query",
@@ -1113,6 +1136,7 @@
                           "photo_url": null,
                           "phone": null,
                           "residence_city": "Киев",
+                          "search_city_id": 12,
                           "work_locations": "Киев",
                           "work_experience": "Три года в продажах",
                           "education": null,
@@ -1257,7 +1281,7 @@
       },
       "post": {
         "operationId": "admin_resumes_create",
-        "description": "Обязательны источник (work_ua или robota_ua), ФИО, должность и телефон. Сервер генерирует внешний идентификатор и выставляет одно текущее время в created_at, filled_at, claimed_at и accepted_at. Действие фиксируется в журнале администратора.",
+        "description": "Обязательны источник (work_ua или robota_ua), ФИО, должность, телефон и search_city_id — ID города из GET /api/v1/cities/. Сервер генерирует внешний идентификатор и выставляет одно текущее время в created_at, filled_at, claimed_at и accepted_at. Действие фиксируется в журнале администратора.",
         "summary": "Добавить резюме вручную",
         "tags": [
           "Резюме"
@@ -1278,6 +1302,7 @@
                     "age": 30,
                     "residence_city": "Киев",
                     "work_locations": "Киев",
+                    "search_city_id": 12,
                     "work_experience": "Три года в продажах",
                     "education": "Высшее образование"
                   },
@@ -1320,6 +1345,7 @@
                       "age": 30,
                       "residence_city": "Киев",
                       "work_locations": "Киев",
+                      "search_city_id": 12,
                       "work_experience": "Три года в продажах",
                       "education": "Высшее образование",
                       "id": 13,
@@ -1475,6 +1501,7 @@
                       "photo_url": null,
                       "phone": null,
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -1590,7 +1617,7 @@
       },
       "patch": {
         "operationId": "admin_resumes_partial_update",
-        "description": "Частично изменяет поля резюме. Передавайте только поля, которые нужно изменить. Для загрузки photo используйте multipart/form-data, для удаления загруженного фото передайте photo: null в JSON. Загруженное фото имеет приоритет над photo_url из источника. Можно изменить источник, внешний ID, данные кандидата, корзину и даты состояния. Изменение дат и источника влияет на видимость и статистику. Действие фиксируется в журнале.",
+        "description": "Частично изменяет поля резюме. Передавайте только поля, которые нужно изменить. Для загрузки photo используйте multipart/form-data, для удаления загруженного фото передайте photo: null в JSON. Загруженное фото имеет приоритет над photo_url из источника. Можно изменить источник, внешний ID, данные кандидата, корзину и даты состояния. Город поиска меняется через search_city_id — ID города из GET /api/v1/cities/. Изменение дат и источника влияет на видимость и статистику. Действие фиксируется в журнале.",
         "summary": "Изменить резюме",
         "parameters": [
           {
@@ -1616,7 +1643,8 @@
                   "value": {
                     "full_name": "Олена Приклад",
                     "gender": "female",
-                    "residence_city": "Киев"
+                    "residence_city": "Киев",
+                    "search_city_id": 12
                   },
                   "summary": "Изменить данные кандидата"
                 },
@@ -1674,6 +1702,7 @@
                       "photo_url": null,
                       "phone": null,
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -2051,6 +2080,7 @@
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -2231,6 +2261,7 @@
                       "photo_url": null,
                       "phone": null,
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -2377,7 +2408,7 @@
     "/api/v1/admin/resumes/import/": {
       "post": {
         "operationId": "admin_resumes_import_create",
-        "description": "Запрашивает одно резюме в Work.ua или Robota.ua по внешнему ID через штатный парсер источника с его прокси и повторами. До успешного получения данных запись в базе не создаётся. Затем создаёт уже заполненное и одобренное резюме с переданным телефоном. Во все даты состояния устанавливается один момент создания. Повторное добавление того же источника и внешнего ID не допускается. Действие фиксируется в журнале администратора.",
+        "description": "Запрашивает одно резюме в Work.ua или Robota.ua по внешнему ID через штатный парсер источника с его прокси и повторами. Обязательный search_city_id — ID города из GET /api/v1/cities/. До успешного получения данных запись в базе не создаётся. Затем создаёт уже заполненное и одобренное резюме с переданным телефоном. Во все даты состояния устанавливается один момент создания. Повторное добавление того же источника и внешнего ID не допускается. Действие фиксируется в журнале администратора.",
         "summary": "Получить и добавить резюме из источника",
         "tags": [
           "Резюме"
@@ -2393,7 +2424,8 @@
                   "value": {
                     "source": "work_ua",
                     "external_id": "123456",
-                    "phone": "+12025550123"
+                    "phone": "+12025550123",
+                    "search_city_id": 12
                   },
                   "summary": "Получение и добавление резюме"
                 }
@@ -2437,6 +2469,7 @@
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -2796,7 +2829,7 @@
     "/api/v1/admin/resumes/statistics/": {
       "get": {
         "operationId": "admin_resumes_statistics_retrieve",
-        "description": "Отчёт по Work.ua, Robota.ua или обоим источникам. По умолчанию учитываются оба источника. Передайте обе границы интервала, start_at и end_at, в формате ISO 8601. Время без смещения считается UTC. Границы интервала возвращаются в UTC. Начало включается, конец исключается.\n\nРучные одобрения считаются по accepted_at, включая резюме, добавленные вручную через API. Автоматические одобрения считаются по времени создания повторных записей. В ожидающие входят созданные за период резюме без accepted_at, включая корзину. Всего одобрено — сумма ручных и автоматических одобрений.",
+        "description": "Отчёт по Work.ua, Robota.ua или обоим источникам. По умолчанию учитываются оба источника. Передайте обе границы интервала, start_at и end_at, в формате ISO 8601. Время без смещения считается UTC. Границы интервала возвращаются в UTC. Начало включается, конец исключается.\n\nРучные одобрения считаются по accepted_at, включая резюме, добавленные вручную через API. Автоматические одобрения считаются по accepted_at повторных записей. В ожидающие входят созданные за период резюме без accepted_at, включая корзину. Всего одобрено — сумма ручных и автоматических одобрений. Все показатели приводятся в общем итоге, по источникам и по городам. В cities каждого источника приведены показатели по активным для него городам, включая города с нулевыми значениями. Резюме относятся к городу по search_city_id. Старые резюме без города и резюме отключённых городов входят в общие показатели и показатели источников, но не отображаются в разбивке по городам. Активность города определяется на момент запроса. Запись считается дублем, если другая запись с таким же external_id есть у того же источника, независимо от её даты и статуса. В подсчёт входят одобренные за период и ожидающие, созданные за период. Если совпадающих записей несколько, каждая из них считается дублем.",
         "summary": "Получить статистику резюме",
         "parameters": [
           {
@@ -2868,12 +2901,73 @@
                       "source": "work_ua",
                       "start_at": "2026-11-24T21:00:00Z",
                       "end_at": "2026-11-25T21:00:00Z",
+                      "new_count": 20,
+                      "duplicate_count": 30,
                       "manually_approved": 30,
                       "automatically_approved": 12,
                       "pending_approval": 8,
-                      "total_approved": 42
+                      "total_approved": 42,
+                      "sources": [
+                        {
+                          "source": "work_ua",
+                          "new_count": 20,
+                          "duplicate_count": 30,
+                          "manually_approved": 30,
+                          "automatically_approved": 12,
+                          "pending_approval": 8,
+                          "total_approved": 42,
+                          "cities": [
+                            {
+                              "id": 12,
+                              "name": "Киев",
+                              "new_count": 12,
+                              "duplicate_count": 20,
+                              "manually_approved": 20,
+                              "automatically_approved": 8,
+                              "pending_approval": 4,
+                              "total_approved": 28
+                            }
+                          ]
+                        }
+                      ]
                     },
                     "summary": "Статистика Work.ua за один день"
+                  },
+                  "ОбаИсточникаБезРезюмеЗаПериод": {
+                    "value": {
+                      "source": "all",
+                      "start_at": "2026-11-24T21:00:00Z",
+                      "end_at": "2026-11-25T21:00:00Z",
+                      "new_count": 0,
+                      "duplicate_count": 0,
+                      "manually_approved": 0,
+                      "automatically_approved": 0,
+                      "pending_approval": 0,
+                      "total_approved": 0,
+                      "sources": [
+                        {
+                          "source": "work_ua",
+                          "new_count": 0,
+                          "duplicate_count": 0,
+                          "manually_approved": 0,
+                          "automatically_approved": 0,
+                          "pending_approval": 0,
+                          "total_approved": 0,
+                          "cities": []
+                        },
+                        {
+                          "source": "robota_ua",
+                          "new_count": 0,
+                          "duplicate_count": 0,
+                          "manually_approved": 0,
+                          "automatically_approved": 0,
+                          "pending_approval": 0,
+                          "total_approved": 0,
+                          "cities": []
+                        }
+                      ]
+                    },
+                    "summary": "Оба источника без резюме за период"
                   }
                 }
               }
@@ -3884,6 +3978,191 @@
         }
       }
     },
+    "/api/v1/cities/": {
+      "get": {
+        "operationId": "cities_retrieve",
+        "description": "Города сгруппированы по сайтам и включаются в группу по флагу активности соответствующего сайта. id — ID города в нашей базе, source_id — ID на сайте, он может быть пустым. Список не зависит от подписок и резюме. Каждая группа пагинируется отдельно и сортируется по названию и ID. Общий page_size по умолчанию 9, максимум 100.",
+        "summary": "Получить активные города по сайтам",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Размер каждой страницы, по умолчанию 9, максимум 100."
+          },
+          {
+            "in": "query",
+            "name": "robota_ua_page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Страница городов Robota.ua, по умолчанию 1."
+          },
+          {
+            "in": "query",
+            "name": "work_ua_page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Страница городов Work.ua, по умолчанию 1."
+          }
+        ],
+        "tags": [
+          "Города"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientCityGroups"
+                },
+                "examples": {
+                  "АктивныеГорода": {
+                    "value": {
+                      "work_ua": {
+                        "count": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 1,
+                        "next": null,
+                        "previous": null,
+                        "results": [
+                          {
+                            "id": 12,
+                            "name": "Киев",
+                            "source_id": "kyiv"
+                          }
+                        ]
+                      },
+                      "robota_ua": {
+                        "count": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 1,
+                        "next": null,
+                        "previous": null,
+                        "results": [
+                          {
+                            "id": 12,
+                            "name": "Киев",
+                            "source_id": "1"
+                          }
+                        ]
+                      }
+                    },
+                    "summary": "Активные города"
+                  },
+                  "НетАктивныхГородов": {
+                    "value": {
+                      "work_ua": {
+                        "count": 0,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 0,
+                        "next": null,
+                        "previous": null,
+                        "results": []
+                      },
+                      "robota_ua": {
+                        "count": 0,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "page_size": 9,
+                        "items_on_page": 0,
+                        "next": null,
+                        "previous": null,
+                        "results": []
+                      }
+                    },
+                    "summary": "Нет активных городов"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Страница не найдена.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/client/notifications/": {
       "get": {
         "operationId": "client_notifications_list",
@@ -4024,9 +4303,62 @@
     "/api/v1/client/resumes/": {
       "get": {
         "operationId": "client_resumes_list",
-        "description": "В выдачу попадают одобренные резюме вне корзины, если публикация произошла в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате публикации резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Параметр ordering=oldest меняет направление. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие.",
+        "description": "В выдачу попадают одобренные резюме вне корзины, если публикация произошла в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Возраст age_from и age_to задаётся включительно, gender принимает male или female. При фильтрации по возрасту или полу резюме без соответствующего значения исключаются. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате публикации резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Параметр ordering=oldest меняет направление. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие.",
         "summary": "Получить доступные резюме",
         "parameters": [
+          {
+            "in": "query",
+            "name": "age_from",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Минимальный возраст включительно.",
+            "examples": {
+              "ВозрастОт": {
+                "value": 25,
+                "summary": "Возраст от"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "age_to",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Максимальный возраст включительно.",
+            "examples": {
+              "ВозрастДо": {
+                "value": 40,
+                "summary": "Возраст до"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "city_id",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "maximum": 9223372036854776000,
+                "minimum": 1,
+                "format": "int64"
+              }
+            },
+            "description": "ID городов из GET /api/v1/cities/ (поле id). Повторите параметр для нескольких городов.",
+            "examples": {
+              "ГородаПоиска": {
+                "value": [
+                  12,
+                  13
+                ],
+                "summary": "Города поиска"
+              }
+            }
+          },
           {
             "in": "query",
             "name": "end_at",
@@ -4035,6 +4367,25 @@
               "format": "date-time"
             },
             "description": "Конец периода исключительно, ISO 8601."
+          },
+          {
+            "in": "query",
+            "name": "gender",
+            "schema": {
+              "enum": [
+                "male",
+                "female"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Пол кандидата.\n\n* `male` - Мужской\n* `female` - Женский",
+            "examples": {
+              "ПолКандидата": {
+                "value": "female",
+                "summary": "Пол кандидата"
+              }
+            }
           },
           {
             "in": "query",
@@ -4080,21 +4431,6 @@
             "description": "Количество записей на странице. Максимум — 100.",
             "schema": {
               "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "residence_city",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": "Полное название города проживания без учёта регистра.",
-            "examples": {
-              "ГородПроживания": {
-                "value": "Київ",
-                "summary": "Город проживания"
-              }
             }
           },
           {
@@ -4213,6 +4549,7 @@
                           "photo_url": null,
                           "phone": "+12025550123",
                           "residence_city": "Киев",
+                          "search_city_id": 12,
                           "work_locations": "Киев",
                           "work_experience": "Три года в продажах",
                           "education": null,
@@ -4392,6 +4729,7 @@
                       "photo_url": null,
                       "phone": "+12025550123",
                       "residence_city": "Киев",
+                      "search_city_id": 12,
                       "work_locations": "Киев",
                       "work_experience": "Три года в продажах",
                       "education": null,
@@ -5532,285 +5870,10 @@
         }
       }
     },
-    "/api/v1/client/resumes/cities/": {
-      "get": {
-        "operationId": "client_resumes_cities_retrieve",
-        "description": "Уникальные непустые города из всех доступных клиенту резюме, включая доступ после окончания подписки. Применяются фильтры source, status, start_at, end_at и has_note; выбранный residence_city и страница списка резюме не влияют на состав. Регистр при объединении городов не учитывается; название возвращается как в резюме и подходит для фильтра residence_city. Список городов пагинируется отдельно: по умолчанию 9, максимум 100.",
-        "summary": "Получить города доступных резюме",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "end_at",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "description": "Конец периода исключительно, ISO 8601."
-          },
-          {
-            "in": "query",
-            "name": "has_note",
-            "schema": {
-              "type": "boolean"
-            },
-            "description": "Наличие текста личной заметки."
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "Номер страницы городов."
-          },
-          {
-            "in": "query",
-            "name": "page_size",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "Количество городов на странице, максимум 100."
-          },
-          {
-            "in": "query",
-            "name": "source",
-            "schema": {
-              "type": "array",
-              "items": {
-                "enum": [
-                  "work_ua",
-                  "robota_ua"
-                ],
-                "type": "string",
-                "description": "* `work_ua` - work_ua\n* `robota_ua` - robota_ua"
-              }
-            },
-            "description": "Повторите параметр source для обоих источников. Без параметра учитываются оба."
-          },
-          {
-            "in": "query",
-            "name": "start_at",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "description": "Начало периода включительно, ISO 8601."
-          },
-          {
-            "in": "query",
-            "name": "status",
-            "schema": {
-              "type": "array",
-              "items": {
-                "enum": [
-                  "new",
-                  "viewed",
-                  "no_answer",
-                  "callback",
-                  "call",
-                  "considering",
-                  "waiting",
-                  "interview",
-                  "no_show",
-                  "rescheduled",
-                  "polygraph",
-                  "screening",
-                  "approved",
-                  "reserve",
-                  "offer",
-                  "hired",
-                  "internship",
-                  "working",
-                  "rejected",
-                  "declined",
-                  "blacklist",
-                  "wrong_number",
-                  "not_relevant",
-                  "dismissed",
-                  "archived"
-                ],
-                "type": "string",
-                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
-              }
-            },
-            "description": "Личные статусы. Можно повторить параметр status для выбора нескольких статусов."
-          }
-        ],
-        "tags": [
-          "Резюме клиента"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "count",
-                    "total_pages",
-                    "current_page",
-                    "page_size",
-                    "items_on_page",
-                    "next",
-                    "previous",
-                    "results"
-                  ],
-                  "properties": {
-                    "count": {
-                      "type": "integer"
-                    },
-                    "total_pages": {
-                      "type": "integer"
-                    },
-                    "current_page": {
-                      "type": "integer"
-                    },
-                    "page_size": {
-                      "type": "integer"
-                    },
-                    "items_on_page": {
-                      "type": "integer"
-                    },
-                    "next": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "previous": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "results": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                },
-                "examples": {
-                  "ДоступныеГорода": {
-                    "value": {
-                      "count": 2,
-                      "total_pages": 1,
-                      "current_page": 1,
-                      "page_size": 9,
-                      "items_on_page": 2,
-                      "next": null,
-                      "previous": null,
-                      "results": [
-                        "Дніпро",
-                        "Київ"
-                      ]
-                    },
-                    "summary": "Доступные города"
-                  }
-                }
-              }
-            },
-            "description": "",
-            "headers": {
-              "X-Request-ID": {
-                "description": "Идентификатор запроса. В логах это поле request_id.",
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
-              }
-            }
-          },
-          "400": {
-            "description": "Недопустимый фильтр.",
-            "headers": {
-              "X-Request-ID": {
-                "description": "Идентификатор запроса. В логах это поле request_id.",
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "Ошибки полей или общая ошибка запроса."
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Требуется действующий JWT.",
-            "headers": {
-              "X-Request-ID": {
-                "description": "Идентификатор запроса. В логах это поле request_id.",
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "detail": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "detail"
-                  ],
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Страница не найдена.",
-            "headers": {
-              "X-Request-ID": {
-                "description": "Идентификатор запроса. В логах это поле request_id.",
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "detail": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "detail"
-                  ],
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/client/resumes/new-counts/": {
       "get": {
         "operationId": "client_resumes_new_counts_retrieve",
-        "description": "Считает доступные клиенту записи после его отметки отдельно по источнику и городу. duplicate_count содержит записи, у которых есть другая доступная запись с тем же external_id на том же сайте. Остальные входят в new_count. Дубли ищутся среди всех доступных записей на момент as_of, в том числе уже отмеченных просмотренными. Если доступных версий несколько, каждая неотмеченная версия считается дублем. До первого подтверждения учитываются все доступные резюме. Передайте as_of из ответа при подтверждении просмотра выбранного источника.",
+        "description": "Считает все доступные клиенту записи после его отметки отдельно по источнику и городу. Города в этом счётчике группируются по текстовому residence_city из резюме. До первого подтверждения учитываются все доступные резюме. Передайте as_of из ответа при подтверждении просмотра выбранного источника.",
         "summary": "Получить число новых кандидатов",
         "tags": [
           "Резюме клиента"
@@ -5828,31 +5891,28 @@
                   "$ref": "#/components/schemas/ResumeNewCounts"
                 },
                 "examples": {
-                  "НовыеИПовторныеРезюмеИзДнепра": {
+                  "ДваНовыхПоступленияИзДнепра": {
                     "value": {
                       "as_of": "2026-11-26T10:00:00Z",
                       "sources": [
                         {
                           "source": "work_ua",
                           "new_count": 2,
-                          "duplicate_count": 1,
                           "cities": [
                             {
                               "residence_city": "Дніпро",
-                              "new_count": 2,
-                              "duplicate_count": 1
+                              "new_count": 2
                             }
                           ]
                         },
                         {
                           "source": "robota_ua",
                           "new_count": 0,
-                          "duplicate_count": 0,
                           "cities": []
                         }
                       ]
                     },
-                    "summary": "Новые и повторные резюме из Днепра"
+                    "summary": "Два новых поступления из Днепра"
                   }
                 }
               }
@@ -7162,6 +7222,88 @@
           "name"
         ]
       },
+      "ClientCity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID города в нашей базе."
+          },
+          "name": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string",
+            "description": "ID города на соответствующем сайте."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source_id"
+        ]
+      },
+      "ClientCityGroups": {
+        "type": "object",
+        "properties": {
+          "work_ua": {
+            "$ref": "#/components/schemas/ClientCityPage"
+          },
+          "robota_ua": {
+            "$ref": "#/components/schemas/ClientCityPage"
+          }
+        },
+        "required": [
+          "robota_ua",
+          "work_ua"
+        ]
+      },
+      "ClientCityPage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "items_on_page": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientCity"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "current_page",
+          "items_on_page",
+          "next",
+          "page_size",
+          "previous",
+          "results",
+          "total_pages"
+        ]
+      },
       "ClientPersonalNote": {
         "type": "object",
         "properties": {
@@ -7314,6 +7456,12 @@
             "nullable": true,
             "title": "Город проживания"
           },
+          "search_city_id": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "description": "ID нашего города, в выдаче которого найдено резюме, или null."
+          },
           "work_locations": {
             "type": "string",
             "readOnly": true,
@@ -7408,6 +7556,7 @@
           "phone",
           "photo_url",
           "residence_city",
+          "search_city_id",
           "source",
           "visible_at",
           "work_experience",
@@ -8064,6 +8213,10 @@
             "nullable": true,
             "title": "Город проживания"
           },
+          "search_city_id": {
+            "type": "integer",
+            "description": "ID города из GET /api/v1/cities/."
+          },
           "work_locations": {
             "type": "string",
             "nullable": true,
@@ -8147,15 +8300,65 @@
           },
           "new_count": {
             "type": "integer"
-          },
-          "duplicate_count": {
-            "type": "integer"
           }
         },
         "required": [
-          "duplicate_count",
           "new_count",
           "residence_city"
+        ]
+      },
+      "ResumeCityStatistics": {
+        "type": "object",
+        "properties": {
+          "new_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи без другого резюме с тем же external_id у того же источника."
+          },
+          "duplicate_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи с другим резюме с тем же external_id у того же источника."
+          },
+          "manually_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Резюме, одобренные вручную за период."
+          },
+          "automatically_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Автоматически одобренные повторные резюме за период."
+          },
+          "pending_approval": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Созданные за период резюме без одобрения."
+          },
+          "total_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ручные и автоматические одобрения в сумме."
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID города поиска."
+          },
+          "name": {
+            "type": "string",
+            "description": "Название города."
+          }
+        },
+        "required": [
+          "automatically_approved",
+          "duplicate_count",
+          "id",
+          "manually_approved",
+          "name",
+          "new_count",
+          "pending_approval",
+          "total_approved"
         ]
       },
       "ResumeCountsAck": {
@@ -8222,6 +8425,10 @@
             "nullable": true,
             "title": "Город проживания"
           },
+          "search_city_id": {
+            "type": "integer",
+            "description": "ID города из GET /api/v1/cities/."
+          },
           "work_locations": {
             "type": "string",
             "nullable": true,
@@ -8242,6 +8449,7 @@
           "full_name",
           "job_title",
           "phone",
+          "search_city_id",
           "source"
         ]
       },
@@ -8259,11 +8467,16 @@
             "description": "Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс.",
             "maxLength": 32,
             "pattern": "^\\+?\\(?[0-9][0-9 ().-]*[0-9]\\)?$"
+          },
+          "search_city_id": {
+            "type": "integer",
+            "description": "ID города из GET /api/v1/cities/."
           }
         },
         "required": [
           "external_id",
           "phone",
+          "search_city_id",
           "source"
         ]
       },
@@ -8467,6 +8680,12 @@
             "nullable": true,
             "title": "Город проживания"
           },
+          "search_city_id": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "description": "ID нашего города, в выдаче которого найдено резюме, или null."
+          },
           "work_locations": {
             "type": "string",
             "readOnly": true,
@@ -8534,6 +8753,7 @@
           "phone",
           "photo_url",
           "residence_city",
+          "search_city_id",
           "source",
           "work_experience",
           "work_locations"
@@ -8559,9 +8779,6 @@
           "new_count": {
             "type": "integer"
           },
-          "duplicate_count": {
-            "type": "integer"
-          },
           "cities": {
             "type": "array",
             "items": {
@@ -8571,14 +8788,98 @@
         },
         "required": [
           "cities",
-          "duplicate_count",
           "new_count",
           "source"
+        ]
+      },
+      "ResumeSourceStatistics": {
+        "type": "object",
+        "properties": {
+          "new_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи без другого резюме с тем же external_id у того же источника."
+          },
+          "duplicate_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи с другим резюме с тем же external_id у того же источника."
+          },
+          "manually_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Резюме, одобренные вручную за период."
+          },
+          "automatically_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Автоматически одобренные повторные резюме за период."
+          },
+          "pending_approval": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Созданные за период резюме без одобрения."
+          },
+          "total_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ручные и автоматические одобрения в сумме."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source45dEnum"
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeCityStatistics"
+            },
+            "description": "Статистика активных городов источника."
+          }
+        },
+        "required": [
+          "automatically_approved",
+          "cities",
+          "duplicate_count",
+          "manually_approved",
+          "new_count",
+          "pending_approval",
+          "source",
+          "total_approved"
         ]
       },
       "ResumeStatistics": {
         "type": "object",
         "properties": {
+          "new_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи без другого резюме с тем же external_id у того же источника."
+          },
+          "duplicate_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Записи с другим резюме с тем же external_id у того же источника."
+          },
+          "manually_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Резюме, одобренные вручную за период."
+          },
+          "automatically_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Автоматически одобренные повторные резюме за период."
+          },
+          "pending_approval": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Созданные за период резюме без одобрения."
+          },
+          "total_approved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ручные и автоматические одобрения в сумме."
+          },
           "source": {
             "$ref": "#/components/schemas/ResumeStatisticsSourceEnum"
           },
@@ -8590,33 +8891,23 @@
             "type": "string",
             "format": "date-time"
           },
-          "manually_approved": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Резюме, одобренные вручную за период."
-          },
-          "automatically_approved": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Автоматически созданные повторные резюме за период."
-          },
-          "pending_approval": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Созданные за период резюме без одобрения."
-          },
-          "total_approved": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Ручные и автоматические одобрения в сумме."
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeSourceStatistics"
+            },
+            "description": "Статистика по источникам и их активным городам."
           }
         },
         "required": [
           "automatically_approved",
+          "duplicate_count",
           "end_at",
           "manually_approved",
+          "new_count",
           "pending_approval",
           "source",
+          "sources",
           "start_at",
           "total_approved"
         ]

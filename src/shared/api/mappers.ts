@@ -47,6 +47,7 @@ export function candidate(
         photoUrl: data.photo_url,
         phone: data.phone,
         city: data.residence_city,
+        searchCityId: data.search_city_id,
         workLocations: data.work_locations,
         experience: data.work_experience,
         education: data.education,

@@ -63,7 +63,6 @@ export function notificationTarget(event: Notification) {
             {
                 ...parseCandidateLocation(''),
                 source: event.source ?? 'all',
-                city: event.city,
                 statuses: [],
             },
             event.candidateId,
@@ -73,7 +72,6 @@ export function notificationTarget(event: Notification) {
     return candidateUrl({
         ...parseCandidateLocation(''),
         source: event.source ?? 'all',
-        city: event.city,
         statuses: event.read ? [] : ['new'],
     });
 }

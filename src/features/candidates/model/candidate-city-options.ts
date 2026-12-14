@@ -1,40 +1,29 @@
-import type { Candidate, CityOption } from '@/shared/api/contracts';
+import type { CityOption, Source } from '@/shared/api/contracts';
 
 export function candidateCityOptions(
-    candidates: readonly Pick<Candidate, 'city'>[],
-): CityOption[] {
-    const cities = new Map<string, string>();
-
-    for (const candidate of candidates) {
-        const name = candidate.city?.trim();
-        if (!name) {
-            continue;
-        }
-
-        const key = name.toLocaleLowerCase('uk');
-        if (!cities.has(key)) {
-            cities.set(key, name);
-        }
-    }
-
-    return [...cities.values()]
-        .sort((left, right) => left.localeCompare(right, 'uk'))
-        .map((name) => ({ code: name, label: name, residenceCity: name }));
-}
-
-export function candidateCitySelectOptions(
     cities: readonly CityOption[],
-    selected?: string,
+    source: Source | 'all' | 'manual' = 'all',
 ) {
-    const options = cities.map((city) => ({
-        value: city.residenceCity,
-        label: city.label,
-    }));
-
-    // Keep a filter restored from the URL visible before its page arrives.
-    if (selected && !options.some((option) => option.value === selected)) {
-        options.push({ value: selected, label: selected });
+    return cities
+        .filter(
+            (city) =>
+                source === 'all' ||
+                source === 'manual' ||
+                city.sources.includes(source),
+        )
+        .map((city) => ({ value: String(city.id), label: city.label }));
+}
+export function citySummary(cities: readonly CityOption[], ids?: number[]) {
+    if (!ids?.length) {
+        return '';
     }
-
-    return [{ value: '', label: 'Все города' }, ...options];
+    return ids
+        .map((id) => cities.find((city) => city.id === id)?.label ?? '№ ' + id)
+        .join(', ');
+}
+export function candidateCityLabel(residence: string | null, search?: string) {
+    if (!search || search === residence) {
+        return residence || search || '';
+    }
+    return [residence, 'Поиск — ' + search].filter(Boolean).join(' · ');
 }

@@ -114,40 +114,64 @@ test('call read uses resume ID and sends no body', async () => {
     expect(requests[0].init?.body).toBeUndefined();
 });
 
-test('city options read all city pages and exclude selected city and resume pagination', async () => {
+test('active city groups page independently and merge only equal internal IDs', async () => {
     const paths: string[] = [];
     const services = createApiServices(async (path) => {
         paths.push(path);
         const page = paths.length;
+        function group(current: number, total: number) {
+            return {
+                count: total,
+                total_pages: total,
+                current_page: current,
+                page_size: 100,
+                items_on_page: 1,
+                next:
+                    current < total
+                        ? 'https://example.test/api/v1/cities/?work_ua_page=2'
+                        : null,
+                previous: null,
+                results: [
+                    {
+                        id: current,
+                        name: current === 1 ? 'Київ' : 'Львів',
+                        source_id: '',
+                    },
+                ],
+            };
+        }
         return Response.json({
-            count: 2,
-            total_pages: 2,
-            current_page: page,
-            page_size: 100,
-            items_on_page: 1,
-            next: page === 1 ? 'next' : null,
-            previous: null,
-            results: [page === 1 ? 'Київ' : 'Львів'],
+            work_ua: group(page, 2),
+            robota_ua: group(1, 1),
         });
     });
-    const result = await services.candidates.cities({
-        page: 1306,
-        pageSize: 5,
-        city: 'Київ',
-        sources: ['work'],
-        statuses: ['viewed'],
-    });
-    expect(result).toMatchObject({
+    expect(await services.cities.active()).toMatchObject({
         kind: 'ok',
-        data: [{ residenceCity: 'Київ' }, { residenceCity: 'Львів' }],
+        data: [
+            { id: 1, label: 'Київ', sources: ['work', 'robotaua'] },
+            { id: 2, label: 'Львів', sources: ['work'] },
+        ],
     });
     expect(paths).toHaveLength(2);
-    expect(paths[0]).toContain('page_size=100');
-    expect(paths[1]).toContain('page=2');
-    expect(paths.join('')).not.toContain('residence_city');
-    expect(paths[0]).toContain('source=work_ua');
+    expect(paths[0]).toContain('/api/v1/cities/?');
+    expect(paths[1]).toContain('work_ua_page=2');
+    expect(paths[1]).toContain('robota_ua_page=1');
 });
-
+test('queue filter repeats city IDs and PATCH changes only the search city', async () => {
+    const { services, requests } = harness(resume);
+    await services.moderation.list({
+        page: 1,
+        pageSize: 5,
+        cityIds: [12, 13],
+        accepted: true,
+        filled: true,
+    });
+    expect(requests[0].path).toContain('city_id=12&city_id=13');
+    await services.moderation.edit(12, { searchCityId: 13 });
+    expect(JSON.parse(String(requests[1].init?.body))).toEqual({
+        search_city_id: 13,
+    });
+});
 test('password endpoint accepts 204 without JSON', async () => {
     const { services, requests } = harness(null, 204);
     expect(

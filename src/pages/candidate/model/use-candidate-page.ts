@@ -1,6 +1,10 @@
+import {
+    candidateCityLabel,
+    useCandidateCities,
+    useCandidateCard,
+} from '@/features/candidates';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { candidateUrl, parseCandidateLocation } from '@/app/candidate-location';
-import { useCandidateCard } from '@/features/candidates';
 import {
     useSubscriptions,
     useSubscriptionClock,
@@ -34,7 +38,11 @@ export function useCandidatePage(id: number) {
                   (item) => item.source === candidate?.source,
               )
             : undefined;
-    const city = candidate?.city ?? '';
+    const { cities } = useCandidateCities();
+    const city = candidateCityLabel(
+        candidate?.city ?? null,
+        cities.find((c) => c.id === candidate?.searchCityId)?.label,
+    );
 
     function back() {
         if (state?.fromDuplicate) {

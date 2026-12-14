@@ -17,10 +17,13 @@ test('query keeps repeated values, false and zero; omits only undefined/null', (
     );
 });
 
-test('UI source is translated and the full city name reaches the API', () => {
+test('UI source is translated and repeatable city IDs reach the API', () => {
     const result = candidateRequest({
         sources: ['work'],
-        city: ' Дніпро ',
+        cityIds: [12, 13],
+        ageFrom: 0,
+        ageTo: 62,
+        gender: 'female',
         statuses: ['new'],
         page: 2,
         pageSize: 5,
@@ -29,7 +32,10 @@ test('UI source is translated and the full city name reaches the API', () => {
         kind: 'ok',
         data: {
             source: ['work_ua'],
-            residence_city: 'Дніпро',
+            city_id: [12, 13],
+            age_from: 0,
+            age_to: 62,
+            gender: 'female',
             status: ['new'],
             page: 2,
             page_size: 5,
@@ -144,6 +150,7 @@ test('manual-create optional fields are omitted before schema validation', async
     });
     const result = await api.import.createManual({
         source: 'work',
+        searchCityId: 12,
         fullName: 'Demo Candidate',
         jobTitle: 'Demo role',
         phone: '+380000000000',
@@ -151,6 +158,7 @@ test('manual-create optional fields are omitted before schema validation', async
     assert.deepEqual(sent, {
         source: 'work_ua',
         full_name: 'Demo Candidate',
+        search_city_id: 12,
         job_title: 'Demo role',
         phone: '+380000000000',
     });

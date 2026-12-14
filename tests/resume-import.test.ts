@@ -42,6 +42,7 @@ it('posts import by source and external_id', async () => {
             {
                 id: 9001,
                 source: 'work_ua',
+                search_city_id: 12,
                 external_id: '1234567',
                 full_name: 'Imported',
                 job_title: 'Role',
@@ -64,6 +65,7 @@ it('posts import by source and external_id', async () => {
     });
 
     const created = await s.import.importResume({
+        searchCityId: 12,
         source: 'work',
         externalId: '1234567',
         phone: '+380671234567',
@@ -80,6 +82,7 @@ it('posts import by source and external_id', async () => {
             path: 'POST /api/v1/admin/resumes/import/',
             body: {
                 source: 'work_ua',
+                search_city_id: 12,
                 external_id: '1234567',
                 phone: '+380671234567',
             },

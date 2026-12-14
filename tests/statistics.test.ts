@@ -12,30 +12,47 @@ const query: StatisticsQuery = {
 };
 
 it('does not present a partial source or inconsistent total as complete statistics', async () => {
-    const read = vi.fn(async (q: StatisticsQuery) =>
-        ok<Statistics>({
-            ...q,
-            manual: q.source === 'all' ? 4 : 2,
-            automatic: 0,
-            pending: 0,
-            total: q.source === 'all' ? 4 : 2,
-        }),
-    );
-    expect((await loadStatistics(read, query)).kind).toBe('ok');
-    expect(read).toHaveBeenCalledTimes(3);
-    const partial = async (q: StatisticsQuery) =>
-        q.source === 'all'
-            ? read(q)
-            : ({
-                  kind: 'error',
-                  code: 'network',
-                  message: 'Нет сети',
-              } as const);
-    expect((await loadStatistics(partial, query)).kind).toBe('error');
-    const wrong = async (q: StatisticsQuery) =>
-        ok<Statistics>({ ...q, manual: 2, automatic: 0, pending: 0, total: 2 });
-    expect(await loadStatistics(wrong, query)).toMatchObject({
-        kind: 'error',
-        code: 'contract',
+    const metrics = {
+        newCount: 3,
+        duplicateCount: 1,
+        manual: 4,
+        automatic: 0,
+        pending: 0,
+        total: 4,
+    };
+    const empty = {
+        newCount: 0,
+        duplicateCount: 0,
+        manual: 0,
+        automatic: 0,
+        pending: 0,
+        total: 0,
+    };
+    const stats: Statistics = {
+        ...query,
+        ...metrics,
+        sources: [
+            {
+                source: 'work',
+                ...metrics,
+                cities: [{ id: 1, name: 'Київ', ...empty }],
+            },
+            { source: 'robotaua', ...empty, cities: [] },
+        ],
+    };
+    const read = vi.fn(async () => ok(stats));
+    expect(await loadStatistics(read, query)).toMatchObject({
+        kind: 'ok',
+        data: { rows: stats.sources },
     });
+    expect(read).toHaveBeenCalledTimes(1);
+    for (const invalid of [
+        { ...stats, total: 2 },
+        { ...stats, newCount: 5 },
+        { ...stats, sources: stats.sources.slice(0, 1) },
+    ]) {
+        expect(
+            await loadStatistics(async () => ok(invalid), query),
+        ).toMatchObject({ kind: 'error', code: 'contract' });
+    }
 });

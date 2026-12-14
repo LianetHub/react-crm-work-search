@@ -1,3 +1,4 @@
+import { TextField } from '@/shared/ui/text-field';
 import { Text } from '@/shared/ui/typography';
 import { useState } from 'react';
 import { CheckIcon } from '@phosphor-icons/react';
@@ -7,7 +8,7 @@ import { CandidateCityFilter } from './candidate-city-filter';
 import { Segmented } from '@/shared/ui/segmented';
 import { resumeStatusEntries } from '@/entities/candidate';
 import type { CandidateLocation } from '@/app/candidate-location';
-import type { CityOption, Status } from '@/shared/api/contracts';
+import type { Status } from '@/shared/api/contracts';
 import { candidateRowsStyles as styles } from '@/widgets/candidate-rows/styles';
 
 const SOURCE_OPTIONS = [
@@ -17,16 +18,18 @@ const SOURCE_OPTIONS = [
 ];
 export function CandidateFilters({
     state,
-    cities,
     onClose,
     onApply,
 }: {
     state: CandidateLocation;
-    cities: CityOption[];
     onClose: () => void;
     onApply: (value: CandidateLocation) => void;
 }) {
     const [draft, setDraft] = useState(state);
+    const invalid =
+        draft.ageFrom !== undefined &&
+        draft.ageTo !== undefined &&
+        draft.ageFrom > draft.ageTo;
 
     return (
         <Dialog
@@ -34,6 +37,7 @@ export function CandidateFilters({
             title="Фильтры"
             cancelLabel="Сбросить"
             confirmLabel="Применить"
+            confirmDisabled={invalid}
             confirmIcon={
                 <CheckIcon className="crm-element crm-icon" size={20} />
             }
@@ -43,13 +47,16 @@ export function CandidateFilters({
                     ...draft,
                     source: 'all',
                     statuses: [],
-                    city: undefined,
+                    cityIds: undefined,
+                    ageFrom: undefined,
+                    ageTo: undefined,
+                    gender: undefined,
                 })
             }
             onConfirm={() =>
                 onApply({
                     ...draft,
-                    city: draft.city?.trim() || undefined,
+
                     page: 1,
                     selected: undefined,
                 })
@@ -77,15 +84,61 @@ export function CandidateFilters({
                             setDraft({
                                 ...draft,
                                 source: source as CandidateLocation['source'],
+                                cityIds: undefined,
                             })
                         }
                     />
                 </div>
                 <CandidateCityFilter
-                    cities={cities}
+                    source={draft.source}
                     hideLabel={false}
-                    value={draft.city}
-                    onChange={(city) => setDraft({ ...draft, city })}
+                    value={draft.cityIds}
+                    onChange={(cityIds) => setDraft({ ...draft, cityIds })}
+                />
+                <div className={styles.ageRange}>
+                    {(['ageFrom', 'ageTo'] as const).map((key) => (
+                        <TextField
+                            key={key}
+                            id={'filter-' + key}
+                            label={
+                                key === 'ageFrom' ? 'Возраст от' : 'Возраст до'
+                            }
+                            inputMode="numeric"
+                            value={draft[key]?.toString() ?? ''}
+                            onChange={(raw) => {
+                                if (/^\d{0,3}$/.test(raw)) {
+                                    setDraft({
+                                        ...draft,
+                                        [key]: raw ? Number(raw) : undefined,
+                                    });
+                                }
+                            }}
+                        />
+                    ))}
+                </div>
+                {invalid && (
+                    <span role="alert" className={styles.rangeError}>
+                        Минимальный возраст больше максимального
+                    </span>
+                )}
+                <SelectField
+                    id="filter-gender"
+                    label="Пол"
+                    value={draft.gender ?? ''}
+                    options={[
+                        { value: '', label: 'Любой' },
+                        { value: 'male', label: 'Мужской' },
+                        { value: 'female', label: 'Женский' },
+                    ]}
+                    onChange={(gender) =>
+                        setDraft({
+                            ...draft,
+                            gender:
+                                gender === 'male' || gender === 'female'
+                                    ? gender
+                                    : undefined,
+                        })
+                    }
                 />
                 <SelectField
                     id="filter-status"

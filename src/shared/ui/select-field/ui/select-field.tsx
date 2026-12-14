@@ -8,9 +8,12 @@ import styles from './select-field.module.scss';
 export interface SelectFieldProps {
     label: string;
     error?: string;
+    required?: boolean;
     id: string;
     disabled?: boolean;
     value: string;
+    selectedValues?: readonly string[];
+    summary?: string;
     onChange: (value: string) => void;
     options: readonly { value: string; label: string; disabled?: boolean }[];
     menuWidth?: number;
@@ -22,8 +25,11 @@ export function SelectField({
     id,
     label,
     error,
+    required,
     disabled,
     value,
+    selectedValues,
+    summary,
     onChange,
     options,
     menuWidth,
@@ -129,6 +135,12 @@ export function SelectField({
                 htmlFor={id}
             >
                 {label}
+                {required && (
+                    <span aria-hidden="true" className={styles.required}>
+                        {' '}
+                        *
+                    </span>
+                )}
             </label>
             <div className={`crm-element crm-layout ${styles.control}`}>
                 <div
@@ -146,6 +158,7 @@ export function SelectField({
                         type="button"
                         id={id}
                         role="combobox"
+                        aria-required={required}
                         disabled={disabled}
                         aria-expanded={open}
                         aria-haspopup="listbox"
@@ -229,12 +242,16 @@ export function SelectField({
                                 ) {
                                     onChange(active);
                                 }
-                                setOpen(false);
+                                if (!selectedValues) {
+                                    setOpen(false);
+                                }
                             }
                         }}
                     >
-                        {options.find((option) => option.value === value)
-                            ?.label ?? ''}
+                        {summary ??
+                            options.find((option) => option.value === value)
+                                ?.label ??
+                            ''}
                     </button>
                     <CaretDownIcon
                         className={`crm-element crm-icon ${styles.caret} ${open ? styles.caretOpen : ''}`}
@@ -247,6 +264,9 @@ export function SelectField({
                                 ref={menu}
                                 id={`${id}-list`}
                                 role="listbox"
+                                aria-multiselectable={
+                                    selectedValues ? true : undefined
+                                }
                                 aria-label={label}
                                 className={`crm-element crm-layout ${styles.menu}`}
                                 style={{
@@ -266,7 +286,11 @@ export function SelectField({
                                         key={option.value}
                                         id={`${id}-option-${index}`}
                                         role="option"
-                                        aria-selected={value === option.value}
+                                        aria-selected={
+                                            selectedValues?.includes(
+                                                option.value,
+                                            ) ?? value === option.value
+                                        }
                                         aria-disabled={
                                             option.disabled || undefined
                                         }
@@ -288,7 +312,9 @@ export function SelectField({
                                         onClick={() => {
                                             if (!option.disabled) {
                                                 onChange(option.value);
-                                                setOpen(false);
+                                                if (!selectedValues) {
+                                                    setOpen(false);
+                                                }
                                             }
                                         }}
                                     >

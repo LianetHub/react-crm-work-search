@@ -1,5 +1,5 @@
 import type { WireClient } from '../wire';
-import { ok, type Services, type Status, type CityOption } from '../contracts';
+import { ok, type Services, type Status } from '../contracts';
 import { candidateRequest, apiSource } from '../query';
 import { map, candidate, page, knownSource } from '../mappers';
 import { RESUME_STATUS_CODES } from '../types';
@@ -25,42 +25,6 @@ export function createClientResumesServices(
                     await wire('client_resumes_retrieve', { path: { id } }),
                     candidate,
                 ),
-            cities: async (query) => {
-                const options: CityOption[] = [];
-                let currentPage = 1;
-                let totalPages = 1;
-                do {
-                    const result = await wire(
-                        'client_resumes_cities_retrieve',
-                        {
-                            query: {
-                                page: currentPage,
-                                page_size: 100,
-                                source: query.sources?.map(apiSource),
-                                status: query.statuses
-                                    ? [...query.statuses]
-                                    : undefined,
-                                start_at: query.startAt,
-                                end_at: query.endAt,
-                                has_note: query.hasNote,
-                            },
-                        },
-                    );
-                    if (result.kind !== 'ok') {
-                        return result;
-                    }
-                    options.push(
-                        ...result.data.results.map((name) => ({
-                            code: name,
-                            label: name,
-                            residenceCity: name,
-                        })),
-                    );
-                    totalPages = result.data.total_pages;
-                    currentPage += 1;
-                } while (currentPage <= totalPages);
-                return ok(options);
-            },
             status: async (id) =>
                 map(
                     await wire('client_resumes_status_retrieve', {
@@ -161,11 +125,9 @@ export function createClientResumesServices(
                         sources: data.sources.map((s) => ({
                             source: knownSource(s.source),
                             count: s.new_count,
-                            duplicateCount: s.duplicate_count,
                             cities: s.cities.map((c) => ({
                                 city: c.residence_city,
                                 count: c.new_count,
-                                duplicateCount: c.duplicate_count,
                             })),
                         })),
                     }),

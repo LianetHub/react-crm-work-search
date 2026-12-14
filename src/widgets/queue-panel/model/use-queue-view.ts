@@ -12,7 +12,10 @@ export function useQueueView({ state, location, onChange }: QueueViewProps) {
         onChange({ ...location, page: 1, ...patch });
 
     const resultMessage =
-        state === 'empty' && (location.status !== 'pending' || location.filled)
+        state === 'empty' &&
+        (location.status !== 'pending' ||
+            location.filled ||
+            location.cityIds?.length)
             ? {
                   title: 'Резюме не найдены',
                   text: 'Измените параметры выборки.',

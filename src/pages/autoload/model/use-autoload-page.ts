@@ -219,10 +219,19 @@ export function useAutoloadPage(): AutoloadViewProps {
         cache.setQueryData<Result<City[]>>(key, (old) =>
             old?.kind === 'ok' ? ok(fn(old.data)) : old,
         );
-        void cache.invalidateQueries({
-            queryKey: ['audit'],
-            refetchType: 'none',
-        });
+        for (const key of [
+            'candidate-cities',
+            'queue',
+            'queue-summary',
+            'candidates',
+            'statistics',
+            'audit',
+        ]) {
+            void cache.invalidateQueries({
+                queryKey: [key],
+                refetchType: 'none',
+            });
+        }
     }
 
     function change(id: number, source: Source, patch: Partial<SourceDraft>) {

@@ -12,6 +12,9 @@ export function useResumeImport(): ImportViewProps {
     const guard = useNavigationGuard();
     const { notify } = useToasts();
     const [url, setUrl] = useState('');
+    const source = parseResumeLink(url)?.source;
+    const [searchCityId, setSearchCityId] = useState<number>();
+    const [cityError, setCityError] = useState('');
     const [phone, setPhone] = useState('');
     const [pending, setPending] = useState(false);
     const [urlError, setUrlError] = useState('');
@@ -19,7 +22,7 @@ export function useResumeImport(): ImportViewProps {
     const lock = useRef(false);
     const alive = useRef(true);
     const completed = useRef(false);
-    const dirty = Boolean(url.trim() || phone);
+    const dirty = Boolean(url.trim() || phone || searchCityId);
 
     useLayoutEffect(() => {
         alive.current = true;
@@ -57,7 +60,8 @@ export function useResumeImport(): ImportViewProps {
         setPhoneError(
             validPhone ? '' : 'Укажите полный международный номер телефона.',
         );
-        if (!link || !validPhone) {
+        setCityError(link && !searchCityId ? 'Выберите город поиска' : '');
+        if (!link || !validPhone || !searchCityId) {
             return;
         }
         lock.current = true;
@@ -65,6 +69,7 @@ export function useResumeImport(): ImportViewProps {
         try {
             const result = await runtime.services.import.importResume({
                 source: link.source,
+                searchCityId,
                 externalId: link.externalId,
                 phone: validPhone,
             });
@@ -73,6 +78,7 @@ export function useResumeImport(): ImportViewProps {
             }
             if (result.kind !== 'ok') {
                 if (result.kind === 'error') {
+                    setCityError(result.fields?.search_city_id ?? '');
                     setPhoneError(result.fields?.phone ?? '');
                     setUrlError(
                         result.fields?.external_id ??
@@ -92,6 +98,7 @@ export function useResumeImport(): ImportViewProps {
             }
             completed.current = true;
             setUrl('');
+            setSearchCityId(undefined);
             setPhone('');
             notify({ title: 'Резюме добавлено', tone: 'success' });
             for (const key of [
@@ -125,11 +132,23 @@ export function useResumeImport(): ImportViewProps {
 
     return {
         url,
+        source,
+        searchCityId,
+        cityError,
+        onCity: (id) => {
+            setSearchCityId(id);
+            setCityError('');
+            completed.current = false;
+        },
         phone,
         pending,
         urlError,
         phoneError,
         onUrl: (value) => {
+            if (parseResumeLink(value)?.source !== source) {
+                setSearchCityId(undefined);
+                setCityError('');
+            }
             setUrl(value);
             setUrlError('');
             completed.current = false;

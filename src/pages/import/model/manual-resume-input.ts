@@ -11,17 +11,22 @@ export const emptyManualResume = (): ManualResumeValues => ({
     phone: '',
     age: '',
     city: '',
+    searchCityId: '',
     workLocations: '',
     experience: '',
     education: '',
 });
 
-/** Request rules from docs/api/api-08-12.html (ResumeCreate). */
+/** Request rules from docs/api/api-14-12.html (ResumeCreate). */
 export function manualResumeInput(
     values: ManualResumeValues,
     source: Source,
 ): { input?: ResumeInput; errors: ManualResumeErrors } {
     const errors: ManualResumeErrors = {};
+    const searchCityId = Number(values.searchCityId);
+    if (!Number.isSafeInteger(searchCityId) || searchCityId < 1) {
+        errors.searchCityId = 'Выберите город поиска';
+    }
     if (!values.fullName.trim()) {
         errors.fullName = 'Укажите ФИО';
     }
@@ -48,6 +53,7 @@ export function manualResumeInput(
         errors,
         input: {
             source,
+            searchCityId,
             fullName: values.fullName.trim(),
             jobTitle: values.jobTitle.trim(),
             phone,

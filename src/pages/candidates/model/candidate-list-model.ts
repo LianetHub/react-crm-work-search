@@ -24,7 +24,14 @@ export function candidateListModel({
         ? state.statuses.map((item) => RESUME_STATUS_LABELS[item]).join(', ')
         : 'Все статусы';
     const reset = () =>
-        onFilter({ source: 'all', city: undefined, statuses: [] });
+        onFilter({
+            source: 'all',
+            cityIds: undefined,
+            ageFrom: undefined,
+            ageTo: undefined,
+            gender: undefined,
+            statuses: [],
+        });
 
     function getAction() {
         switch (status) {

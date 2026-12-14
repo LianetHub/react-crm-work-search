@@ -1,3 +1,4 @@
+import { SearchCityField } from '@/features/candidates';
 import type { FC } from 'react';
 import type { Candidate } from '@/shared/api/contracts';
 import { Dialog } from '@/shared/ui/dialog';
@@ -33,6 +34,13 @@ export const ResumeEdit: FC<ResumeEditProps> = ({
             onConfirm={() => void save()}
         >
             <div className={styles.fields}>
+                <SearchCityField
+                    id="edit-search-city"
+                    source={candidate.source}
+                    value={value.searchCityId}
+                    onChange={(searchCityId) => change({ searchCityId })}
+                    disabled={busy}
+                />
                 {textFields.map(([key, label]) =>
                     key === 'education' || key === 'experience' ? (
                         <label className={styles.labelField} key={key}>

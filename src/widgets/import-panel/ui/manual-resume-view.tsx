@@ -1,3 +1,4 @@
+import { SearchCityField } from '@/features/candidates';
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 import { Segmented } from '@/shared/ui/segmented';
@@ -78,6 +79,15 @@ export const ManualResumeView: FC<ManualResumeViewProps> = ({
                     </Text>
                 )}
             </fieldset>
+            <SearchCityField
+                id="manual-search-city"
+                required
+                source={source}
+                value={Number(values.searchCityId)}
+                error={errors.searchCityId}
+                disabled={pending}
+                onChange={(id) => onField('searchCityId', String(id))}
+            />
             <div className={`crm-element crm-layout ${styles.fields}`}>
                 {fields.map((field) => {
                     const Field =
