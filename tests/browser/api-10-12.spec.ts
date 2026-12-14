@@ -2591,7 +2591,9 @@ for (const [theme, width] of [
                     note: null,
                     duplicates: {
                         external_id: [{ id: 70, source: 'work_ua' }],
-                        same_source_phone: [],
+                        same_source_phone: first
+                            ? []
+                            : [{ id: 21, source: 'robota_ua' }],
                         other_source_phone: [
                             {
                                 id: first ? 19 : 12,
@@ -2615,17 +2617,31 @@ for (const [theme, width] of [
                 () => document.documentElement.scrollWidth <= innerWidth + 1,
             ),
         ).toBe(true);
+        const matches = page.getByRole('region', {
+            name: 'Совпадения по телефону',
+        });
+        await matches.hover({ position: { x: 10, y: 10 } });
+        await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await page.screenshot({
             path: info.outputPath('duplicates.png'),
             fullPage: true,
         });
-        await link.click();
+        await matches.click({ position: { x: 10, y: 10 } });
         await expect(
             page.getByRole('link', { name: '№ 12 (Новый)' }),
         ).toBeVisible();
         await expect(page.getByText('Женский', { exact: true })).toBeVisible();
+        await expect(matches.getByRole('link')).toHaveCount(2);
+        await expect(
+            matches.getByRole('link', { name: /№ 21 / }),
+        ).toHaveAttribute('href', /\/app\/candidates\/21/);
+        await matches.click({ position: { x: 10, y: 10 } });
+        await expect(page).toHaveURL(/\/app\/candidates\/19/);
         await page.locator('#candidate-status-19').click();
         await expect(page.getByRole('option')).toHaveCount(8);
+        await page.keyboard.press('Escape');
+        await matches.getByRole('link', { name: /№ 12 / }).press('Enter');
+        await expect(page).toHaveURL(/\/app\/candidates\/12/);
         expect(fixture.requests.some((item) => item.method === 'PATCH')).toBe(
             false,
         );
