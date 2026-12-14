@@ -15,6 +15,11 @@ export function resumeDateLabel(
 ): string {
     const date = kyivDate(candidate.visibleAt ?? candidate.createdAt);
     const days = (Date.parse(kyivDate(now)) - Date.parse(date)) / 86400000;
+    const label = date.split('-').reverse().join('.');
+    if (days <= 0) {
+        return label;
+    }
+
     const unit = {
         one: 'день',
         few: 'дня',
@@ -23,11 +28,7 @@ export function resumeDateLabel(
         zero: 'дней',
         two: 'дня',
     }[dayForms.select(days)];
-    const label = date.split('-').reverse().join('.');
-    if (days < 0) {
-        return label;
-    }
-    return label + (days === 0 ? ' (сегодня)' : ` (${days} ${unit} назад)`);
+    return `${label} (${days} ${unit} назад)`;
 }
 const SHORT_DATE_TIME_FORMAT = new Intl.DateTimeFormat('ru-RU', {
     dateStyle: 'short',

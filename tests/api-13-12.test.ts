@@ -182,8 +182,19 @@ test('notifications use the combined arrival count', () => {
     expect(rows[0].title).toContain('Новые кандидаты: 1');
     expect(rows[0].source).toContain('Київ');
 });
+test('today shows only the Kyiv publication date after the resume number', () => {
+    expect(
+        resumeStamp(
+            {
+                id: 12110,
+                createdAt: '2026-12-10',
+                visibleAt: '2026-12-13T23:30:00Z',
+            },
+            Date.parse('2026-12-14T09:00:00Z'),
+        ),
+    ).toBe('№ 12110 от 14.12.2026');
+});
 test.each([
-    [0, 'сегодня'],
     [1, '1 день назад'],
     [2, '2 дня назад'],
     [5, '5 дней назад'],

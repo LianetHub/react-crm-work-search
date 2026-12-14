@@ -3019,6 +3019,7 @@ for (const [theme, width] of [
             (value) => localStorage.setItem('crm-theme', value),
             theme,
         );
+        await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
         await setup(page, 'client');
         const candidate = {
             ...resumeExample,
@@ -3030,7 +3031,7 @@ for (const [theme, width] of [
             search_city_id: 13,
             job_title: 'Тестовое резюме — менеджер',
             source: 'robota_ua',
-            visible_at: stamp,
+            visible_at: '2026-12-14T10:00:00Z',
             phone: '+380501112233',
             note: null,
             duplicates: {
@@ -3078,6 +3079,11 @@ for (const [theme, width] of [
                 (el) => el.scrollWidth <= el.clientWidth + 1,
             ),
         ).toBe(true);
+        await expect(preview.locator('time')).toHaveText('14.12.2026');
+        await expect(preview.getByText('№ 12110', { exact: true })).toHaveCSS(
+            'font-variant-numeric',
+            'normal',
+        );
         await preview.screenshot({ path: info.outputPath('preview.png') });
     });
 }
