@@ -4,6 +4,7 @@ import { Chip } from '@/shared/ui/chip';
 import { candidateStatusFilters } from '../model/candidate-status-filters';
 
 interface CandidateStatusFiltersProps {
+    className?: string;
     counts?: Partial<Record<Status, number>>;
     loading: boolean;
     selected: Status[];
@@ -11,6 +12,7 @@ interface CandidateStatusFiltersProps {
 }
 
 export const CandidateStatusFilters: FC<CandidateStatusFiltersProps> = ({
+    className,
     counts,
     loading,
     selected,
@@ -18,8 +20,12 @@ export const CandidateStatusFilters: FC<CandidateStatusFiltersProps> = ({
 }) => {
     const entries = candidateStatusFilters(counts, loading);
 
+    if (!entries.length) {
+        return null;
+    }
+
     return (
-        <>
+        <div className={className} role="group" aria-label="Статусы кандидатов">
             <Chip
                 appearance="status"
                 label="Все"
@@ -43,6 +49,6 @@ export const CandidateStatusFilters: FC<CandidateStatusFiltersProps> = ({
                     }
                 />
             ))}
-        </>
+        </div>
     );
 };

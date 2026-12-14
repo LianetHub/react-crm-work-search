@@ -70,6 +70,11 @@ export function CandidateListView({
         onRetry,
     });
 
+    const showRefreshIcon =
+        status === 'noresults' ||
+        status === 'empty' ||
+        (!narrow && status === 'error');
+
     function renderCandidatesContent() {
         if (status === 'loading') {
             if (narrow) {
@@ -138,7 +143,7 @@ export function CandidateListView({
                             actionLabel={messages[status][2]}
                             onAction={action}
                             actionIcon={
-                                !narrow && status === 'error' ? (
+                                showRefreshIcon ? (
                                     <ArrowClockwiseIcon
                                         className="crm-element crm-icon"
                                         data-refresh-icon
@@ -453,18 +458,13 @@ export function CandidateListView({
                                 </Button>
                             </div>
                         </div>
-                        <div
+                        <CandidateStatusFilters
                             className={`crm-element crm-layout ${styles.statuses}`}
-                            role="group"
-                            aria-label="Статусы кандидатов"
-                        >
-                            <CandidateStatusFilters
-                                counts={counts}
-                                loading={countsLoading}
-                                selected={state.statuses}
-                                onChange={(statuses) => onFilter({ statuses })}
-                            />
-                        </div>
+                            counts={counts}
+                            loading={countsLoading && total !== 0}
+                            selected={state.statuses}
+                            onChange={(statuses) => onFilter({ statuses })}
+                        />
                     </>
                 )}
                 {narrow && (

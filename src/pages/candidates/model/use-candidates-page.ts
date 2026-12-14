@@ -46,16 +46,24 @@ export function useCandidatesPage() {
         if (model.page?.count) {
             return 'ready';
         }
-        if (model.baseCount === 0) {
+        const hasSearchFilters = Boolean(
+            model.state.cityIds?.length ||
+            model.state.ageFrom !== undefined ||
+            model.state.ageTo !== undefined ||
+            model.state.gender,
+        );
+        if (
+            model.baseCount === 0 &&
+            model.state.source === 'all' &&
+            !hasSearchFilters &&
+            !model.state.statuses.length
+        ) {
             return 'empty';
         }
         if (
             model.state.statuses.length === 1 &&
             model.state.statuses[0] === 'new' &&
-            !model.state.cityIds?.length &&
-            model.state.ageFrom === undefined &&
-            model.state.ageTo === undefined &&
-            !model.state.gender
+            !hasSearchFilters
         ) {
             return 'seen';
         }

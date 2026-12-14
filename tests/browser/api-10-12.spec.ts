@@ -3087,3 +3087,50 @@ for (const [theme, width] of [
         await preview.screenshot({ path: info.outputPath('preview.png') });
     });
 }
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+] as const) {
+    test('Empty candidates reset ' + theme, async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(
+            (value) => localStorage.setItem('crm-theme', value),
+            theme,
+        );
+        await setup(page, 'client');
+        await page.route(/\/client\/resumes\/\?/, (route) => {
+            const params = new URL(route.request().url()).searchParams;
+            if (!params.has('age_from')) return route.fallback();
+            return route.fulfill({
+                json: list([], Number(params.get('page_size'))),
+            });
+        });
+        await page.goto(
+            '/app/candidates?source=work&city=12&ageFrom=17&ageTo=22&gender=female',
+        );
+        await expect(
+            page.getByText('Никого не нашли', { exact: true }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole('group', { name: 'Статусы кандидатов' }),
+        ).toHaveCount(0);
+        const reset = page.getByRole('button', {
+            name: 'Сбросить фильтры',
+            exact: true,
+        });
+        await expect(reset.locator('[data-refresh-icon]')).toBeVisible();
+        await page.screenshot({ path: info.outputPath('empty.png') });
+        await reset.click();
+        await expect(
+            page.locator('[data-candidate-row]').first(),
+        ).toBeVisible();
+        await expect(page).toHaveURL(
+            /\/app\/candidates\?source=all(&selected=12)?$/,
+        );
+        if (width > 1023)
+            await expect(
+                page.getByRole('group', { name: 'Статусы кандидатов' }),
+            ).toBeVisible();
+    });
+}
