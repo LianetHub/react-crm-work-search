@@ -2,7 +2,8 @@ import { Text, Title } from '@/shared/ui/typography';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { PageHeader } from '@/shared/ui/page-header';
-import { resumeStamp, formatShortDateTime } from '@/shared/lib';
+import { ResumeInfo } from '@/features/candidates';
+import { formatShortDateTime } from '@/shared/lib';
 import { sourceLabel } from '@/features/queue';
 import type { ModerationReview } from '@/shared/api/contracts';
 import { ImportProfile } from './import-profile';
@@ -49,7 +50,7 @@ export function PublishedResumeView({
                 <aside
                     className={`crm-element crm-aside ${styles.publishedPanel}`}
                 >
-                    <Text>{resumeStamp(c)}</Text>
+                    <ResumeInfo candidate={c} />
                     <Button variant="secondary" onClick={onEdit}>
                         Редактировать резюме
                     </Button>

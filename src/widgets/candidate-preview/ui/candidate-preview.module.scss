@@ -11,7 +11,7 @@
 }
 
 .profile {
-    position: relative;
+    margin-block: 1rem;
     display: flex;
     gap: 1.25rem;
 }
@@ -57,13 +57,11 @@
         font-style: normal;
         font-stretch: normal;
         line-height: 2.25rem;
-        padding-right: 1.25rem;
         overflow-wrap: anywhere;
 
         @media (min-width: 1024px) and (max-width: 1450px) {
             font-size: 1.5rem;
             line-height: 2rem;
-            padding-right: 4.5rem;
         }
 
         :global(.crm-action) {
@@ -90,19 +88,6 @@
         font-style: normal;
         font-stretch: normal;
         line-height: 1.5rem;
-        color: var(--color-secondary-text);
-    }
-
-    :global(.crm-metadata) {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-family: var(--font-family);
-        font-size: 1rem;
-        font-weight: 400;
-        font-style: normal;
-        font-stretch: normal;
-        line-height: 1.25rem;
         color: var(--color-secondary-text);
     }
 }
@@ -146,30 +131,6 @@
 
 .copyIcon {
     flex-shrink: 0;
-}
-
-.source {
-    position: absolute;
-    right: 0;
-    top: 0.25rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
-    color: var(--color-secondary-text);
-    font-family: var(--font-family);
-    font-size: 1rem;
-    font-weight: 500;
-    font-style: normal;
-    font-stretch: normal;
-    line-height: 1.5rem;
-    white-space: nowrap;
-
-    @media (min-width: 1024px) and (max-width: 1450px) {
-        font-size: 0.75rem;
-        line-height: 1.25rem;
-        padding: 0.25rem 0.5rem;
-    }
 }
 
 .status {

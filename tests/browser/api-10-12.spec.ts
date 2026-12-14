@@ -2585,6 +2585,7 @@ for (const [theme, width] of [
                 json: {
                     ...resumeExample,
                     id: first ? 12 : 19,
+                    gender: first ? 'male' : 'female',
                     source: first ? 'work_ua' : 'robota_ua',
                     visible_at: stamp,
                     note: null,
@@ -2606,6 +2607,7 @@ for (const [theme, width] of [
         );
         await page.goto('/app/candidates/12');
         await expect(page.getByRole('link', { name: /№ 70/ })).toHaveCount(0);
+        await expect(page.getByText('Мужской', { exact: true })).toBeVisible();
         const link = page.getByRole('link', { name: '№ 19 (Чёрный список)' });
         await expect(link).toBeVisible();
         expect(
@@ -2621,6 +2623,7 @@ for (const [theme, width] of [
         await expect(
             page.getByRole('link', { name: '№ 12 (Новый)' }),
         ).toBeVisible();
+        await expect(page.getByText('Женский', { exact: true })).toBeVisible();
         await page.locator('#candidate-status-19').click();
         await expect(page.getByRole('option')).toHaveCount(8);
         expect(fixture.requests.some((item) => item.method === 'PATCH')).toBe(
@@ -3005,3 +3008,76 @@ test('14.12 manual form requires an active city for the selected source', async 
         residence_city: 'Одеса',
     });
 });
+
+for (const [theme, width] of [
+    ['light', 1920],
+    ['dark', 1024],
+] as const) {
+    test('Resume metadata preview ' + theme, async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 1040 });
+        await page.addInitScript(
+            (value) => localStorage.setItem('crm-theme', value),
+            theme,
+        );
+        await setup(page, 'client');
+        const candidate = {
+            ...resumeExample,
+            id: 12110,
+            gender: 'male',
+            full_name: 'Тестовый кандидат Львів 1',
+            age: 22,
+            residence_city: 'Львів',
+            search_city_id: 13,
+            job_title: 'Тестовое резюме — менеджер',
+            source: 'robota_ua',
+            visible_at: stamp,
+            phone: '+380501112233',
+            note: null,
+            duplicates: {
+                external_id: [],
+                same_source_phone: [],
+                other_source_phone: [{ id: 12100, source: 'work_ua' }],
+            },
+        };
+        await page.route('**/client/resumes/12100/status/', (route) =>
+            route.fulfill({ json: { status: null } }),
+        );
+        await page.route('**/client/resumes/12110/', (route) =>
+            route.fulfill({ json: candidate }),
+        );
+        await page.route(/\/client\/resumes\/\?/, (route) =>
+            route.fulfill({
+                json: list(
+                    [candidate],
+                    Number(
+                        new URL(route.request().url()).searchParams.get(
+                            'page_size',
+                        ),
+                    ),
+                ),
+            }),
+        );
+        await page.goto('/app/candidates?selected=12110');
+        const preview = page.locator('[data-candidate-preview]');
+        await expect(
+            preview.getByRole('link', {
+                name: /№ 12100 .*Статус не задан.*Work.ua/,
+            }),
+        ).toBeVisible();
+        await expect(
+            preview.getByText('Мужской', { exact: true }),
+        ).toBeVisible();
+        await expect(
+            preview.getByText('22 года', { exact: true }),
+        ).toBeVisible();
+        await expect(
+            preview.getByText('№ 12110', { exact: true }),
+        ).toBeVisible();
+        expect(
+            await preview.evaluate(
+                (el) => el.scrollWidth <= el.clientWidth + 1,
+            ),
+        ).toBe(true);
+        await preview.screenshot({ path: info.outputPath('preview.png') });
+    });
+}

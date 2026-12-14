@@ -2,7 +2,12 @@ import type { FC } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
-import { CandidateContacts } from '@/features/candidates';
+import {
+    CandidateContacts,
+    ResumeInfo,
+    CandidateFacts,
+    ResumeMatches,
+} from '@/features/candidates';
 import { CandidateCardContactFields } from './candidate-card-contact-fields';
 import { CandidateCardExperience } from './candidate-card-experience';
 import type { CandidateCardProps, CandidateCardView } from '../model';
@@ -31,6 +36,10 @@ export const CandidateCardDetails: FC<CandidateCardDetailsProps> = ({
 }) => {
     return (
         <article className={`crm-element crm-card ${styles.details}`}>
+            <ResumeInfo
+                candidate={candidate}
+                source={view.carousel ? view.source : undefined}
+            />
             <div className={`crm-element crm-layout ${styles.profile}`}>
                 <CandidateAvatar
                     className={styles.avatar}
@@ -46,11 +55,10 @@ export const CandidateCardDetails: FC<CandidateCardDetailsProps> = ({
                             {candidate.jobTitle}
                         </Text>
                     )}
-                    <Text as="small" className="crm-element crm-metadata">
-                        {view.metadata}
-                    </Text>
+                    <CandidateFacts candidate={candidate} city={view.city} />
                 </div>
             </div>
+            <ResumeMatches candidate={candidate} />
             <hr className="crm-element crm-divider" />
             <CandidateCardContactFields
                 candidate={candidate}

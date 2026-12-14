@@ -1,16 +1,12 @@
-import { formatAge } from '@/shared/lib';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
-import {
-    ArrowSquareOutIcon,
-    CopyIcon,
-    MapPinIcon,
-    PhoneIcon,
-} from '@phosphor-icons/react';
+import { ArrowSquareOutIcon, CopyIcon, PhoneIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
 import {
     ResumeInfo,
+    CandidateFacts,
+    ResumeMatches,
     CandidateStatus,
     CandidateContacts,
     CallbackReminder,
@@ -69,7 +65,7 @@ export function CandidatePreview({
             aria-label="Превью кандидата"
             data-candidate-preview
         >
-            <ResumeInfo candidate={candidate} />{' '}
+            <ResumeInfo candidate={candidate} source={getSourceLabel()} />
             <div className={`crm-element crm-layout ${styles.profile}`}>
                 <CandidateAvatar
                     className={styles.portrait}
@@ -95,24 +91,7 @@ export function CandidatePreview({
                             {candidate.jobTitle}
                         </Text>
                     )}
-                    {(city || candidate.age !== null) && (
-                        <Text as="small" className="crm-element crm-metadata">
-                            {city && (
-                                <MapPinIcon
-                                    className="crm-element crm-icon"
-                                    size={16}
-                                />
-                            )}
-                            {[
-                                city,
-                                candidate.age !== null
-                                    ? formatAge(candidate.age)
-                                    : '',
-                            ]
-                                .filter(Boolean)
-                                .join(', ')}
-                        </Text>
-                    )}
+                    <CandidateFacts candidate={candidate} city={city} />
                     {candidate.phone && (
                         <Button
                             className={styles.phone}
@@ -139,10 +118,8 @@ export function CandidatePreview({
                         </Button>
                     )}
                 </div>
-                <span className={`crm-element crm-content ${styles.source}`}>
-                    {getSourceLabel()}
-                </span>
             </div>
+            <ResumeMatches candidate={candidate} />
             <div className={`crm-element crm-layout ${styles.status}`}>
                 <CandidateStatus
                     id={candidate.id}

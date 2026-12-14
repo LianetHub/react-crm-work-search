@@ -1,5 +1,9 @@
-import { useCandidateCities, candidateCityLabel } from '@/features/candidates';
-import { resumeStamp, formatAge } from '@/shared/lib';
+import {
+    useCandidateCities,
+    candidateCityLabel,
+    ResumeInfo,
+    CandidateFacts,
+} from '@/features/candidates';
 import { Text, Title } from '@/shared/ui/typography';
 import type { FC } from 'react';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
@@ -43,6 +47,7 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
 
     return (
         <article className={`crm-element crm-card ${styles.profilePanel}`}>
+            <ResumeInfo candidate={candidate} source={source} />
             <div className={`crm-element crm-layout ${styles.identity}`}>
                 <CandidateAvatar
                     className={styles.avatar}
@@ -56,20 +61,19 @@ export const CandidateProfile: FC<CandidateProfileProps> = ({
                     <Text as="p" className="crm-element crm-text">
                         {candidate.jobTitle ?? 'Должность не указана'}
                     </Text>
-                    <Text as="small" className="crm-element crm-metadata">
-                        {source},{' '}
-                        {candidateCityLabel(
-                            candidate.city,
-                            cities.find((c) => c.id === candidate.searchCityId)
-                                ?.label,
-                        ) || 'Город не указан'}
-                        {candidate.age !== null
-                            ? `, ${formatAge(candidate.age)}`
-                            : ''}
-                    </Text>
+                    <CandidateFacts
+                        candidate={candidate}
+                        city={
+                            candidateCityLabel(
+                                candidate.city,
+                                cities.find(
+                                    (c) => c.id === candidate.searchCityId,
+                                )?.label,
+                            ) || 'Город не указан'
+                        }
+                    />
                 </div>
             </div>
-            <Text as="small">{resumeStamp(candidate)}</Text>
             <hr className="crm-element crm-divider" />
             <Title as="h3" className="crm-element crm-subheading">
                 Опыт и исходные данные

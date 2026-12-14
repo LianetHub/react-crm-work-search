@@ -1,4 +1,3 @@
-import { ResumeInfo } from '@/features/candidates';
 import type { FC } from 'react';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import { getCandidateCardView, type CandidateCardProps } from '../model';
@@ -38,7 +37,6 @@ export const CandidateCard: FC<CandidateCardProps> = (props) => {
                 />
             )}
 
-            {!showSkeleton && <ResumeInfo candidate={props.candidate} />}
             {showSkeleton ? (
                 <CandidateCardSkeleton showProgress={false} />
             ) : (

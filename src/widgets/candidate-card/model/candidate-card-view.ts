@@ -1,4 +1,3 @@
-import { formatAge } from '@/shared/lib';
 import { originalResumeUrl } from '@/entities/candidate';
 import type { CandidateCardProps } from './types';
 
@@ -30,20 +29,13 @@ export function getCandidateCardView(
     const carousel = variant === 'carousel';
     const desktopCarousel = carousel && !narrow;
     const source = getCandidateSource(candidate.source);
-    const metadata = [
-        city,
-        candidate.age !== null ? formatAge(candidate.age) : '',
-        source,
-    ]
-        .filter(Boolean)
-        .join(', ');
 
     return {
         carousel,
         desktopCarousel,
         source,
         name: candidate.fullName ?? 'Имя не указано',
-        metadata,
+        city,
         original: originalResumeUrl(candidate.originalUrl),
         showContactFields: Boolean(candidate.phone || email || desktopCarousel),
         showSecondaryContact: desktopCarousel || Boolean(email),
