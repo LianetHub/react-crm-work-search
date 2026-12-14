@@ -77,6 +77,12 @@ export const AutoloadContent: FC<AutoloadContentProps> = ({ p, model }) => {
                                 className={`crm-element ${styles.cell}`}
                                 scope="col"
                             >
+                                Формат работы
+                            </th>
+                            <th
+                                className={`crm-element ${styles.cell}`}
+                                scope="col"
+                            >
                                 Автовыгрузка
                             </th>
                         </tr>

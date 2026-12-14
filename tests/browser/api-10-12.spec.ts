@@ -2035,6 +2035,29 @@ for (const theme of ['light', 'dark']) {
             await expect(
                 page.getByRole('switch', { name: 'Київ Work.ua', exact: true }),
             ).toBeChecked();
+            const regions = page.getByRole('table', {
+                name: 'Настройки регионов',
+            });
+            const firstCity = regions
+                .getByRole('row')
+                .filter({ hasText: 'Київ' });
+            const cells = firstCity.getByRole('cell');
+            await expect(
+                cells.nth(1).getByRole('checkbox'),
+            ).toHaveAccessibleName('Київ Work.ua Удалённая работа');
+            await expect(cells.nth(2).getByRole('switch')).toBeChecked();
+            if (width >= 768) {
+                await expect(regions.getByRole('columnheader')).toHaveText([
+                    'Город',
+                    'Возраст, лет',
+                    'Формат работы',
+                    'Автовыгрузка',
+                ]);
+            } else {
+                await expect(
+                    firstCity.getByText('Формат работы'),
+                ).toBeVisible();
+            }
             await page.screenshot({
                 path: info.outputPath('regions.png'),
                 fullPage: true,

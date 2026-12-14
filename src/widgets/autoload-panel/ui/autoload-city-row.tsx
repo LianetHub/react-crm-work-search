@@ -25,26 +25,9 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                 className={`crm-element ${styles.cell} ${styles.cityName}`}
                 scope="row"
             >
-                <div className={styles.cityTitle}>
-                    <span>{city.name}</span>
-                    <label className={styles.remote}>
-                        <input
-                            className={styles.inputField}
-                            type="checkbox"
-                            aria-label={`${city.name} ${sourceLabel} Удалённая работа`}
-                            disabled={busy}
-                            checked={draft.remote}
-                            onChange={(event) =>
-                                p.onChange(city.id, p.source, {
-                                    remote: event.target.checked,
-                                })
-                            }
-                        />
-                        Удалённо
-                    </label>
-                </div>
+                {city.name}
             </th>
-            <td className={`crm-element ${styles.cell}`}>
+            <td className={`crm-element ${styles.cell} ${styles.ageCell}`}>
                 <div className={`crm-element ${styles.ages}`}>
                     {(['ageFrom', 'ageTo'] as const).map((field) => (
                         <TextField
@@ -69,7 +52,25 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                     ))}
                 </div>
             </td>
-            <td className={`crm-element ${styles.cell} ${styles.toggleCell}`}>
+            <td className={`crm-element ${styles.cell}`}>
+                <span className={styles.mobileLabel}>Формат работы</span>
+                <label className={styles.remote}>
+                    <input
+                        className={styles.inputField}
+                        type="checkbox"
+                        aria-label={`${city.name} ${sourceLabel} Удалённая работа`}
+                        disabled={busy}
+                        checked={draft.remote}
+                        onChange={(event) =>
+                            p.onChange(city.id, p.source, {
+                                remote: event.target.checked,
+                            })
+                        }
+                    />
+                    Удалённо
+                </label>
+            </td>
+            <td className={`crm-element ${styles.cell}`}>
                 <div className={`crm-element ${styles.toggle}`}>
                     <Switch
                         label={`${city.name} ${sourceLabel}`}
