@@ -107,7 +107,11 @@ export const ModerationView: FC<ModerationViewProps> = (props) => {
                     onEdit={props.onEdit}
                     onPhone={onPhone}
                     actionTime={actionTime}
-                    busy={busy || Boolean(props.decisionComplete)}
+                    busy={
+                        busy ||
+                        Boolean(props.decisionComplete) ||
+                        Boolean(props.checking)
+                    }
                     onApprove={onApprove}
                     onReject={onReject}
                     onSkip={onSkip}

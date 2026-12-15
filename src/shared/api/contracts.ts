@@ -140,6 +140,8 @@ export type ResumePatch = Partial<
     >
 > & { searchCityId?: number; photo?: File | null };
 export interface ModerationQuery extends PageQuery {
+    /** City counter for the requested source. Never sent to the resumes endpoint. */
+    pendingCount?: number;
     cityIds?: number[];
     accepted?: boolean;
     source?: Source;
@@ -320,7 +322,10 @@ export interface Services {
     };
     subscriptions: { list(): Task<Subscription[]> };
     moderation: {
-        list(query: ModerationQuery): Task<Page<Candidate>>;
+        list(
+            query: ModerationQuery,
+            signal?: AbortSignal,
+        ): Task<Page<Candidate>>;
         summary(query: {
             source?: Source;
             startAt: string;

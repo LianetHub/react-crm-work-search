@@ -3441,3 +3441,104 @@ for (const [theme, width] of [
         ).toEqual({ call_at: null });
     });
 }
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+] as const) {
+    test(
+        'City queue reuses one mixed page and recovers after concurrent processing ' +
+            theme,
+        async ({ page }, info) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            await setup(page, 'admin');
+            let peerProcessed = false;
+            const pages: number[] = [];
+            const writes: string[] = [];
+            await page.route('**/api/v1/admin/cities/?*', (route) => {
+                const city = {
+                    id: 12,
+                    name: 'Київ',
+                    enabled: true,
+                    remote: false,
+                    source_id: 'kyiv',
+                    age_from: null,
+                    age_to: null,
+                    processed_at: null,
+                    pending_resumes_count: peerProcessed ? 4998 : 5000,
+                };
+                return route.fulfill({ json: { work_ua: list([city]) } });
+            });
+            function item(id: number) {
+                return {
+                    ...resumeExample,
+                    id,
+                    search_city_id: 12,
+                    source: id % 2 === 0 ? 'work_ua' : 'robota_ua',
+                    full_name: 'Кандидат ' + id,
+                    is_trash: false,
+                    accepted_at: null,
+                };
+            }
+            await page.route('**/api/v1/admin/resumes/**', (route) => {
+                const url = new URL(route.request().url());
+                if (route.request().method() !== 'GET') {
+                    writes.push(url.pathname);
+                    return route.fulfill({
+                        status: 409,
+                        json: { detail: 'Уже обработано' },
+                    });
+                }
+                if (url.pathname.endsWith('/resumes/')) {
+                    pages.push(Number(url.searchParams.get('page')));
+                    expect(url.searchParams.get('city_id')).toBe('12');
+                    expect(url.searchParams.get('accepted')).toBe('false');
+                    const rows = Array.from({ length: 100 }, (_, i) =>
+                        item(i + 1 + (peerProcessed ? 4 : 0)),
+                    );
+                    return route.fulfill({
+                        json: list(rows, 100, peerProcessed ? 9996 : 10000),
+                    });
+                }
+                const id = Number(url.pathname.split('/').at(-2));
+                return route.fulfill({
+                    json: {
+                        ...item(id),
+                        accepted_at: peerProcessed && id <= 4 ? stamp : null,
+                    },
+                });
+            });
+            await page.goto('/admin/resumes');
+            await page.getByRole('button', { name: /Київ/ }).click();
+            await expect(page).toHaveURL(/resumes\/2\?/);
+            await expect(page.getByText('Резюме 1 из 5000')).toBeVisible();
+            peerProcessed = true;
+            await page
+                .getByRole('button', { name: 'Следующее резюме', exact: true })
+                .click();
+            await expect(page).toHaveURL(/resumes\/4\?/);
+            await expect(
+                page.getByText('Резюме уже обработано', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole('button', { name: 'Одобрить резюме' }),
+            ).toHaveCount(0);
+            expect(pages).toEqual([1]);
+            await page.screenshot({ path: info.outputPath('concurrent.png') });
+            await page
+                .getByRole('button', {
+                    name: 'К следующему резюме',
+                    exact: true,
+                })
+                .click();
+            await expect(page).toHaveURL(/resumes\/6\?/);
+            await expect(page.getByText('Резюме 1 из 4998')).toBeVisible();
+            expect(pages).toEqual([1, 1]);
+            expect(writes).toEqual([]);
+        },
+    );
+}

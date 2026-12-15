@@ -35,6 +35,7 @@ export interface ModerationViewProps {
     onNext: () => void;
     moving?: boolean;
     decisionComplete?: boolean;
+    checking?: boolean;
     onApprove: () => void;
     onReject: () => void;
     onSkip: () => void;

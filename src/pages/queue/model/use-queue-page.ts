@@ -7,13 +7,14 @@ import {
     useQueryClient,
     type UseQueryResult,
 } from '@tanstack/react-query';
-import { runtime } from '@/app/runtime';
+
 import { useServiceSession } from '@/app/hooks';
 import { formatAge, resumeStamp } from '@/shared/lib';
 import type { Candidate, Result } from '@/shared/api/contracts';
 import {
     parseQueueLocation,
-    queueFilters,
+    queueCities,
+    queuePage,
     queueUrl,
     seedQueueReviews,
 } from '@/features/queue';
@@ -73,21 +74,15 @@ export function useQueuePage() {
     const source = location.source;
     const cityId = location.cityIds?.[0];
     const cities = useQuery({
-        queryKey: ['queue-summary', profile?.id, source],
-        queryFn: () => runtime.services.cities.pending(source),
+        ...queueCities(profile?.id, source),
         enabled: profile?.role === 'admin',
         refetchInterval: cityId ? false : 30000,
     });
     const groups = cities.data?.kind === 'ok' ? cities.data.data : [];
     const city = groups.find((c) => c.id === cityId);
     const list = useQuery({
-        queryKey: ['queue', profile?.id, location],
-        queryFn: () =>
-            runtime.services.moderation.list({
-                page: location.page,
-                pageSize: location.pageSize,
-                ...queueFilters(location),
-            }),
+        ...queuePage(profile?.id, location),
+        refetchInterval: 30000,
         enabled: profile?.role === 'admin' && !!city,
     });
     const data = list.data?.kind === 'ok' ? list.data.data : undefined;

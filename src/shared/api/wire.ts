@@ -76,6 +76,7 @@ export function createWireClient(transport: Transport) {
     return async function request<K extends OperationId>(
         operationId: K,
         input: OperationInput<K>,
+        signal?: AbortSignal,
     ): Promise<Result<OperationResponse<K>>> {
         const operation = operations[operationId];
         const args = input as {
@@ -149,6 +150,7 @@ export function createWireClient(transport: Transport) {
         try {
             response = await transport(search ? `${path}?${search}` : path, {
                 method: operation.method,
+                ...(signal ? { signal } : {}),
                 ...encoded,
             });
         } catch {

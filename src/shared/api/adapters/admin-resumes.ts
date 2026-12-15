@@ -1,5 +1,4 @@
-import { readPages } from './read-pages';
-import type { ResumeRead } from '../generated/dto';
+import { readQueuePage } from './read-queue-page';
 import type { WireClient } from '../wire';
 import { ok, unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
@@ -50,8 +49,12 @@ export function createAdminResumesServices(
                         : {}),
                 });
             },
-            list: async (q) => {
-                if (q.source && q.cityIds?.length !== 1) {
+            list: async (q, signal) => {
+                const cityId = q.cityIds?.[0];
+                if (
+                    q.source &&
+                    (q.cityIds?.length !== 1 || cityId === undefined)
+                ) {
                     return unavailable(
                         'A17',
                         'Фильтр source очереди не описан.',
@@ -65,44 +68,34 @@ export function createAdminResumesServices(
                 }
 
                 const load = (current: number, size: number) =>
-                    wire('admin_resumes_list', {
-                        query: {
-                            city_id: q.cityIds,
-                            accepted: false,
-                            page: current,
-                            page_size: size,
+                    wire(
+                        'admin_resumes_list',
+                        {
+                            query: {
+                                city_id: q.cityIds,
+                                accepted: false,
+                                page: current,
+                                page_size: size,
+                            },
                         },
-                    });
-                if (!q.source) {
+                        signal,
+                    );
+                if (!q.source || cityId === undefined) {
                     return map(await load(q.page, q.pageSize), (d) =>
                         page(d, candidate),
                     );
                 }
-                const site = apiSource(q.source);
-                const result = await readPages<ResumeRead>((current) =>
-                    load(current, 100),
-                );
-                return map(result, (rows) => {
-                    const matching = rows.filter(
-                        (row) =>
-                            row.source === site &&
-                            row.search_city_id === q.cityIds?.[0] &&
-                            !row.accepted_at &&
-                            !row.is_trash,
-                    );
-                    const start = (q.page - 1) * q.pageSize;
-                    const items = matching
-                        .slice(start, start + q.pageSize)
-                        .map(candidate);
-                    return {
-                        items,
-                        count: matching.length,
-                        totalPages: Math.ceil(matching.length / q.pageSize),
+                return readQueuePage(
+                    {
                         page: q.page,
                         pageSize: q.pageSize,
-                        itemsOnPage: items.length,
-                    };
-                });
+                        cityId,
+                        site: apiSource(q.source),
+                        pendingCount: q.pendingCount,
+                    },
+                    (current) => load(current, 100),
+                    signal,
+                );
             },
             detail: async (id) =>
                 map(

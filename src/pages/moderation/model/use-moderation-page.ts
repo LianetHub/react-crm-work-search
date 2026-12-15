@@ -9,7 +9,7 @@ import {
     buildQueueReview,
     findCachedQueueCandidate,
     parseQueueLocation,
-    queueFilters,
+    queuePage as queuePageOptions,
     queueUrl,
 } from '@/features/queue';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -108,15 +108,7 @@ export function useModerationPage({ id }: { id: number }) {
     });
 
     const queue = useQuery({
-        queryKey: ['queue', profile?.id, selection],
-        // The city list or next() has just loaded this exact page.
-        staleTime: 15000,
-        queryFn: () =>
-            runtime.services.moderation.list({
-                page: selection.page,
-                pageSize: selection.pageSize,
-                ...queueFilters(selection),
-            }),
+        ...queuePageOptions(profile?.id, selection),
         enabled: profile?.role === 'admin',
         refetchOnWindowFocus: false,
     });
@@ -145,6 +137,13 @@ export function useModerationPage({ id }: { id: number }) {
     const queuePage = queue.data?.kind === 'ok' ? queue.data.data : undefined;
     const queueIndex =
         queuePage?.items.findIndex((item) => item.id === id) ?? -1;
+    // Retain the original neighbours if refreshing the queue fails after a decision.
+    const previousIds = useRef<number[]>([]);
+    useLayoutEffect(() => {
+        if (queuePage && queueIndex >= 0) {
+            previousIds.current = queuePage.items.map((item) => item.id);
+        }
+    }, [queuePage, queueIndex]);
     const review = baseReview
         ? {
               ...baseReview,
@@ -235,13 +234,18 @@ export function useModerationPage({ id }: { id: number }) {
     );
 
     const wrongQueue =
-        selection.cityIds?.length &&
-        review &&
+        selection.cityIds?.[0] !== undefined &&
+        review !== undefined &&
         (review.candidate.source !== selection.source ||
             review.candidate.searchCityId !== selection.cityIds[0]);
     const state = operation ?? (wrongQueue ? 'conflict' : base);
 
-    const back = () => navigate(queueUrl(selection));
+    const back = () => {
+        if (state === 'conflict' || state === 'missing') {
+            invalidate();
+        }
+        navigate(queueUrl(selection));
+    };
 
     const refresh = () => {
         setOperation(undefined);
@@ -249,6 +253,9 @@ export function useModerationPage({ id }: { id: number }) {
     };
 
     function invalidate() {
+        // Drop reads started before a decision, even if they have not returned yet.
+        void cache.cancelQueries({ queryKey: ['queue', profile?.id] });
+        void cache.cancelQueries({ queryKey: ['queue-summary', profile?.id] });
         for (const key of [
             'queue',
             'queue-summary',
@@ -271,17 +278,18 @@ export function useModerationPage({ id }: { id: number }) {
         movingRef.current = true;
         setMoving(true);
         try {
-            const previous =
-                queue.data?.kind === 'ok' ? queue.data.data : undefined;
-            const previousIndex =
-                previous?.items.findIndex((item) => item.id === id) ?? -1;
+            const previous = previousIds.current;
+            const previousIndex = previous.indexOf(id);
             let pageNumber = selection.page;
+            if (state === 'conflict' || state === 'missing') {
+                invalidate();
+            }
             while (true) {
-                const result = await runtime.services.moderation.list({
+                const options = queuePageOptions(profile?.id, {
+                    ...selection,
                     page: pageNumber,
-                    pageSize: selection.pageSize,
-                    ...queueFilters(selection),
                 });
+                const result = await cache.fetchQuery(options);
                 if (!alive.current) {
                     return;
                 }
@@ -311,15 +319,33 @@ export function useModerationPage({ id }: { id: number }) {
                     return;
                 }
                 const current = result.data;
-                cache.setQueryData(
-                    ['queue', profile?.id, { ...selection, page: pageNumber }],
-                    result,
-                );
+
                 const index = current.items.findIndex((item) => item.id === id);
                 let nextIndex = 0;
                 if (pageNumber === selection.page) {
-                    nextIndex =
-                        index >= 0 ? index + 1 : Math.max(0, previousIndex);
+                    if (index >= 0) {
+                        nextIndex = index + 1;
+                    } else if (previousIndex >= 0) {
+                        // Skip only surviving predecessors. Other operators can remove
+                        // more than one earlier record while this card is open.
+                        const following = new Set(
+                            previous.slice(previousIndex + 1),
+                        );
+                        const survivor = current.items.findIndex((item) =>
+                            following.has(item.id),
+                        );
+                        if (survivor >= 0) {
+                            nextIndex = survivor;
+                        } else {
+                            const earlier = new Set(
+                                previous.slice(0, previousIndex),
+                            );
+                            nextIndex =
+                                current.items.findLastIndex((item) =>
+                                    earlier.has(item.id),
+                                ) + 1;
+                        }
+                    }
                 }
                 const candidate = current.items[nextIndex];
                 if (candidate) {
@@ -361,7 +387,14 @@ export function useModerationPage({ id }: { id: number }) {
     }
 
     async function decide(kind: 'approve' | 'reject' | 'skip') {
-        if (!review || lock.current || movingRef.current || completed.current) {
+        if (
+            !review ||
+            wrongQueue ||
+            detail.isFetching ||
+            lock.current ||
+            movingRef.current ||
+            completed.current
+        ) {
             return;
         }
 
@@ -517,6 +550,7 @@ export function useModerationPage({ id }: { id: number }) {
         void lastAction.refetch();
     }
     const isPublished =
+        !selection.cityIds?.length &&
         Boolean(review?.candidate.acceptedAt || review?.candidate.isTrash) &&
         !(review?.duplicate.kind === 'exact' && review.duplicate.automatic) &&
         !operation;
@@ -545,6 +579,7 @@ export function useModerationPage({ id }: { id: number }) {
         onNext: () => requestNavigation(() => void next()),
         moving,
         decisionComplete,
+        checking: detail.isFetching,
         onApprove: () => void decide('approve'),
         onReject: () => setReject('confirm'),
         onSkip: () => setDeleting(true),

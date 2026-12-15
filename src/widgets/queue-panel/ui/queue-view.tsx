@@ -96,7 +96,9 @@ export function QueueView(props: QueueViewProps) {
                     </Button>
                     <Text as="p" className="crm-element crm-text">
                         {city.name}, ожидают проверки{' '}
-                        {state === 'ready' ? count : city.count}
+                        {state === 'ready' || state === 'empty'
+                            ? count
+                            : city.count}
                     </Text>
                 </div>
             )}
