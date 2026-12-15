@@ -2762,6 +2762,15 @@ for (const [theme, width] of [
         if (width === 390) {
             await page.setViewportSize({ width: 320, height: 568 });
         }
+        const titleBox = (await dialog.getByRole('heading').boundingBox())!;
+        const closeBox = (await dialog
+            .getByRole('button', { name: 'Закрыть окно' })
+            .boundingBox())!;
+        expect(titleBox.y + titleBox.height / 2).toBeCloseTo(
+            closeBox.y + closeBox.height / 2,
+            0,
+        );
+        expect(titleBox.x + titleBox.width).toBeLessThan(closeBox.x);
         const cityBox = (await city.boundingBox())!;
         const nameBox = (await name.boundingBox())!;
         const cancelBox = (await cancel.boundingBox())!;
