@@ -38,6 +38,7 @@ export function useCandidateList() {
     const query = useMemo<CandidateQuery>(
         () => ({
             page: state.page,
+            ordering: 'newest',
             pageSize: state.pageSize,
             sources: state.source === 'all' ? undefined : [state.source],
             statuses: state.statuses,

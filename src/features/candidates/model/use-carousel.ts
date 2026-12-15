@@ -41,6 +41,7 @@ export function useCarousel() {
         () => ({
             page: state.page,
             pageSize: state.pageSize,
+            ordering: 'newest',
             sources: state.source === 'all' ? undefined : [state.source],
             statuses: state.statuses,
             cityIds: state.cityIds,

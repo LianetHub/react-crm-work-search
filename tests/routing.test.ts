@@ -108,11 +108,11 @@ describe('role routes and safe return URLs', () => {
 describe('D14 candidate URL state', () => {
     it('round-trips filters and selection while dropping the retired text search', () => {
         const state = parseCandidateLocation(
-            '?source=work&status=new&status=viewed&city=12&city=13&q=%D0%90%D0%BD%D0%BD%D0%B0&page=3&pageSize=20&selected=42&view=carousel',
+            '?source=work&status=new&status=no_answer&city=12&city=13&q=%D0%90%D0%BD%D0%BD%D0%B0&page=3&pageSize=20&selected=42&view=carousel',
         );
         expect(state).toMatchObject({
             source: 'work',
-            statuses: ['new', 'viewed'],
+            statuses: ['new', 'no_answer'],
             cityIds: [12, 13],
             page: 3,
             pageSize: 20,
@@ -142,9 +142,9 @@ describe('D14 candidate URL state', () => {
             view: 'list',
         });
         expect(
-            parseCandidateLocation('?status=viewed&status=new&status=new')
+            parseCandidateLocation('?status=no_answer&status=new&status=new')
                 .statuses,
-        ).toEqual(['new', 'viewed']);
+        ).toEqual(['new', 'no_answer']);
     });
     it('resets page and selection when filters change', () => {
         const state = parseCandidateLocation(

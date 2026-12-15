@@ -1,30 +1,39 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: fdcfb215ab0d3d8c65fc6e704736b8e5254d7f7c0842bb485b9ac2105d80fb34
+// SHA256: 675055f0b5b08472bfb8781ce294b0094ee3ef7996ea92c8be48b1f227b80ae9
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'ID подписки в базе сервиса.',
+      },
       source: {
         allOf: [{ $ref: '#/components/schemas/Source45dEnum' }],
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
       starts_at: {
         type: 'string',
         format: 'date-time',
         title: 'Начало подписки',
+        description: 'Начало действия подписки включительно.',
       },
       ends_at: {
         type: 'string',
         format: 'date-time',
         title: 'Окончание подписки',
+        description: 'Окончание действия подписки; эта граница не включается.',
       },
       created_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата создания',
+        description: 'Дата и время создания записи.',
       },
     },
     required: ['created_at', 'ends_at', 'id', 'source', 'starts_at'],
@@ -35,16 +44,20 @@ export const schemas: Record<string, Schema> = {
       source: {
         allOf: [{ $ref: '#/components/schemas/Source45dEnumRequest' }],
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
       starts_at: {
         type: 'string',
         format: 'date-time',
         title: 'Начало подписки',
+        description: 'Начало действия подписки включительно.',
       },
       ends_at: {
         type: 'string',
         format: 'date-time',
         title: 'Окончание подписки',
+        description: 'Окончание действия подписки; эта граница не включается.',
       },
     },
     required: ['ends_at', 'source', 'starts_at'],
@@ -53,17 +66,51 @@ export const schemas: Record<string, Schema> = {
   AdminAuditLog: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
-      occurred_at: { type: 'string', format: 'date-time', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      occurred_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        description: 'Дата и время административного действия.',
+      },
       user: {
         allOf: [{ $ref: '#/components/schemas/AdminAuditLogUser' }],
         readOnly: true,
+        description: 'Сотрудник, выполнивший административное действие.',
       },
-      event: { type: 'string', readOnly: true, title: 'Событие' },
-      object_type: { type: 'string', readOnly: true, title: 'Тип объекта' },
-      object_id: { type: 'integer', readOnly: true, title: 'ID объекта' },
-      request_id: { type: 'string', readOnly: true },
-      body: { readOnly: true, title: 'Данные действия' },
+      event: {
+        type: 'string',
+        readOnly: true,
+        title: 'Событие',
+        description: 'Код административного действия.',
+      },
+      object_type: {
+        type: 'string',
+        readOnly: true,
+        title: 'Тип объекта',
+        description: 'Тип объекта, над которым выполнено действие.',
+      },
+      object_id: {
+        type: 'integer',
+        readOnly: true,
+        title: 'ID объекта',
+        description: 'ID объекта, над которым выполнено действие.',
+      },
+      request_id: {
+        type: 'string',
+        readOnly: true,
+        description: 'Идентификатор API-запроса из заголовка X-Request-ID.',
+      },
+      body: {
+        readOnly: true,
+        title: 'Данные действия',
+        description:
+          'Безопасные данные действия с замаскированной личной информацией.',
+      },
     },
     required: [
       'body',
@@ -84,30 +131,321 @@ export const schemas: Record<string, Schema> = {
   },
   AdminAuditLogDetailError: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   AdminAuditLogDetailErrorRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   AdminAuditLogUser: {
     type: 'object',
-    properties: { id: { type: 'integer' }, username: { type: 'string' } },
+    properties: {
+      id: {
+        type: 'integer',
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      username: { type: 'string', description: 'Логин пользователя.' },
+    },
     required: ['id', 'username'],
   },
   AdminAuditLogUserRequest: {
     type: 'object',
-    properties: { id: { type: 'integer' }, username: { type: 'string' } },
+    properties: {
+      id: {
+        type: 'integer',
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      username: { type: 'string', description: 'Логин пользователя.' },
+    },
     required: ['id', 'username'],
+    additionalProperties: false,
+  },
+  AdminCityGroups: {
+    type: 'object',
+    properties: {
+      work_ua: {
+        allOf: [{ $ref: '#/components/schemas/AdminCitySourcePage' }],
+        description:
+          'Страница городов и настроек Work.ua; присутствует, если источник выбран.',
+      },
+      robota_ua: {
+        allOf: [{ $ref: '#/components/schemas/AdminCitySourcePage' }],
+        description:
+          'Страница городов и настроек Robota.ua; присутствует, если источник выбран.',
+      },
+    },
+    required: [],
+  },
+  AdminCityGroupsRequest: {
+    type: 'object',
+    properties: {
+      work_ua: {
+        allOf: [{ $ref: '#/components/schemas/AdminCitySourcePageRequest' }],
+        description:
+          'Страница городов и настроек Work.ua; присутствует, если источник выбран.',
+      },
+      robota_ua: {
+        allOf: [{ $ref: '#/components/schemas/AdminCitySourcePageRequest' }],
+        description:
+          'Страница городов и настроек Robota.ua; присутствует, если источник выбран.',
+      },
+    },
+    required: [],
+    additionalProperties: false,
+  },
+  AdminCitySource: {
+    type: 'object',
+    properties: {
+      id: {
+        type: 'integer',
+        description: 'ID города в нашей базе; одинаковый для обоих источников.',
+      },
+      name: { type: 'string', description: 'Название города в нашей базе.' },
+      source_id: {
+        type: 'string',
+        description:
+          'ID города на выбранном сайте; пустая строка означает, что он не указан.',
+      },
+      age_from: {
+        type: 'integer',
+        nullable: true,
+        description:
+          'Нижняя возрастная граница поиска для источника; null означает, что она не задана.',
+      },
+      age_to: {
+        type: 'integer',
+        nullable: true,
+        description:
+          'Верхняя возрастная граница поиска для источника; null означает, что она не задана.',
+      },
+      enabled: {
+        type: 'boolean',
+        description: 'Включена ли обработка города для этого источника.',
+      },
+      remote: {
+        type: 'boolean',
+        description:
+          'Признак удалённой работы в настройках города для выбранного источника.',
+      },
+      processed_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Время последнего взятия города обработчиком этого источника; не подтверждает успешное завершение. null — город ещё не брался.',
+      },
+      pending_resumes_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Количество заполненных неодобренных резюме вне корзины для этого города поиска и источника.',
+      },
+    },
+    required: [
+      'age_from',
+      'age_to',
+      'enabled',
+      'id',
+      'name',
+      'pending_resumes_count',
+      'processed_at',
+      'remote',
+      'source_id',
+    ],
+  },
+  AdminCitySourceRequest: {
+    type: 'object',
+    properties: {
+      id: {
+        type: 'integer',
+        description: 'ID города в нашей базе; одинаковый для обоих источников.',
+      },
+      name: { type: 'string', description: 'Название города в нашей базе.' },
+      source_id: {
+        type: 'string',
+        description:
+          'ID города на выбранном сайте; пустая строка означает, что он не указан.',
+      },
+      age_from: {
+        type: 'integer',
+        nullable: true,
+        description:
+          'Нижняя возрастная граница поиска для источника; null означает, что она не задана.',
+      },
+      age_to: {
+        type: 'integer',
+        nullable: true,
+        description:
+          'Верхняя возрастная граница поиска для источника; null означает, что она не задана.',
+      },
+      enabled: {
+        type: 'boolean',
+        description: 'Включена ли обработка города для этого источника.',
+      },
+      remote: {
+        type: 'boolean',
+        description:
+          'Признак удалённой работы в настройках города для выбранного источника.',
+      },
+      processed_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Время последнего взятия города обработчиком этого источника; не подтверждает успешное завершение. null — город ещё не брался.',
+      },
+      pending_resumes_count: {
+        type: 'integer',
+        minimum: 0,
+        description:
+          'Количество заполненных неодобренных резюме вне корзины для этого города поиска и источника.',
+      },
+    },
+    required: [
+      'age_from',
+      'age_to',
+      'enabled',
+      'id',
+      'name',
+      'pending_resumes_count',
+      'processed_at',
+      'remote',
+      'source_id',
+    ],
+    additionalProperties: false,
+  },
+  AdminCitySourcePage: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        description: 'Общее количество городов в группе, на всех страницах.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц в группе.',
+      },
+      current_page: {
+        type: 'integer',
+        description: 'Номер текущей страницы этой группы.',
+      },
+      page_size: {
+        type: 'integer',
+        description:
+          'Размер страницы этой группы; по умолчанию 9, максимум 100.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество городов на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description:
+          'Ссылка на следующую страницу группы или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description:
+          'Ссылка на предыдущую страницу группы или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminCitySource' },
+        description: 'Города и настройки текущего источника на этой странице.',
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
+  },
+  AdminCitySourcePageRequest: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        description: 'Общее количество городов в группе, на всех страницах.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц в группе.',
+      },
+      current_page: {
+        type: 'integer',
+        description: 'Номер текущей страницы этой группы.',
+      },
+      page_size: {
+        type: 'integer',
+        description:
+          'Размер страницы этой группы; по умолчанию 9, максимум 100.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество городов на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description:
+          'Ссылка на следующую страницу группы или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description:
+          'Ссылка на предыдущую страницу группы или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/AdminCitySourceRequest' },
+        description: 'Города и настройки текущего источника на этой странице.',
+      },
+    },
+    required: [
+      'count',
+      'current_page',
+      'items_on_page',
+      'next',
+      'page_size',
+      'previous',
+      'results',
+      'total_pages',
+    ],
     additionalProperties: false,
   },
   AdminUser: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -116,12 +454,11 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_staff: {
         type: 'boolean',
@@ -133,6 +470,7 @@ export const schemas: Record<string, Schema> = {
         type: 'array',
         items: { $ref: '#/components/schemas/ActiveSubscription' },
         readOnly: true,
+        description: 'Действующие подписки пользователя на источники резюме.',
       },
     },
     required: ['active_subscriptions', 'id', 'username'],
@@ -148,12 +486,11 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_staff: {
         type: 'boolean',
@@ -168,7 +505,11 @@ export const schemas: Record<string, Schema> = {
   AdminUserCreate: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -177,14 +518,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -204,13 +554,24 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
       date_joined: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата регистрации',
+        description: 'Дата и время создания аккаунта.',
       },
       last_login: {
         type: 'string',
@@ -218,6 +579,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Последний вход',
+        description:
+          'Дата и время последнего входа или null, если вход не записан.',
       },
     },
     required: ['date_joined', 'id', 'last_login', 'username'],
@@ -233,14 +596,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -260,9 +632,23 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
-      password: { type: 'string', writeOnly: true },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      password: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Пароль пользователя.',
+      },
     },
     required: ['password', 'username'],
     additionalProperties: false,
@@ -270,7 +656,11 @@ export const schemas: Record<string, Schema> = {
   AdminUserDetail: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -279,12 +669,11 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_staff: {
         type: 'boolean',
@@ -296,6 +685,7 @@ export const schemas: Record<string, Schema> = {
         type: 'array',
         items: { $ref: '#/components/schemas/ActiveSubscription' },
         readOnly: true,
+        description: 'Действующие подписки пользователя на источники резюме.',
       },
     },
     required: ['active_subscriptions', 'id', 'username'],
@@ -311,12 +701,11 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_staff: {
         type: 'boolean',
@@ -331,16 +720,30 @@ export const schemas: Record<string, Schema> = {
   AdminUserGroups: {
     type: 'object',
     properties: {
-      admins: { $ref: '#/components/schemas/AdminUserPage' },
-      users: { $ref: '#/components/schemas/AdminUserPage' },
+      admins: {
+        $ref: '#/components/schemas/AdminUserPage',
+        description:
+          'Страница пользователей с правами сотрудника или суперпользователя.',
+      },
+      users: {
+        $ref: '#/components/schemas/AdminUserPage',
+        description: 'Страница остальных пользователей.',
+      },
     },
     required: ['admins', 'users'],
   },
   AdminUserGroupsRequest: {
     type: 'object',
     properties: {
-      admins: { $ref: '#/components/schemas/AdminUserPageRequest' },
-      users: { $ref: '#/components/schemas/AdminUserPageRequest' },
+      admins: {
+        $ref: '#/components/schemas/AdminUserPageRequest',
+        description:
+          'Страница пользователей с правами сотрудника или суперпользователя.',
+      },
+      users: {
+        $ref: '#/components/schemas/AdminUserPageRequest',
+        description: 'Страница остальных пользователей.',
+      },
     },
     required: ['admins', 'users'],
     additionalProperties: false,
@@ -348,7 +751,11 @@ export const schemas: Record<string, Schema> = {
   AdminUserManage: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -357,14 +764,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -384,13 +800,24 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
       date_joined: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата регистрации',
+        description: 'Дата и время создания аккаунта.',
       },
       last_login: {
         type: 'string',
@@ -398,6 +825,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Последний вход',
+        description:
+          'Дата и время последнего входа или null, если вход не записан.',
       },
     },
     required: ['date_joined', 'id', 'last_login', 'username'],
@@ -413,14 +842,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -440,8 +878,18 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
     },
     required: ['username'],
     additionalProperties: false,
@@ -449,16 +897,39 @@ export const schemas: Record<string, Schema> = {
   AdminUserPage: {
     type: 'object',
     properties: {
-      count: { type: 'integer' },
-      total_pages: { type: 'integer' },
-      current_page: { type: 'integer' },
-      page_size: { type: 'integer' },
-      items_on_page: { type: 'integer' },
-      next: { type: 'string', format: 'uri', nullable: true },
-      previous: { type: 'string', format: 'uri', nullable: true },
+      count: {
+        type: 'integer',
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: { type: 'integer', description: 'Номер текущей страницы.' },
+      page_size: {
+        type: 'integer',
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество записей на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/AdminUser' },
+        description: 'Записи на текущей странице.',
       },
     },
     required: [
@@ -475,16 +946,39 @@ export const schemas: Record<string, Schema> = {
   AdminUserPageRequest: {
     type: 'object',
     properties: {
-      count: { type: 'integer' },
-      total_pages: { type: 'integer' },
-      current_page: { type: 'integer' },
-      page_size: { type: 'integer' },
-      items_on_page: { type: 'integer' },
-      next: { type: 'string', format: 'uri', nullable: true },
-      previous: { type: 'string', format: 'uri', nullable: true },
+      count: {
+        type: 'integer',
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: { type: 'integer', description: 'Номер текущей страницы.' },
+      page_size: {
+        type: 'integer',
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество записей на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/AdminUserRequest' },
+        description: 'Записи на текущей странице.',
       },
     },
     required: [
@@ -502,17 +996,43 @@ export const schemas: Record<string, Schema> = {
   AdminUserPassword: { type: 'object', properties: {}, required: [] },
   AdminUserPasswordRequest: {
     type: 'object',
-    properties: { password: { type: 'string', writeOnly: true } },
+    properties: {
+      password: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Пароль пользователя.',
+      },
+    },
     required: ['password'],
     additionalProperties: false,
   },
   CallNotification: {
     type: 'object',
     properties: {
-      resume_id: { type: 'integer', readOnly: true },
-      full_name: { type: 'string', readOnly: true, nullable: true },
-      job_title: { type: 'string', readOnly: true, nullable: true },
-      call_at: { type: 'string', format: 'date-time', readOnly: true },
+      resume_id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'ID резюме в базе сервиса.',
+      },
+      full_name: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description: 'Имя кандидата; null, если не указано.',
+      },
+      job_title: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description: 'Желаемая должность кандидата; null, если не указана.',
+      },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
     },
     required: ['call_at', 'full_name', 'job_title', 'resume_id'],
   },
@@ -525,15 +1045,31 @@ export const schemas: Record<string, Schema> = {
   CallRead: {
     type: 'object',
     properties: {
-      call_at: { type: 'string', format: 'date-time', nullable: true },
-      call_reminder_read: { type: 'boolean', readOnly: true },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
+      call_reminder_read: {
+        type: 'boolean',
+        readOnly: true,
+        description: 'Прочитано ли личное напоминание о созвоне.',
+      },
     },
     required: ['call_at', 'call_reminder_read'],
   },
   CallReadRequest: {
     type: 'object',
     properties: {
-      call_at: { type: 'string', format: 'date-time', nullable: true },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
     },
     required: ['call_at'],
     additionalProperties: false,
@@ -541,63 +1077,146 @@ export const schemas: Record<string, Schema> = {
   CallWrite: {
     type: 'object',
     properties: {
-      call_at: { type: 'string', format: 'date-time', nullable: true },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
     },
     required: ['call_at'],
   },
   CallWriteRequest: {
     type: 'object',
     properties: {
-      call_at: { type: 'string', format: 'date-time', nullable: true },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
     },
     required: ['call_at'],
     additionalProperties: false,
   },
   CityNotFound: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   CityNotFoundRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   CityRead: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
-      name: { type: 'string', readOnly: true },
-      work_ua_id: { type: 'string', readOnly: true },
-      work_ua_age_from: { type: 'integer', readOnly: true, nullable: true },
-      work_ua_age_to: { type: 'integer', readOnly: true, nullable: true },
-      work_ua_enabled: { type: 'boolean', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'ID города в нашей базе.',
+      },
+      name: {
+        type: 'string',
+        readOnly: true,
+        description:
+          'Название города в нашей базе; обязательное непустое поле.',
+      },
+      work_ua_id: {
+        type: 'string',
+        readOnly: true,
+        description:
+          'ID города на сайте Work.ua; пустая строка означает, что он не указан.',
+      },
+      work_ua_age_from: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана.',
+      },
+      work_ua_age_to: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана.',
+      },
+      work_ua_enabled: {
+        type: 'boolean',
+        readOnly: true,
+        description:
+          'Включена ли обработка города для Work.ua; по умолчанию true.',
+      },
       work_ua_remote: {
         type: 'boolean',
         readOnly: true,
         title: 'Удалённая работа Work.ua',
+        description:
+          'Признак удалённой работы в настройках города для Work.ua; по умолчанию false.',
       },
-      robota_ua_id: { type: 'string', readOnly: true },
-      robota_ua_age_from: { type: 'integer', readOnly: true, nullable: true },
-      robota_ua_age_to: { type: 'integer', readOnly: true, nullable: true },
-      robota_ua_enabled: { type: 'boolean', readOnly: true },
+      robota_ua_id: {
+        type: 'string',
+        readOnly: true,
+        description:
+          'ID города на сайте Robota.ua; пустая строка означает, что он не указан.',
+      },
+      robota_ua_age_from: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана.',
+      },
+      robota_ua_age_to: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана.',
+      },
+      robota_ua_enabled: {
+        type: 'boolean',
+        readOnly: true,
+        description:
+          'Включена ли обработка города для Robota.ua; по умолчанию true.',
+      },
       robota_ua_remote: {
         type: 'boolean',
         readOnly: true,
         title: 'Удалённая работа Robota.ua',
+        description:
+          'Признак удалённой работы в настройках города для Robota.ua; по умолчанию false.',
       },
       work_ua_processed_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         nullable: true,
+        description:
+          'Время последнего взятия города обработчиком Work.ua; не подтверждает успех. null — город ещё не брался.',
       },
       robota_ua_processed_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         nullable: true,
+        description:
+          'Время последнего взятия города обработчиком Robota.ua; не подтверждает успех. null — город ещё не брался.',
       },
     },
     required: [
@@ -626,39 +1245,77 @@ export const schemas: Record<string, Schema> = {
   CityWrite: {
     type: 'object',
     properties: {
-      name: { type: 'string', maxLength: 255 },
-      work_ua_id: { type: 'string', maxLength: 255 },
+      name: {
+        type: 'string',
+        description:
+          'Название города в нашей базе; обязательное непустое поле.',
+        maxLength: 255,
+      },
+      work_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Work.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       work_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана.',
       },
       work_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана.',
       },
-      work_ua_enabled: { type: 'boolean' },
-      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
-      robota_ua_id: { type: 'string', maxLength: 255 },
+      work_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Work.ua; по умолчанию true.',
+      },
+      work_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Work.ua',
+        description:
+          'Признак удалённой работы в настройках города для Work.ua; по умолчанию false.',
+      },
+      robota_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Robota.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       robota_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана.',
       },
       robota_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана.',
       },
-      robota_ua_enabled: { type: 'boolean' },
+      robota_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Robota.ua; по умолчанию true.',
+      },
       robota_ua_remote: {
         type: 'boolean',
         title: 'Удалённая работа Robota.ua',
+        description:
+          'Признак удалённой работы в настройках города для Robota.ua; по умолчанию false.',
       },
     },
     required: ['name'],
@@ -666,39 +1323,77 @@ export const schemas: Record<string, Schema> = {
   CityWriteRequest: {
     type: 'object',
     properties: {
-      name: { type: 'string', maxLength: 255 },
-      work_ua_id: { type: 'string', maxLength: 255 },
+      name: {
+        type: 'string',
+        description:
+          'Название города в нашей базе; обязательное непустое поле.',
+        maxLength: 255,
+      },
+      work_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Work.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       work_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана.',
       },
       work_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана.',
       },
-      work_ua_enabled: { type: 'boolean' },
-      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
-      robota_ua_id: { type: 'string', maxLength: 255 },
+      work_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Work.ua; по умолчанию true.',
+      },
+      work_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Work.ua',
+        description:
+          'Признак удалённой работы в настройках города для Work.ua; по умолчанию false.',
+      },
+      robota_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Robota.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       robota_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана.',
       },
       robota_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана.',
       },
-      robota_ua_enabled: { type: 'boolean' },
+      robota_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Robota.ua; по умолчанию true.',
+      },
       robota_ua_remote: {
         type: 'boolean',
         title: 'Удалённая работа Robota.ua',
+        description:
+          'Признак удалённой работы в настройках города для Robota.ua; по умолчанию false.',
       },
     },
     required: ['name'],
@@ -708,7 +1403,7 @@ export const schemas: Record<string, Schema> = {
     type: 'object',
     properties: {
       id: { type: 'integer', description: 'ID города в нашей базе.' },
-      name: { type: 'string' },
+      name: { type: 'string', description: 'Название города.' },
       source_id: {
         type: 'string',
         description: 'ID города на соответствующем сайте.',
@@ -720,7 +1415,7 @@ export const schemas: Record<string, Schema> = {
     type: 'object',
     properties: {
       id: { type: 'integer', description: 'ID города в нашей базе.' },
-      name: { type: 'string' },
+      name: { type: 'string', description: 'Название города.' },
       source_id: {
         type: 'string',
         description: 'ID города на соответствующем сайте.',
@@ -732,16 +1427,28 @@ export const schemas: Record<string, Schema> = {
   ClientCityGroups: {
     type: 'object',
     properties: {
-      work_ua: { $ref: '#/components/schemas/ClientCityPage' },
-      robota_ua: { $ref: '#/components/schemas/ClientCityPage' },
+      work_ua: {
+        $ref: '#/components/schemas/ClientCityPage',
+        description: 'Страница городов источника Work.ua.',
+      },
+      robota_ua: {
+        $ref: '#/components/schemas/ClientCityPage',
+        description: 'Страница городов источника Robota.ua.',
+      },
     },
     required: ['robota_ua', 'work_ua'],
   },
   ClientCityGroupsRequest: {
     type: 'object',
     properties: {
-      work_ua: { $ref: '#/components/schemas/ClientCityPageRequest' },
-      robota_ua: { $ref: '#/components/schemas/ClientCityPageRequest' },
+      work_ua: {
+        $ref: '#/components/schemas/ClientCityPageRequest',
+        description: 'Страница городов источника Work.ua.',
+      },
+      robota_ua: {
+        $ref: '#/components/schemas/ClientCityPageRequest',
+        description: 'Страница городов источника Robota.ua.',
+      },
     },
     required: ['robota_ua', 'work_ua'],
     additionalProperties: false,
@@ -749,16 +1456,39 @@ export const schemas: Record<string, Schema> = {
   ClientCityPage: {
     type: 'object',
     properties: {
-      count: { type: 'integer' },
-      total_pages: { type: 'integer' },
-      current_page: { type: 'integer' },
-      page_size: { type: 'integer' },
-      items_on_page: { type: 'integer' },
-      next: { type: 'string', format: 'uri', nullable: true },
-      previous: { type: 'string', format: 'uri', nullable: true },
+      count: {
+        type: 'integer',
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: { type: 'integer', description: 'Номер текущей страницы.' },
+      page_size: {
+        type: 'integer',
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество записей на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientCity' },
+        description: 'Записи на текущей странице.',
       },
     },
     required: [
@@ -775,16 +1505,39 @@ export const schemas: Record<string, Schema> = {
   ClientCityPageRequest: {
     type: 'object',
     properties: {
-      count: { type: 'integer' },
-      total_pages: { type: 'integer' },
-      current_page: { type: 'integer' },
-      page_size: { type: 'integer' },
-      items_on_page: { type: 'integer' },
-      next: { type: 'string', format: 'uri', nullable: true },
-      previous: { type: 'string', format: 'uri', nullable: true },
+      count: {
+        type: 'integer',
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      total_pages: {
+        type: 'integer',
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: { type: 'integer', description: 'Номер текущей страницы.' },
+      page_size: {
+        type: 'integer',
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        description: 'Количество записей на текущей странице.',
+      },
+      next: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        format: 'uri',
+        nullable: true,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientCityRequest' },
+        description: 'Записи на текущей странице.',
       },
     },
     required: [
@@ -802,22 +1555,30 @@ export const schemas: Record<string, Schema> = {
   ClientPersonalNote: {
     type: 'object',
     properties: {
-      comment: { type: 'string', readOnly: true, nullable: true },
-      status: {
+      comment: {
+        type: 'string',
         readOnly: true,
         nullable: true,
-        oneOf: [
-          { $ref: '#/components/schemas/StatusEnum' },
-          { $ref: '#/components/schemas/NullEnum' },
-        ],
+        description: 'Текст личной заметки пользователя к резюме.',
+      },
+      status: {
+        allOf: [{ $ref: '#/components/schemas/StatusEnum' }],
+        readOnly: true,
+        description: 'Личный статус пользователя для резюме.',
       },
       call_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         nullable: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
       },
-      call_reminder_read: { type: 'boolean', readOnly: true },
+      call_reminder_read: {
+        type: 'boolean',
+        readOnly: true,
+        description: 'Прочитано ли личное напоминание о созвоне.',
+      },
     },
     required: ['call_at', 'call_reminder_read', 'comment', 'status'],
   },
@@ -830,16 +1591,30 @@ export const schemas: Record<string, Schema> = {
   ClientResumeDuplicate: {
     type: 'object',
     properties: {
-      id: { type: 'integer' },
-      source: { $ref: '#/components/schemas/Source49cEnum' },
+      id: {
+        type: 'integer',
+        description: 'ID совпадающей записи резюме в базе сервиса.',
+      },
+      source: {
+        $ref: '#/components/schemas/Source49cEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
     },
     required: ['id', 'source'],
   },
   ClientResumeDuplicateRequest: {
     type: 'object',
     properties: {
-      id: { type: 'integer' },
-      source: { $ref: '#/components/schemas/Source49cEnumRequest' },
+      id: {
+        type: 'integer',
+        description: 'ID совпадающей записи резюме в базе сервиса.',
+      },
+      source: {
+        $ref: '#/components/schemas/Source49cEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
     },
     required: ['id', 'source'],
     additionalProperties: false,
@@ -850,14 +1625,19 @@ export const schemas: Record<string, Schema> = {
       external_id: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+        description: 'Доступные записи с тем же внешним ID в том же источнике.',
       },
       same_source_phone: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+        description:
+          'Доступные резюме того же источника с совпадающим телефоном.',
       },
       other_source_phone: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicate' },
+        description:
+          'Доступные резюме другого источника с совпадающим телефоном.',
       },
     },
     required: ['external_id', 'other_source_phone', 'same_source_phone'],
@@ -868,14 +1648,19 @@ export const schemas: Record<string, Schema> = {
       external_id: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+        description: 'Доступные записи с тем же внешним ID в том же источнике.',
       },
       same_source_phone: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+        description:
+          'Доступные резюме того же источника с совпадающим телефоном.',
       },
       other_source_phone: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeDuplicateRequest' },
+        description:
+          'Доступные резюме другого источника с совпадающим телефоном.',
       },
     },
     required: ['external_id', 'other_source_phone', 'same_source_phone'],
@@ -884,34 +1669,44 @@ export const schemas: Record<string, Schema> = {
   ClientResumeRead: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       source: {
         allOf: [{ $ref: '#/components/schemas/Source373Enum' }],
         readOnly: true,
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
       external_id: {
         type: 'string',
         readOnly: true,
         title: 'Внешний идентификатор',
+        description: 'Идентификатор резюме на сайте-источнике.',
       },
       full_name: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
       },
       job_title: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
       },
       age: {
         type: 'integer',
         readOnly: true,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       gender: {
         readOnly: true,
@@ -921,6 +1716,7 @@ export const schemas: Record<string, Schema> = {
           { $ref: '#/components/schemas/GenderEnum' },
           { $ref: '#/components/schemas/NullEnum' },
         ],
+        description: 'Пол кандидата: male, female или null, если не указан.',
       },
       photo_url: {
         type: 'string',
@@ -934,12 +1730,15 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Номер телефона',
+        description: 'Телефон кандидата; null, если он не указан.',
       },
       residence_city: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -953,25 +1752,34 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
       work_experience: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
       },
       education: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
       },
-      is_trash: { type: 'boolean', readOnly: true, title: 'В корзине' },
+      is_trash: {
+        type: 'boolean',
+        readOnly: true,
+        title: 'В корзине',
+        description: 'Находится ли резюме в корзине.',
+      },
       created_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата и время создания',
+        description: 'Дата и время создания записи.',
       },
       filled_at: {
         type: 'string',
@@ -979,6 +1787,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время заполнения',
+        description:
+          'Время заполнения резюме обработчиком; null, если оно ещё не заполнено.',
       },
       claimed_at: {
         type: 'string',
@@ -986,6 +1796,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время взятия в обработку',
+        description:
+          'Время взятия резюме в обработку; null, если оно ещё не бралось.',
       },
       accepted_at: {
         type: 'string',
@@ -993,6 +1805,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время одобрения',
+        description:
+          'Время одобрения и публикации резюме; null, если оно не одобрено.',
       },
       visible_at: {
         type: 'string',
@@ -1002,9 +1816,9 @@ export const schemas: Record<string, Schema> = {
       },
       note: {
         allOf: [{ $ref: '#/components/schemas/ClientPersonalNote' }],
-        nullable: true,
         readOnly: true,
-        description: 'Личные данные текущего пользователя или null.',
+        description:
+          'Личные данные текущего пользователя; для нового контакта статус new.',
       },
       duplicates: {
         allOf: [{ $ref: '#/components/schemas/ClientResumeDuplicates' }],
@@ -1047,7 +1861,11 @@ export const schemas: Record<string, Schema> = {
   CurrentUser: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -1056,14 +1874,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -1087,27 +1914,35 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         format: 'date-time',
         title: 'Дата регистрации',
+        description: 'Дата и время создания аккаунта.',
       },
       last_login: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Последний вход',
+        description:
+          'Дата и время последнего входа или null, если вход не записан.',
       },
       groups: {
         type: 'array',
         items: { type: 'string', title: 'Имя' },
         readOnly: true,
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
       },
       user_permissions: {
         type: 'array',
         items: { type: 'string' },
         readOnly: true,
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
       },
       active_subscriptions: {
         type: 'array',
         items: { $ref: '#/components/schemas/ActiveSubscription' },
         readOnly: true,
+        description: 'Действующие подписки пользователя на источники резюме.',
       },
     },
     required: [
@@ -1129,14 +1964,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -1160,12 +2004,15 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         format: 'date-time',
         title: 'Дата регистрации',
+        description: 'Дата и время создания аккаунта.',
       },
       last_login: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Последний вход',
+        description:
+          'Дата и время последнего входа или null, если вход не записан.',
       },
     },
     required: ['username'],
@@ -1183,34 +2030,64 @@ export const schemas: Record<string, Schema> = {
   },
   ImportedResumeConflict: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ImportedResumeConflictRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   ImportedResumeNotFound: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ImportedResumeNotFoundRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   ImportedResumeSourceError: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ImportedResumeSourceErrorRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
@@ -1218,8 +2095,16 @@ export const schemas: Record<string, Schema> = {
   LoginRequest: {
     type: 'object',
     properties: {
-      username: { type: 'string', writeOnly: true },
-      password: { type: 'string', writeOnly: true },
+      username: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Логин пользователя.',
+      },
+      password: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Пароль пользователя.',
+      },
     },
     required: ['password', 'username'],
     additionalProperties: false,
@@ -1237,22 +2122,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/AdminAuditLog' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
   },
   PaginatedAdminAuditLogListRequest: {
@@ -1266,22 +2179,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/AdminAuditLogRequest' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
     additionalProperties: false,
   },
@@ -1296,22 +2237,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/CallNotification' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
   },
   PaginatedCallNotificationListRequest: {
@@ -1325,81 +2294,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/CallNotificationRequest' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
-    },
-    additionalProperties: false,
-  },
-  PaginatedCityReadList: {
-    type: 'object',
-    required: [
-      'count',
-      'results',
-      'total_pages',
-      'current_page',
-      'page_size',
-      'items_on_page',
-    ],
-    properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
-      previous: {
-        type: 'string',
-        nullable: true,
-        format: 'uri',
-        example: null,
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
       },
-      results: {
-        type: 'array',
-        items: { $ref: '#/components/schemas/CityRead' },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
-    },
-  },
-  PaginatedCityReadListRequest: {
-    type: 'object',
-    required: [
-      'count',
-      'results',
-      'total_pages',
-      'current_page',
-      'page_size',
-      'items_on_page',
-    ],
-    properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
-      previous: {
-        type: 'string',
-        nullable: true,
-        format: 'uri',
-        example: null,
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
       },
-      results: {
-        type: 'array',
-        items: { $ref: '#/components/schemas/CityReadRequest' },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
     },
     additionalProperties: false,
   },
@@ -1414,22 +2352,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeRead' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
   },
   PaginatedClientResumeReadListRequest: {
@@ -1443,22 +2409,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ClientResumeReadRequest' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
     additionalProperties: false,
   },
@@ -1473,22 +2467,50 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeRead' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
   },
   PaginatedResumeReadListRequest: {
@@ -1502,29 +2524,176 @@ export const schemas: Record<string, Schema> = {
       'items_on_page',
     ],
     properties: {
-      count: { type: 'integer', example: 1 },
-      next: { type: 'string', nullable: true, format: 'uri', example: null },
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
       previous: {
         type: 'string',
         nullable: true,
         format: 'uri',
         example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
       },
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeReadRequest' },
+        description: 'Записи на текущей странице.',
       },
-      total_pages: { type: 'integer', example: 1 },
-      current_page: { type: 'integer', example: 1 },
-      page_size: { type: 'integer', example: 9 },
-      items_on_page: { type: 'integer', example: 1 },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+    additionalProperties: false,
+  },
+  PaginatedScheduledCallList: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ScheduledCall' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+  },
+  PaginatedScheduledCallListRequest: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ScheduledCallRequest' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
     },
     additionalProperties: false,
   },
   PatchedAdminUserManage: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       username: {
         type: 'string',
         title: 'Имя пользователя',
@@ -1533,14 +2702,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -1560,13 +2738,24 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
       date_joined: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата регистрации',
+        description: 'Дата и время создания аккаунта.',
       },
       last_login: {
         type: 'string',
@@ -1574,6 +2763,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Последний вход',
+        description:
+          'Дата и время последнего входа или null, если вход не записан.',
       },
     },
     required: [],
@@ -1589,14 +2780,23 @@ export const schemas: Record<string, Schema> = {
         pattern: '^[\\p{L}\\p{N}_.@+\\-]+$',
         maxLength: 150,
       },
-      first_name: { type: 'string', title: 'Имя', maxLength: 150 },
-      last_name: { type: 'string', title: 'Фамилия', maxLength: 150 },
-      email: {
-        title: 'Адрес электронной почты',
-        oneOf: [
-          { type: 'string', format: 'email', maxLength: 254 },
-          { type: 'string', maxLength: 0 },
-        ],
+      first_name: {
+        type: 'string',
+        title: 'Имя',
+        maxLength: 150,
+        description: 'Имя пользователя.',
+      },
+      last_name: {
+        type: 'string',
+        title: 'Фамилия',
+        maxLength: 150,
+        description: 'Фамилия пользователя.',
+      },
+      telegram: {
+        type: 'string',
+        maxLength: 255,
+        description:
+          'Контакт пользователя в Telegram; пустая строка означает, что он не указан.',
       },
       is_active: {
         type: 'boolean',
@@ -1616,8 +2816,18 @@ export const schemas: Record<string, Schema> = {
         description:
           'Указывает, что пользователь имеет все права без явного их назначения.',
       },
-      groups: { type: 'array', items: { type: 'integer' } },
-      user_permissions: { type: 'array', items: { type: 'integer' } },
+      groups: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Группы пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
+      user_permissions: {
+        type: 'array',
+        items: { type: 'integer' },
+        description:
+          'Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя.',
+      },
     },
     required: [],
     additionalProperties: false,
@@ -1625,39 +2835,77 @@ export const schemas: Record<string, Schema> = {
   PatchedCityWrite: {
     type: 'object',
     properties: {
-      name: { type: 'string', maxLength: 255 },
-      work_ua_id: { type: 'string', maxLength: 255 },
+      name: {
+        type: 'string',
+        description:
+          'Название города в нашей базе; обязательное непустое поле.',
+        maxLength: 255,
+      },
+      work_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Work.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       work_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана.',
       },
       work_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана.',
       },
-      work_ua_enabled: { type: 'boolean' },
-      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
-      robota_ua_id: { type: 'string', maxLength: 255 },
+      work_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Work.ua; по умолчанию true.',
+      },
+      work_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Work.ua',
+        description:
+          'Признак удалённой работы в настройках города для Work.ua; по умолчанию false.',
+      },
+      robota_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Robota.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       robota_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана.',
       },
       robota_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана.',
       },
-      robota_ua_enabled: { type: 'boolean' },
+      robota_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Robota.ua; по умолчанию true.',
+      },
       robota_ua_remote: {
         type: 'boolean',
         title: 'Удалённая работа Robota.ua',
+        description:
+          'Признак удалённой работы в настройках города для Robota.ua; по умолчанию false.',
       },
     },
     required: [],
@@ -1665,39 +2913,77 @@ export const schemas: Record<string, Schema> = {
   PatchedCityWriteRequest: {
     type: 'object',
     properties: {
-      name: { type: 'string', maxLength: 255 },
-      work_ua_id: { type: 'string', maxLength: 255 },
+      name: {
+        type: 'string',
+        description:
+          'Название города в нашей базе; обязательное непустое поле.',
+        maxLength: 255,
+      },
+      work_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Work.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       work_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана.',
       },
       work_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана.',
       },
-      work_ua_enabled: { type: 'boolean' },
-      work_ua_remote: { type: 'boolean', title: 'Удалённая работа Work.ua' },
-      robota_ua_id: { type: 'string', maxLength: 255 },
+      work_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Work.ua; по умолчанию true.',
+      },
+      work_ua_remote: {
+        type: 'boolean',
+        title: 'Удалённая работа Work.ua',
+        description:
+          'Признак удалённой работы в настройках города для Work.ua; по умолчанию false.',
+      },
+      robota_ua_id: {
+        type: 'string',
+        description:
+          'ID города на сайте Robota.ua; пустая строка означает, что он не указан.',
+        maxLength: 255,
+      },
       robota_ua_age_from: {
         type: 'integer',
         maximum: 65,
         minimum: 14,
         nullable: true,
+        description:
+          'Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана.',
       },
       robota_ua_age_to: {
         type: 'integer',
         maximum: 65,
         minimum: 29,
         nullable: true,
+        description:
+          'Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана.',
       },
-      robota_ua_enabled: { type: 'boolean' },
+      robota_ua_enabled: {
+        type: 'boolean',
+        description:
+          'Включена ли обработка города для Robota.ua; по умолчанию true.',
+      },
       robota_ua_remote: {
         type: 'boolean',
         title: 'Удалённая работа Robota.ua',
+        description:
+          'Признак удалённой работы в настройках города для Robota.ua; по умолчанию false.',
       },
     },
     required: [],
@@ -1724,7 +3010,7 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы вернуть статус Новый.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnum' },
           { $ref: '#/components/schemas/NullEnum' },
@@ -1739,7 +3025,7 @@ export const schemas: Record<string, Schema> = {
       status: {
         nullable: true,
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
+          'Передайте null, чтобы вернуть статус Новый.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
         oneOf: [
           { $ref: '#/components/schemas/StatusEnumRequest' },
           { $ref: '#/components/schemas/NullEnumRequest' },
@@ -1755,13 +3041,25 @@ export const schemas: Record<string, Schema> = {
       source: {
         allOf: [{ $ref: '#/components/schemas/Source373Enum' }],
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
-      external_id: { type: 'string', title: 'Внешний идентификатор' },
-      full_name: { type: 'string', nullable: true, title: 'ФИО' },
+      external_id: {
+        type: 'string',
+        title: 'Внешний идентификатор',
+        description: 'Идентификатор резюме на сайте-источнике.',
+      },
+      full_name: {
+        type: 'string',
+        nullable: true,
+        title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
+      },
       job_title: {
         type: 'string',
         nullable: true,
         title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
       },
       age: {
         type: 'integer',
@@ -1769,6 +3067,7 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       gender: {
         nullable: true,
@@ -1776,6 +3075,7 @@ export const schemas: Record<string, Schema> = {
           { $ref: '#/components/schemas/GenderEnum' },
           { $ref: '#/components/schemas/NullEnum' },
         ],
+        description: 'Пол кандидата: male, female или null, если не указан.',
       },
       photo_url: {
         nullable: true,
@@ -1784,6 +3084,8 @@ export const schemas: Record<string, Schema> = {
           { type: 'string', format: 'uri', maxLength: 200 },
           { type: 'string', maxLength: 0 },
         ],
+        description:
+          'Ссылка на фотографию из источника; null, если она не указана.',
       },
       photo: {
         type: 'string',
@@ -1804,6 +3106,8 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -1813,28 +3117,53 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
-      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
-      education: { type: 'string', nullable: true, title: 'Образование' },
-      is_trash: { type: 'boolean', title: 'В корзине' },
-      created_at: { type: 'string', format: 'date-time' },
+      work_experience: {
+        type: 'string',
+        nullable: true,
+        title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
+      },
+      education: {
+        type: 'string',
+        nullable: true,
+        title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
+      },
+      is_trash: {
+        type: 'boolean',
+        title: 'В корзине',
+        description: 'Находится ли резюме в корзине.',
+      },
+      created_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Дата и время создания записи.',
+      },
       filled_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время заполнения',
+        description:
+          'Время заполнения резюме обработчиком; null, если оно ещё не заполнено.',
       },
       claimed_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время взятия в обработку',
+        description:
+          'Время взятия резюме в обработку; null, если оно ещё не бралось.',
       },
       accepted_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время одобрения',
+        description:
+          'Время одобрения и публикации резюме; null, если оно не одобрено.',
       },
     },
     required: [],
@@ -1845,13 +3174,25 @@ export const schemas: Record<string, Schema> = {
       source: {
         allOf: [{ $ref: '#/components/schemas/Source373EnumRequest' }],
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
-      external_id: { type: 'string', title: 'Внешний идентификатор' },
-      full_name: { type: 'string', nullable: true, title: 'ФИО' },
+      external_id: {
+        type: 'string',
+        title: 'Внешний идентификатор',
+        description: 'Идентификатор резюме на сайте-источнике.',
+      },
+      full_name: {
+        type: 'string',
+        nullable: true,
+        title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
+      },
       job_title: {
         type: 'string',
         nullable: true,
         title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
       },
       age: {
         type: 'integer',
@@ -1859,6 +3200,7 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       gender: {
         nullable: true,
@@ -1866,6 +3208,7 @@ export const schemas: Record<string, Schema> = {
           { $ref: '#/components/schemas/GenderEnumRequest' },
           { $ref: '#/components/schemas/NullEnumRequest' },
         ],
+        description: 'Пол кандидата: male, female или null, если не указан.',
       },
       photo_url: {
         nullable: true,
@@ -1874,6 +3217,8 @@ export const schemas: Record<string, Schema> = {
           { type: 'string', format: 'uri', maxLength: 200 },
           { type: 'string', maxLength: 0 },
         ],
+        description:
+          'Ссылка на фотографию из источника; null, если она не указана.',
       },
       photo: {
         type: 'string',
@@ -1894,6 +3239,8 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -1903,28 +3250,53 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
-      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
-      education: { type: 'string', nullable: true, title: 'Образование' },
-      is_trash: { type: 'boolean', title: 'В корзине' },
-      created_at: { type: 'string', format: 'date-time' },
+      work_experience: {
+        type: 'string',
+        nullable: true,
+        title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
+      },
+      education: {
+        type: 'string',
+        nullable: true,
+        title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
+      },
+      is_trash: {
+        type: 'boolean',
+        title: 'В корзине',
+        description: 'Находится ли резюме в корзине.',
+      },
+      created_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Дата и время создания записи.',
+      },
       filled_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время заполнения',
+        description:
+          'Время заполнения резюме обработчиком; null, если оно ещё не заполнено.',
       },
       claimed_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время взятия в обработку',
+        description:
+          'Время взятия резюме в обработку; null, если оно ещё не бралось.',
       },
       accepted_at: {
         type: 'string',
         format: 'date-time',
         nullable: true,
         title: 'Дата и время одобрения',
+        description:
+          'Время одобрения и публикации резюме; null, если оно не одобрено.',
       },
     },
     required: [],
@@ -1990,16 +3362,34 @@ export const schemas: Record<string, Schema> = {
   ResumeCityCount: {
     type: 'object',
     properties: {
-      residence_city: { type: 'string', nullable: true },
-      new_count: { type: 'integer' },
+      residence_city: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
+      },
+      new_count: {
+        type: 'integer',
+        description:
+          'Количество новых доступных резюме после отметки просмотра.',
+      },
     },
     required: ['new_count', 'residence_city'],
   },
   ResumeCityCountRequest: {
     type: 'object',
     properties: {
-      residence_city: { type: 'string', nullable: true },
-      new_count: { type: 'integer' },
+      residence_city: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
+      },
+      new_count: {
+        type: 'integer',
+        description:
+          'Количество новых доступных резюме после отметки просмотра.',
+      },
     },
     required: ['new_count', 'residence_city'],
     additionalProperties: false,
@@ -2106,16 +3496,34 @@ export const schemas: Record<string, Schema> = {
   ResumeCountsAck: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnum' },
-      as_of: { type: 'string', format: 'date-time' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      as_of: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент времени, по которому рассчитаны или подтверждаются новые резюме.',
+      },
     },
     required: ['as_of', 'source'],
   },
   ResumeCountsAckRequest: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnumRequest' },
-      as_of: { type: 'string', format: 'date-time' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      as_of: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент времени, по которому рассчитаны или подтверждаются новые резюме.',
+      },
     },
     required: ['as_of', 'source'],
     additionalProperties: false,
@@ -2123,16 +3531,34 @@ export const schemas: Record<string, Schema> = {
   ResumeCountsCheckpoint: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnum' },
-      seen_through_at: { type: 'string', format: 'date-time' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      seen_through_at: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент, до которого резюме источника отмечены просмотренными.',
+      },
     },
     required: ['seen_through_at', 'source'],
   },
   ResumeCountsCheckpointRequest: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnumRequest' },
-      seen_through_at: { type: 'string', format: 'date-time' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      seen_through_at: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент, до которого резюме источника отмечены просмотренными.',
+      },
     },
     required: ['seen_through_at', 'source'],
     additionalProperties: false,
@@ -2140,9 +3566,21 @@ export const schemas: Record<string, Schema> = {
   ResumeCreate: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source49cEnum' },
-      full_name: { type: 'string', title: 'ФИО' },
-      job_title: { type: 'string', title: 'Желаемая должность' },
+      source: {
+        $ref: '#/components/schemas/Source49cEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      full_name: {
+        type: 'string',
+        title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
+      },
+      job_title: {
+        type: 'string',
+        title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
+      },
       phone: {
         type: 'string',
         description:
@@ -2156,11 +3594,14 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       residence_city: {
         type: 'string',
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -2170,18 +3611,41 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
-      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
-      education: { type: 'string', nullable: true, title: 'Образование' },
+      work_experience: {
+        type: 'string',
+        nullable: true,
+        title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
+      },
+      education: {
+        type: 'string',
+        nullable: true,
+        title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
+      },
     },
     required: ['full_name', 'job_title', 'phone', 'search_city_id', 'source'],
   },
   ResumeCreateRequest: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source49cEnumRequest' },
-      full_name: { type: 'string', title: 'ФИО' },
-      job_title: { type: 'string', title: 'Желаемая должность' },
+      source: {
+        $ref: '#/components/schemas/Source49cEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      full_name: {
+        type: 'string',
+        title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
+      },
+      job_title: {
+        type: 'string',
+        title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
+      },
       phone: {
         type: 'string',
         description:
@@ -2195,11 +3659,14 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       residence_city: {
         type: 'string',
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -2209,9 +3676,20 @@ export const schemas: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
-      work_experience: { type: 'string', nullable: true, title: 'Опыт работы' },
-      education: { type: 'string', nullable: true, title: 'Образование' },
+      work_experience: {
+        type: 'string',
+        nullable: true,
+        title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
+      },
+      education: {
+        type: 'string',
+        nullable: true,
+        title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
+      },
     },
     required: ['full_name', 'job_title', 'phone', 'search_city_id', 'source'],
     additionalProperties: false,
@@ -2219,8 +3697,15 @@ export const schemas: Record<string, Schema> = {
   ResumeImport: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source49cEnum' },
-      external_id: { type: 'string' },
+      source: {
+        $ref: '#/components/schemas/Source49cEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      external_id: {
+        type: 'string',
+        description: 'Идентификатор резюме на сайте-источнике.',
+      },
       phone: {
         type: 'string',
         description:
@@ -2238,8 +3723,15 @@ export const schemas: Record<string, Schema> = {
   ResumeImportRequest: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source49cEnumRequest' },
-      external_id: { type: 'string' },
+      source: {
+        $ref: '#/components/schemas/Source49cEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      external_id: {
+        type: 'string',
+        description: 'Идентификатор резюме на сайте-источнике.',
+      },
       phone: {
         type: 'string',
         description:
@@ -2258,10 +3750,16 @@ export const schemas: Record<string, Schema> = {
   ResumeNewCounts: {
     type: 'object',
     properties: {
-      as_of: { type: 'string', format: 'date-time' },
+      as_of: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент времени, по которому рассчитаны или подтверждаются новые резюме.',
+      },
       sources: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeSourceCount' },
+        description: 'Показатели, сгруппированные по источникам.',
       },
     },
     required: ['as_of', 'sources'],
@@ -2269,10 +3767,16 @@ export const schemas: Record<string, Schema> = {
   ResumeNewCountsRequest: {
     type: 'object',
     properties: {
-      as_of: { type: 'string', format: 'date-time' },
+      as_of: {
+        type: 'string',
+        format: 'date-time',
+        description:
+          'Момент времени, по которому рассчитаны или подтверждаются новые резюме.',
+      },
       sources: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeSourceCountRequest' },
+        description: 'Показатели, сгруппированные по источникам.',
       },
     },
     required: ['as_of', 'sources'],
@@ -2280,12 +3784,22 @@ export const schemas: Record<string, Schema> = {
   },
   ResumeNotFound: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ResumeNotFoundRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
@@ -2306,34 +3820,66 @@ export const schemas: Record<string, Schema> = {
   },
   ResumeNoteDetail: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ResumeNoteDetailRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   ResumeNoteValidationErrors: {
     type: 'object',
-    properties: { comment: { type: 'array', items: { type: 'string' } } },
+    properties: {
+      comment: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Текст личной заметки пользователя к резюме.',
+      },
+    },
     required: ['comment'],
   },
   ResumeNoteValidationErrorsRequest: {
     type: 'object',
-    properties: { comment: { type: 'array', items: { type: 'string' } } },
+    properties: {
+      comment: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Текст личной заметки пользователя к резюме.',
+      },
+    },
     required: ['comment'],
     additionalProperties: false,
   },
   ResumePageNotFound: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ResumePageNotFoundRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
@@ -2380,10 +3926,25 @@ export const schemas: Record<string, Schema> = {
       source: {
         type: 'array',
         items: { $ref: '#/components/schemas/Source49cEnum' },
+        description: 'Список источников, выбранных для удаления резюме.',
       },
-      created_from: { type: 'string', format: 'date-time', nullable: true },
-      created_until: { type: 'string', format: 'date-time' },
-      deleted: { type: 'integer', minimum: 0 },
+      created_from: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Начало периода создания резюме включительно; null означает отсутствие нижней границы.',
+      },
+      created_until: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Верхняя граница периода создания резюме, не включается.',
+      },
+      deleted: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Количество удалённых резюме.',
+      },
     },
     required: ['created_from', 'created_until', 'deleted', 'source'],
   },
@@ -2393,10 +3954,25 @@ export const schemas: Record<string, Schema> = {
       source: {
         type: 'array',
         items: { $ref: '#/components/schemas/Source49cEnumRequest' },
+        description: 'Список источников, выбранных для удаления резюме.',
       },
-      created_from: { type: 'string', format: 'date-time', nullable: true },
-      created_until: { type: 'string', format: 'date-time' },
-      deleted: { type: 'integer', minimum: 0 },
+      created_from: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description:
+          'Начало периода создания резюме включительно; null означает отсутствие нижней границы.',
+      },
+      created_until: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Верхняя граница периода создания резюме, не включается.',
+      },
+      deleted: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Количество удалённых резюме.',
+      },
     },
     required: ['created_from', 'created_until', 'deleted', 'source'],
     additionalProperties: false,
@@ -2404,34 +3980,44 @@ export const schemas: Record<string, Schema> = {
   ResumeRead: {
     type: 'object',
     properties: {
-      id: { type: 'integer', readOnly: true },
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
       source: {
         allOf: [{ $ref: '#/components/schemas/Source373Enum' }],
         readOnly: true,
         title: 'Источник',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
       },
       external_id: {
         type: 'string',
         readOnly: true,
         title: 'Внешний идентификатор',
+        description: 'Идентификатор резюме на сайте-источнике.',
       },
       full_name: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'ФИО',
+        description: 'Имя кандидата; null, если не указано.',
       },
       job_title: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Желаемая должность',
+        description: 'Желаемая должность кандидата; null, если не указана.',
       },
       age: {
         type: 'integer',
         readOnly: true,
         nullable: true,
         title: 'Возраст',
+        description: 'Возраст кандидата в годах; null, если не указан.',
       },
       gender: {
         readOnly: true,
@@ -2441,6 +4027,7 @@ export const schemas: Record<string, Schema> = {
           { $ref: '#/components/schemas/GenderEnum' },
           { $ref: '#/components/schemas/NullEnum' },
         ],
+        description: 'Пол кандидата: male, female или null, если не указан.',
       },
       photo_url: {
         type: 'string',
@@ -2454,12 +4041,15 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Номер телефона',
+        description: 'Телефон кандидата; null, если он не указан.',
       },
       residence_city: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Город проживания',
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
       },
       search_city_id: {
         type: 'integer',
@@ -2473,25 +4063,34 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Желаемые места работы',
+        description: 'Желаемые места работы кандидата; null, если не указаны.',
       },
       work_experience: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Опыт работы',
+        description: 'Текст опыта работы кандидата; null, если не указан.',
       },
       education: {
         type: 'string',
         readOnly: true,
         nullable: true,
         title: 'Образование',
+        description: 'Текст об образовании кандидата; null, если не указан.',
       },
-      is_trash: { type: 'boolean', readOnly: true, title: 'В корзине' },
+      is_trash: {
+        type: 'boolean',
+        readOnly: true,
+        title: 'В корзине',
+        description: 'Находится ли резюме в корзине.',
+      },
       created_at: {
         type: 'string',
         format: 'date-time',
         readOnly: true,
         title: 'Дата и время создания',
+        description: 'Дата и время создания записи.',
       },
       filled_at: {
         type: 'string',
@@ -2499,6 +4098,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время заполнения',
+        description:
+          'Время заполнения резюме обработчиком; null, если оно ещё не заполнено.',
       },
       claimed_at: {
         type: 'string',
@@ -2506,6 +4107,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время взятия в обработку',
+        description:
+          'Время взятия резюме в обработку; null, если оно ещё не бралось.',
       },
       accepted_at: {
         type: 'string',
@@ -2513,6 +4116,8 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         nullable: true,
         title: 'Дата и время одобрения',
+        description:
+          'Время одобрения и публикации резюме; null, если оно не одобрено.',
       },
     },
     required: [
@@ -2545,23 +4150,42 @@ export const schemas: Record<string, Schema> = {
   },
   ResumeRejectConflict: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ResumeRejectConflictRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
     additionalProperties: false,
   },
   ResumeSourceCount: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnum' },
-      new_count: { type: 'integer' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnum',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      new_count: {
+        type: 'integer',
+        description:
+          'Количество новых доступных резюме после отметки просмотра.',
+      },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCount' },
+        description: 'Разбивка показателей по городам.',
       },
     },
     required: ['cities', 'new_count', 'source'],
@@ -2569,11 +4193,20 @@ export const schemas: Record<string, Schema> = {
   ResumeSourceCountRequest: {
     type: 'object',
     properties: {
-      source: { $ref: '#/components/schemas/Source45dEnumRequest' },
-      new_count: { type: 'integer' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnumRequest',
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      new_count: {
+        type: 'integer',
+        description:
+          'Количество новых доступных резюме после отметки просмотра.',
+      },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityCountRequest' },
+        description: 'Разбивка показателей по городам.',
       },
     },
     required: ['cities', 'new_count', 'source'],
@@ -2614,7 +4247,10 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         description: 'Ручные и автоматические одобрения в сумме.',
       },
-      source: { $ref: '#/components/schemas/Source45dEnum' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnum',
+        description: 'Источник статистики; all означает оба источника.',
+      },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityStatistics' },
@@ -2667,7 +4303,10 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         description: 'Ручные и автоматические одобрения в сумме.',
       },
-      source: { $ref: '#/components/schemas/Source45dEnumRequest' },
+      source: {
+        $ref: '#/components/schemas/Source45dEnumRequest',
+        description: 'Источник статистики; all означает оба источника.',
+      },
       cities: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeCityStatisticsRequest' },
@@ -2721,9 +4360,20 @@ export const schemas: Record<string, Schema> = {
         minimum: 0,
         description: 'Ручные и автоматические одобрения в сумме.',
       },
-      source: { $ref: '#/components/schemas/ResumeStatisticsSourceEnum' },
-      start_at: { type: 'string', format: 'date-time' },
-      end_at: { type: 'string', format: 'date-time' },
+      source: {
+        $ref: '#/components/schemas/ResumeStatisticsSourceEnum',
+        description: 'Источник статистики; all означает оба источника.',
+      },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Начало интервала включительно, дата и время в ISO 8601.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Конец интервала исключительно, дата и время в ISO 8601.',
+      },
       sources: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeSourceStatistics' },
@@ -2780,9 +4430,18 @@ export const schemas: Record<string, Schema> = {
       },
       source: {
         $ref: '#/components/schemas/ResumeStatisticsSourceEnumRequest',
+        description: 'Источник статистики; all означает оба источника.',
       },
-      start_at: { type: 'string', format: 'date-time' },
-      end_at: { type: 'string', format: 'date-time' },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Начало интервала включительно, дата и время в ISO 8601.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Конец интервала исключительно, дата и время в ISO 8601.',
+      },
       sources: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeSourceStatisticsRequest' },
@@ -2815,32 +4474,24 @@ export const schemas: Record<string, Schema> = {
     description:
       '* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
   },
-  ResumeStatus: {
+  ResumeStatusResponse: {
     type: 'object',
     properties: {
       status: {
-        nullable: true,
+        allOf: [{ $ref: '#/components/schemas/StatusEnum' }],
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
-        oneOf: [
-          { $ref: '#/components/schemas/StatusEnum' },
-          { $ref: '#/components/schemas/NullEnum' },
-        ],
+          'Личный статус контакта.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
       },
     },
     required: ['status'],
   },
-  ResumeStatusRequest: {
+  ResumeStatusResponseRequest: {
     type: 'object',
     properties: {
       status: {
-        nullable: true,
+        allOf: [{ $ref: '#/components/schemas/StatusEnumRequest' }],
         description:
-          'Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
-        oneOf: [
-          { $ref: '#/components/schemas/StatusEnumRequest' },
-          { $ref: '#/components/schemas/NullEnumRequest' },
-        ],
+          'Личный статус контакта.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
       },
     },
     required: ['status'],
@@ -2848,24 +4499,109 @@ export const schemas: Record<string, Schema> = {
   },
   ResumeStatusValidationErrors: {
     type: 'object',
-    properties: { status: { type: 'array', items: { type: 'string' } } },
+    properties: {
+      status: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Личный статус пользователя для резюме.',
+      },
+    },
     required: ['status'],
   },
   ResumeStatusValidationErrorsRequest: {
     type: 'object',
-    properties: { status: { type: 'array', items: { type: 'string' } } },
+    properties: {
+      status: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Личный статус пользователя для резюме.',
+      },
+    },
     required: ['status'],
     additionalProperties: false,
   },
   ResumeTrashConflict: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
   },
   ResumeTrashConflictRequest: {
     type: 'object',
-    properties: { detail: { type: 'string' } },
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
     required: ['detail'],
+    additionalProperties: false,
+  },
+  ScheduledCall: {
+    type: 'object',
+    properties: {
+      resume_id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'ID резюме в базе сервиса.',
+      },
+      full_name: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description: 'Имя кандидата; null, если не указано.',
+      },
+      job_title: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description: 'Желаемая должность кандидата; null, если не указана.',
+      },
+      call_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        description:
+          'Дата и время личного созвона; null означает, что созвон не назначен или удаляется.',
+      },
+      source: {
+        type: 'string',
+        readOnly: true,
+        description:
+          'Источник: work_ua или robota_ua; допустимые значения зависят от операции.',
+      },
+      phone: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description: 'Телефон кандидата; null, если он не указан.',
+      },
+      residence_city: {
+        type: 'string',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Текстовый город проживания кандидата; может отсутствовать.',
+      },
+    },
+    required: [
+      'call_at',
+      'full_name',
+      'job_title',
+      'phone',
+      'residence_city',
+      'resume_id',
+      'source',
+    ],
+  },
+  ScheduledCallRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
     additionalProperties: false,
   },
   Source373Enum: {
@@ -2903,104 +4639,114 @@ export const schemas: Record<string, Schema> = {
   StatusEnum: {
     enum: [
       'new',
-      'viewed',
       'no_answer',
       'callback',
-      'call',
-      'considering',
-      'waiting',
       'interview',
-      'no_show',
-      'rescheduled',
-      'polygraph',
-      'screening',
-      'approved',
-      'reserve',
-      'offer',
-      'hired',
-      'internship',
-      'working',
       'rejected',
-      'declined',
       'blacklist',
       'wrong_number',
       'not_relevant',
-      'dismissed',
-      'archived',
     ],
     type: 'string',
     description:
-      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
+      '* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
   },
   StatusEnumRequest: {
     enum: [
       'new',
-      'viewed',
       'no_answer',
       'callback',
-      'call',
-      'considering',
-      'waiting',
       'interview',
-      'no_show',
-      'rescheduled',
-      'polygraph',
-      'screening',
-      'approved',
-      'reserve',
-      'offer',
-      'hired',
-      'internship',
-      'working',
       'rejected',
-      'declined',
       'blacklist',
       'wrong_number',
       'not_relevant',
-      'dismissed',
-      'archived',
     ],
     type: 'string',
     description:
-      '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
+      '* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
   },
   TokenPairResponse: {
     type: 'object',
-    properties: { access: { type: 'string' }, refresh: { type: 'string' } },
+    properties: {
+      access: {
+        type: 'string',
+        description: 'Access JWT для авторизованных запросов к API.',
+      },
+      refresh: {
+        type: 'string',
+        description: 'Refresh JWT для получения нового access-токена.',
+      },
+    },
     required: ['access', 'refresh'],
   },
   TokenPairResponseRequest: {
     type: 'object',
-    properties: { access: { type: 'string' }, refresh: { type: 'string' } },
+    properties: {
+      access: {
+        type: 'string',
+        description: 'Access JWT для авторизованных запросов к API.',
+      },
+      refresh: {
+        type: 'string',
+        description: 'Refresh JWT для получения нового access-токена.',
+      },
+    },
     required: ['access', 'refresh'],
     additionalProperties: false,
   },
   TokenRefreshRequest: {
     type: 'object',
-    properties: { refresh: { type: 'string' } },
+    properties: {
+      refresh: {
+        type: 'string',
+        description: 'Refresh JWT для получения нового access-токена.',
+      },
+    },
     required: ['refresh'],
   },
   TokenRefreshRequestRequest: {
     type: 'object',
-    properties: { refresh: { type: 'string' } },
+    properties: {
+      refresh: {
+        type: 'string',
+        description: 'Refresh JWT для получения нового access-токена.',
+      },
+    },
     required: ['refresh'],
     additionalProperties: false,
   },
   TokenRefreshResponse: {
     type: 'object',
-    properties: { access: { type: 'string' } },
+    properties: {
+      access: {
+        type: 'string',
+        description: 'Access JWT для авторизованных запросов к API.',
+      },
+    },
     required: ['access'],
   },
   TokenRefreshResponseRequest: {
     type: 'object',
-    properties: { access: { type: 'string' } },
+    properties: {
+      access: {
+        type: 'string',
+        description: 'Access JWT для авторизованных запросов к API.',
+      },
+    },
     required: ['access'],
     additionalProperties: false,
   },
   TokenVerify: { type: 'object', properties: {}, required: [] },
   TokenVerifyRequest: {
     type: 'object',
-    properties: { token: { type: 'string', writeOnly: true } },
+    properties: {
+      token: {
+        type: 'string',
+        writeOnly: true,
+        description: 'JWT, действительность которого необходимо проверить.',
+      },
+    },
     required: ['token'],
     additionalProperties: false,
   },
@@ -3072,7 +4818,15 @@ export const operations: Record<string, OperationSchema> = {
     query: {
       type: 'object',
       additionalProperties: false,
-      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      properties: {
+        page_size: { type: 'integer' },
+        robota_ua_page: { type: 'integer' },
+        source: {
+          type: 'array',
+          items: { type: 'string', enum: ['robota_ua', 'work_ua'] },
+        },
+        work_ua_page: { type: 'integer' },
+      },
       required: [],
     },
     pathParams: {
@@ -3084,22 +4838,41 @@ export const operations: Record<string, OperationSchema> = {
     body: null,
     bodyRequired: false,
     responses: {
-      '200': { $ref: '#/components/schemas/PaginatedCityReadList' },
+      '200': {
+        anyOf: [
+          {
+            type: 'array',
+            items: { $ref: '#/components/schemas/AdminCityGroups' },
+          },
+          { $ref: '#/components/schemas/AdminCityGroups' },
+        ],
+      },
+      '400': {
+        type: 'object',
+        additionalProperties: true,
+        description: 'Ошибки полей или общая ошибка запроса.',
+      },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3131,13 +4904,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3164,13 +4941,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/CityRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3203,13 +4984,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3223,7 +5008,7 @@ export const operations: Record<string, OperationSchema> = {
       type: 'object',
       additionalProperties: false,
       properties: {
-        accepted: { type: 'boolean', default: false },
+        accepted: { type: 'boolean' },
         city_id: {
           type: 'array',
           items: {
@@ -3233,7 +5018,7 @@ export const operations: Record<string, OperationSchema> = {
             format: 'int64',
           },
         },
-        filled: { type: 'boolean', default: false },
+        filled: { type: 'boolean', default: true },
         is_trash: { type: 'boolean', default: false },
         page: { type: 'integer' },
         page_size: { type: 'integer' },
@@ -3257,13 +5042,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3296,13 +5085,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3329,13 +5122,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/ResumeRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3368,13 +5165,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3402,13 +5203,17 @@ export const operations: Record<string, OperationSchema> = {
       '204': null,
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3442,13 +5247,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3476,13 +5285,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/ResumeRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3516,13 +5329,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3557,13 +5374,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3603,13 +5424,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3640,19 +5465,25 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/AdminUserGroups' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3684,13 +5515,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3717,19 +5552,25 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/AdminUserDetail' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3761,19 +5602,25 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3805,19 +5652,25 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '403': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3848,13 +5701,54 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/ClientCityGroups' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+    },
+  },
+  client_calls_list: {
+    method: 'GET',
+    path: '/api/v1/client/calls/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/PaginatedScheduledCallList' },
+      '401': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '404': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3881,13 +5775,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/PaginatedCallNotificationList' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -3936,34 +5834,17 @@ export const operations: Record<string, OperationSchema> = {
           items: {
             enum: [
               'new',
-              'viewed',
               'no_answer',
               'callback',
-              'call',
-              'considering',
-              'waiting',
               'interview',
-              'no_show',
-              'rescheduled',
-              'polygraph',
-              'screening',
-              'approved',
-              'reserve',
-              'offer',
-              'hired',
-              'internship',
-              'working',
               'rejected',
-              'declined',
               'blacklist',
               'wrong_number',
               'not_relevant',
-              'dismissed',
-              'archived',
             ],
             type: 'string',
             description:
-              '* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив',
+              '* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально',
           },
         },
       },
@@ -3982,13 +5863,17 @@ export const operations: Record<string, OperationSchema> = {
       '400': { type: 'object', additionalProperties: true },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4015,13 +5900,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/ClientResumeRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4048,13 +5937,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/CallRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4086,13 +5979,17 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4119,13 +6016,17 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/CallRead' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
       '404': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4219,7 +6120,7 @@ export const operations: Record<string, OperationSchema> = {
     body: null,
     bodyRequired: false,
     responses: {
-      '200': { $ref: '#/components/schemas/ResumeStatus' },
+      '200': { $ref: '#/components/schemas/ResumeStatusResponse' },
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
     },
@@ -4242,7 +6143,7 @@ export const operations: Record<string, OperationSchema> = {
     body: { $ref: '#/components/schemas/PatchedResumeStatusRequest' },
     bodyRequired: false,
     responses: {
-      '200': { $ref: '#/components/schemas/ResumeStatus' },
+      '200': { $ref: '#/components/schemas/ResumeStatusResponse' },
       '400': { $ref: '#/components/schemas/ResumeStatusValidationErrors' },
       '401': { $ref: '#/components/schemas/ResumeNoteDetail' },
       '404': { $ref: '#/components/schemas/ResumeNoteDetail' },
@@ -4269,7 +6170,9 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/ResumeNewCounts' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4301,7 +6204,9 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4333,7 +6238,9 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4365,7 +6272,9 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4397,7 +6306,9 @@ export const operations: Record<string, OperationSchema> = {
       },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },
@@ -4424,7 +6335,9 @@ export const operations: Record<string, OperationSchema> = {
       '200': { $ref: '#/components/schemas/CurrentUser' },
       '401': {
         type: 'object',
-        properties: { detail: { type: 'string' } },
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
         required: ['detail'],
         additionalProperties: true,
       },

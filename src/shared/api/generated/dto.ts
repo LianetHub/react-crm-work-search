@@ -1,247 +1,459 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: fdcfb215ab0d3d8c65fc6e704736b8e5254d7f7c0842bb485b9ac2105d80fb34
+// SHA256: 675055f0b5b08472bfb8781ce294b0094ee3ef7996ea92c8be48b1f227b80ae9
 export type ActiveSubscription = {
+  /** ID подписки в базе сервиса. */
   id: number;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnum;
-  /** Format: date-time */
+  /** Начало действия подписки включительно. Format: date-time */
   starts_at: string;
-  /** Format: date-time */
+  /** Окончание действия подписки; эта граница не включается. Format: date-time */
   ends_at: string;
-  /** Format: date-time */
+  /** Дата и время создания записи. Format: date-time */
   created_at: string;
 };
 export type ActiveSubscriptionRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnumRequest;
-  /** Format: date-time */
+  /** Начало действия подписки включительно. Format: date-time */
   starts_at: string;
-  /** Format: date-time */
+  /** Окончание действия подписки; эта граница не включается. Format: date-time */
   ends_at: string;
 };
 export type AdminAuditLog = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
-  /** Format: date-time */
+  /** Дата и время административного действия. Format: date-time */
   occurred_at: string;
+  /** Сотрудник, выполнивший административное действие. */
   user: AdminAuditLogUser;
+  /** Код административного действия. */
   event: string;
+  /** Тип объекта, над которым выполнено действие. */
   object_type: string;
+  /** ID объекта, над которым выполнено действие. */
   object_id: number;
+  /** Идентификатор API-запроса из заголовка X-Request-ID. */
   request_id: string;
+  /** Безопасные данные действия с замаскированной личной информацией. */
   body: unknown;
 };
 export type AdminAuditLogRequest = Record<string, unknown>;
-export type AdminAuditLogDetailError = { detail: string };
-export type AdminAuditLogDetailErrorRequest = { detail: string };
-export type AdminAuditLogUser = { id: number; username: string };
-export type AdminAuditLogUserRequest = { id: number; username: string };
+export type AdminAuditLogDetailError = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type AdminAuditLogDetailErrorRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type AdminAuditLogUser = {
+  /** Идентификатор записи в базе сервиса. */
+  id: number;
+  /** Логин пользователя. */
+  username: string;
+};
+export type AdminAuditLogUserRequest = {
+  /** Идентификатор записи в базе сервиса. */
+  id: number;
+  /** Логин пользователя. */
+  username: string;
+};
+export type AdminCityGroups = {
+  /** Страница городов и настроек Work.ua; присутствует, если источник выбран. */
+  work_ua?: AdminCitySourcePage;
+  /** Страница городов и настроек Robota.ua; присутствует, если источник выбран. */
+  robota_ua?: AdminCitySourcePage;
+};
+export type AdminCityGroupsRequest = {
+  /** Страница городов и настроек Work.ua; присутствует, если источник выбран. */
+  work_ua?: AdminCitySourcePageRequest;
+  /** Страница городов и настроек Robota.ua; присутствует, если источник выбран. */
+  robota_ua?: AdminCitySourcePageRequest;
+};
+export type AdminCitySource = {
+  /** ID города в нашей базе; одинаковый для обоих источников. */
+  id: number;
+  /** Название города в нашей базе. */
+  name: string;
+  /** ID города на выбранном сайте; пустая строка означает, что он не указан. */
+  source_id: string;
+  /** Нижняя возрастная граница поиска для источника; null означает, что она не задана. */
+  age_from: number | null;
+  /** Верхняя возрастная граница поиска для источника; null означает, что она не задана. */
+  age_to: number | null;
+  /** Включена ли обработка города для этого источника. */
+  enabled: boolean;
+  /** Признак удалённой работы в настройках города для выбранного источника. */
+  remote: boolean;
+  /** Время последнего взятия города обработчиком этого источника; не подтверждает успешное завершение. null — город ещё не брался. Format: date-time */
+  processed_at: string | null;
+  /** Количество заполненных неодобренных резюме вне корзины для этого города поиска и источника. */
+  pending_resumes_count: number;
+};
+export type AdminCitySourceRequest = {
+  /** ID города в нашей базе; одинаковый для обоих источников. */
+  id: number;
+  /** Название города в нашей базе. */
+  name: string;
+  /** ID города на выбранном сайте; пустая строка означает, что он не указан. */
+  source_id: string;
+  /** Нижняя возрастная граница поиска для источника; null означает, что она не задана. */
+  age_from: number | null;
+  /** Верхняя возрастная граница поиска для источника; null означает, что она не задана. */
+  age_to: number | null;
+  /** Включена ли обработка города для этого источника. */
+  enabled: boolean;
+  /** Признак удалённой работы в настройках города для выбранного источника. */
+  remote: boolean;
+  /** Время последнего взятия города обработчиком этого источника; не подтверждает успешное завершение. null — город ещё не брался. Format: date-time */
+  processed_at: string | null;
+  /** Количество заполненных неодобренных резюме вне корзины для этого города поиска и источника. */
+  pending_resumes_count: number;
+};
+export type AdminCitySourcePage = {
+  /** Общее количество городов в группе, на всех страницах. */
+  count: number;
+  /** Общее количество страниц в группе. */
+  total_pages: number;
+  /** Номер текущей страницы этой группы. */
+  current_page: number;
+  /** Размер страницы этой группы; по умолчанию 9, максимум 100. */
+  page_size: number;
+  /** Количество городов на текущей странице. */
+  items_on_page: number;
+  /** Ссылка на следующую страницу группы или null, если её нет. Format: uri */
+  next: string | null;
+  /** Ссылка на предыдущую страницу группы или null, если её нет. Format: uri */
+  previous: string | null;
+  /** Города и настройки текущего источника на этой странице. */
+  results: Array<AdminCitySource>;
+};
+export type AdminCitySourcePageRequest = {
+  /** Общее количество городов в группе, на всех страницах. */
+  count: number;
+  /** Общее количество страниц в группе. */
+  total_pages: number;
+  /** Номер текущей страницы этой группы. */
+  current_page: number;
+  /** Размер страницы этой группы; по умолчанию 9, максимум 100. */
+  page_size: number;
+  /** Количество городов на текущей странице. */
+  items_on_page: number;
+  /** Ссылка на следующую страницу группы или null, если её нет. Format: uri */
+  next: string | null;
+  /** Ссылка на предыдущую страницу группы или null, если её нет. Format: uri */
+  previous: string | null;
+  /** Города и настройки текущего источника на этой странице. */
+  results: Array<AdminCitySourceRequest>;
+};
 export type AdminUser = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
+  /** Действующие подписки пользователя на источники резюме. */
   active_subscriptions: Array<ActiveSubscription>;
 };
 export type AdminUserRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
 };
 export type AdminUserCreate = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
-  /** Format: date-time */
+  /** Дата и время создания аккаунта. Format: date-time */
   date_joined: string;
-  /** Format: date-time */
+  /** Дата и время последнего входа или null, если вход не записан. Format: date-time */
   last_login: string | null;
 };
 export type AdminUserCreateRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
+  /** Пароль пользователя. */
   password: string;
 };
 export type AdminUserDetail = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
+  /** Действующие подписки пользователя на источники резюме. */
   active_subscriptions: Array<ActiveSubscription>;
 };
 export type AdminUserDetailRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
 };
-export type AdminUserGroups = { admins: AdminUserPage; users: AdminUserPage };
+export type AdminUserGroups = {
+  /** Страница пользователей с правами сотрудника или суперпользователя. */
+  admins: AdminUserPage;
+  /** Страница остальных пользователей. */
+  users: AdminUserPage;
+};
 export type AdminUserGroupsRequest = {
+  /** Страница пользователей с правами сотрудника или суперпользователя. */
   admins: AdminUserPageRequest;
+  /** Страница остальных пользователей. */
   users: AdminUserPageRequest;
 };
 export type AdminUserManage = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
-  /** Format: date-time */
+  /** Дата и время создания аккаунта. Format: date-time */
   date_joined: string;
-  /** Format: date-time */
+  /** Дата и время последнего входа или null, если вход не записан. Format: date-time */
   last_login: string | null;
 };
 export type AdminUserManageRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
 };
 export type AdminUserPage = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous: string | null;
+  /** Записи на текущей странице. */
   results: Array<AdminUser>;
 };
 export type AdminUserPageRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous: string | null;
+  /** Записи на текущей странице. */
   results: Array<AdminUserRequest>;
 };
 export type AdminUserPassword = Record<string, unknown>;
-export type AdminUserPasswordRequest = { password: string };
+export type AdminUserPasswordRequest = {
+  /** Пароль пользователя. */
+  password: string;
+};
 export type CallNotification = {
+  /** ID резюме в базе сервиса. */
   resume_id: number;
+  /** Имя кандидата; null, если не указано. */
   full_name: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title: string | null;
-  /** Format: date-time */
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string;
 };
 export type CallNotificationRequest = Record<string, unknown>;
 export type CallRead = {
-  /** Format: date-time */
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
+  /** Прочитано ли личное напоминание о созвоне. */
   call_reminder_read: boolean;
 };
 export type CallReadRequest = {
-  /** Format: date-time */
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
 };
 export type CallWrite = {
-  /** Format: date-time */
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
 };
 export type CallWriteRequest = {
-  /** Format: date-time */
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
 };
-export type CityNotFound = { detail: string };
-export type CityNotFoundRequest = { detail: string };
+export type CityNotFound = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type CityNotFoundRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type CityRead = {
+  /** ID города в нашей базе. */
   id: number;
+  /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id: string;
+  /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
   work_ua_age_from: number | null;
+  /** Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана. */
   work_ua_age_to: number | null;
+  /** Включена ли обработка города для Work.ua; по умолчанию true. */
   work_ua_enabled: boolean;
+  /** Признак удалённой работы в настройках города для Work.ua; по умолчанию false. */
   work_ua_remote: boolean;
+  /** ID города на сайте Robota.ua; пустая строка означает, что он не указан. */
   robota_ua_id: string;
+  /** Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана. */
   robota_ua_age_from: number | null;
+  /** Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана. */
   robota_ua_age_to: number | null;
+  /** Включена ли обработка города для Robota.ua; по умолчанию true. */
   robota_ua_enabled: boolean;
+  /** Признак удалённой работы в настройках города для Robota.ua; по умолчанию false. */
   robota_ua_remote: boolean;
-  /** Format: date-time */
+  /** Время последнего взятия города обработчиком Work.ua; не подтверждает успех. null — город ещё не брался. Format: date-time */
   work_ua_processed_at: string | null;
-  /** Format: date-time */
+  /** Время последнего взятия города обработчиком Robota.ua; не подтверждает успех. null — город ещё не брался. Format: date-time */
   robota_ua_processed_at: string | null;
 };
 export type CityReadRequest = Record<string, unknown>;
 export type CityWrite = {
+  /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
+  /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
   work_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана. */
   work_ua_age_to?: number | null;
+  /** Включена ли обработка города для Work.ua; по умолчанию true. */
   work_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Work.ua; по умолчанию false. */
   work_ua_remote?: boolean;
+  /** ID города на сайте Robota.ua; пустая строка означает, что он не указан. */
   robota_ua_id?: string;
+  /** Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана. */
   robota_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана. */
   robota_ua_age_to?: number | null;
+  /** Включена ли обработка города для Robota.ua; по умолчанию true. */
   robota_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Robota.ua; по умолчанию false. */
   robota_ua_remote?: boolean;
 };
 export type CityWriteRequest = {
+  /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
+  /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
   work_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана. */
   work_ua_age_to?: number | null;
+  /** Включена ли обработка города для Work.ua; по умолчанию true. */
   work_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Work.ua; по умолчанию false. */
   work_ua_remote?: boolean;
+  /** ID города на сайте Robota.ua; пустая строка означает, что он не указан. */
   robota_ua_id?: string;
+  /** Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана. */
   robota_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана. */
   robota_ua_age_to?: number | null;
+  /** Включена ли обработка города для Robota.ua; по умолчанию true. */
   robota_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Robota.ua; по умолчанию false. */
   robota_ua_remote?: boolean;
 };
 export type ClientCity = {
   /** ID города в нашей базе. */
   id: number;
+  /** Название города. */
   name: string;
   /** ID города на соответствующем сайте. */
   source_id: string;
@@ -249,328 +461,500 @@ export type ClientCity = {
 export type ClientCityRequest = {
   /** ID города в нашей базе. */
   id: number;
+  /** Название города. */
   name: string;
   /** ID города на соответствующем сайте. */
   source_id: string;
 };
 export type ClientCityGroups = {
+  /** Страница городов источника Work.ua. */
   work_ua: ClientCityPage;
+  /** Страница городов источника Robota.ua. */
   robota_ua: ClientCityPage;
 };
 export type ClientCityGroupsRequest = {
+  /** Страница городов источника Work.ua. */
   work_ua: ClientCityPageRequest;
+  /** Страница городов источника Robota.ua. */
   robota_ua: ClientCityPageRequest;
 };
 export type ClientCityPage = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous: string | null;
+  /** Записи на текущей странице. */
   results: Array<ClientCity>;
 };
 export type ClientCityPageRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous: string | null;
+  /** Записи на текущей странице. */
   results: Array<ClientCityRequest>;
 };
 export type ClientPersonalNote = {
+  /** Текст личной заметки пользователя к резюме. */
   comment: string | null;
-  status: (StatusEnum | NullEnum) | null;
-  /** Format: date-time */
+  /** Личный статус пользователя для резюме. */
+  status: StatusEnum;
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
+  /** Прочитано ли личное напоминание о созвоне. */
   call_reminder_read: boolean;
 };
 export type ClientPersonalNoteRequest = Record<string, unknown>;
-export type ClientResumeDuplicate = { id: number; source: Source49cEnum };
-export type ClientResumeDuplicateRequest = {
+export type ClientResumeDuplicate = {
+  /** ID совпадающей записи резюме в базе сервиса. */
   id: number;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
+  source: Source49cEnum;
+};
+export type ClientResumeDuplicateRequest = {
+  /** ID совпадающей записи резюме в базе сервиса. */
+  id: number;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source49cEnumRequest;
 };
 export type ClientResumeDuplicates = {
+  /** Доступные записи с тем же внешним ID в том же источнике. */
   external_id: Array<ClientResumeDuplicate>;
+  /** Доступные резюме того же источника с совпадающим телефоном. */
   same_source_phone: Array<ClientResumeDuplicate>;
+  /** Доступные резюме другого источника с совпадающим телефоном. */
   other_source_phone: Array<ClientResumeDuplicate>;
 };
 export type ClientResumeDuplicatesRequest = {
+  /** Доступные записи с тем же внешним ID в том же источнике. */
   external_id: Array<ClientResumeDuplicateRequest>;
+  /** Доступные резюме того же источника с совпадающим телефоном. */
   same_source_phone: Array<ClientResumeDuplicateRequest>;
+  /** Доступные резюме другого источника с совпадающим телефоном. */
   other_source_phone: Array<ClientResumeDuplicateRequest>;
 };
 export type ClientResumeRead = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source373Enum;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id: string;
+  /** Имя кандидата; null, если не указано. */
   full_name: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title: string | null;
+  /** Возраст кандидата в годах; null, если не указан. */
   age: number | null;
+  /** Пол кандидата: male, female или null, если не указан. */
   gender: (GenderEnum | NullEnum) | null;
   /** URL загруженной фотографии или фотографии из источника. Format: uri */
   photo_url: string | null;
+  /** Телефон кандидата; null, если он не указан. */
   phone: string | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city: string | null;
   /** ID нашего города, в выдаче которого найдено резюме, или null. */
   search_city_id: number | null;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education: string | null;
+  /** Находится ли резюме в корзине. */
   is_trash: boolean;
-  /** Format: date-time */
+  /** Дата и время создания записи. Format: date-time */
   created_at: string;
-  /** Format: date-time */
+  /** Время заполнения резюме обработчиком; null, если оно ещё не заполнено. Format: date-time */
   filled_at: string | null;
-  /** Format: date-time */
+  /** Время взятия резюме в обработку; null, если оно ещё не бралось. Format: date-time */
   claimed_at: string | null;
-  /** Format: date-time */
+  /** Время одобрения и публикации резюме; null, если оно не одобрено. Format: date-time */
   accepted_at: string | null;
   /** Дата публикации резюме для сортировки. Format: date-time */
   visible_at: string;
-  /** Личные данные текущего пользователя или null. */
-  note: ClientPersonalNote | null;
+  /** Личные данные текущего пользователя; для нового контакта статус new. */
+  note: ClientPersonalNote;
   /** Другие доступные резюме с совпадающим телефоном из Work.ua и Robota.ua. */
   duplicates: ClientResumeDuplicates;
 };
 export type ClientResumeReadRequest = Record<string, unknown>;
 export type CurrentUser = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
-  /** Format: date-time */
+  /** Дата и время создания аккаунта. Format: date-time */
   date_joined?: string;
-  /** Format: date-time */
+  /** Дата и время последнего входа или null, если вход не записан. Format: date-time */
   last_login?: string | null;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups: Array<string>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions: Array<string>;
+  /** Действующие подписки пользователя на источники резюме. */
   active_subscriptions: Array<ActiveSubscription>;
 };
 export type CurrentUserRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
-  /** Format: date-time */
+  /** Дата и время создания аккаунта. Format: date-time */
   date_joined?: string;
-  /** Format: date-time */
+  /** Дата и время последнего входа или null, если вход не записан. Format: date-time */
   last_login?: string | null;
 };
 export type GenderEnum = 'male' | 'female';
 export type GenderEnumRequest = 'male' | 'female';
-export type ImportedResumeConflict = { detail: string };
-export type ImportedResumeConflictRequest = { detail: string };
-export type ImportedResumeNotFound = { detail: string };
-export type ImportedResumeNotFoundRequest = { detail: string };
-export type ImportedResumeSourceError = { detail: string };
-export type ImportedResumeSourceErrorRequest = { detail: string };
+export type ImportedResumeConflict = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ImportedResumeConflictRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ImportedResumeNotFound = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ImportedResumeNotFoundRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ImportedResumeSourceError = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ImportedResumeSourceErrorRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type Login = Record<string, unknown>;
-export type LoginRequest = { username: string; password: string };
+export type LoginRequest = {
+  /** Логин пользователя. */
+  username: string;
+  /** Пароль пользователя. */
+  password: string;
+};
 export type NullEnum = null;
 export type NullEnumRequest = null;
 export type PaginatedAdminAuditLogList = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<AdminAuditLog>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedAdminAuditLogListRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<AdminAuditLogRequest>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedCallNotificationList = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<CallNotification>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedCallNotificationListRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<CallNotificationRequest>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
-  items_on_page: number;
-};
-export type PaginatedCityReadList = {
-  count: number;
-  /** Format: uri */
-  next?: string | null;
-  /** Format: uri */
-  previous?: string | null;
-  results: Array<CityRead>;
-  total_pages: number;
-  current_page: number;
-  page_size: number;
-  items_on_page: number;
-};
-export type PaginatedCityReadListRequest = {
-  count: number;
-  /** Format: uri */
-  next?: string | null;
-  /** Format: uri */
-  previous?: string | null;
-  results: Array<CityReadRequest>;
-  total_pages: number;
-  current_page: number;
-  page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedClientResumeReadList = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<ClientResumeRead>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedClientResumeReadListRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<ClientResumeReadRequest>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedResumeReadList = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<ResumeRead>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PaginatedResumeReadListRequest = {
+  /** Общее количество записей во всех страницах списка. */
   count: number;
-  /** Format: uri */
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
   next?: string | null;
-  /** Format: uri */
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
   previous?: string | null;
+  /** Записи на текущей странице. */
   results: Array<ResumeReadRequest>;
+  /** Общее количество страниц списка. */
   total_pages: number;
+  /** Номер текущей страницы. */
   current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
   page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
+export type PaginatedScheduledCallList = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<ScheduledCall>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
+export type PaginatedScheduledCallListRequest = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<ScheduledCallRequest>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
   items_on_page: number;
 };
 export type PatchedAdminUserManage = {
+  /** Идентификатор записи в базе сервиса. */
   id?: number;
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username?: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
-  /** Format: date-time */
+  /** Дата и время создания аккаунта. Format: date-time */
   date_joined?: string;
-  /** Format: date-time */
+  /** Дата и время последнего входа или null, если вход не записан. Format: date-time */
   last_login?: string | null;
 };
 export type PatchedAdminUserManageRequest = {
   /** Обязательное поле. Не более 150 символов. Только буквы, цифры и символы @/./+/-/_. */
   username?: string;
+  /** Имя пользователя. */
   first_name?: string;
+  /** Фамилия пользователя. */
   last_name?: string;
-  email?: string | string;
+  /** Контакт пользователя в Telegram; пустая строка означает, что он не указан. */
+  telegram?: string;
   /** Отметьте, если пользователь должен считаться активным. Уберите эту отметку вместо удаления учётной записи. */
   is_active?: boolean;
   /** Отметьте, если пользователь может входить в административную часть сайта. */
   is_staff?: boolean;
   /** Указывает, что пользователь имеет все права без явного их назначения. */
   is_superuser?: boolean;
+  /** Группы пользователя: ID в административном API, названия в профиле текущего пользователя. */
   groups?: Array<number>;
+  /** Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя. */
   user_permissions?: Array<number>;
 };
 export type PatchedCityWrite = {
+  /** Название города в нашей базе; обязательное непустое поле. */
   name?: string;
+  /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
+  /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
   work_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана. */
   work_ua_age_to?: number | null;
+  /** Включена ли обработка города для Work.ua; по умолчанию true. */
   work_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Work.ua; по умолчанию false. */
   work_ua_remote?: boolean;
+  /** ID города на сайте Robota.ua; пустая строка означает, что он не указан. */
   robota_ua_id?: string;
+  /** Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана. */
   robota_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана. */
   robota_ua_age_to?: number | null;
+  /** Включена ли обработка города для Robota.ua; по умолчанию true. */
   robota_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Robota.ua; по умолчанию false. */
   robota_ua_remote?: boolean;
 };
 export type PatchedCityWriteRequest = {
+  /** Название города в нашей базе; обязательное непустое поле. */
   name?: string;
+  /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
+  /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
   work_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана. */
   work_ua_age_to?: number | null;
+  /** Включена ли обработка города для Work.ua; по умолчанию true. */
   work_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Work.ua; по умолчанию false. */
   work_ua_remote?: boolean;
+  /** ID города на сайте Robota.ua; пустая строка означает, что он не указан. */
   robota_ua_id?: string;
+  /** Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана. */
   robota_ua_age_from?: number | null;
+  /** Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана. */
   robota_ua_age_to?: number | null;
+  /** Включена ли обработка города для Robota.ua; по умолчанию true. */
   robota_ua_enabled?: boolean;
+  /** Признак удалённой работы в настройках города для Robota.ua; по умолчанию false. */
   robota_ua_remote?: boolean;
 };
 export type PatchedResumeNote = {
@@ -582,119 +966,109 @@ export type PatchedResumeNoteRequest = {
   comment?: string;
 };
 export type PatchedResumeStatus = {
-  /** Передайте null, чтобы сбросить статус.
+  /** Передайте null, чтобы вернуть статус Новый.
 
 * `new` - Новый
-* `viewed` - Просмотрен
 * `no_answer` - Недозвон
-* `callback` - Перезвон
-* `call` - Созвон
-* `considering` - Думает
-* `waiting` - Ожидание
-* `interview` - Интервью
-* `no_show` - Неявка
-* `rescheduled` - Перенос
-* `polygraph` - Полиграф
-* `screening` - Проверка
-* `approved` - Одобрен
-* `reserve` - Резерв
-* `offer` - Оффер
-* `hired` - Принят
-* `internship` - Стажировка
-* `working` - Работает
-* `rejected` - Отклонён
-* `declined` - Отказался
+* `callback` - Перезвон (думает)
+* `interview` - Приглашён на собеседование
+* `rejected` - Отказ
 * `blacklist` - Чёрный список
 * `wrong_number` - Неправильный номер
-* `not_relevant` - Неактуально
-* `dismissed` - Уволен
-* `archived` - Архив */
+* `not_relevant` - Неактуально */
   status?: (StatusEnum | NullEnum) | null;
 };
 export type PatchedResumeStatusRequest = {
-  /** Передайте null, чтобы сбросить статус.
+  /** Передайте null, чтобы вернуть статус Новый.
 
 * `new` - Новый
-* `viewed` - Просмотрен
 * `no_answer` - Недозвон
-* `callback` - Перезвон
-* `call` - Созвон
-* `considering` - Думает
-* `waiting` - Ожидание
-* `interview` - Интервью
-* `no_show` - Неявка
-* `rescheduled` - Перенос
-* `polygraph` - Полиграф
-* `screening` - Проверка
-* `approved` - Одобрен
-* `reserve` - Резерв
-* `offer` - Оффер
-* `hired` - Принят
-* `internship` - Стажировка
-* `working` - Работает
-* `rejected` - Отклонён
-* `declined` - Отказался
+* `callback` - Перезвон (думает)
+* `interview` - Приглашён на собеседование
+* `rejected` - Отказ
 * `blacklist` - Чёрный список
 * `wrong_number` - Неправильный номер
-* `not_relevant` - Неактуально
-* `dismissed` - Уволен
-* `archived` - Архив */
+* `not_relevant` - Неактуально */
   status?: (StatusEnumRequest | NullEnumRequest) | null;
 };
 export type PatchedResumeUpdate = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source?: Source373Enum;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id?: string;
+  /** Имя кандидата; null, если не указано. */
   full_name?: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title?: string | null;
+  /** Возраст кандидата в годах; null, если не указан. */
   age?: number | null;
+  /** Пол кандидата: male, female или null, если не указан. */
   gender?: (GenderEnum | NullEnum) | null;
+  /** Ссылка на фотографию из источника; null, если она не указана. */
   photo_url?: (string | string) | null;
   /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
   photo?: File | null;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone?: string | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city?: string | null;
   /** ID города из GET /api/v1/cities/. */
   search_city_id?: number;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations?: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience?: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education?: string | null;
+  /** Находится ли резюме в корзине. */
   is_trash?: boolean;
-  /** Format: date-time */
+  /** Дата и время создания записи. Format: date-time */
   created_at?: string;
-  /** Format: date-time */
+  /** Время заполнения резюме обработчиком; null, если оно ещё не заполнено. Format: date-time */
   filled_at?: string | null;
-  /** Format: date-time */
+  /** Время взятия резюме в обработку; null, если оно ещё не бралось. Format: date-time */
   claimed_at?: string | null;
-  /** Format: date-time */
+  /** Время одобрения и публикации резюме; null, если оно не одобрено. Format: date-time */
   accepted_at?: string | null;
 };
 export type PatchedResumeUpdateRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source?: Source373EnumRequest;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id?: string;
+  /** Имя кандидата; null, если не указано. */
   full_name?: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title?: string | null;
+  /** Возраст кандидата в годах; null, если не указан. */
   age?: number | null;
+  /** Пол кандидата: male, female или null, если не указан. */
   gender?: (GenderEnumRequest | NullEnumRequest) | null;
+  /** Ссылка на фотографию из источника; null, если она не указана. */
   photo_url?: (string | string) | null;
   /** Фотография JPEG, PNG или WebP размером до 50 МБ. Передаётся в multipart/form-data. Format: binary */
   photo?: File | null;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone?: string | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city?: string | null;
   /** ID города из GET /api/v1/cities/. */
   search_city_id?: number;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations?: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience?: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education?: string | null;
+  /** Находится ли резюме в корзине. */
   is_trash?: boolean;
-  /** Format: date-time */
+  /** Дата и время создания записи. Format: date-time */
   created_at?: string;
-  /** Format: date-time */
+  /** Время заполнения резюме обработчиком; null, если оно ещё не заполнено. Format: date-time */
   filled_at?: string | null;
-  /** Format: date-time */
+  /** Время взятия резюме в обработку; null, если оно ещё не бралось. Format: date-time */
   claimed_at?: string | null;
-  /** Format: date-time */
+  /** Время одобрения и публикации резюме; null, если оно не одобрено. Format: date-time */
   accepted_at?: string | null;
 };
 export type ResumeApprove = {
@@ -720,11 +1094,15 @@ export type ResumeApproveRequest = {
   photo?: File;
 };
 export type ResumeCityCount = {
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city: string | null;
+  /** Количество новых доступных резюме после отметки просмотра. */
   new_count: number;
 };
 export type ResumeCityCountRequest = {
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city: string | null;
+  /** Количество новых доступных резюме после отметки просмотра. */
   new_count: number;
 };
 export type ResumeCityStatistics = {
@@ -764,55 +1142,77 @@ export type ResumeCityStatisticsRequest = {
   name: string;
 };
 export type ResumeCountsAck = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnum;
-  /** Format: date-time */
+  /** Момент времени, по которому рассчитаны или подтверждаются новые резюме. Format: date-time */
   as_of: string;
 };
 export type ResumeCountsAckRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnumRequest;
-  /** Format: date-time */
+  /** Момент времени, по которому рассчитаны или подтверждаются новые резюме. Format: date-time */
   as_of: string;
 };
 export type ResumeCountsCheckpoint = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnum;
-  /** Format: date-time */
+  /** Момент, до которого резюме источника отмечены просмотренными. Format: date-time */
   seen_through_at: string;
 };
 export type ResumeCountsCheckpointRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnumRequest;
-  /** Format: date-time */
+  /** Момент, до которого резюме источника отмечены просмотренными. Format: date-time */
   seen_through_at: string;
 };
 export type ResumeCreate = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source49cEnum;
+  /** Имя кандидата; null, если не указано. */
   full_name: string;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** Возраст кандидата в годах; null, если не указан. */
   age?: number | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city?: string | null;
   /** ID города из GET /api/v1/cities/. */
   search_city_id: number;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations?: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience?: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education?: string | null;
 };
 export type ResumeCreateRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source49cEnumRequest;
+  /** Имя кандидата; null, если не указано. */
   full_name: string;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
+  /** Возраст кандидата в годах; null, если не указан. */
   age?: number | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city?: string | null;
   /** ID города из GET /api/v1/cities/. */
   search_city_id: number;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations?: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience?: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education?: string | null;
 };
 export type ResumeImport = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source49cEnum;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
@@ -820,7 +1220,9 @@ export type ResumeImport = {
   search_city_id: number;
 };
 export type ResumeImportRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source49cEnumRequest;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id: string;
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
@@ -828,17 +1230,25 @@ export type ResumeImportRequest = {
   search_city_id: number;
 };
 export type ResumeNewCounts = {
-  /** Format: date-time */
+  /** Момент времени, по которому рассчитаны или подтверждаются новые резюме. Format: date-time */
   as_of: string;
+  /** Показатели, сгруппированные по источникам. */
   sources: Array<ResumeSourceCount>;
 };
 export type ResumeNewCountsRequest = {
-  /** Format: date-time */
+  /** Момент времени, по которому рассчитаны или подтверждаются новые резюме. Format: date-time */
   as_of: string;
+  /** Показатели, сгруппированные по источникам. */
   sources: Array<ResumeSourceCountRequest>;
 };
-export type ResumeNotFound = { detail: string };
-export type ResumeNotFoundRequest = { detail: string };
+export type ResumeNotFound = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumeNotFoundRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type ResumeNote = {
   /** Полный текст личной заметки. */
   comment: string;
@@ -847,12 +1257,30 @@ export type ResumeNoteRequest = {
   /** Полный текст личной заметки. */
   comment: string;
 };
-export type ResumeNoteDetail = { detail: string };
-export type ResumeNoteDetailRequest = { detail: string };
-export type ResumeNoteValidationErrors = { comment: Array<string> };
-export type ResumeNoteValidationErrorsRequest = { comment: Array<string> };
-export type ResumePageNotFound = { detail: string };
-export type ResumePageNotFoundRequest = { detail: string };
+export type ResumeNoteDetail = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumeNoteDetailRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumeNoteValidationErrors = {
+  /** Текст личной заметки пользователя к резюме. */
+  comment: Array<string>;
+};
+export type ResumeNoteValidationErrorsRequest = {
+  /** Текст личной заметки пользователя к резюме. */
+  comment: Array<string>;
+};
+export type ResumePageNotFound = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumePageNotFoundRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type ResumePurge = {
   /** Один или оба источника: work_ua, robota_ua. */
   source: Array<Source49cEnum>;
@@ -866,59 +1294,88 @@ export type ResumePurgeRequest = {
   created_from?: string;
 };
 export type ResumePurgeResult = {
+  /** Список источников, выбранных для удаления резюме. */
   source: Array<Source49cEnum>;
-  /** Format: date-time */
+  /** Начало периода создания резюме включительно; null означает отсутствие нижней границы. Format: date-time */
   created_from: string | null;
-  /** Format: date-time */
+  /** Верхняя граница периода создания резюме, не включается. Format: date-time */
   created_until: string;
+  /** Количество удалённых резюме. */
   deleted: number;
 };
 export type ResumePurgeResultRequest = {
+  /** Список источников, выбранных для удаления резюме. */
   source: Array<Source49cEnumRequest>;
-  /** Format: date-time */
+  /** Начало периода создания резюме включительно; null означает отсутствие нижней границы. Format: date-time */
   created_from: string | null;
-  /** Format: date-time */
+  /** Верхняя граница периода создания резюме, не включается. Format: date-time */
   created_until: string;
+  /** Количество удалённых резюме. */
   deleted: number;
 };
 export type ResumeRead = {
+  /** Идентификатор записи в базе сервиса. */
   id: number;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source373Enum;
+  /** Идентификатор резюме на сайте-источнике. */
   external_id: string;
+  /** Имя кандидата; null, если не указано. */
   full_name: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
   job_title: string | null;
+  /** Возраст кандидата в годах; null, если не указан. */
   age: number | null;
+  /** Пол кандидата: male, female или null, если не указан. */
   gender: (GenderEnum | NullEnum) | null;
   /** URL загруженной фотографии или фотографии из источника. Format: uri */
   photo_url: string | null;
+  /** Телефон кандидата; null, если он не указан. */
   phone: string | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
   residence_city: string | null;
   /** ID нашего города, в выдаче которого найдено резюме, или null. */
   search_city_id: number | null;
+  /** Желаемые места работы кандидата; null, если не указаны. */
   work_locations: string | null;
+  /** Текст опыта работы кандидата; null, если не указан. */
   work_experience: string | null;
+  /** Текст об образовании кандидата; null, если не указан. */
   education: string | null;
+  /** Находится ли резюме в корзине. */
   is_trash: boolean;
-  /** Format: date-time */
+  /** Дата и время создания записи. Format: date-time */
   created_at: string;
-  /** Format: date-time */
+  /** Время заполнения резюме обработчиком; null, если оно ещё не заполнено. Format: date-time */
   filled_at: string | null;
-  /** Format: date-time */
+  /** Время взятия резюме в обработку; null, если оно ещё не бралось. Format: date-time */
   claimed_at: string | null;
-  /** Format: date-time */
+  /** Время одобрения и публикации резюме; null, если оно не одобрено. Format: date-time */
   accepted_at: string | null;
 };
 export type ResumeReadRequest = Record<string, unknown>;
-export type ResumeRejectConflict = { detail: string };
-export type ResumeRejectConflictRequest = { detail: string };
+export type ResumeRejectConflict = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumeRejectConflictRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type ResumeSourceCount = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnum;
+  /** Количество новых доступных резюме после отметки просмотра. */
   new_count: number;
+  /** Разбивка показателей по городам. */
   cities: Array<ResumeCityCount>;
 };
 export type ResumeSourceCountRequest = {
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
   source: Source45dEnumRequest;
+  /** Количество новых доступных резюме после отметки просмотра. */
   new_count: number;
+  /** Разбивка показателей по городам. */
   cities: Array<ResumeCityCountRequest>;
 };
 export type ResumeSourceStatistics = {
@@ -934,6 +1391,7 @@ export type ResumeSourceStatistics = {
   pending_approval: number;
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
+  /** Источник статистики; all означает оба источника. */
   source: Source45dEnum;
   /** Статистика активных городов источника. */
   cities: Array<ResumeCityStatistics>;
@@ -951,6 +1409,7 @@ export type ResumeSourceStatisticsRequest = {
   pending_approval: number;
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
+  /** Источник статистики; all означает оба источника. */
   source: Source45dEnumRequest;
   /** Статистика активных городов источника. */
   cities: Array<ResumeCityStatisticsRequest>;
@@ -968,10 +1427,11 @@ export type ResumeStatistics = {
   pending_approval: number;
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
+  /** Источник статистики; all означает оба источника. */
   source: ResumeStatisticsSourceEnum;
-  /** Format: date-time */
+  /** Начало интервала включительно, дата и время в ISO 8601. Format: date-time */
   start_at: string;
-  /** Format: date-time */
+  /** Конец интервала исключительно, дата и время в ISO 8601. Format: date-time */
   end_at: string;
   /** Статистика по источникам и их активным городам. */
   sources: Array<ResumeSourceStatistics>;
@@ -989,80 +1449,76 @@ export type ResumeStatisticsRequest = {
   pending_approval: number;
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
+  /** Источник статистики; all означает оба источника. */
   source: ResumeStatisticsSourceEnumRequest;
-  /** Format: date-time */
+  /** Начало интервала включительно, дата и время в ISO 8601. Format: date-time */
   start_at: string;
-  /** Format: date-time */
+  /** Конец интервала исключительно, дата и время в ISO 8601. Format: date-time */
   end_at: string;
   /** Статистика по источникам и их активным городам. */
   sources: Array<ResumeSourceStatisticsRequest>;
 };
 export type ResumeStatisticsSourceEnum = 'all' | 'work_ua' | 'robota_ua';
 export type ResumeStatisticsSourceEnumRequest = 'all' | 'work_ua' | 'robota_ua';
-export type ResumeStatus = {
-  /** Передайте null, чтобы сбросить статус.
+export type ResumeStatusResponse = {
+  /** Личный статус контакта.
 
 * `new` - Новый
-* `viewed` - Просмотрен
 * `no_answer` - Недозвон
-* `callback` - Перезвон
-* `call` - Созвон
-* `considering` - Думает
-* `waiting` - Ожидание
-* `interview` - Интервью
-* `no_show` - Неявка
-* `rescheduled` - Перенос
-* `polygraph` - Полиграф
-* `screening` - Проверка
-* `approved` - Одобрен
-* `reserve` - Резерв
-* `offer` - Оффер
-* `hired` - Принят
-* `internship` - Стажировка
-* `working` - Работает
-* `rejected` - Отклонён
-* `declined` - Отказался
+* `callback` - Перезвон (думает)
+* `interview` - Приглашён на собеседование
+* `rejected` - Отказ
 * `blacklist` - Чёрный список
 * `wrong_number` - Неправильный номер
-* `not_relevant` - Неактуально
-* `dismissed` - Уволен
-* `archived` - Архив */
-  status: (StatusEnum | NullEnum) | null;
+* `not_relevant` - Неактуально */
+  status: StatusEnum;
 };
-export type ResumeStatusRequest = {
-  /** Передайте null, чтобы сбросить статус.
+export type ResumeStatusResponseRequest = {
+  /** Личный статус контакта.
 
 * `new` - Новый
-* `viewed` - Просмотрен
 * `no_answer` - Недозвон
-* `callback` - Перезвон
-* `call` - Созвон
-* `considering` - Думает
-* `waiting` - Ожидание
-* `interview` - Интервью
-* `no_show` - Неявка
-* `rescheduled` - Перенос
-* `polygraph` - Полиграф
-* `screening` - Проверка
-* `approved` - Одобрен
-* `reserve` - Резерв
-* `offer` - Оффер
-* `hired` - Принят
-* `internship` - Стажировка
-* `working` - Работает
-* `rejected` - Отклонён
-* `declined` - Отказался
+* `callback` - Перезвон (думает)
+* `interview` - Приглашён на собеседование
+* `rejected` - Отказ
 * `blacklist` - Чёрный список
 * `wrong_number` - Неправильный номер
-* `not_relevant` - Неактуально
-* `dismissed` - Уволен
-* `archived` - Архив */
-  status: (StatusEnumRequest | NullEnumRequest) | null;
+* `not_relevant` - Неактуально */
+  status: StatusEnumRequest;
 };
-export type ResumeStatusValidationErrors = { status: Array<string> };
-export type ResumeStatusValidationErrorsRequest = { status: Array<string> };
-export type ResumeTrashConflict = { detail: string };
-export type ResumeTrashConflictRequest = { detail: string };
+export type ResumeStatusValidationErrors = {
+  /** Личный статус пользователя для резюме. */
+  status: Array<string>;
+};
+export type ResumeStatusValidationErrorsRequest = {
+  /** Личный статус пользователя для резюме. */
+  status: Array<string>;
+};
+export type ResumeTrashConflict = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ResumeTrashConflictRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ScheduledCall = {
+  /** ID резюме в базе сервиса. */
+  resume_id: number;
+  /** Имя кандидата; null, если не указано. */
+  full_name: string | null;
+  /** Желаемая должность кандидата; null, если не указана. */
+  job_title: string | null;
+  /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
+  call_at: string;
+  /** Источник: work_ua или robota_ua; допустимые значения зависят от операции. */
+  source: string;
+  /** Телефон кандидата; null, если он не указан. */
+  phone: string | null;
+  /** Текстовый город проживания кандидата; может отсутствовать. */
+  residence_city: string | null;
+};
+export type ScheduledCallRequest = Record<string, unknown>;
 export type Source373Enum = 'work_ua' | 'robota_ua' | 'manual';
 export type Source373EnumRequest = 'work_ua' | 'robota_ua' | 'manual';
 export type Source45dEnum = 'work_ua' | 'robota_ua';
@@ -1071,64 +1527,55 @@ export type Source49cEnum = 'work_ua' | 'robota_ua';
 export type Source49cEnumRequest = 'work_ua' | 'robota_ua';
 export type StatusEnum =
   | 'new'
-  | 'viewed'
   | 'no_answer'
   | 'callback'
-  | 'call'
-  | 'considering'
-  | 'waiting'
   | 'interview'
-  | 'no_show'
-  | 'rescheduled'
-  | 'polygraph'
-  | 'screening'
-  | 'approved'
-  | 'reserve'
-  | 'offer'
-  | 'hired'
-  | 'internship'
-  | 'working'
   | 'rejected'
-  | 'declined'
   | 'blacklist'
   | 'wrong_number'
-  | 'not_relevant'
-  | 'dismissed'
-  | 'archived';
+  | 'not_relevant';
 export type StatusEnumRequest =
   | 'new'
-  | 'viewed'
   | 'no_answer'
   | 'callback'
-  | 'call'
-  | 'considering'
-  | 'waiting'
   | 'interview'
-  | 'no_show'
-  | 'rescheduled'
-  | 'polygraph'
-  | 'screening'
-  | 'approved'
-  | 'reserve'
-  | 'offer'
-  | 'hired'
-  | 'internship'
-  | 'working'
   | 'rejected'
-  | 'declined'
   | 'blacklist'
   | 'wrong_number'
-  | 'not_relevant'
-  | 'dismissed'
-  | 'archived';
-export type TokenPairResponse = { access: string; refresh: string };
-export type TokenPairResponseRequest = { access: string; refresh: string };
-export type TokenRefreshRequest = { refresh: string };
-export type TokenRefreshRequestRequest = { refresh: string };
-export type TokenRefreshResponse = { access: string };
-export type TokenRefreshResponseRequest = { access: string };
+  | 'not_relevant';
+export type TokenPairResponse = {
+  /** Access JWT для авторизованных запросов к API. */
+  access: string;
+  /** Refresh JWT для получения нового access-токена. */
+  refresh: string;
+};
+export type TokenPairResponseRequest = {
+  /** Access JWT для авторизованных запросов к API. */
+  access: string;
+  /** Refresh JWT для получения нового access-токена. */
+  refresh: string;
+};
+export type TokenRefreshRequest = {
+  /** Refresh JWT для получения нового access-токена. */
+  refresh: string;
+};
+export type TokenRefreshRequestRequest = {
+  /** Refresh JWT для получения нового access-токена. */
+  refresh: string;
+};
+export type TokenRefreshResponse = {
+  /** Access JWT для авторизованных запросов к API. */
+  access: string;
+};
+export type TokenRefreshResponseRequest = {
+  /** Access JWT для авторизованных запросов к API. */
+  access: string;
+};
 export type TokenVerify = Record<string, unknown>;
-export type TokenVerifyRequest = { token: string };
+export type TokenVerifyRequest = {
+  /** JWT, действительность которого необходимо проверить. */
+  token: string;
+};
 export interface Operations {
   admin_audit_logs_list: {
     input: {
@@ -1169,13 +1616,33 @@ export interface Operations {
     };
   };
   admin_cities_list: {
-    input: { query?: { page?: number; page_size?: number } };
-    response: PaginatedCityReadList;
+    input: {
+      query?: {
+        page_size?: number;
+        robota_ua_page?: number;
+        source?: Array<'robota_ua' | 'work_ua'>;
+        work_ua_page?: number;
+      };
+    };
+    response: Array<AdminCityGroups> | AdminCityGroups;
     responses: {
-      '200': PaginatedCityReadList;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '200': Array<AdminCityGroups> | AdminCityGroups;
+      '400': { [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_cities_create: {
@@ -1184,8 +1651,16 @@ export interface Operations {
     responses: {
       '201': CityRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_cities_retrieve: {
@@ -1193,8 +1668,16 @@ export interface Operations {
     response: CityRead;
     responses: {
       '200': CityRead;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': CityNotFound;
     };
   };
@@ -1204,8 +1687,16 @@ export interface Operations {
     responses: {
       '200': CityRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': CityNotFound;
     };
   };
@@ -1224,8 +1715,16 @@ export interface Operations {
     responses: {
       '200': PaginatedResumeReadList;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumePageNotFound;
     };
   };
@@ -1235,8 +1734,16 @@ export interface Operations {
     responses: {
       '201': ResumeRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_resumes_retrieve: {
@@ -1244,8 +1751,16 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '200': ResumeRead;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumeNotFound;
     };
   };
@@ -1255,8 +1770,16 @@ export interface Operations {
     responses: {
       '200': ResumeRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumeNotFound;
     };
   };
@@ -1265,8 +1788,16 @@ export interface Operations {
     response: undefined;
     responses: {
       '204': undefined;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumeNotFound;
       '409': ResumeRejectConflict;
     };
@@ -1277,8 +1808,16 @@ export interface Operations {
     responses: {
       '200': ResumeRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumeNotFound;
     };
   };
@@ -1287,8 +1826,16 @@ export interface Operations {
     response: ResumeRead;
     responses: {
       '200': ResumeRead;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ResumeNotFound;
       '409': ResumeTrashConflict;
     };
@@ -1299,8 +1846,16 @@ export interface Operations {
     responses: {
       '201': ResumeRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
       '404': ImportedResumeNotFound;
       '409': ImportedResumeConflict;
       '502': ImportedResumeSourceError;
@@ -1312,8 +1867,16 @@ export interface Operations {
     responses: {
       '200': ResumePurgeResult;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_resumes_statistics_retrieve: {
@@ -1330,8 +1893,16 @@ export interface Operations {
     responses: {
       '200': ResumeStatistics;
       '400': { [key: string]: Array<string> };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_users_list: {
@@ -1341,9 +1912,21 @@ export interface Operations {
     response: AdminUserGroups;
     responses: {
       '200': AdminUserGroups;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_users_create: {
@@ -1352,8 +1935,16 @@ export interface Operations {
     responses: {
       '201': AdminUserManage;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_users_retrieve: {
@@ -1361,9 +1952,21 @@ export interface Operations {
     response: AdminUserDetail;
     responses: {
       '200': AdminUserDetail;
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_users_partial_update: {
@@ -1372,9 +1975,21 @@ export interface Operations {
     responses: {
       '200': AdminUserManage;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_users_password_create: {
@@ -1383,9 +1998,21 @@ export interface Operations {
     responses: {
       '204': undefined;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '403': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   cities_retrieve: {
@@ -1399,8 +2026,33 @@ export interface Operations {
     response: ClientCityGroups;
     responses: {
       '200': ClientCityGroups;
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+    };
+  };
+  client_calls_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedScheduledCallList;
+    responses: {
+      '200': PaginatedScheduledCallList;
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_notifications_list: {
@@ -1408,8 +2060,16 @@ export interface Operations {
     response: PaginatedCallNotificationList;
     responses: {
       '200': PaginatedCallNotificationList;
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_list: {
@@ -1430,30 +2090,13 @@ export interface Operations {
         start_at?: string;
         status?: Array<
           | 'new'
-          | 'viewed'
           | 'no_answer'
           | 'callback'
-          | 'call'
-          | 'considering'
-          | 'waiting'
           | 'interview'
-          | 'no_show'
-          | 'rescheduled'
-          | 'polygraph'
-          | 'screening'
-          | 'approved'
-          | 'reserve'
-          | 'offer'
-          | 'hired'
-          | 'internship'
-          | 'working'
           | 'rejected'
-          | 'declined'
           | 'blacklist'
           | 'wrong_number'
           | 'not_relevant'
-          | 'dismissed'
-          | 'archived'
         >;
       };
     };
@@ -1461,8 +2104,16 @@ export interface Operations {
     responses: {
       '200': PaginatedClientResumeReadList;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_retrieve: {
@@ -1470,8 +2121,16 @@ export interface Operations {
     response: ClientResumeRead;
     responses: {
       '200': ClientResumeRead;
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_call_retrieve: {
@@ -1479,8 +2138,16 @@ export interface Operations {
     response: CallRead;
     responses: {
       '200': CallRead;
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_call_update: {
@@ -1489,8 +2156,16 @@ export interface Operations {
     responses: {
       '200': CallRead;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_call_reminder_read_create: {
@@ -1498,8 +2173,16 @@ export interface Operations {
     response: CallRead;
     responses: {
       '200': CallRead;
-      '401': { detail: string; [key: string]: unknown };
-      '404': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '404': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_note_retrieve: {
@@ -1532,18 +2215,18 @@ export interface Operations {
   };
   client_resumes_status_retrieve: {
     input: { path: { id: number } };
-    response: ResumeStatus;
+    response: ResumeStatusResponse;
     responses: {
-      '200': ResumeStatus;
+      '200': ResumeStatusResponse;
       '401': ResumeNoteDetail;
       '404': ResumeNoteDetail;
     };
   };
   client_resumes_status_partial_update: {
     input: { path: { id: number }; body?: PatchedResumeStatusRequest };
-    response: ResumeStatus;
+    response: ResumeStatusResponse;
     responses: {
-      '200': ResumeStatus;
+      '200': ResumeStatusResponse;
       '400': ResumeStatusValidationErrors;
       '401': ResumeNoteDetail;
       '404': ResumeNoteDetail;
@@ -1554,7 +2237,11 @@ export interface Operations {
     response: ResumeNewCounts;
     responses: {
       '200': ResumeNewCounts;
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   client_resumes_new_counts_ack_create: {
@@ -1563,7 +2250,11 @@ export interface Operations {
     responses: {
       '200': ResumeCountsCheckpoint;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   token_create: {
@@ -1572,7 +2263,11 @@ export interface Operations {
     responses: {
       '200': TokenPairResponse;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   token_refresh_create: {
@@ -1581,7 +2276,11 @@ export interface Operations {
     responses: {
       '200': TokenRefreshResponse;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   token_verify_create: {
@@ -1590,7 +2289,11 @@ export interface Operations {
     responses: {
       '200': Record<string, unknown>;
       '400': { [key: string]: unknown };
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   users_me_retrieve: {
@@ -1598,7 +2301,11 @@ export interface Operations {
     response: CurrentUser;
     responses: {
       '200': CurrentUser;
-      '401': { detail: string; [key: string]: unknown };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
 }

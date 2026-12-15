@@ -1,11 +1,11 @@
-# Покрытие API 14.12
+# Покрытие API 15.12
 
-38 операций. Все присутствуют в generated/dto.ts и generated/schemas.ts; параметры и все ответы проверяет openapi-parity.test.ts. Примеры из документации проверяет wire-contract.test.ts.
+39 операций. Все присутствуют в generated/dto.ts и generated/schemas.ts; параметры и все ответы проверяет openapi-parity.test.ts. Примеры из документации проверяет wire-contract.test.ts.
 
 | Метод  | URL                                             | Тело запроса           | Успешный ответ                    | Использование                                                         |
 | ------ | ----------------------------------------------- | ---------------------- | --------------------------------- | --------------------------------------------------------------------- |
 | GET    | /api/v1/admin/audit-logs/                       | —                      | 200 PaginatedAdminAuditLogList    | Подключено                                                            |
-| GET    | /api/v1/admin/cities/                           | —                      | 200 PaginatedCityReadList         | Подключено                                                            |
+| GET    | /api/v1/admin/cities/                           | —                      | 200 AdminCityGroups или массив    | Подключено                                                            |
 | POST   | /api/v1/admin/cities/                           | CityWrite              | 201 CityRead                      | Подключено                                                            |
 | GET    | /api/v1/admin/cities/{id}/                      | —                      | 200 CityRead                      | Подключено                                                            |
 | PATCH  | /api/v1/admin/cities/{id}/                      | PatchedCityWrite       | 200 CityRead                      | Подключено                                                            |
@@ -24,6 +24,7 @@
 | GET    | /api/v1/admin/users/{id}/                       | —                      | 200 AdminUserDetail               | Подключено                                                            |
 | PATCH  | /api/v1/admin/users/{id}/                       | PatchedAdminUserManage | 200 AdminUserManage               | Подключено                                                            |
 | POST   | /api/v1/admin/users/{id}/password/              | AdminUserPassword      | 204 без тела                      | Подключено                                                            |
+| GET    | /api/v1/client/calls/                           | —                      | 200 PaginatedScheduledCallList    | Подключено, текущие сутки                                             |
 | GET    | /api/v1/client/notifications/                   | —                      | 200 PaginatedCallNotificationList | Подключено                                                            |
 | GET    | /api/v1/client/resumes/                         | —                      | 200 PaginatedClientResumeReadList | Подключено                                                            |
 | GET    | /api/v1/client/resumes/{id}/                    | —                      | 200 ClientResumeRead              | Подключено                                                            |

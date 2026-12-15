@@ -39,7 +39,7 @@ for (const theme of ['light', 'dark']) {
                         },
                     });
                 } else if (path.endsWith('/status/')) {
-                    await route.fulfill({ json: { status: 'viewed' } });
+                    await route.fulfill({ json: { status: 'new' } });
                 } else if (path.endsWith('/note/')) {
                     if (route.request().method() === 'PATCH') {
                         await new Promise<void>((resolve) => {

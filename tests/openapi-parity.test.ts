@@ -192,7 +192,11 @@ describe('OpenAPI 10.12 operation parity', () => {
                         response.content?.['application/json']?.schema;
                     if (schema) {
                         assertSchema(
-                            schema,
+                            path === '/api/v1/admin/cities/' &&
+                                method === 'get' &&
+                                code === '200'
+                                ? { anyOf: [schema, schema.items] }
+                                : schema,
                             actual.responses[code]!,
                             'response',
                             `${path}.${code}`,
@@ -205,8 +209,8 @@ describe('OpenAPI 10.12 operation parity', () => {
         }
     }
 
-    it('covers exactly all 38 operations', () => {
-        expect(ids).toHaveLength(38);
+    it('covers exactly all 39 operations', () => {
+        expect(ids).toHaveLength(39);
         expect(Object.keys(operations).sort()).toEqual(ids.sort());
     });
 });

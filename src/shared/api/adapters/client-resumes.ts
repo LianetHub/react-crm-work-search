@@ -117,6 +117,22 @@ export function createClientResumesServices(
             },
         },
         notifications: {
+            scheduled: async ({ page: current, pageSize }) =>
+                map(
+                    await wire('client_calls_list', {
+                        query: { page: current, page_size: pageSize },
+                    }),
+                    (data) =>
+                        page(data, (row) => ({
+                            candidateId: row.resume_id,
+                            fullName: row.full_name,
+                            jobTitle: row.job_title,
+                            city: row.residence_city,
+                            source: row.source,
+                            phone: row.phone,
+                            dueAt: row.call_at,
+                        })),
+                ),
             counts: async () =>
                 map(
                     await wire('client_resumes_new_counts_retrieve', {}),

@@ -5,7 +5,12 @@ import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { ResultState } from '@/shared/ui/result-state';
 import { SkeletonBar, SkeletonTable } from '@/shared/ui/skeleton';
 import styles from './statistics.module.scss';
-import { columns, keys, sourceLabel } from '../model/statistics-display';
+import {
+    columns,
+    keys,
+    sourceLabel,
+    cityBreakdown,
+} from '../model/statistics-display';
 import type { StatisticsViewProps } from '../model/view-props';
 import { SourceCard } from './source-card';
 import type { useStatisticsView } from '../model/use-statistics-view';
@@ -48,19 +53,19 @@ export const StatisticsContent: FC<StatisticsContentProps> = ({
                         narrow={narrow}
                         caption={desktopPeriodLabel}
                     />
-                    {sources.map((row) => (
-                        <StatisticsTable
-                            key={row.source}
-                            title={'По городам ' + sourceLabel(row.source)}
-                            column="Город поиска"
-                            rows={row.cities.map((city) => ({
-                                key: String(city.id),
-                                label: city.name,
-                                metrics: city,
-                            }))}
-                            narrow={narrow}
-                        />
-                    ))}
+                    {sources.map((row) => {
+                        const breakdown = cityBreakdown(row);
+                        return (
+                            <StatisticsTable
+                                key={row.source}
+                                title={'По городам ' + sourceLabel(row.source)}
+                                column="Город поиска"
+                                rows={breakdown.rows}
+                                narrow={narrow}
+                                conflict={breakdown.conflict}
+                            />
+                        );
+                    })}
                     <aside
                         className={`crm-element crm-aside ${styles.definition}`}
                     >
@@ -71,7 +76,9 @@ export const StatisticsContent: FC<StatisticsContentProps> = ({
                             Ручные и автоматические одобрения учитываются по
                             дате одобрения. Дубли определяются по одинаковому ID
                             резюме на одном сайте. Итоги включают отключённые
-                            города и записи без города поиска.
+                            города и записи без города поиска. Строка «Вне
+                            разбивки по городам» показывает разницу между итогом
+                            источника и суммой по городам.
                         </Text>
                     </aside>
                 </>
@@ -166,7 +173,9 @@ export const StatisticsContent: FC<StatisticsContentProps> = ({
                             Ручные и автоматические одобрения учитываются по
                             дате одобрения. Дубли определяются по одинаковому ID
                             резюме на одном сайте. Итоги включают отключённые
-                            города и записи без города поиска.
+                            города и записи без города поиска. Строка «Вне
+                            разбивки по городам» показывает разницу между итогом
+                            источника и суммой по городам.
                         </Text>
                     </aside>
                 </>
@@ -213,6 +222,7 @@ interface StatisticsTableProps {
     title: string;
     column: string;
     caption?: string;
+    conflict?: boolean;
     narrow: boolean;
     rows: { key: string; label: string; metrics: StatisticsMetrics }[];
 }
@@ -222,6 +232,7 @@ const StatisticsTable: FC<StatisticsTableProps> = ({
     rows,
     narrow,
     caption,
+    conflict,
 }) => (
     <section
         className={narrow ? styles.sourceCards : styles.table}
@@ -235,6 +246,12 @@ const StatisticsTable: FC<StatisticsTableProps> = ({
         >
             {title}
         </Title>
+        {conflict && (
+            <Text as="p" role="alert">
+                Сумма по городам превышает итог источника. Проверьте данные
+                отчёта.
+            </Text>
+        )}
         {!rows.length && <Text as="p">Нет активных городов</Text>}
         {narrow &&
             rows.map((row) => (

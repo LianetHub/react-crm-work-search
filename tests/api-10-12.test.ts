@@ -163,8 +163,7 @@ test('queue filter repeats city IDs and PATCH changes only the search city', asy
         page: 1,
         pageSize: 5,
         cityIds: [12, 13],
-        accepted: true,
-        filled: true,
+        accepted: false,
     });
     expect(requests[0].path).toContain('city_id=12&city_id=13');
     await services.moderation.edit(12, { searchCityId: 13 });
@@ -192,14 +191,14 @@ test('account editing omits unsupported and security privilege fields', async ()
         (
             await services.accounts.update(12, {
                 username: 'reader',
-                email: '',
+                telegram: '',
                 role: 'client',
             })
         ).kind,
     ).toBe('ok');
     expect(JSON.parse(String(requests[0].init?.body))).toEqual({
         username: 'reader',
-        email: '',
+        telegram: '',
         is_staff: false,
     });
 });
@@ -227,18 +226,18 @@ test('management capability fails closed when flags are absent or staff-only', (
     ).toBe(true);
 });
 
-test('email-only account patch cannot overwrite username or staff permissions', async () => {
+test('telegram-only account patch cannot overwrite username or staff permissions', async () => {
     const { services, requests } = harness({
         id: 2,
         username: 'staff',
-        email: 'new@example.com',
+        telegram: '@new_user',
         is_staff: false,
         date_joined: '2026-12-10T10:00:00Z',
         last_login: null,
     });
-    await services.accounts.update(2, { email: 'new@example.com' });
+    await services.accounts.update(2, { telegram: '@new_user' });
     expect(JSON.parse(String(requests[0].init?.body))).toEqual({
-        email: 'new@example.com',
+        telegram: '@new_user',
     });
 });
 

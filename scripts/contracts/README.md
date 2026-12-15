@@ -1,8 +1,16 @@
-# Контракт ResumeService, 14 декабря 2026
+# Контракт ResumeService, 15 декабря 2026
 
-Источник: [полная схема](https://denisbackend.com/resume-service/api/v1/schema/?format=json) в [openapi.json](./openapi.json), полученная 14.12.2026. **27 путей, 38 операций, 73 компонентных схем.** Список операций совпадает с `docs/api/api-14-12.html`. В HTML тела схем свёрнуты, поэтому поля и примеры проверяются по полному JSON.
+[Полная схема](https://denisbackend.com/resume-service/api/v1/schema/?format=json) сохранена в [openapi.json](./openapi.json) 15.12.2026. Содержит 28 путей, 39 операций и 77 компонентных схем.
 
-[Покрытие всех операций](./coverage.md) · [Реестр требований и зависимостей](../../BACKEND-IMPORT.md).
+[Покрытие всех операций](./coverage.md) и [вопросы к бэкенду по переписке 14–15 декабря](./feedback-15-12.md).
+
+## Изменения 15 декабря
+
+- `GET admin/cities/` принимает повторяемый `source`, `page_size`, `work_ua_page`, `robota_ua_page`. Для каждого источника возвращает собственные страницы с настройками, `enabled` и `pending_resumes_count`. При генерации учтены и массив из схемы, и одиночный объект из ответа сервера. Для создания, редактирования и чтения по ID остаётся плоский `CityRead`.
+- `GET client/calls/` возвращает `PaginatedScheduledCallList` за текущие сутки. Изменение и отмена по-прежнему используют `PUT client/resumes/{id}/call/`.
+- Клиентские резюме содержат личную запись `note`, статус по умолчанию `new`. В ответах восемь статусов. Очистка через `PATCH` со значением `null` возвращает `new`.
+- В DTO аккаунтов необязательная строка `telegram` до 255 символов заменила `email`. Поле `active_subscriptions` содержит только действующие подписки.
+- Очередь использует `GET admin/resumes/?city_id=…&accepted=false`. У `filled` и `is_trash` серверные значения по умолчанию. Поле `photo_url` используется для показа изображения, файл передаётся в `photo`.
 
 ## Устройство интеграции
 
@@ -27,7 +35,7 @@ npm run build
 
 При обновлении заменить полный openapi.json, проверить overrides.mjs, перегенерировать и изучить diff. Generated-файлы вручную не менять. В ключах paths удалён префикс `/resume-service`, который уже включён в `VITE_API_BASE_URL`. Адаптация при генерации — эквивалент Python Unicode-паттерна username для JavaScript; поля, ограничения и схемы авторизации не подменяются. TokenPairResponse/TokenRefreshResponse теперь опубликованы сервером.
 
-openapi-parity.test.ts сверяет все 38 операций и 73 схем в обоих направлениях. wire-contract.test.ts проверяет опубликованные примеры. api-10-12.test.ts, api-13-12.test.ts и браузерные сценарии проверяют новые адаптеры и пользовательские действия на контролируемых HTTP-ответах. Эти проверки не подтверждают работу всех методов на живом сервере.
+openapi-parity.test.ts сверяет все 39 операций и 77 схем в обоих направлениях. wire-contract.test.ts проверяет опубликованные примеры. api-10-12.test.ts, api-13-12.test.ts и браузерные сценарии проверяют новые адаптеры и пользовательские действия на контролируемых HTTP-ответах. Эти проверки не подтверждают работу всех методов на живом сервере.
 
 Ручное добавление использует POST admin/resumes/: обязательны source, full_name, job_title, phone, search_city_id. Дополнительные age/residence_city/work_locations/work_experience/education сохраняются, успех требует 201 ResumeRead. Импорт по ссылке использует POST admin/resumes/import/ с source, external_id, phone, search_city_id. Справочник активных городов возвращает GET cities/.
 

@@ -7,7 +7,7 @@ import { useToasts } from '@/shared/ui/toasts';
 
 interface AccountDraft {
     username: string;
-    email: string;
+    telegram: string;
     role: Role;
 }
 
@@ -37,7 +37,7 @@ export function useAccountDetail(id: number) {
     const canEdit = profile?.canManageAccounts === true;
     const value: AccountDraft = {
         username: account?.username ?? '',
-        email: account?.email ?? '',
+        telegram: account?.telegram ?? '',
         role: account?.role ?? 'client',
         ...draft,
     };
@@ -65,6 +65,10 @@ export function useAccountDetail(id: number) {
             setErrors({ username: 'Введите логин' });
             return;
         }
+        if (kind === 'profile' && value.telegram.trim().length > 255) {
+            setErrors({ telegram: 'Укажите не более 255 символов' });
+            return;
+        }
         if (kind === 'password' && !password) {
             setErrors({ password: 'Введите пароль' });
             return;
@@ -77,8 +81,8 @@ export function useAccountDetail(id: number) {
             if (value.username.trim() !== account.username) {
                 patch.username = value.username.trim();
             }
-            if (value.email !== (account.email ?? '')) {
-                patch.email = value.email;
+            if (value.telegram.trim() !== (account.telegram ?? '')) {
+                patch.telegram = value.telegram.trim();
             }
             if (value.role !== account.role) {
                 patch.role = value.role;

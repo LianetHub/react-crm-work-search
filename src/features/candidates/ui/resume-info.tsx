@@ -123,7 +123,7 @@ export const ResumeMatches: FC<{ candidate: Candidate }> = ({ candidate }) => {
                     if (status.data?.kind === 'ok') {
                         label = status.data.data
                             ? RESUME_STATUS_LABELS[status.data.data]
-                            : 'Статус не задан';
+                            : 'Новый';
                     }
                     const site = source === 'work' ? 'Work.ua' : 'Robota.ua';
                     return (

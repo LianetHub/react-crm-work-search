@@ -7,13 +7,13 @@ test('query keeps repeated values, false and zero; omits only undefined/null', (
     assert.equal(
         serializeQuery({
             source: ['work_ua', 'robota_ua'],
-            status: ['new', 'viewed'],
+            status: ['new', 'interview'],
             has_note: false,
             page: 1,
             missing: undefined,
             nil: null,
         }),
-        'source=work_ua&source=robota_ua&status=new&status=viewed&has_note=false&page=1',
+        'source=work_ua&source=robota_ua&status=new&status=interview&has_note=false&page=1',
     );
 });
 
@@ -53,11 +53,11 @@ test('status PATCH preserves explicit null, note 404 remains an error', async ()
         requests.push({ path, init });
         return path.includes('/note/')
             ? Response.json({ detail: 'Резюме не найдено.' }, { status: 404 })
-            : Response.json({ status: null });
+            : Response.json({ status: 'new' });
     });
     assert.deepEqual(await api.candidates.setStatus(12, null), {
         kind: 'ok',
-        data: null,
+        data: 'new',
         status: 200,
     });
     assert.equal(requests[0].path, '/api/v1/client/resumes/12/status/');

@@ -1,3 +1,5 @@
+import { readPages } from './read-pages';
+import type { ResumeRead } from '../generated/dto';
 import type { WireClient } from '../wire';
 import { ok, unavailable, type Services } from '../contracts';
 import { apiSource } from '../query';
@@ -20,8 +22,7 @@ export function createAdminResumesServices(
                         : wire('admin_resumes_list', {
                               query: {
                                   accepted: false,
-                                  filled: false,
-                                  is_trash: false,
+
                                   page: 1,
                                   page_size: 1,
                               },
@@ -50,7 +51,7 @@ export function createAdminResumesServices(
                 });
             },
             list: async (q) => {
-                if (q.source) {
+                if (q.source && q.cityIds?.length !== 1) {
                     return unavailable(
                         'A17',
                         'Фильтр source очереди не описан.',
@@ -63,19 +64,45 @@ export function createAdminResumesServices(
                     );
                 }
 
-                return map(
-                    await wire('admin_resumes_list', {
+                const load = (current: number, size: number) =>
+                    wire('admin_resumes_list', {
                         query: {
                             city_id: q.cityIds,
-                            accepted: q.accepted,
-                            filled: q.filled,
-                            is_trash: q.isTrash,
-                            page: q.page,
-                            page_size: q.pageSize,
+                            accepted: false,
+                            page: current,
+                            page_size: size,
                         },
-                    }),
-                    (d) => page(d, candidate),
+                    });
+                if (!q.source) {
+                    return map(await load(q.page, q.pageSize), (d) =>
+                        page(d, candidate),
+                    );
+                }
+                const site = apiSource(q.source);
+                const result = await readPages<ResumeRead>((current) =>
+                    load(current, 100),
                 );
+                return map(result, (rows) => {
+                    const matching = rows.filter(
+                        (row) =>
+                            row.source === site &&
+                            row.search_city_id === q.cityIds?.[0] &&
+                            !row.accepted_at &&
+                            !row.is_trash,
+                    );
+                    const start = (q.page - 1) * q.pageSize;
+                    const items = matching
+                        .slice(start, start + q.pageSize)
+                        .map(candidate);
+                    return {
+                        items,
+                        count: matching.length,
+                        totalPages: Math.ceil(matching.length / q.pageSize),
+                        page: q.page,
+                        pageSize: q.pageSize,
+                        itemsOnPage: items.length,
+                    };
+                });
             },
             detail: async (id) =>
                 map(
@@ -91,7 +118,7 @@ export function createAdminResumesServices(
                             job_title: patch.jobTitle,
                             age: patch.age,
                             gender: patch.gender,
-                            photo_url: patch.photoUrl,
+
                             photo: patch.photo,
                             phone: patch.phone,
                             search_city_id: patch.searchCityId,

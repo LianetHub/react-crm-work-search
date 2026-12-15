@@ -4,12 +4,55 @@ import {
     type CityOption,
     type Services,
     type CityInput,
+    type Source,
+    type Task,
 } from '../contracts';
-import { map, missing, page, city, cityBody } from '../mappers';
+import type { AdminCitySource } from '../generated/dto';
+import { readPages } from './read-pages';
+import { apiSource } from '../query';
+import { map, missing, city, cityBody } from '../mappers';
 
+function settings(c: AdminCitySource) {
+    return {
+        externalId: c.source_id,
+        ageFrom: c.age_from,
+        ageTo: c.age_to,
+        enabled: c.enabled,
+        remote: c.remote,
+        processedAt: c.processed_at,
+    };
+}
 export function createCitiesServices(
     wire: WireClient,
 ): Pick<Services, 'cities'> {
+    function readSource(source: Source): Task<AdminCitySource[]> {
+        const site = apiSource(source);
+        return readPages<AdminCitySource>(async (current) => {
+            const result = await wire('admin_cities_list', {
+                query: {
+                    source: [site],
+                    page_size: 100,
+                    [site + '_page']: current,
+                },
+            });
+            if (result.kind !== 'ok') {
+                return result;
+            }
+            const groups = Array.isArray(result.data)
+                ? result.data
+                : [result.data];
+            const matching = groups.filter((group) => group[site]);
+            const group = matching[0]?.[site];
+            if (!group || matching.length !== 1) {
+                return {
+                    kind: 'error',
+                    code: 'contract',
+                    message: 'Не удалось определить список городов источника',
+                };
+            }
+            return ok(group);
+        });
+    }
     return {
         cities: {
             active: async () => {
@@ -65,16 +108,58 @@ export function createCitiesServices(
                 'A05',
                 'Каталог городов для поиска не опубликован.',
             ),
-            list: async (q) =>
-                map(
-                    await wire('admin_cities_list', {
-                        query: {
-                            page: q.page,
-                            page_size: q.pageSize,
-                        },
-                    }),
-                    (d) => page(d, city),
+            pending: async (source) =>
+                map(await readSource(source), (items) =>
+                    items
+                        .filter((item) => item.enabled)
+                        .map(({ id, name, pending_resumes_count }) => ({
+                            id,
+                            name,
+                            count: pending_resumes_count,
+                        })),
                 ),
+            list: async () => {
+                const [work, robota] = await Promise.all([
+                    readSource('work'),
+                    readSource('robotaua'),
+                ]);
+                if (work.kind !== 'ok') {
+                    return work;
+                }
+                if (robota.kind !== 'ok') {
+                    return robota;
+                }
+                const other = new Map(
+                    robota.data.map((item) => [item.id, item]),
+                );
+                const cities = [];
+                for (const item of work.data) {
+                    const match = other.get(item.id);
+                    if (!match || work.data.length !== other.size) {
+                        return {
+                            kind: 'error',
+                            code: 'contract',
+                            message: 'Списки городов источников расходятся',
+                        };
+                    }
+                    cities.push({
+                        id: item.id,
+                        name: item.name,
+                        sources: {
+                            work: settings(item),
+                            robotaua: settings(match),
+                        },
+                    });
+                }
+                if (cities.length !== other.size) {
+                    return {
+                        kind: 'error',
+                        code: 'contract',
+                        message: 'Списки городов источников расходятся',
+                    };
+                }
+                return ok(cities);
+            },
             detail: async (id) =>
                 map(
                     await wire('admin_cities_retrieve', { path: { id } }),

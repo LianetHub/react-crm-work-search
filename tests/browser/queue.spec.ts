@@ -25,21 +25,43 @@ for (const theme of ['light', 'dark']) {
                 }
             });
             await login(page, 'admin');
-            await expect
-                .poll(() => liveRequests, { timeout: 45000 })
-                .toContain('20');
-            await expect(page.locator('[data-queue-row]').first()).toBeAttached(
-                {
-                    timeout: 45000,
-                },
+            await expect(
+                page.getByRole('button', { name: 'Work.ua', exact: true }),
+            ).toBeVisible();
+            await page.route('**/api/v1/admin/cities/?*', (route) =>
+                route.fulfill({
+                    json: {
+                        work_ua: {
+                            current_page: 1,
+                            total_pages: 1,
+                            page_size: 100,
+                            items_on_page: 1,
+                            count: 1,
+                            next: null,
+                            previous: null,
+                            results: [
+                                {
+                                    id: 12,
+                                    name: 'Київ',
+                                    enabled: true,
+                                    source_id: 'kyiv',
+                                    processed_at: null,
+                                    remote: false,
+                                    age_from: null,
+                                    age_to: null,
+                                    pending_resumes_count: 21,
+                                },
+                            ],
+                        },
+                    },
+                }),
             );
-
-            // Deterministic two-page boundary and both sources, confined to this test.
             const records = Array.from({ length: 21 }, (_, index) => ({
                 ...resumeExample,
                 id: 900000 + index,
                 full_name: `Тестовое резюме ${index + 1}`,
-                source: index % 2 === 0 ? 'work_ua' : 'robota_ua',
+                source: 'work_ua',
+                search_city_id: 12,
                 phone: null,
                 photo_url: null,
                 accepted_at: null,
@@ -75,13 +97,22 @@ for (const theme of ['light', 'dark']) {
                     },
                 });
             });
-            await page.goto('/admin/resumes');
+            await page.route('**/api/v1/admin/resumes/9*/', (route) =>
+                route.fulfill({
+                    json: records.find((row) =>
+                        new URL(route.request().url()).pathname.endsWith(
+                            '/' + row.id + '/',
+                        ),
+                    ),
+                }),
+            );
+            await page.goto('/admin/resumes?city=12&source=work');
             const rows = page.locator(
                 width < 1024 ? '[data-queue-mobile-row]' : '[data-queue-row]',
             );
             await expect(rows).toHaveCount(20);
             await expect(rows.first()).toContainText('Work.ua');
-            await expect(rows.nth(1)).toContainText('Robota.ua');
+            await expect(rows.nth(1)).toContainText('Work.ua');
             await expect(
                 page.getByText('Открыть и обработать', { exact: true }),
             ).toHaveCount(0);
@@ -180,7 +211,7 @@ for (const theme of ['light', 'dark']) {
                 await expect(page).toHaveURL(
                     new RegExp(`pageSize=${size}(?:&|$)`),
                 );
-                await expect.poll(() => liveRequests.at(-1)).toBe(String(size));
+                await expect.poll(() => liveRequests.at(-1)).toBe('100');
             }
             await sizeSelect.click();
             await page.getByRole('option', { name: '5', exact: true }).click();

@@ -8,6 +8,7 @@ export function useCandidateReminder(
     id: number | undefined,
     owner: string | undefined,
     denied: boolean,
+    scheduledAt?: string,
 ) {
     const cache = useQueryClient();
     const { notify } = useToasts();
@@ -23,7 +24,7 @@ export function useCandidateReminder(
         queryKey: ['candidates', owner, 'call', id],
         queryFn: () => runtime.services.notifications.call(id!),
         staleTime: 30_000,
-        enabled: id !== undefined && Boolean(owner) && !denied,
+        enabled: !scheduledAt && id !== undefined && Boolean(owner) && !denied,
     });
     const save = useMutation({
         onMutate: (input) =>
@@ -69,6 +70,9 @@ export function useCandidateReminder(
                 result,
             );
             void cache.invalidateQueries({
+                queryKey: ['scheduled-calls', input.owner],
+            });
+            void cache.invalidateQueries({
                 queryKey: ['notification-events', input.owner],
             });
             setOpenFor((current) =>
@@ -92,13 +96,15 @@ export function useCandidateReminder(
             });
         },
     });
-    const ready = call.data?.kind === 'ok';
-    const failed = call.isError || (!call.isPending && !ready);
-    const dueAt = call.data?.kind === 'ok' ? call.data.data.dueAt : null;
+    const ready = Boolean(scheduledAt) || call.data?.kind === 'ok';
+    const failed =
+        (!scheduledAt && call.isError) || (!call.isPending && !ready);
+    const dueAt =
+        scheduledAt ?? (call.data?.kind === 'ok' ? call.data.data.dueAt : null);
     return {
         reminderVisible: !denied,
         reminderOpen: ready && id !== undefined && openFor === id,
-        reminderPending: call.isPending || save.isPending,
+        reminderPending: (!scheduledAt && call.isPending) || save.isPending,
         reminderError: failed ? 'Не удалось загрузить напоминание' : undefined,
         retryReminder: () => void call.refetch(),
         reminderScheduledLabel: dueAt

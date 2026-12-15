@@ -1,11 +1,13 @@
-import { CandidateCityFilter } from '@/features/candidates';
 import { Text } from '@/shared/ui/typography';
-import { PlusIcon, ArrowRightIcon } from '@phosphor-icons/react';
+import {
+    PlusIcon,
+    ArrowRightIcon,
+    BuildingsIcon,
+    CaretRightIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
-import { Metric } from '@/shared/ui/metric';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import { Pagination } from '@/shared/ui/pagination';
-import { SelectField } from '@/shared/ui/select-field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QUEUE_PAGE_SIZES, sourceLabel } from '@/features/queue';
 import styles from './queue.module.scss';
@@ -14,17 +16,17 @@ import { useQueueView } from '../model/use-queue-view';
 import { QueueContent } from './queue-content';
 
 export function QueueView(props: QueueViewProps) {
-    const { state, location, rows, count, pageCount, summary, onAdd } = props;
+    const { state, location, rows, count, pageCount, city, onAdd } = props;
 
     const model = useQueueView(props);
-    const { skipped, change } = model;
+    const { change } = model;
 
     const footer = (
         <div className={`crm-element crm-layout ${styles.footer}`}>
             <Text as="p" className="crm-element crm-text">
                 {(location.page - 1) * location.pageSize + 1}–
                 {(location.page - 1) * location.pageSize + rows.length} из{' '}
-                {count} {skipped ? 'пропущенных' : 'резюме'}
+                {count} резюме
             </Text>
             <div className={`crm-element crm-layout ${styles.pagination}`}>
                 <Pagination
@@ -54,116 +56,81 @@ export function QueueView(props: QueueViewProps) {
         >
             <PageHeader
                 title="Обработка резюме"
-                subtitle="Проверяйте новые резюме и пополняйте клиентскую базу"
+                subtitle="Выберите источник и город. Рядом с городом указано, сколько резюме ждут проверки."
                 className={styles.heading}
             />
             <div className={styles.controls}>
                 <div
                     className={styles.folders}
                     role="group"
-                    aria-label="Раздел резюме"
+                    aria-label="Источник резюме"
                 >
-                    {(['pending', 'accepted', 'trash'] as const).map(
-                        (status) => (
-                            <Button
-                                key={status}
-                                aria-pressed={location.status === status}
-                                variant={
-                                    location.status === status
-                                        ? 'primary'
-                                        : 'secondary'
-                                }
-                                onClick={() => change({ status })}
-                            >
-                                {
-                                    {
-                                        pending: 'На проверке',
-                                        accepted: 'Одобренные',
-                                        trash: 'Корзина',
-                                    }[status]
-                                }
-                            </Button>
-                        ),
-                    )}
-                </div>
-                <div className={styles.mode}>
-                    <CandidateCityFilter
-                        value={location.cityIds}
-                        onChange={(cityIds) => change({ cityIds })}
-                    />
-                </div>
-                <div className={styles.mode}>
-                    <SelectField
-                        id="queue-filled"
-                        label="Заполнение"
-                        hideLabel
-                        value={location.filled ? 'filled' : 'empty'}
-                        options={[
-                            { value: 'empty', label: 'Незаполненные' },
-                            { value: 'filled', label: 'Заполненные' },
-                        ]}
-                        onChange={(value) =>
-                            change({ filled: value === 'filled' })
-                        }
-                    />
+                    {(['work', 'robotaua'] as const).map((source) => (
+                        <Button
+                            key={source}
+                            variant={
+                                location.source === source
+                                    ? 'primary'
+                                    : 'secondary'
+                            }
+                            aria-pressed={location.source === source}
+                            onClick={() =>
+                                change({ source, cityIds: undefined })
+                            }
+                        >
+                            {sourceLabel(source)}
+                        </Button>
+                    ))}
                 </div>
                 <Button variant="dangerSoft" onClick={props.onPurge}>
                     Очистить выгрузку
                 </Button>
             </div>
-            {(state === 'loading' || summary) && (
-                <div className={`crm-element crm-layout ${styles.summary}`}>
-                    {(state === 'loading' ||
-                        summary?.pending !== undefined) && (
-                        <Metric
-                            label={
-                                location.cityIds?.length
-                                    ? 'Ожидают проверки (все города)'
-                                    : 'Ожидают проверки'
-                            }
-                            value={
-                                summary?.pending !== undefined ? (
-                                    String(summary.pending)
-                                ) : (
-                                    <SkeletonBar width={92} height={52} />
-                                )
-                            }
-                            note={
-                                location.source === 'all'
-                                    ? 'Резюме из двух источников'
-                                    : 'Резюме из ' +
-                                      sourceLabel(location.source)
-                            }
-                        />
-                    )}
-                    {(state === 'loading' ||
-                        summary?.approvedToday !== undefined) && (
-                        <Metric
-                            label={
-                                location.cityIds?.length
-                                    ? 'Одобрено сегодня (все города)'
-                                    : 'Одобрено сегодня'
-                            }
-                            value={
-                                summary?.approvedToday !== undefined ? (
-                                    String(summary.approvedToday)
-                                ) : (
-                                    <SkeletonBar width={92} height={52} />
-                                )
-                            }
-                            note="Ручные одобрения и повторные записи"
-                        />
-                    )}
-                    {summary?.skipped !== undefined && (
-                        <Metric
-                            label="Пропущено"
-                            value={String(summary.skipped)}
-                            note="Можно вернуться к обработке"
-                        />
-                    )}
+            {city && (
+                <div className={styles.buttons}>
+                    <Button
+                        variant="secondary"
+                        onClick={() => change({ cityIds: undefined })}
+                    >
+                        К городам
+                    </Button>
+                    <Text as="p" className="crm-element crm-text">
+                        {city.name}, ожидают проверки{' '}
+                        {state === 'ready' ? count : city.count}
+                    </Text>
                 </div>
             )}
-            {location.status === 'pending' && state === 'ready' && rows[0] && (
+            {!city && state === 'loading' && <SkeletonBar height={64} />}
+            {!city && state === 'ready' && (
+                <div className={styles.cityGrid}>
+                    {props.cities.map((item) => (
+                        <button
+                            type="button"
+                            className={styles.cityCard}
+                            key={item.id}
+                            onClick={() => props.onCity(item.id)}
+                            disabled={item.count === 0}
+                        >
+                            <BuildingsIcon
+                                className={styles.cityIcon}
+                                size={24}
+                            />
+                            <span className={styles.cityName}>{item.name}</span>
+                            <span
+                                className={styles.cityCount}
+                                aria-label={'Ожидают проверки: ' + item.count}
+                            >
+                                {item.count}
+                            </span>
+                            <CaretRightIcon
+                                className={styles.cityArrow}
+                                size={16}
+                            />
+                        </button>
+                    ))}
+                </div>
+            )}
+            {city && state === 'ready' && rows[0] && (
                 <Button
                     variant="primary"
                     icon={
@@ -178,7 +145,9 @@ export function QueueView(props: QueueViewProps) {
                     Обрабатывать каруселью
                 </Button>
             )}
-            {<QueueContent {...props} {...model} footer={footer} />}
+            {(city || (state !== 'ready' && state !== 'loading')) && (
+                <QueueContent {...props} {...model} footer={footer} />
+            )}
         </section>
     );
 }

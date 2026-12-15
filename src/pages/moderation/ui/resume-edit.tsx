@@ -83,6 +83,7 @@ export const ResumeEdit: FC<ResumeEditProps> = ({
                     id="edit-gender"
                     gender={value.gender}
                     photo={value.photo}
+                    existingPhoto={candidate.photoUrl}
                     disabled={busy}
                     onPhoto={(photo) => change({ photo })}
                     onGender={(gender) => change({ gender })}

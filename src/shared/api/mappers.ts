@@ -67,14 +67,12 @@ export function candidate(
                       otherPhone:
                           data.duplicates.other_source_phone.map(duplicate),
                   },
-                  personal: data.note
-                      ? {
-                            comment: data.note.comment,
-                            status: data.note.status,
-                            callAt: data.note.call_at,
-                            callReminderRead: data.note.call_reminder_read,
-                        }
-                      : null,
+                  personal: {
+                      comment: data.note.comment,
+                      status: data.note.status,
+                      callAt: data.note.call_at,
+                      callReminderRead: data.note.call_reminder_read,
+                  },
               }
             : {}),
     };

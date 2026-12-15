@@ -7,6 +7,8 @@ export interface AutoloadViewProps {
     onSource: (source: Source) => void;
     state: AutoloadState;
     cities: City[];
+    visibility: string;
+    onVisibility: (value: string) => void;
     hasCities?: boolean;
     dirty: boolean;
     drafts: Record<number, CityDraft>;

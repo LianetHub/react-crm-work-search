@@ -109,6 +109,8 @@ export function useModerationPage({ id }: { id: number }) {
 
     const queue = useQuery({
         queryKey: ['queue', profile?.id, selection],
+        // The city list or next() has just loaded this exact page.
+        staleTime: 15000,
         queryFn: () =>
             runtime.services.moderation.list({
                 page: selection.page,
@@ -232,7 +234,12 @@ export function useModerationPage({ id }: { id: number }) {
         review,
     );
 
-    const state = operation ?? base;
+    const wrongQueue =
+        selection.cityIds?.length &&
+        review &&
+        (review.candidate.source !== selection.source ||
+            review.candidate.searchCityId !== selection.cityIds[0]);
+    const state = operation ?? (wrongQueue ? 'conflict' : base);
 
     const back = () => navigate(queueUrl(selection));
 

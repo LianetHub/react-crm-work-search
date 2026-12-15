@@ -1,9 +1,14 @@
+import { useNavigate } from 'react-router-dom';
+import {
+    RESUME_STATUS_LABELS,
+    messengerTarget,
+    type Messenger,
+} from '@/entities/candidate';
 import { useToasts } from '@/shared/ui/toasts';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession, useNavigationGuard } from '@/app/hooks';
-import { messengerTarget, type Messenger } from '@/entities/candidate';
 import { ok, type Status, type CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { useCandidateReminder } from './use-candidate-reminder';
@@ -12,6 +17,7 @@ import { usePageLoading } from './use-page-loading';
 
 export function useCandidateCard(id: number | undefined) {
     const { profile } = useServiceSession();
+    const navigate = useNavigate();
     const { notify: setToast } = useToasts();
     const cache = useQueryClient();
     const { register } = useNavigationGuard();
@@ -246,11 +252,19 @@ export function useCandidateCard(id: number | undefined) {
             latest.current === submittedNote &&
             latestStatus.current === submittedStatus;
         if (complete) {
+            const folder =
+                statusDirty && submittedStatus
+                    ? 'Папка «' + RESUME_STATUS_LABELS[submittedStatus] + '»'
+                    : undefined;
             setToast({
                 title: 'Изменения сохранены',
-                text: unchanged
-                    ? undefined
-                    : 'Новые изменения ещё не сохранены.',
+                action: statusDirty
+                    ? {
+                          label: 'Открыть кандидата',
+                          run: () => navigate('/app/candidates/' + id),
+                      }
+                    : undefined,
+                text: unchanged ? folder : 'Новые изменения ещё не сохранены.',
                 tone: 'success',
             });
         } else {

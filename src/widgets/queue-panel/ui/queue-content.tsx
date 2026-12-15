@@ -26,14 +26,7 @@ export const QueueContent: FC<QueueContentProps> = ({
     resultMessage,
     footer,
 }) => {
-    const heading =
-        location.status === 'pending'
-            ? 'Очередь на обработку'
-            : {
-                  accepted: 'Одобренные резюме',
-                  trash: 'Корзина',
-                  skipped: 'Пропущенные резюме',
-              }[location.status];
+    const heading = 'Очередь на обработку';
     if (state === 'loading') {
         return (
             <>

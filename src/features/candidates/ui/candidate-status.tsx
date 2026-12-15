@@ -15,41 +15,18 @@ export function CandidateStatus({
     pending?: boolean;
     onChange: (status: Status) => void;
 }) {
-    const active: Status[] = [
-        'new',
-        'no_answer',
-        'callback',
-        'interview',
-        'rejected',
-        'blacklist',
-        'wrong_number',
-        'not_relevant',
-    ];
-    const options: { value: string; label: string; disabled?: boolean }[] =
+    const options =
         status === undefined
             ? [{ value: '', label: 'Статус недоступен' }]
-            : resumeStatusEntries()
-                  .filter(
-                      ({ code }) => active.includes(code) || code === status,
-                  )
-                  .map(({ code, label }) => ({
-                      value: code,
-                      disabled: !active.includes(code),
-                      label,
-                  }));
-
-    if (status === null) {
-        options.unshift({
-            value: '',
-            label: 'Статус не задан',
-            disabled: true,
-        });
-    }
+            : resumeStatusEntries().map(({ code, label }) => ({
+                  value: code,
+                  label,
+              }));
     return (
         <SelectField
             id={`candidate-status-${id}`}
             label={label}
-            value={status ?? ''}
+            value={status === null ? 'new' : (status ?? '')}
             disabled={pending || status === undefined}
             options={options}
             onChange={(value) => {

@@ -303,26 +303,61 @@
     "/api/v1/admin/cities/": {
       "get": {
         "operationId": "admin_cities_list",
-        "description": "Возвращает города по названию с настройками источников, признаками удалённой работы и датами обработки.",
+        "description": "Возвращает настройки городов отдельно для выбранных источников, включая выключенные города. Повторите source для обоих источников; если параметр отсутствует, возвращаются оба. pending_resumes_count — число заполненных неодобренных резюме вне корзины для города и источника. remote — настройка удалённой работы выбранного источника. Каждая группа сортируется по названию и ID и пагинируется отдельно.",
         "summary": "Получить список городов",
         "parameters": [
           {
-            "name": "page",
-            "required": false,
             "in": "query",
-            "description": "Номер страницы в выдаче.",
+            "name": "page_size",
             "schema": {
               "type": "integer"
+            },
+            "description": "Размер страницы каждой группы, по умолчанию 9, максимум 100."
+          },
+          {
+            "in": "query",
+            "name": "robota_ua_page",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Страница Robota.ua, по умолчанию 1."
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "robota_ua",
+                  "work_ua"
+                ]
+              }
+            },
+            "description": "Источник; повторите параметр для выбора обоих.",
+            "examples": {
+              "Work.ua": {
+                "value": [
+                  "work_ua"
+                ]
+              },
+              "ОбаИсточника": {
+                "value": [
+                  "work_ua",
+                  "robota_ua"
+                ],
+                "summary": "Оба источника"
+              }
             }
           },
           {
-            "name": "page_size",
-            "required": false,
             "in": "query",
-            "description": "Количество записей на странице. Максимум — 100.",
+            "name": "work_ua_page",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Страница Work.ua, по умолчанию 1."
           }
         ],
         "tags": [
@@ -338,37 +373,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedCityReadList"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCityGroups"
+                  }
                 },
                 "examples": {
-                  "Город": {
-                    "value": {
-                      "count": 1,
-                      "next": null,
-                      "previous": null,
-                      "results": [
-                        {
-                          "id": 12,
-                          "name": "Киев",
-                          "work_ua_id": "kyiv",
-                          "work_ua_age_from": 18,
-                          "work_ua_age_to": 60,
-                          "work_ua_enabled": true,
-                          "work_ua_remote": false,
-                          "robota_ua_id": "1",
-                          "robota_ua_age_from": 18,
-                          "robota_ua_age_to": 60,
-                          "robota_ua_enabled": true,
-                          "robota_ua_remote": false,
-                          "work_ua_processed_at": null,
-                          "robota_ua_processed_at": null
+                  "ГородаПоИсточникам": {
+                    "value": [
+                      {
+                        "work_ua": {
+                          "count": 1,
+                          "total_pages": 1,
+                          "current_page": 1,
+                          "page_size": 9,
+                          "items_on_page": 1,
+                          "next": null,
+                          "previous": null,
+                          "results": [
+                            {
+                              "id": 12,
+                              "name": "Киев",
+                              "source_id": "kyiv",
+                              "age_from": 18,
+                              "age_to": 60,
+                              "enabled": true,
+                              "remote": false,
+                              "processed_at": null,
+                              "pending_resumes_count": 3
+                            }
+                          ]
+                        },
+                        "robota_ua": {
+                          "count": 1,
+                          "total_pages": 1,
+                          "current_page": 1,
+                          "page_size": 9,
+                          "items_on_page": 1,
+                          "next": null,
+                          "previous": null,
+                          "results": [
+                            {
+                              "id": 12,
+                              "name": "Киев",
+                              "source_id": "1",
+                              "age_from": 18,
+                              "age_to": 60,
+                              "enabled": true,
+                              "remote": false,
+                              "processed_at": null,
+                              "pending_resumes_count": 3
+                            }
+                          ]
                         }
-                      ],
-                      "total_pages": 1,
-                      "current_page": 1,
-                      "page_size": 9,
-                      "items_on_page": 1
-                    }
+                      }
+                    ],
+                    "summary": "Города по источникам"
                   }
                 }
               }
@@ -382,6 +442,28 @@
                   "pattern": "^[0-9a-f]{32}$"
                 },
                 "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "description": "Недопустимый источник.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Ошибки полей или общая ошибка запроса."
+                }
               }
             }
           },
@@ -403,7 +485,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -432,7 +515,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -461,7 +545,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -606,7 +691,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -635,7 +721,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -661,7 +748,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID города в базе сервиса."
           }
         ],
         "tags": [
@@ -731,7 +819,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -760,7 +849,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -812,7 +902,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID города в базе сервиса."
           }
         ],
         "tags": [
@@ -957,7 +1048,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -986,7 +1078,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1031,17 +1124,16 @@
     "/api/v1/admin/resumes/": {
       "get": {
         "operationId": "admin_resumes_list",
-        "description": "is_trash отбирает резюме по корзине, accepted — по дате одобрения, filled — по дате заполнения. Все три фильтра применяются одновременно. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. По умолчанию каждый фильтр равен false. По умолчанию выдаётся 9 записей на страницу, максимум — 100.",
+        "description": "is_trash — технический фильтр по корзине для отладки, обычно его не нужно передавать; accepted — по дате одобрения, filled — технический фильтр по дате заполнения для отладки, обычно его не нужно передавать. Все фильтры применяются одновременно. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. По умолчанию filled=true и is_trash=false; без accepted возвращаются одобренные и неодобренные резюме. По умолчанию выдаётся 9 записей на страницу, максимум — 100.",
         "summary": "Получить список резюме",
         "parameters": [
           {
             "in": "query",
             "name": "accepted",
             "schema": {
-              "type": "boolean",
-              "default": false
+              "type": "boolean"
             },
-            "description": "true — одобренные, false — без даты одобрения."
+            "description": "true — одобренные, false — неодобренные; без параметра возвращаются все."
           },
           {
             "in": "query",
@@ -1071,9 +1163,9 @@
             "name": "filled",
             "schema": {
               "type": "boolean",
-              "default": false
+              "default": true
             },
-            "description": "true — заполненные, false — без даты заполнения."
+            "description": "Технический параметр для отладки, обычно его не нужно передавать. true — заполненные (по умолчанию), false — без даты заполнения."
           },
           {
             "in": "query",
@@ -1082,7 +1174,7 @@
               "type": "boolean",
               "default": false
             },
-            "description": "true — в корзине, false — вне корзины."
+            "description": "Технический параметр для отладки, обычно его не нужно передавать. true — в корзине, false — вне корзины (по умолчанию)."
           },
           {
             "name": "page",
@@ -1209,7 +1301,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1238,7 +1331,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1415,7 +1509,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1444,7 +1539,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1470,7 +1566,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -1545,7 +1642,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1574,7 +1672,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1626,7 +1725,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -1769,7 +1869,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1798,7 +1899,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1850,7 +1952,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -1893,7 +1996,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -1922,7 +2026,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2004,7 +2109,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -2147,7 +2253,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2176,7 +2283,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2230,7 +2338,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -2306,7 +2415,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2335,7 +2445,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2536,7 +2647,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2565,7 +2677,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2783,7 +2896,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -2812,7 +2926,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3038,7 +3153,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3067,7 +3183,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3142,7 +3259,7 @@
                           {
                             "id": 2,
                             "username": "admin",
-                            "email": "admin@example.com",
+                            "telegram": "@admin",
                             "is_staff": true,
                             "active_subscriptions": []
                           }
@@ -3160,7 +3277,7 @@
                           {
                             "id": 1,
                             "username": "client",
-                            "email": "client@example.com",
+                            "telegram": "@client",
                             "is_staff": false,
                             "active_subscriptions": [
                               {
@@ -3210,7 +3327,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3239,7 +3357,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3268,7 +3387,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3299,7 +3419,7 @@
                   "value": {
                     "username": "client",
                     "password": "Example-Password-932!",
-                    "email": "client@example.com"
+                    "telegram": "@client"
                   },
                   "summary": "Новый пользователь"
                 }
@@ -3337,7 +3457,7 @@
                       "username": "client",
                       "first_name": "Анна",
                       "last_name": "",
-                      "email": "client@example.com",
+                      "telegram": "@client",
                       "is_active": true,
                       "is_staff": false,
                       "is_superuser": false,
@@ -3403,7 +3523,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3432,7 +3553,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3458,7 +3580,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID пользователя в базе сервиса."
           }
         ],
         "tags": [
@@ -3481,7 +3604,7 @@
                     "value": {
                       "id": 1,
                       "username": "client",
-                      "email": "client@example.com",
+                      "telegram": "@client",
                       "is_staff": false,
                       "active_subscriptions": [
                         {
@@ -3528,7 +3651,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3557,7 +3681,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3586,7 +3711,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3610,7 +3736,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID пользователя в базе сервиса."
           }
         ],
         "tags": [
@@ -3623,6 +3750,12 @@
                 "$ref": "#/components/schemas/PatchedAdminUserManage"
               },
               "examples": {
+                "ИзменитьTelegram": {
+                  "value": {
+                    "telegram": "@new_username"
+                  },
+                  "summary": "Изменить Telegram"
+                },
                 "ИзменитьПрава": {
                   "value": {
                     "is_staff": true,
@@ -3663,7 +3796,7 @@
                       "username": "client",
                       "first_name": "Анна",
                       "last_name": "",
-                      "email": "client@example.com",
+                      "telegram": "@client",
                       "is_active": true,
                       "is_staff": true,
                       "is_superuser": true,
@@ -3729,7 +3862,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3758,7 +3892,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3787,7 +3922,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3813,7 +3949,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID пользователя в базе сервиса."
           }
         ],
         "tags": [
@@ -3906,7 +4043,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3935,7 +4073,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -3964,7 +4103,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4120,7 +4260,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4149,7 +4290,150 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client/calls/": {
+      "get": {
+        "operationId": "client_calls_list",
+        "description": "Возвращает назначенные созвоны текущего пользователя для доступных резюме, назначенные на текущие сутки в часовом поясе проекта, независимо от прочтения напоминания. Сортировка по времени и ID записи; пагинация по 9 записей, максимум 100.",
+        "summary": "Получить созвоны на сегодня",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Номер страницы в выдаче.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Количество записей на странице. Максимум — 100.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Созвоны"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScheduledCallList"
+                },
+                "examples": {
+                  "НазначенныйСозвон": {
+                    "value": {
+                      "count": 1,
+                      "next": null,
+                      "previous": null,
+                      "results": [
+                        {
+                          "resume_id": 12,
+                          "full_name": "Олена Приклад",
+                          "job_title": "Менеджер",
+                          "call_at": "2026-12-10T14:45:00Z",
+                          "source": "work_ua",
+                          "phone": "+380501234567",
+                          "residence_city": "Київ"
+                        }
+                      ],
+                      "total_pages": 1,
+                      "current_page": 1,
+                      "page_size": 9,
+                      "items_on_page": 1
+                    },
+                    "summary": "Назначенный созвон"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Страница не найдена.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4257,7 +4541,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4286,7 +4571,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4303,7 +4589,7 @@
     "/api/v1/client/resumes/": {
       "get": {
         "operationId": "client_resumes_list",
-        "description": "В выдачу попадают одобренные резюме вне корзины, если публикация произошла в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Возраст age_from и age_to задаётся включительно, gender принимает male или female. При фильтрации по возрасту или полу резюме без соответствующего значения исключаются. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате публикации резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Параметр ordering=oldest меняет направление. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие.",
+        "description": "В выдачу попадают одобренные резюме вне корзины, если публикация произошла в период подписки пользователя на источник резюме. Начало периода включается, конец исключается. Доступ сохраняется после окончания подписки. Фильтры можно сочетать. Для одного источника передайте source=work_ua или source=robota_ua. Для обоих передайте source=work_ua&source=robota_ua или опустите параметр. Для выбора городов повторите city_id, указав значения поля id из GET /api/v1/cities/. Фильтрация выполняется по search_city_id резюме. Несуществующие положительные ID не дают совпадений, резюме без города поиска исключаются. Для нескольких личных статусов повторите параметр status. Подходит любой из указанных статусов. Возраст age_from и age_to задаётся включительно, gender принимает male или female. При фильтрации по возрасту или полу резюме без соответствующего значения исключаются. Границы start_at и end_at можно задавать независимо. Они проверяются по одной дате публикации резюме. Время без смещения считается UTC. Список разбит на страницы и по умолчанию отсортирован от новых к старым по visible_at. Параметр ordering=oldest меняет направление. note содержит личный комментарий, статус и созвон текущего пользователя. Если личной записи нет, статус — new. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие.",
         "summary": "Получить доступные резюме",
         "parameters": [
           {
@@ -4475,33 +4761,16 @@
               "items": {
                 "enum": [
                   "new",
-                  "viewed",
                   "no_answer",
                   "callback",
-                  "call",
-                  "considering",
-                  "waiting",
                   "interview",
-                  "no_show",
-                  "rescheduled",
-                  "polygraph",
-                  "screening",
-                  "approved",
-                  "reserve",
-                  "offer",
-                  "hired",
-                  "internship",
-                  "working",
                   "rejected",
-                  "declined",
                   "blacklist",
                   "wrong_number",
-                  "not_relevant",
-                  "dismissed",
-                  "archived"
+                  "not_relevant"
                 ],
                 "type": "string",
-                "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
+                "description": "* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально"
               }
             },
             "description": "Личные статусы. Можно повторить параметр status для выбора нескольких статусов.",
@@ -4561,7 +4830,7 @@
                           "visible_at": "2026-11-24T10:05:00Z",
                           "note": {
                             "comment": "Связаться с кандидатом",
-                            "status": "call",
+                            "status": "callback",
                             "call_at": "2026-11-27T10:00:00Z",
                             "call_reminder_read": false
                           },
@@ -4643,7 +4912,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4672,7 +4942,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4689,7 +4960,7 @@
     "/api/v1/client/resumes/{id}/": {
       "get": {
         "operationId": "client_resumes_retrieve",
-        "description": "Возвращает резюме, доступное пользователю по тем же правилам подписки, что и в списке. note содержит личный комментарий, статус и созвон текущего пользователя или null. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие. Недоступное или отсутствующее резюме возвращает 404.",
+        "description": "Возвращает резюме, доступное пользователю по тем же правилам подписки, что и в списке. note содержит личный комментарий, статус и созвон текущего пользователя. Если личной записи нет, статус — new. duplicates содержит отдельные списки external_id, same_source_phone и other_source_phone. Доступ к дубликатам проверяется по периодам подписки, включая истёкшие. Недоступное или отсутствующее резюме возвращает 404.",
         "summary": "Получить доступное резюме по ID",
         "parameters": [
           {
@@ -4698,7 +4969,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -4739,7 +5011,12 @@
                       "claimed_at": "2026-11-24T10:01:00Z",
                       "accepted_at": "2026-11-24T10:05:00Z",
                       "visible_at": "2026-11-24T10:05:00Z",
-                      "note": null,
+                      "note": {
+                        "comment": null,
+                        "status": "new",
+                        "call_at": null,
+                        "call_reminder_read": false
+                      },
                       "duplicates": {
                         "external_id": [],
                         "same_source_phone": [],
@@ -4781,7 +5058,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4810,7 +5088,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4836,7 +5115,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -4901,7 +5181,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4930,7 +5211,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -4954,7 +5236,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5068,7 +5351,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -5097,7 +5381,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -5123,7 +5408,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5182,7 +5468,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -5211,7 +5498,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -5237,7 +5525,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5344,7 +5633,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5502,7 +5792,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5587,7 +5878,7 @@
     "/api/v1/client/resumes/{id}/status/": {
       "get": {
         "operationId": "client_resumes_status_retrieve",
-        "description": "Возвращает статус текущего пользователя. Если он ещё не выбран, status равен null. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
+        "description": "Возвращает статус текущего пользователя. Если он ещё не выбран, status равен new. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Получить личный статус",
         "parameters": [
           {
@@ -5596,7 +5887,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5612,7 +5904,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResumeStatus"
+                  "$ref": "#/components/schemas/ResumeStatusResponse"
                 },
                 "examples": {
                   "ЛичныйСтатус": {
@@ -5621,11 +5913,11 @@
                     },
                     "summary": "Личный статус"
                   },
-                  "СтатусНеВыбран": {
+                  "НовыйКонтакт": {
                     "value": {
-                      "status": null
+                      "status": "new"
                     },
-                    "summary": "Статус не выбран"
+                    "summary": "Новый контакт"
                   }
                 }
               }
@@ -5694,7 +5986,7 @@
       },
       "patch": {
         "operationId": "client_resumes_status_partial_update",
-        "description": "Сохраняет один статус из списка, в том числе blacklist (чёрный список), wrong_number (неправильный номер) и not_relevant (неактуально). Передайте status со значением null, чтобы его сбросить. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
+        "description": "Сохраняет один статус из списка, в том числе blacklist (чёрный список), wrong_number (неправильный номер) и not_relevant (неактуально). Передайте status со значением null, чтобы вернуть статус new. Резюме должно быть опубликовано в период подписки пользователя на его источник.",
         "summary": "Установить или сбросить личный статус",
         "parameters": [
           {
@@ -5703,7 +5995,8 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": true,
+            "description": "ID резюме в базе сервиса."
           }
         ],
         "tags": [
@@ -5739,11 +6032,11 @@
                     "status": "not_relevant"
                   }
                 },
-                "СброситьСтатус": {
+                "ВернутьСтатусНовый": {
                   "value": {
                     "status": null
                   },
-                  "summary": "Сбросить статус"
+                  "summary": "Вернуть статус Новый"
                 }
               }
             },
@@ -5769,7 +6062,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResumeStatus"
+                  "$ref": "#/components/schemas/ResumeStatusResponse"
                 },
                 "examples": {
                   "ЛичныйСтатус": {
@@ -5778,11 +6071,11 @@
                     },
                     "summary": "Личный статус"
                   },
-                  "СтатусНеВыбран": {
+                  "НовыйКонтакт": {
                     "value": {
-                      "status": null
+                      "status": "new"
                     },
-                    "summary": "Статус не выбран"
+                    "summary": "Новый контакт"
                   }
                 }
               }
@@ -5947,7 +6240,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6073,7 +6367,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6194,7 +6489,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6312,7 +6608,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6429,7 +6726,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6470,7 +6768,7 @@
                       "username": "client",
                       "first_name": "Анна",
                       "last_name": "",
-                      "email": "client@example.com",
+                      "telegram": "@client",
                       "is_active": true,
                       "is_staff": false,
                       "is_superuser": false,
@@ -6523,7 +6821,8 @@
                   "type": "object",
                   "properties": {
                     "detail": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
                     }
                   },
                   "required": [
@@ -6545,7 +6844,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "ID подписки в базе сервиса."
           },
           "source": {
             "allOf": [
@@ -6553,23 +6853,27 @@
                 "$ref": "#/components/schemas/Source45dEnum"
               }
             ],
-            "title": "Источник"
+            "title": "Источник",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "starts_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Начало подписки"
+            "title": "Начало подписки",
+            "description": "Начало действия подписки включительно."
           },
           "ends_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Окончание подписки"
+            "title": "Окончание подписки",
+            "description": "Окончание действия подписки; эта граница не включается."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата создания"
+            "title": "Дата создания",
+            "description": "Дата и время создания записи."
           }
         },
         "required": [
@@ -6585,12 +6889,14 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "occurred_at": {
             "type": "string",
             "format": "date-time",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Дата и время административного действия."
           },
           "user": {
             "allOf": [
@@ -6598,30 +6904,36 @@
                 "$ref": "#/components/schemas/AdminAuditLogUser"
               }
             ],
-            "readOnly": true
+            "readOnly": true,
+            "description": "Сотрудник, выполнивший административное действие."
           },
           "event": {
             "type": "string",
             "readOnly": true,
-            "title": "Событие"
+            "title": "Событие",
+            "description": "Код административного действия."
           },
           "object_type": {
             "type": "string",
             "readOnly": true,
-            "title": "Тип объекта"
+            "title": "Тип объекта",
+            "description": "Тип объекта, над которым выполнено действие."
           },
           "object_id": {
             "type": "integer",
             "readOnly": true,
-            "title": "ID объекта"
+            "title": "ID объекта",
+            "description": "ID объекта, над которым выполнено действие."
           },
           "request_id": {
             "type": "string",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор API-запроса из заголовка X-Request-ID."
           },
           "body": {
             "readOnly": true,
-            "title": "Данные действия"
+            "title": "Данные действия",
+            "description": "Безопасные данные действия с замаскированной личной информацией."
           }
         },
         "required": [
@@ -6639,7 +6951,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -6650,10 +6963,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
-            "type": "string"
+            "type": "string",
+            "description": "Логин пользователя."
           }
         },
         "required": [
@@ -6661,12 +6976,145 @@
           "username"
         ]
       },
+      "AdminCityGroups": {
+        "type": "object",
+        "properties": {
+          "work_ua": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCitySourcePage"
+              }
+            ],
+            "description": "Страница городов и настроек Work.ua; присутствует, если источник выбран."
+          },
+          "robota_ua": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCitySourcePage"
+              }
+            ],
+            "description": "Страница городов и настроек Robota.ua; присутствует, если источник выбран."
+          }
+        }
+      },
+      "AdminCitySource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID города в нашей базе; одинаковый для обоих источников."
+          },
+          "name": {
+            "type": "string",
+            "description": "Название города в нашей базе."
+          },
+          "source_id": {
+            "type": "string",
+            "description": "ID города на выбранном сайте; пустая строка означает, что он не указан."
+          },
+          "age_from": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска для источника; null означает, что она не задана."
+          },
+          "age_to": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска для источника; null означает, что она не задана."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Включена ли обработка города для этого источника."
+          },
+          "remote": {
+            "type": "boolean",
+            "description": "Признак удалённой работы в настройках города для выбранного источника."
+          },
+          "processed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Время последнего взятия города обработчиком этого источника; не подтверждает успешное завершение. null — город ещё не брался."
+          },
+          "pending_resumes_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Количество заполненных неодобренных резюме вне корзины для этого города поиска и источника."
+          }
+        },
+        "required": [
+          "age_from",
+          "age_to",
+          "enabled",
+          "id",
+          "name",
+          "pending_resumes_count",
+          "processed_at",
+          "remote",
+          "source_id"
+        ]
+      },
+      "AdminCitySourcePage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Общее количество городов в группе, на всех страницах."
+          },
+          "total_pages": {
+            "type": "integer",
+            "description": "Общее количество страниц в группе."
+          },
+          "current_page": {
+            "type": "integer",
+            "description": "Номер текущей страницы этой группы."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Размер страницы этой группы; по умолчанию 9, максимум 100."
+          },
+          "items_on_page": {
+            "type": "integer",
+            "description": "Количество городов на текущей странице."
+          },
+          "next": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Ссылка на следующую страницу группы или null, если её нет."
+          },
+          "previous": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Ссылка на предыдущую страницу группы или null, если её нет."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCitySource"
+            },
+            "description": "Города и настройки текущего источника на этой странице."
+          }
+        },
+        "required": [
+          "count",
+          "current_page",
+          "items_on_page",
+          "next",
+          "page_size",
+          "previous",
+          "results",
+          "total_pages"
+        ]
+      },
       "AdminUser": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -6675,19 +7123,10 @@
             "pattern": "^[\\w.@+-]+$",
             "maxLength": 150
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_staff": {
             "type": "boolean",
@@ -6699,7 +7138,8 @@
             "items": {
               "$ref": "#/components/schemas/ActiveSubscription"
             },
-            "readOnly": true
+            "readOnly": true,
+            "description": "Действующие подписки пользователя на источники резюме."
           }
         },
         "required": [
@@ -6713,7 +7153,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -6725,26 +7166,19 @@
           "first_name": {
             "type": "string",
             "title": "Имя",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Имя пользователя."
           },
           "last_name": {
             "type": "string",
             "title": "Фамилия",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Фамилия пользователя."
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_active": {
             "type": "boolean",
@@ -6765,30 +7199,35 @@
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Группы пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "user_permissions": {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "date_joined": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата регистрации"
+            "title": "Дата регистрации",
+            "description": "Дата и время создания аккаунта."
           },
           "last_login": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Последний вход"
+            "title": "Последний вход",
+            "description": "Дата и время последнего входа или null, если вход не записан."
           },
           "password": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "description": "Пароль пользователя."
           }
         },
         "required": [
@@ -6804,7 +7243,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -6813,19 +7253,10 @@
             "pattern": "^[\\w.@+-]+$",
             "maxLength": 150
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_staff": {
             "type": "boolean",
@@ -6837,7 +7268,8 @@
             "items": {
               "$ref": "#/components/schemas/ActiveSubscription"
             },
-            "readOnly": true
+            "readOnly": true,
+            "description": "Действующие подписки пользователя на источники резюме."
           }
         },
         "required": [
@@ -6850,10 +7282,12 @@
         "type": "object",
         "properties": {
           "admins": {
-            "$ref": "#/components/schemas/AdminUserPage"
+            "$ref": "#/components/schemas/AdminUserPage",
+            "description": "Страница пользователей с правами сотрудника или суперпользователя."
           },
           "users": {
-            "$ref": "#/components/schemas/AdminUserPage"
+            "$ref": "#/components/schemas/AdminUserPage",
+            "description": "Страница остальных пользователей."
           }
         },
         "required": [
@@ -6866,7 +7300,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -6878,26 +7313,19 @@
           "first_name": {
             "type": "string",
             "title": "Имя",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Имя пользователя."
           },
           "last_name": {
             "type": "string",
             "title": "Фамилия",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Фамилия пользователя."
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_active": {
             "type": "boolean",
@@ -6918,26 +7346,30 @@
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Группы пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "user_permissions": {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "date_joined": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата регистрации"
+            "title": "Дата регистрации",
+            "description": "Дата и время создания аккаунта."
           },
           "last_login": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Последний вход"
+            "title": "Последний вход",
+            "description": "Дата и время последнего входа или null, если вход не записан."
           }
         },
         "required": [
@@ -6951,35 +7383,43 @@
         "type": "object",
         "properties": {
           "count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Общее количество записей во всех страницах списка."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Номер текущей страницы."
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Количество записей на текущей странице."
           },
           "next": {
             "type": "string",
             "format": "uri",
-            "nullable": true
+            "nullable": true,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "format": "uri",
-            "nullable": true
+            "nullable": true,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminUser"
-            }
+            },
+            "description": "Записи на текущей странице."
           }
         },
         "required": [
@@ -6998,7 +7438,8 @@
         "properties": {
           "password": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "description": "Пароль пользователя."
           }
         },
         "required": [
@@ -7010,22 +7451,26 @@
         "properties": {
           "resume_id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "ID резюме в базе сервиса."
           },
           "full_name": {
             "type": "string",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Имя кандидата; null, если не указано."
           },
           "job_title": {
             "type": "string",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Желаемая должность кандидата; null, если не указана."
           },
           "call_at": {
             "type": "string",
             "format": "date-time",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Дата и время личного созвона; null означает, что созвон не назначен или удаляется."
           }
         },
         "required": [
@@ -7041,11 +7486,13 @@
           "call_at": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "description": "Дата и время личного созвона; null означает, что созвон не назначен или удаляется."
           },
           "call_reminder_read": {
             "type": "boolean",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Прочитано ли личное напоминание о созвоне."
           }
         },
         "required": [
@@ -7059,7 +7506,8 @@
           "call_at": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "description": "Дата и время личного созвона; null означает, что созвон не назначен или удаляется."
           }
         },
         "required": [
@@ -7070,7 +7518,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -7082,69 +7531,83 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "ID города в нашей базе."
           },
           "name": {
             "type": "string",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Название города в нашей базе; обязательное непустое поле."
           },
           "work_ua_id": {
             "type": "string",
-            "readOnly": true
+            "readOnly": true,
+            "description": "ID города на сайте Work.ua; пустая строка означает, что он не указан."
           },
           "work_ua_age_from": {
             "type": "integer",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана."
           },
           "work_ua_age_to": {
             "type": "integer",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана."
           },
           "work_ua_enabled": {
             "type": "boolean",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Включена ли обработка города для Work.ua; по умолчанию true."
           },
           "work_ua_remote": {
             "type": "boolean",
             "readOnly": true,
-            "title": "Удалённая работа Work.ua"
+            "title": "Удалённая работа Work.ua",
+            "description": "Признак удалённой работы в настройках города для Work.ua; по умолчанию false."
           },
           "robota_ua_id": {
             "type": "string",
-            "readOnly": true
+            "readOnly": true,
+            "description": "ID города на сайте Robota.ua; пустая строка означает, что он не указан."
           },
           "robota_ua_age_from": {
             "type": "integer",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана."
           },
           "robota_ua_age_to": {
             "type": "integer",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана."
           },
           "robota_ua_enabled": {
             "type": "boolean",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Включена ли обработка города для Robota.ua; по умолчанию true."
           },
           "robota_ua_remote": {
             "type": "boolean",
             "readOnly": true,
-            "title": "Удалённая работа Robota.ua"
+            "title": "Удалённая работа Robota.ua",
+            "description": "Признак удалённой работы в настройках города для Robota.ua; по умолчанию false."
           },
           "work_ua_processed_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Время последнего взятия города обработчиком Work.ua; не подтверждает успех. null — город ещё не брался."
           },
           "robota_ua_processed_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Время последнего взятия города обработчиком Robota.ua; не подтверждает успех. null — город ещё не брался."
           }
         },
         "required": [
@@ -7169,53 +7632,64 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Название города в нашей базе; обязательное непустое поле.",
             "maxLength": 255
           },
           "work_ua_id": {
             "type": "string",
+            "description": "ID города на сайте Work.ua; пустая строка означает, что он не указан.",
             "maxLength": 255
           },
           "work_ua_age_from": {
             "type": "integer",
             "maximum": 65,
             "minimum": 14,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана."
           },
           "work_ua_age_to": {
             "type": "integer",
             "maximum": 65,
             "minimum": 29,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана."
           },
           "work_ua_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Включена ли обработка города для Work.ua; по умолчанию true."
           },
           "work_ua_remote": {
             "type": "boolean",
-            "title": "Удалённая работа Work.ua"
+            "title": "Удалённая работа Work.ua",
+            "description": "Признак удалённой работы в настройках города для Work.ua; по умолчанию false."
           },
           "robota_ua_id": {
             "type": "string",
+            "description": "ID города на сайте Robota.ua; пустая строка означает, что он не указан.",
             "maxLength": 255
           },
           "robota_ua_age_from": {
             "type": "integer",
             "maximum": 65,
             "minimum": 14,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана."
           },
           "robota_ua_age_to": {
             "type": "integer",
             "maximum": 65,
             "minimum": 29,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана."
           },
           "robota_ua_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Включена ли обработка города для Robota.ua; по умолчанию true."
           },
           "robota_ua_remote": {
             "type": "boolean",
-            "title": "Удалённая работа Robota.ua"
+            "title": "Удалённая работа Robota.ua",
+            "description": "Признак удалённой работы в настройках города для Robota.ua; по умолчанию false."
           }
         },
         "required": [
@@ -7230,7 +7704,8 @@
             "description": "ID города в нашей базе."
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Название города."
           },
           "source_id": {
             "type": "string",
@@ -7247,10 +7722,12 @@
         "type": "object",
         "properties": {
           "work_ua": {
-            "$ref": "#/components/schemas/ClientCityPage"
+            "$ref": "#/components/schemas/ClientCityPage",
+            "description": "Страница городов источника Work.ua."
           },
           "robota_ua": {
-            "$ref": "#/components/schemas/ClientCityPage"
+            "$ref": "#/components/schemas/ClientCityPage",
+            "description": "Страница городов источника Robota.ua."
           }
         },
         "required": [
@@ -7262,35 +7739,43 @@
         "type": "object",
         "properties": {
           "count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Общее количество записей во всех страницах списка."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Номер текущей страницы."
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Количество записей на текущей странице."
           },
           "next": {
             "type": "string",
             "format": "uri",
-            "nullable": true
+            "nullable": true,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "format": "uri",
-            "nullable": true
+            "nullable": true,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClientCity"
-            }
+            },
+            "description": "Записи на текущей странице."
           }
         },
         "required": [
@@ -7310,29 +7795,29 @@
           "comment": {
             "type": "string",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Текст личной заметки пользователя к резюме."
           },
           "status": {
-            "readOnly": true,
-            "nullable": true,
-            "oneOf": [
+            "allOf": [
               {
                 "$ref": "#/components/schemas/StatusEnum"
-              },
-              {
-                "$ref": "#/components/schemas/NullEnum"
               }
-            ]
+            ],
+            "readOnly": true,
+            "description": "Личный статус пользователя для резюме."
           },
           "call_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Дата и время личного созвона; null означает, что созвон не назначен или удаляется."
           },
           "call_reminder_read": {
             "type": "boolean",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Прочитано ли личное напоминание о созвоне."
           }
         },
         "required": [
@@ -7346,10 +7831,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "ID совпадающей записи резюме в базе сервиса."
           },
           "source": {
-            "$ref": "#/components/schemas/Source49cEnum"
+            "$ref": "#/components/schemas/Source49cEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           }
         },
         "required": [
@@ -7364,19 +7851,22 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClientResumeDuplicate"
-            }
+            },
+            "description": "Доступные записи с тем же внешним ID в том же источнике."
           },
           "same_source_phone": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClientResumeDuplicate"
-            }
+            },
+            "description": "Доступные резюме того же источника с совпадающим телефоном."
           },
           "other_source_phone": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClientResumeDuplicate"
-            }
+            },
+            "description": "Доступные резюме другого источника с совпадающим телефоном."
           }
         },
         "required": [
@@ -7390,7 +7880,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "source": {
             "allOf": [
@@ -7399,30 +7890,35 @@
               }
             ],
             "readOnly": true,
-            "title": "Источник"
+            "title": "Источник",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "external_id": {
             "type": "string",
             "readOnly": true,
-            "title": "Внешний идентификатор"
+            "title": "Внешний идентификатор",
+            "description": "Идентификатор резюме на сайте-источнике."
           },
           "full_name": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "ФИО"
+            "title": "ФИО",
+            "description": "Имя кандидата; null, если не указано."
           },
           "job_title": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Желаемая должность"
+            "title": "Желаемая должность",
+            "description": "Желаемая должность кандидата; null, если не указана."
           },
           "age": {
             "type": "integer",
             "readOnly": true,
             "nullable": true,
-            "title": "Возраст"
+            "title": "Возраст",
+            "description": "Возраст кандидата в годах; null, если не указан."
           },
           "gender": {
             "readOnly": true,
@@ -7435,7 +7931,8 @@
               {
                 "$ref": "#/components/schemas/NullEnum"
               }
-            ]
+            ],
+            "description": "Пол кандидата: male, female или null, если не указан."
           },
           "photo_url": {
             "type": "string",
@@ -7448,13 +7945,15 @@
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Номер телефона"
+            "title": "Номер телефона",
+            "description": "Телефон кандидата; null, если он не указан."
           },
           "residence_city": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Город проживания"
+            "title": "Город проживания",
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
           },
           "search_city_id": {
             "type": "integer",
@@ -7466,51 +7965,59 @@
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Желаемые места работы"
+            "title": "Желаемые места работы",
+            "description": "Желаемые места работы кандидата; null, если не указаны."
           },
           "work_experience": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Опыт работы"
+            "title": "Опыт работы",
+            "description": "Текст опыта работы кандидата; null, если не указан."
           },
           "education": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Образование"
+            "title": "Образование",
+            "description": "Текст об образовании кандидата; null, если не указан."
           },
           "is_trash": {
             "type": "boolean",
             "readOnly": true,
-            "title": "В корзине"
+            "title": "В корзине",
+            "description": "Находится ли резюме в корзине."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата и время создания"
+            "title": "Дата и время создания",
+            "description": "Дата и время создания записи."
           },
           "filled_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время заполнения"
+            "title": "Дата и время заполнения",
+            "description": "Время заполнения резюме обработчиком; null, если оно ещё не заполнено."
           },
           "claimed_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время взятия в обработку"
+            "title": "Дата и время взятия в обработку",
+            "description": "Время взятия резюме в обработку; null, если оно ещё не бралось."
           },
           "accepted_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время одобрения"
+            "title": "Дата и время одобрения",
+            "description": "Время одобрения и публикации резюме; null, если оно не одобрено."
           },
           "visible_at": {
             "type": "string",
@@ -7524,9 +8031,8 @@
                 "$ref": "#/components/schemas/ClientPersonalNote"
               }
             ],
-            "nullable": true,
             "readOnly": true,
-            "description": "Личные данные текущего пользователя или null."
+            "description": "Личные данные текущего пользователя; для нового контакта статус new."
           },
           "duplicates": {
             "allOf": [
@@ -7568,7 +8074,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -7580,26 +8087,19 @@
           "first_name": {
             "type": "string",
             "title": "Имя",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Имя пользователя."
           },
           "last_name": {
             "type": "string",
             "title": "Фамилия",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Фамилия пользователя."
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_active": {
             "type": "boolean",
@@ -7619,13 +8119,15 @@
           "date_joined": {
             "type": "string",
             "format": "date-time",
-            "title": "Дата регистрации"
+            "title": "Дата регистрации",
+            "description": "Дата и время создания аккаунта."
           },
           "last_login": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "title": "Последний вход"
+            "title": "Последний вход",
+            "description": "Дата и время последнего входа или null, если вход не записан."
           },
           "groups": {
             "type": "array",
@@ -7633,21 +8135,24 @@
               "type": "string",
               "title": "Имя"
             },
-            "readOnly": true
+            "readOnly": true,
+            "description": "Группы пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "user_permissions": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "readOnly": true
+            "readOnly": true,
+            "description": "Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "active_subscriptions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ActiveSubscription"
             },
-            "readOnly": true
+            "readOnly": true,
+            "description": "Действующие подписки пользователя на источники резюме."
           }
         },
         "required": [
@@ -7670,7 +8175,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -7681,7 +8187,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -7692,7 +8199,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -7704,11 +8212,13 @@
         "properties": {
           "username": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "description": "Логин пользователя."
           },
           "password": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "description": "Пароль пользователя."
           }
         },
         "required": [
@@ -7734,41 +8244,49 @@
         "properties": {
           "count": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
           },
           "next": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminAuditLog"
-            }
+            },
+            "description": "Записи на текущей странице."
           },
           "total_pages": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Номер текущей страницы."
           },
           "page_size": {
             "type": "integer",
-            "example": 9
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Количество записей на текущей странице."
           }
         }
       },
@@ -7785,92 +8303,49 @@
         "properties": {
           "count": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
           },
           "next": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CallNotification"
-            }
+            },
+            "description": "Записи на текущей странице."
           },
           "total_pages": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Номер текущей страницы."
           },
           "page_size": {
             "type": "integer",
-            "example": 9
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
             "type": "integer",
-            "example": 1
-          }
-        }
-      },
-      "PaginatedCityReadList": {
-        "type": "object",
-        "required": [
-          "count",
-          "results",
-          "total_pages",
-          "current_page",
-          "page_size",
-          "items_on_page"
-        ],
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 1
-          },
-          "next": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": null
-          },
-          "previous": {
-            "type": "string",
-            "nullable": true,
-            "format": "uri",
-            "example": null
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CityRead"
-            }
-          },
-          "total_pages": {
-            "type": "integer",
-            "example": 1
-          },
-          "current_page": {
-            "type": "integer",
-            "example": 1
-          },
-          "page_size": {
-            "type": "integer",
-            "example": 9
-          },
-          "items_on_page": {
-            "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Количество записей на текущей странице."
           }
         }
       },
@@ -7887,41 +8362,49 @@
         "properties": {
           "count": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
           },
           "next": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClientResumeRead"
-            }
+            },
+            "description": "Записи на текущей странице."
           },
           "total_pages": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Номер текущей страницы."
           },
           "page_size": {
             "type": "integer",
-            "example": 9
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Количество записей на текущей странице."
           }
         }
       },
@@ -7938,41 +8421,108 @@
         "properties": {
           "count": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
           },
           "next": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
           },
           "previous": {
             "type": "string",
             "nullable": true,
             "format": "uri",
-            "example": null
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
           },
           "results": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ResumeRead"
-            }
+            },
+            "description": "Записи на текущей странице."
           },
           "total_pages": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Общее количество страниц списка."
           },
           "current_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Номер текущей страницы."
           },
           "page_size": {
             "type": "integer",
-            "example": 9
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
           },
           "items_on_page": {
             "type": "integer",
-            "example": 1
+            "example": 1,
+            "description": "Количество записей на текущей странице."
+          }
+        }
+      },
+      "PaginatedScheduledCallList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results",
+          "total_pages",
+          "current_page",
+          "page_size",
+          "items_on_page"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledCall"
+            },
+            "description": "Записи на текущей странице."
+          },
+          "total_pages": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество страниц списка."
+          },
+          "current_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Номер текущей страницы."
+          },
+          "page_size": {
+            "type": "integer",
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
+          },
+          "items_on_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Количество записей на текущей странице."
           }
         }
       },
@@ -7981,7 +8531,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "username": {
             "type": "string",
@@ -7993,26 +8544,19 @@
           "first_name": {
             "type": "string",
             "title": "Имя",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Имя пользователя."
           },
           "last_name": {
             "type": "string",
             "title": "Фамилия",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Фамилия пользователя."
           },
-          "email": {
-            "title": "Адрес электронной почты",
-            "oneOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "maxLength": 254
-              },
-              {
-                "type": "string",
-                "maxLength": 0
-              }
-            ]
+          "telegram": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Контакт пользователя в Telegram; пустая строка означает, что он не указан."
           },
           "is_active": {
             "type": "boolean",
@@ -8033,26 +8577,30 @@
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Группы пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "user_permissions": {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Индивидуальные разрешения пользователя: ID в административном API, названия в профиле текущего пользователя."
           },
           "date_joined": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата регистрации"
+            "title": "Дата регистрации",
+            "description": "Дата и время создания аккаунта."
           },
           "last_login": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Последний вход"
+            "title": "Последний вход",
+            "description": "Дата и время последнего входа или null, если вход не записан."
           }
         }
       },
@@ -8061,53 +8609,64 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Название города в нашей базе; обязательное непустое поле.",
             "maxLength": 255
           },
           "work_ua_id": {
             "type": "string",
+            "description": "ID города на сайте Work.ua; пустая строка означает, что он не указан.",
             "maxLength": 255
           },
           "work_ua_age_from": {
             "type": "integer",
             "maximum": 65,
             "minimum": 14,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана."
           },
           "work_ua_age_to": {
             "type": "integer",
             "maximum": 65,
             "minimum": 29,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Work.ua от 29 до 65 лет; null — не задана."
           },
           "work_ua_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Включена ли обработка города для Work.ua; по умолчанию true."
           },
           "work_ua_remote": {
             "type": "boolean",
-            "title": "Удалённая работа Work.ua"
+            "title": "Удалённая работа Work.ua",
+            "description": "Признак удалённой работы в настройках города для Work.ua; по умолчанию false."
           },
           "robota_ua_id": {
             "type": "string",
+            "description": "ID города на сайте Robota.ua; пустая строка означает, что он не указан.",
             "maxLength": 255
           },
           "robota_ua_age_from": {
             "type": "integer",
             "maximum": 65,
             "minimum": 14,
-            "nullable": true
+            "nullable": true,
+            "description": "Нижняя возрастная граница поиска Robota.ua от 14 до 65 лет; null — не задана."
           },
           "robota_ua_age_to": {
             "type": "integer",
             "maximum": 65,
             "minimum": 29,
-            "nullable": true
+            "nullable": true,
+            "description": "Верхняя возрастная граница поиска Robota.ua от 29 до 65 лет; null — не задана."
           },
           "robota_ua_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Включена ли обработка города для Robota.ua; по умолчанию true."
           },
           "robota_ua_remote": {
             "type": "boolean",
-            "title": "Удалённая работа Robota.ua"
+            "title": "Удалённая работа Robota.ua",
+            "description": "Признак удалённой работы в настройках города для Robota.ua; по умолчанию false."
           }
         }
       },
@@ -8125,7 +8684,7 @@
         "properties": {
           "status": {
             "nullable": true,
-            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив",
+            "description": "Передайте null, чтобы вернуть статус Новый.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/StatusEnum"
@@ -8146,28 +8705,33 @@
                 "$ref": "#/components/schemas/Source373Enum"
               }
             ],
-            "title": "Источник"
+            "title": "Источник",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "external_id": {
             "type": "string",
-            "title": "Внешний идентификатор"
+            "title": "Внешний идентификатор",
+            "description": "Идентификатор резюме на сайте-источнике."
           },
           "full_name": {
             "type": "string",
             "nullable": true,
-            "title": "ФИО"
+            "title": "ФИО",
+            "description": "Имя кандидата; null, если не указано."
           },
           "job_title": {
             "type": "string",
             "nullable": true,
-            "title": "Желаемая должность"
+            "title": "Желаемая должность",
+            "description": "Желаемая должность кандидата; null, если не указана."
           },
           "age": {
             "type": "integer",
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Возраст"
+            "title": "Возраст",
+            "description": "Возраст кандидата в годах; null, если не указан."
           },
           "gender": {
             "nullable": true,
@@ -8178,7 +8742,8 @@
               {
                 "$ref": "#/components/schemas/NullEnum"
               }
-            ]
+            ],
+            "description": "Пол кандидата: male, female или null, если не указан."
           },
           "photo_url": {
             "nullable": true,
@@ -8193,7 +8758,8 @@
                 "type": "string",
                 "maxLength": 0
               }
-            ]
+            ],
+            "description": "Ссылка на фотографию из источника; null, если она не указана."
           },
           "photo": {
             "type": "string",
@@ -8211,7 +8777,8 @@
           "residence_city": {
             "type": "string",
             "nullable": true,
-            "title": "Город проживания"
+            "title": "Город проживания",
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
           },
           "search_city_id": {
             "type": "integer",
@@ -8220,43 +8787,51 @@
           "work_locations": {
             "type": "string",
             "nullable": true,
-            "title": "Желаемые места работы"
+            "title": "Желаемые места работы",
+            "description": "Желаемые места работы кандидата; null, если не указаны."
           },
           "work_experience": {
             "type": "string",
             "nullable": true,
-            "title": "Опыт работы"
+            "title": "Опыт работы",
+            "description": "Текст опыта работы кандидата; null, если не указан."
           },
           "education": {
             "type": "string",
             "nullable": true,
-            "title": "Образование"
+            "title": "Образование",
+            "description": "Текст об образовании кандидата; null, если не указан."
           },
           "is_trash": {
             "type": "boolean",
-            "title": "В корзине"
+            "title": "В корзине",
+            "description": "Находится ли резюме в корзине."
           },
           "created_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Дата и время создания записи."
           },
           "filled_at": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "title": "Дата и время заполнения"
+            "title": "Дата и время заполнения",
+            "description": "Время заполнения резюме обработчиком; null, если оно ещё не заполнено."
           },
           "claimed_at": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "title": "Дата и время взятия в обработку"
+            "title": "Дата и время взятия в обработку",
+            "description": "Время взятия резюме в обработку; null, если оно ещё не бралось."
           },
           "accepted_at": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "title": "Дата и время одобрения"
+            "title": "Дата и время одобрения",
+            "description": "Время одобрения и публикации резюме; null, если оно не одобрено."
           }
         }
       },
@@ -8296,10 +8871,12 @@
         "properties": {
           "residence_city": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
           },
           "new_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Количество новых доступных резюме после отметки просмотра."
           }
         },
         "required": [
@@ -8365,11 +8942,13 @@
         "type": "object",
         "properties": {
           "source": {
-            "$ref": "#/components/schemas/Source45dEnum"
+            "$ref": "#/components/schemas/Source45dEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "as_of": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Момент времени, по которому рассчитаны или подтверждаются новые резюме."
           }
         },
         "required": [
@@ -8381,11 +8960,13 @@
         "type": "object",
         "properties": {
           "source": {
-            "$ref": "#/components/schemas/Source45dEnum"
+            "$ref": "#/components/schemas/Source45dEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "seen_through_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Момент, до которого резюме источника отмечены просмотренными."
           }
         },
         "required": [
@@ -8397,15 +8978,18 @@
         "type": "object",
         "properties": {
           "source": {
-            "$ref": "#/components/schemas/Source49cEnum"
+            "$ref": "#/components/schemas/Source49cEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "full_name": {
             "type": "string",
-            "title": "ФИО"
+            "title": "ФИО",
+            "description": "Имя кандидата; null, если не указано."
           },
           "job_title": {
             "type": "string",
-            "title": "Желаемая должность"
+            "title": "Желаемая должность",
+            "description": "Желаемая должность кандидата; null, если не указана."
           },
           "phone": {
             "type": "string",
@@ -8418,12 +9002,14 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Возраст"
+            "title": "Возраст",
+            "description": "Возраст кандидата в годах; null, если не указан."
           },
           "residence_city": {
             "type": "string",
             "nullable": true,
-            "title": "Город проживания"
+            "title": "Город проживания",
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
           },
           "search_city_id": {
             "type": "integer",
@@ -8432,17 +9018,20 @@
           "work_locations": {
             "type": "string",
             "nullable": true,
-            "title": "Желаемые места работы"
+            "title": "Желаемые места работы",
+            "description": "Желаемые места работы кандидата; null, если не указаны."
           },
           "work_experience": {
             "type": "string",
             "nullable": true,
-            "title": "Опыт работы"
+            "title": "Опыт работы",
+            "description": "Текст опыта работы кандидата; null, если не указан."
           },
           "education": {
             "type": "string",
             "nullable": true,
-            "title": "Образование"
+            "title": "Образование",
+            "description": "Текст об образовании кандидата; null, если не указан."
           }
         },
         "required": [
@@ -8457,10 +9046,12 @@
         "type": "object",
         "properties": {
           "source": {
-            "$ref": "#/components/schemas/Source49cEnum"
+            "$ref": "#/components/schemas/Source49cEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "external_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Идентификатор резюме на сайте-источнике."
           },
           "phone": {
             "type": "string",
@@ -8485,13 +9076,15 @@
         "properties": {
           "as_of": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Момент времени, по которому рассчитаны или подтверждаются новые резюме."
           },
           "sources": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ResumeSourceCount"
-            }
+            },
+            "description": "Показатели, сгруппированные по источникам."
           }
         },
         "required": [
@@ -8503,7 +9096,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -8526,7 +9120,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -8540,7 +9135,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Текст личной заметки пользователя к резюме."
           }
         },
         "required": [
@@ -8551,7 +9147,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -8586,20 +9183,24 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Source49cEnum"
-            }
+            },
+            "description": "Список источников, выбранных для удаления резюме."
           },
           "created_from": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "description": "Начало периода создания резюме включительно; null означает отсутствие нижней границы."
           },
           "created_until": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Верхняя граница периода создания резюме, не включается."
           },
           "deleted": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Количество удалённых резюме."
           }
         },
         "required": [
@@ -8614,7 +9215,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "readOnly": true
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
           },
           "source": {
             "allOf": [
@@ -8623,30 +9225,35 @@
               }
             ],
             "readOnly": true,
-            "title": "Источник"
+            "title": "Источник",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "external_id": {
             "type": "string",
             "readOnly": true,
-            "title": "Внешний идентификатор"
+            "title": "Внешний идентификатор",
+            "description": "Идентификатор резюме на сайте-источнике."
           },
           "full_name": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "ФИО"
+            "title": "ФИО",
+            "description": "Имя кандидата; null, если не указано."
           },
           "job_title": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Желаемая должность"
+            "title": "Желаемая должность",
+            "description": "Желаемая должность кандидата; null, если не указана."
           },
           "age": {
             "type": "integer",
             "readOnly": true,
             "nullable": true,
-            "title": "Возраст"
+            "title": "Возраст",
+            "description": "Возраст кандидата в годах; null, если не указан."
           },
           "gender": {
             "readOnly": true,
@@ -8659,7 +9266,8 @@
               {
                 "$ref": "#/components/schemas/NullEnum"
               }
-            ]
+            ],
+            "description": "Пол кандидата: male, female или null, если не указан."
           },
           "photo_url": {
             "type": "string",
@@ -8672,13 +9280,15 @@
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Номер телефона"
+            "title": "Номер телефона",
+            "description": "Телефон кандидата; null, если он не указан."
           },
           "residence_city": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Город проживания"
+            "title": "Город проживания",
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
           },
           "search_city_id": {
             "type": "integer",
@@ -8690,51 +9300,59 @@
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Желаемые места работы"
+            "title": "Желаемые места работы",
+            "description": "Желаемые места работы кандидата; null, если не указаны."
           },
           "work_experience": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Опыт работы"
+            "title": "Опыт работы",
+            "description": "Текст опыта работы кандидата; null, если не указан."
           },
           "education": {
             "type": "string",
             "readOnly": true,
             "nullable": true,
-            "title": "Образование"
+            "title": "Образование",
+            "description": "Текст об образовании кандидата; null, если не указан."
           },
           "is_trash": {
             "type": "boolean",
             "readOnly": true,
-            "title": "В корзине"
+            "title": "В корзине",
+            "description": "Находится ли резюме в корзине."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
-            "title": "Дата и время создания"
+            "title": "Дата и время создания",
+            "description": "Дата и время создания записи."
           },
           "filled_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время заполнения"
+            "title": "Дата и время заполнения",
+            "description": "Время заполнения резюме обработчиком; null, если оно ещё не заполнено."
           },
           "claimed_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время взятия в обработку"
+            "title": "Дата и время взятия в обработку",
+            "description": "Время взятия резюме в обработку; null, если оно ещё не бралось."
           },
           "accepted_at": {
             "type": "string",
             "format": "date-time",
             "readOnly": true,
             "nullable": true,
-            "title": "Дата и время одобрения"
+            "title": "Дата и время одобрения",
+            "description": "Время одобрения и публикации резюме; null, если оно не одобрено."
           }
         },
         "required": [
@@ -8763,7 +9381,8 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
@@ -8774,16 +9393,19 @@
         "type": "object",
         "properties": {
           "source": {
-            "$ref": "#/components/schemas/Source45dEnum"
+            "$ref": "#/components/schemas/Source45dEnum",
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
           },
           "new_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Количество новых доступных резюме после отметки просмотра."
           },
           "cities": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ResumeCityCount"
-            }
+            },
+            "description": "Разбивка показателей по городам."
           }
         },
         "required": [
@@ -8826,7 +9448,8 @@
             "description": "Ручные и автоматические одобрения в сумме."
           },
           "source": {
-            "$ref": "#/components/schemas/Source45dEnum"
+            "$ref": "#/components/schemas/Source45dEnum",
+            "description": "Источник статистики; all означает оба источника."
           },
           "cities": {
             "type": "array",
@@ -8881,15 +9504,18 @@
             "description": "Ручные и автоматические одобрения в сумме."
           },
           "source": {
-            "$ref": "#/components/schemas/ResumeStatisticsSourceEnum"
+            "$ref": "#/components/schemas/ResumeStatisticsSourceEnum",
+            "description": "Источник статистики; all означает оба источника."
           },
           "start_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Начало интервала включительно, дата и время в ISO 8601."
           },
           "end_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Конец интервала исключительно, дата и время в ISO 8601."
           },
           "sources": {
             "type": "array",
@@ -8921,20 +9547,16 @@
         "type": "string",
         "description": "* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
       },
-      "ResumeStatus": {
+      "ResumeStatusResponse": {
         "type": "object",
         "properties": {
           "status": {
-            "nullable": true,
-            "description": "Передайте null, чтобы сбросить статус.\n\n* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив",
-            "oneOf": [
+            "allOf": [
               {
                 "$ref": "#/components/schemas/StatusEnum"
-              },
-              {
-                "$ref": "#/components/schemas/NullEnum"
               }
-            ]
+            ],
+            "description": "Личный статус контакта.\n\n* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально"
           }
         },
         "required": [
@@ -8948,7 +9570,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Личный статус пользователя для резюме."
           }
         },
         "required": [
@@ -8959,11 +9582,66 @@
         "type": "object",
         "properties": {
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Описание результата или ошибки."
           }
         },
         "required": [
           "detail"
+        ]
+      },
+      "ScheduledCall": {
+        "type": "object",
+        "properties": {
+          "resume_id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "ID резюме в базе сервиса."
+          },
+          "full_name": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Имя кандидата; null, если не указано."
+          },
+          "job_title": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Желаемая должность кандидата; null, если не указана."
+          },
+          "call_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Дата и время личного созвона; null означает, что созвон не назначен или удаляется."
+          },
+          "source": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Источник: work_ua или robota_ua; допустимые значения зависят от операции."
+          },
+          "phone": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Телефон кандидата; null, если он не указан."
+          },
+          "residence_city": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Текстовый город проживания кандидата; может отсутствовать."
+          }
+        },
+        "required": [
+          "call_at",
+          "full_name",
+          "job_title",
+          "phone",
+          "residence_city",
+          "resume_id",
+          "source"
         ]
       },
       "Source373Enum": {
@@ -8994,42 +9672,27 @@
       "StatusEnum": {
         "enum": [
           "new",
-          "viewed",
           "no_answer",
           "callback",
-          "call",
-          "considering",
-          "waiting",
           "interview",
-          "no_show",
-          "rescheduled",
-          "polygraph",
-          "screening",
-          "approved",
-          "reserve",
-          "offer",
-          "hired",
-          "internship",
-          "working",
           "rejected",
-          "declined",
           "blacklist",
           "wrong_number",
-          "not_relevant",
-          "dismissed",
-          "archived"
+          "not_relevant"
         ],
         "type": "string",
-        "description": "* `new` - Новый\n* `viewed` - Просмотрен\n* `no_answer` - Недозвон\n* `callback` - Перезвон\n* `call` - Созвон\n* `considering` - Думает\n* `waiting` - Ожидание\n* `interview` - Интервью\n* `no_show` - Неявка\n* `rescheduled` - Перенос\n* `polygraph` - Полиграф\n* `screening` - Проверка\n* `approved` - Одобрен\n* `reserve` - Резерв\n* `offer` - Оффер\n* `hired` - Принят\n* `internship` - Стажировка\n* `working` - Работает\n* `rejected` - Отклонён\n* `declined` - Отказался\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально\n* `dismissed` - Уволен\n* `archived` - Архив"
+        "description": "* `new` - Новый\n* `no_answer` - Недозвон\n* `callback` - Перезвон (думает)\n* `interview` - Приглашён на собеседование\n* `rejected` - Отказ\n* `blacklist` - Чёрный список\n* `wrong_number` - Неправильный номер\n* `not_relevant` - Неактуально"
       },
       "TokenPairResponse": {
         "type": "object",
         "properties": {
           "access": {
-            "type": "string"
+            "type": "string",
+            "description": "Access JWT для авторизованных запросов к API."
           },
           "refresh": {
-            "type": "string"
+            "type": "string",
+            "description": "Refresh JWT для получения нового access-токена."
           }
         },
         "required": [
@@ -9041,7 +9704,8 @@
         "type": "object",
         "properties": {
           "refresh": {
-            "type": "string"
+            "type": "string",
+            "description": "Refresh JWT для получения нового access-токена."
           }
         },
         "required": [
@@ -9052,7 +9716,8 @@
         "type": "object",
         "properties": {
           "access": {
-            "type": "string"
+            "type": "string",
+            "description": "Access JWT для авторизованных запросов к API."
           }
         },
         "required": [
@@ -9064,7 +9729,8 @@
         "properties": {
           "token": {
             "type": "string",
-            "writeOnly": true
+            "writeOnly": true,
+            "description": "JWT, действительность которого необходимо проверить."
           }
         },
         "required": [

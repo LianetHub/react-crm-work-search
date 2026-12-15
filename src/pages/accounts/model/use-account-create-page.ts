@@ -61,6 +61,7 @@ export function useAccountCreatePage(): AccountFormViewProps {
         state !== 'success' &&
         Boolean(
             draft.displayName ||
+            draft.telegram ||
             draft.username ||
             draft.password ||
             draft.role !== 'client',
@@ -106,6 +107,9 @@ export function useAccountCreatePage(): AccountFormViewProps {
         } else if (draft.username.length > 150) {
             next.username = 'Логин должен быть не длиннее 150 символов';
         }
+        if (draft.telegram && draft.telegram.trim().length > 255) {
+            next.telegram = 'Укажите не более 255 символов';
+        }
         if (draft.displayName.length > 150) {
             next.displayName = 'Имя должно быть не длиннее 150 символов';
         }
@@ -127,7 +131,10 @@ export function useAccountCreatePage(): AccountFormViewProps {
             return;
         }
         const owner = profile?.id;
-        const snapshot = { ...draft };
+        const snapshot = {
+            ...draft,
+            telegram: draft.telegram?.trim() || undefined,
+        };
         locked.current = true;
         setConfirm(false);
         setState('creating');

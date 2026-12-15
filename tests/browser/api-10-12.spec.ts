@@ -304,7 +304,7 @@ async function setup(
     page: Page,
     role: 'client' | 'admin',
     superuser = true,
-    initialStatus = 'viewed',
+    initialStatus = 'new',
 ) {
     let callAt: string | null = null;
     let serverNow = Date.now();
@@ -319,6 +319,8 @@ async function setup(
     const resume = {
         ...resumeExample,
         id: 12,
+        search_city_id: 12,
+        source: 'work_ua',
         full_name: 'Тестовый кандидат',
         phone: '+380501112233',
         residence_city: 'Київ',
@@ -461,7 +463,32 @@ async function setup(
         }
         if (path === '/api/v1/admin/resumes/statistics/') return json(stats);
         if (path === '/api/v1/admin/audit-logs/') return json(list([]));
-        if (path === '/api/v1/admin/cities/') return json(list([]));
+        if (path === '/api/v1/admin/cities/') {
+            const site = url.searchParams.get('source')!;
+            const city = {
+                id: 12,
+                name: 'Київ',
+                enabled: true,
+                remote: false,
+                source_id: 'kyiv',
+                age_from: null,
+                age_to: null,
+                processed_at: null,
+                pending_resumes_count: rejected ? 0 : 1,
+            };
+            return json({
+                [site]: list([
+                    city,
+                    {
+                        ...city,
+                        id: 13,
+                        name: 'Львів',
+                        pending_resumes_count: 0,
+                    },
+                    { ...city, id: 14, name: 'Одеса', enabled: false },
+                ]),
+            });
+        }
         if (path === '/api/v1/admin/resumes/')
             return json(list(rejected ? [] : [resume], 20));
         if (path === '/api/v1/admin/resumes/12/trash/') {
@@ -475,7 +502,7 @@ async function setup(
             }
             return json(resume);
         }
-        const account = { id: 2, username, email: '', is_staff: staff };
+        const account = { id: 2, username, telegram: '', is_staff: staff };
         const managed = { ...account, date_joined: stamp, last_login: null };
         if (path === '/api/v1/admin/users/') {
             if (method === 'POST')
@@ -659,6 +686,7 @@ for (const theme of ['light', 'dark']) {
                 .first()
                 .click();
             await page.locator('#edit-username').fill('changed_account');
+            await page.locator('#edit-telegram').fill('@crm_example');
             await page
                 .getByRole('button', { name: 'Сохранить', exact: true })
                 .click();
@@ -671,7 +699,10 @@ for (const theme of ['light', 'dark']) {
                         item.method === 'PATCH' &&
                         item.path.endsWith('/admin/users/2/'),
                 )?.body,
-            ).toEqual({ username: 'changed_account' });
+            ).toEqual({
+                username: 'changed_account',
+                telegram: '@crm_example',
+            });
             await page
                 .locator('#edit-password')
                 .fill('Example-New-Password-932!');
@@ -687,6 +718,7 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByLabel('Логин', { exact: true })
                 .fill('created_account');
+            await page.locator('#account-telegram').fill('@crm_create');
             await page
                 .getByLabel('Пароль', { exact: true })
                 .fill('Example-New-Password-932!');
@@ -696,6 +728,12 @@ for (const theme of ['light', 'dark']) {
             await expect(page.getByLabel('Логин', { exact: true })).toHaveValue(
                 '',
             );
+            expect(
+                fixture.requests.find(
+                    (r) =>
+                        r.path.endsWith('/admin/users/') && r.method === 'POST',
+                )?.body,
+            ).toMatchObject({ telegram: '@crm_create' });
             await page.goto('/admin/resumes/12');
             await page
                 .getByRole('button', { name: 'Отклонить', exact: true })
@@ -879,7 +917,7 @@ test('queue recovers from a page removed by moderation', async ({ page }) => {
         }
         return route.fallback();
     });
-    await page.goto('/admin/resumes?page=2');
+    await page.goto('/admin/resumes?source=work&city=12&page=2');
     await expect(page).not.toHaveURL(/page=2/);
     await expect(page.getByText('Тестовый кандидат').first()).toBeVisible();
 });
@@ -1125,7 +1163,7 @@ test('refresh enforces revoked superuser access immediately after own staff chan
                 json: {
                     id: 1,
                     username: 'test_user',
-                    email: '',
+                    telegram: '',
                     is_staff: false,
                     date_joined: stamp,
                     last_login: null,
@@ -1136,7 +1174,7 @@ test('refresh enforces revoked superuser access immediately after own staff chan
             json: {
                 id: 1,
                 username: 'test_user',
-                email: '',
+                telegram: '',
                 is_staff: true,
                 active_subscriptions: [],
             },
@@ -1354,7 +1392,7 @@ for (const theme of ['light', 'dark']) {
                     visible_at: stamp,
                     note: {
                         comment: 'Заметка ' + id,
-                        status: 'viewed',
+                        status: 'no_answer',
                         call_at: null,
                         call_reminder_read: false,
                     },
@@ -1397,7 +1435,7 @@ for (const theme of ['light', 'dark']) {
                     function response() {
                         switch (part) {
                             case 'status/':
-                                return { status: 'viewed' };
+                                return { status: 'no_answer' };
                             case 'note/':
                                 return { comment: 'Заметка ' + id };
                             case 'call/':
@@ -1509,7 +1547,7 @@ test('carousel refreshes a changed status filter and retries a failed page immed
         visible_at: stamp,
         note: {
             comment: '',
-            status: 'viewed',
+            status: 'no_answer',
             call_at: null,
             call_reminder_read: false,
         },
@@ -1538,11 +1576,11 @@ test('carousel refreshes a changed status filter and retries a failed page immed
                 fail = true;
             }
             return route.fulfill({
-                json: { status: changed ? 'new' : 'viewed' },
+                json: { status: changed ? 'new' : 'no_answer' },
             });
         }
         if (path === '/api/v1/client/resumes/13/status/')
-            return route.fulfill({ json: { status: 'viewed' } });
+            return route.fulfill({ json: { status: 'no_answer' } });
         if (path === '/api/v1/client/resumes/13/note/')
             return route.fulfill({ json: { comment: '' } });
         if (path === '/api/v1/client/resumes/13/call/')
@@ -1553,7 +1591,9 @@ test('carousel refreshes a changed status filter and retries a failed page immed
             return route.fulfill({ json: resume(13) });
         return route.fallback();
     });
-    await page.goto('/app/candidates?view=carousel&selected=12&status=viewed');
+    await page.goto(
+        '/app/candidates?view=carousel&selected=12&status=no_answer',
+    );
     await expect(page.locator('#candidate-status-12')).toBeEnabled();
     await page.locator('#candidate-status-12').click();
     await page.getByRole('option', { name: 'Новый', exact: true }).click();
@@ -1586,7 +1626,12 @@ test('a slow reminder does not block the next carousel card', async ({
             other_source_phone: [],
         },
         visible_at: stamp,
-        note: null,
+        note: {
+            status: 'new',
+            call_at: null,
+            call_reminder_read: false,
+            comment: null,
+        },
     };
     let release!: () => void;
     const callGate = new Promise<void>((resolve) => {
@@ -1605,7 +1650,7 @@ test('a slow reminder does not block the next carousel card', async ({
         if (path === '/api/v1/client/resumes/13/')
             return route.fulfill({ json: next });
         if (path === '/api/v1/client/resumes/13/status/')
-            return route.fulfill({ json: { status: 'viewed' } });
+            return route.fulfill({ json: { status: 'no_answer' } });
         if (path === '/api/v1/client/resumes/13/note/')
             return route.fulfill({ json: { comment: '' } });
         if (path === '/api/v1/client/resumes/13/call/') {
@@ -1987,17 +2032,23 @@ for (const theme of ['light', 'dark']) {
                     Object.assign(city, patch);
                     return route.fulfill({ json: city });
                 }
-                const requestedPage = Number(
-                    new URL(route.request().url()).searchParams.get('page') ??
-                        1,
-                );
+                const q = new URL(route.request().url()).searchParams;
+                const site = q.get('source')!;
+                const current = Number(q.get(site + '_page'));
+                const row = current === 1 ? city : workOnly;
+                const item = {
+                    id: row.id,
+                    name: row.name,
+                    source_id: row[site + '_id'],
+                    enabled: row[site + '_enabled'],
+                    remote: row[site + '_remote'],
+                    age_from: row[site + '_age_from'],
+                    age_to: row[site + '_age_to'],
+                    processed_at: null,
+                    pending_resumes_count: 3,
+                };
                 return route.fulfill({
-                    json: {
-                        ...list(requestedPage === 1 ? [city] : [workOnly], 1),
-                        count: 2,
-                        total_pages: 2,
-                        current_page: requestedPage,
-                    },
+                    json: [{ [site]: list([item], 1, 2, current) }],
                 });
             });
             await page.goto('/admin/cities');
@@ -2064,6 +2115,13 @@ for (const theme of ['light', 'dark']) {
             });
             await page.goto('/admin/settings/autoload?source=robotaua');
             await expect(page).toHaveURL(/admin\/regions\?source=robotaua$/);
+            await expect(page.getByText('Львів', { exact: true })).toHaveCount(
+                0,
+            );
+            await page.locator('#region-visibility').click();
+            await page
+                .getByRole('option', { name: 'Все города', exact: true })
+                .click();
             await expect(
                 page.getByRole('button', { name: 'Robota.ua', exact: true }),
             ).toHaveAttribute('aria-pressed', 'true');
@@ -2188,6 +2246,11 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByRole('button', { name: 'Work.ua', exact: true })
                 .click();
+            await expect(workToggle).toHaveCount(0);
+            await page.locator('#region-visibility').click();
+            await page
+                .getByRole('option', { name: 'Выключенные', exact: true })
+                .click();
             await expect(workToggle).not.toBeChecked();
             await expect(
                 page.getByRole('textbox', {
@@ -2203,6 +2266,10 @@ for (const theme of ['light', 'dark']) {
                 })
                 .click();
             await expect(workToggle).not.toBeChecked();
+            await page.locator('#region-visibility').click();
+            await page
+                .getByRole('option', { name: 'Все города', exact: true })
+                .click();
             await page
                 .getByRole('textbox', { name: 'Город', exact: true })
                 .fill('Львів');
@@ -2263,6 +2330,14 @@ test('December feedback opening any client view never writes status and manual s
                 .map((item) => item.body),
         )
         .toEqual([{ status: 'no_answer' }]);
+    await expect(
+        page
+            .getByRole('group', { name: 'Статусы кандидатов' })
+            .getByRole('button'),
+    ).toHaveCount(8);
+    await expect(
+        page.getByRole('button', { name: 'Недозвон 1' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: /^Недозвон/ }).click();
     await expect(page.locator('#candidate-status-12')).toContainText(
         'Недозвон',
@@ -2287,7 +2362,7 @@ test('December feedback queue carousel crosses pages without mutations and recov
     page,
 }) => {
     const fixture = await setup(page, 'admin');
-    let fail = true;
+    let fail = false;
     await page.route('**/api/v1/admin/resumes/**', async (route) => {
         const url = new URL(route.request().url());
         if (/statistics/.test(url.pathname)) {
@@ -2300,6 +2375,8 @@ test('December feedback queue carousel crosses pages without mutations and recov
                     ...resumeExample,
                     id: Number(detail[1]),
                     full_name: 'Кандидат ' + detail[1],
+                    source: 'work_ua',
+                    search_city_id: 12,
                     accepted_at: null,
                     is_trash: false,
                 },
@@ -2318,6 +2395,8 @@ test('December feedback queue carousel crosses pages without mutations and recov
             { length: pageNumber === 1 ? 5 : 1 },
             (_, index) => ({
                 ...resumeExample,
+                source: 'work_ua',
+                search_city_id: 12,
                 id: (pageNumber - 1) * 5 + index + 12,
                 full_name: 'Кандидат ' + ((pageNumber - 1) * 5 + index + 12),
                 accepted_at: null,
@@ -2325,10 +2404,13 @@ test('December feedback queue carousel crosses pages without mutations and recov
             }),
         );
         return route.fulfill({
-            json: { ...list(items, size, 6), current_page: pageNumber },
+            json: {
+                ...list(items, Math.min(5, size), 6),
+                current_page: pageNumber,
+            },
         });
     });
-    await page.goto('/admin/resumes?pageSize=5');
+    await page.goto('/admin/resumes?source=work&city=12&pageSize=5');
     await page
         .getByRole('button', { name: 'Обрабатывать каруселью', exact: true })
         .click();
@@ -2338,6 +2420,7 @@ test('December feedback queue carousel crosses pages without mutations and recov
             .click();
         await expect(page).toHaveURL(new RegExp(`/admin/resumes/${id}\\?`));
     }
+    fail = true;
     await page
         .getByRole('button', { name: 'Следующее резюме', exact: true })
         .click();
@@ -2705,7 +2788,12 @@ for (const [theme, width] of [
                     gender: first ? 'male' : 'female',
                     source: first ? 'work_ua' : 'robota_ua',
                     visible_at: stamp,
-                    note: null,
+                    note: {
+                        status: 'new',
+                        call_at: null,
+                        call_reminder_read: false,
+                        comment: null,
+                    },
                     duplicates: {
                         external_id: [{ id: 70, source: 'work_ua' }],
                         same_source_phone: first
@@ -2787,12 +2875,15 @@ for (const [theme, width] of [
                 id: 5,
                 is_staff: false,
                 username: 'client' + clients,
+                telegram: '@crm_demo_user',
                 active_subscriptions: [
                     {
                         id: 1,
                         source: 'work_ua',
                         starts_at: stamp,
-                        ends_at: new Date(Date.now() + 86400000).toISOString(),
+                        ends_at: new Date(
+                            Date.now() + (clients === 1 ? 86400000 : -86400000),
+                        ).toISOString(),
                         created_at: stamp,
                     },
                 ],
@@ -2818,12 +2909,16 @@ for (const [theme, width] of [
         });
         await page.goto('/admin/accounts');
         await expect(page.getByText(/истекает/).first()).toBeVisible();
+        await expect(
+            page.getByRole('link', { name: '@crm_demo_user' }),
+        ).toHaveAttribute('href', 'https://t.me/crm_demo_user');
         const next = page.getByRole('button', {
             name: 'Следующие',
             exact: true,
         });
         await next.click();
         await expect(page.getByRole('link', { name: 'client2' })).toBeVisible();
+        await expect(page.getByText(/Подписка вышла/)).toBeVisible();
         await page
             .getByRole('button', { name: 'Администраторы', exact: true })
             .click();
@@ -2897,19 +2992,11 @@ for (const [theme, width] of [
             return route.fulfill({ json: { ...row, age: edits ? null : 61 } });
         });
         await page.goto('/admin/resumes');
-        await page
-            .getByRole('button', { name: 'Одобренные', exact: true })
-            .click();
-        const link = page.getByRole('link', { name: /Тест/ }).first();
-        await expect(link).toBeVisible();
         await expect(
-            page.getByRole('button', { name: 'Одобренные', exact: true }),
-        ).toHaveAttribute('aria-pressed', 'true');
-        await page.screenshot({
-            animations: 'disabled',
-            path: info.outputPath('queue.png'),
-        });
-        await link.click();
+            page.getByRole('button', { name: 'Одобренные' }),
+        ).toHaveCount(0);
+        await page.screenshot({ path: info.outputPath('queue.png') });
+        await page.goto('/admin/resumes/15');
         await page
             .getByRole('button', { name: 'Редактировать резюме' })
             .click();
@@ -3017,80 +3104,52 @@ for (const [theme, width] of [
                 theme,
             );
             await setup(page, 'admin');
-            await page.route('**/api/v1/admin/resumes/?*', async (route) => {
+            const requests: URLSearchParams[] = [];
+            await page.route('**/api/v1/admin/resumes/?*', (route) => {
                 const query = new URL(route.request().url()).searchParams;
-                if (
-                    query.getAll('city_id').join(',') === '13' &&
-                    query.get('filled') !== 'true'
-                ) {
-                    return route.fulfill({ json: list([], 20) });
-                }
-                return route.fallback();
+                requests.push(query);
+                const row = {
+                    ...resumeExample,
+                    search_city_id: 12,
+                    accepted_at: null,
+                    is_trash: false,
+                };
+                return route.fulfill({
+                    json: list([
+                        { ...row, id: 12, source: 'work_ua' },
+                        { ...row, id: 13, source: 'robota_ua' },
+                    ]),
+                });
             });
             await page.goto('/admin/resumes');
-            const city = page.getByRole('combobox', { name: 'Город поиска' });
-            const filled = page.getByRole('combobox', { name: 'Заполнение' });
-            await expect(city).toHaveText('Все города');
-            const folder = page.getByRole('button', {
-                name: 'На проверке',
-                exact: true,
-            });
-            const height = await folder.evaluate(
-                (button) => getComputedStyle(button).height,
-            );
-            await expect(city).toHaveCSS('height', height);
-            await expect(filled).toHaveCSS('height', height);
-            await expect(
-                page.getByRole('button', {
-                    name: 'Очистить выгрузку',
-                    exact: true,
-                }),
-            ).toHaveCSS('height', height);
-            await city.click();
-            await page.getByRole('option', { name: 'Львів' }).click();
-            await city.click();
-            await expect(city).toHaveText('Львів');
-            await expect(
-                page.getByText(/Фильтр учитывает город поиска/),
-            ).toBeVisible();
-            await page.screenshot({ path: info.outputPath('queue-empty.png') });
             await page
-                .getByRole('button', { name: 'Показать все города' })
+                .getByRole('button', { name: 'Robota.ua', exact: true })
                 .click();
-            await expect(city).toHaveText('Все города');
-            await expect(filled).toHaveText('Незаполненные');
             await expect(
-                page
-                    .getByText('Тестовый кандидат', { exact: true })
-                    .filter({ visible: true })
-                    .first(),
-            ).toBeVisible();
-            await city.click();
-            await page.getByRole('option', { name: 'Київ' }).click();
-            await page.getByRole('option', { name: 'Львів' }).click();
-            await city.click();
-            await filled.click();
-            await page
-                .getByRole('option', { name: 'Заполненные', exact: true })
-                .click();
-            const sent = page.waitForRequest((req) => {
-                const url = new URL(req.url());
-                const q = url.searchParams;
-                return (
-                    url.pathname.endsWith('/admin/resumes/') &&
-                    q.getAll('city_id').join(',') === '12,13' &&
-                    q.get('accepted') === 'true' &&
-                    q.get('filled') === 'true'
-                );
-            });
-            await page
-                .getByRole('button', { name: 'Одобренные', exact: true })
-                .click();
-            await sent;
-            await expect(city).toHaveText('Города (2)');
-            await expect(city).toHaveCSS('height', height);
-            await expect(filled).toHaveCSS('height', height);
+                page.getByRole('button', { name: 'Robota.ua', exact: true }),
+            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(
+                page.getByRole('button', { name: /Львів/ }),
+            ).toBeDisabled();
+            await expect(
+                page.getByRole('button', { name: /Одеса/ }),
+            ).toHaveCount(0);
+            await expect(
+                page.getByRole('combobox', { name: 'Заполнение' }),
+            ).toHaveCount(0);
             await page.screenshot({ path: info.outputPath('queue.png') });
+            await page.getByRole('button', { name: /Київ/ }).click();
+            await expect(page).toHaveURL(
+                /resumes\/13\?.*source=robotaua.*city=12/,
+            );
+            expect(requests.length).toBeGreaterThan(0);
+            for (const query of requests) {
+                expect(query.get('city_id')).toBe('12');
+                expect(query.get('accepted')).toBe('false');
+                expect(query.has('filled') || query.has('is_trash')).toBe(
+                    false,
+                );
+            }
             await page.route(
                 '**/api/v1/admin/resumes/statistics/**',
                 (route) => {
@@ -3216,7 +3275,12 @@ for (const [theme, width] of [
             source: 'robota_ua',
             visible_at: '2026-12-14T10:00:00Z',
             phone: '+380501112233',
-            note: null,
+            note: {
+                status: 'new',
+                call_at: null,
+                call_reminder_read: false,
+                comment: null,
+            },
             duplicates: {
                 external_id: [],
                 same_source_phone: [],
@@ -3224,7 +3288,7 @@ for (const [theme, width] of [
             },
         };
         await page.route('**/client/resumes/12100/status/', (route) =>
-            route.fulfill({ json: { status: null } }),
+            route.fulfill({ json: { status: 'new' } }),
         );
         await page.route('**/client/resumes/12110/', (route) =>
             route.fulfill({ json: candidate }),
@@ -3245,7 +3309,7 @@ for (const [theme, width] of [
         const preview = page.locator('[data-candidate-preview]');
         await expect(
             preview.getByRole('link', {
-                name: /№ 12100 .*Статус не задан.*Work.ua/,
+                name: /№ 12100 .*Новый.*Work.ua/,
             }),
         ).toBeVisible();
         await expect(
@@ -3315,5 +3379,65 @@ for (const [theme, width] of [
             await expect(
                 page.getByRole('group', { name: 'Статусы кандидатов' }),
             ).toBeVisible();
+    });
+}
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+] as const) {
+    test('15.12 scheduled calls ' + theme, async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(
+            (value) => localStorage.setItem('crm-theme', value),
+            theme,
+        );
+        const fixture = await setup(page, 'client');
+        const call = {
+            resume_id: 12,
+            full_name: 'Тестовый кандидат',
+            job_title: 'Менеджер',
+            residence_city: 'Київ',
+            phone: null,
+            source: 'work_ua',
+            call_at: '2026-12-15T12:15:00Z',
+        };
+        await page.route('**/client/calls/?*', (route) =>
+            route.fulfill({
+                json: list(
+                    fixture.requests.some(
+                        (r) => r.path.endsWith('/call/') && r.method === 'PUT',
+                    )
+                        ? []
+                        : [call],
+                ),
+            }),
+        );
+        await page.goto('/app/notifications');
+        await page.getByRole('button', { name: 'Перезвоны сегодня' }).click();
+        await expect(
+            page.getByRole('link', { name: 'Тестовый кандидат' }),
+        ).toHaveAttribute('href', '/app/candidates/12');
+        await expect(page.getByText('14:15', { exact: true })).toBeVisible();
+        expect(
+            await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+        ).toBe(true);
+        await page.screenshot({ path: info.outputPath('calls.png') });
+        await page
+            .getByRole('button', { name: 'Перенести', exact: true })
+            .click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await page
+            .getByRole('button', { name: 'Отменить', exact: true })
+            .click();
+        await expect(page.getByText('На сегодня нет перезвонов')).toBeVisible();
+        expect(
+            fixture.requests.find(
+                (r) => r.path.endsWith('/call/') && r.method === 'PUT',
+            )?.body,
+        ).toEqual({ call_at: null });
     });
 }

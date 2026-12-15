@@ -749,7 +749,7 @@
         }
         @media (max-width: 767px) {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1.2fr)) minmax(0, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             width: 100%;
             gap: 0.25rem;
             > :global(.crm-action) {
@@ -760,18 +760,6 @@
             }
         }
     }
-    .mode {
-        width: 13rem;
-        max-width: 100%;
-
-        :global(.crm-control) {
-            min-height: 2.75rem;
-            padding-block: 0.25rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
     > :global(.crm-action) {
         width: auto;
         max-width: 100%;
@@ -779,9 +767,73 @@
     }
     @media (max-width: 479px) {
         gap: 0.75rem;
-        .mode,
         > :global(.crm-action) {
             width: 100%;
         }
     }
+}
+
+.cityGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    @media (max-width: 767px) {
+        gap: 0.5rem;
+    }
+}
+.cityCard {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    font-size: 1rem;
+    font-family: var(--font-family);
+    font-weight: 500;
+    cursor: pointer;
+    &:enabled:hover,
+    &:focus-visible {
+        border-color: var(--color-accent);
+        background: var(--color-subtle);
+    }
+    &:disabled {
+        color: var(--color-text-muted);
+        cursor: default;
+        .cityArrow {
+            visibility: hidden;
+        }
+        .cityCount,
+        .cityIcon {
+            color: inherit;
+        }
+    }
+    @media (max-width: 767px) {
+        padding: 0.75rem;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        .cityIcon,
+        .cityArrow {
+            display: none;
+        }
+    }
+}
+.cityName {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+.cityCount {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-subtle);
+    color: var(--color-accent);
+    border-radius: 0.5rem;
+    font-weight: 600;
+}
+.cityIcon,
+.cityArrow {
+    color: var(--color-accent);
+    flex-shrink: 0;
 }

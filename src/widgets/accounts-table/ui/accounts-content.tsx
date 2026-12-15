@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { FC, ReactNode } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
@@ -11,25 +12,49 @@ import type { AccountsViewProps } from '../model/view-props';
 import type { useAccountsView } from '../model/use-accounts-view';
 
 import type { Account } from '@/shared/api/contracts';
-const AccountSubscriptions: FC<{ account: Account }> = ({ account }) => (
+function Telegram({ value }: { value: string }) {
+    const username = /^@?([a-zA-Z][a-zA-Z0-9_]{3,31})$/.exec(value.trim())?.[1];
+    return username ? (
+        <a
+            className={styles.accountName}
+            target="_blank"
+            rel="noopener noreferrer"
+            href={'https://t.me/' + username}
+        >
+            @{username}
+        </a>
+    ) : (
+        <>{value}</>
+    );
+}
+const AccountSubscriptions: FC<{ account: Account; now: number }> = ({
+    account,
+    now,
+}) => (
     <>
-        {account.subscriptions?.map((item) => (
-            <div
-                key={item.id}
-                className={
-                    item.state === 'expiring'
-                        ? styles.expiring
-                        : styles.subscription
-                }
-            >
-                {item.source === 'work' ? 'Work.ua' : 'Robota.ua'} до{' '}
-                {item.endsAt &&
-                    new Date(item.endsAt).toLocaleDateString('ru-RU', {
-                        timeZone: 'Europe/Kyiv',
-                    })}
-                {item.state === 'expiring' ? ' (истекает)' : ''}
-            </div>
-        ))}
+        {account.subscriptions?.map((item) => {
+            const left = item.endsAt ? Date.parse(item.endsAt) - now : Infinity;
+            const expired = item.state === 'expired' || left <= 0;
+            const expiring = item.state === 'expiring' || left <= 7 * 86400000;
+            return (
+                <div
+                    key={item.id}
+                    className={
+                        expired || expiring
+                            ? styles.expiring
+                            : styles.subscription
+                    }
+                >
+                    {item.source === 'work' ? 'Work.ua' : 'Robota.ua'}{' '}
+                    {expired ? 'Подписка вышла' : 'до'}{' '}
+                    {item.endsAt &&
+                        new Date(item.endsAt).toLocaleDateString('ru-RU', {
+                            timeZone: 'Europe/Kyiv',
+                        })}
+                    {!expired && expiring ? ' (истекает)' : ''}
+                </div>
+            );
+        })}
     </>
 );
 type AccountsContentProps = Pick<
@@ -68,6 +93,11 @@ export const AccountsContent: FC<AccountsContentProps> = ({
     footer,
 }) => {
     const location = useLocation();
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 30000);
+        return () => window.clearInterval(timer);
+    }, []);
     const stateLink = { returnTo: location.pathname + location.search };
     function getActionIcon() {
         if (narrow) {
@@ -108,7 +138,10 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                         {account.username}
                                     </Link>
                                 </Title>
-                                <AccountSubscriptions account={account} />
+                                <AccountSubscriptions
+                                    now={now}
+                                    account={account}
+                                />
                                 <Text
                                     as="small"
                                     className="crm-element crm-metadata"
@@ -122,7 +155,7 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                     as="small"
                                     className="crm-element crm-metadata"
                                 >
-                                    {activity(account)}
+                                    <Telegram value={activity(account)} />
                                 </Text>
                                 <Button
                                     variant="secondary"
@@ -196,6 +229,7 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                                     {account.username}
                                                 </Link>
                                                 <AccountSubscriptions
+                                                    now={now}
                                                     account={account}
                                                 />
                                             </th>
@@ -208,7 +242,9 @@ export const AccountsContent: FC<AccountsContentProps> = ({
                                                     : 'Пользователь'}
                                             </td>
                                             <td className="crm-element crm-table-cell">
-                                                {activity(account)}
+                                                <Telegram
+                                                    value={activity(account)}
+                                                />
                                             </td>
                                             <td className="crm-element crm-table-cell">
                                                 <button

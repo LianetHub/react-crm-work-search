@@ -33,17 +33,17 @@ describe('candidate status filters', () => {
         expect(candidateStatusFilters(undefined, false)).toEqual([]);
         expect(candidateStatusFilters({}, false)).toEqual([]);
         expect(
-            candidateStatusFilters({ viewed: 0, callback: 12 }, false).map(
+            candidateStatusFilters({ new: 0, callback: 12 }, false).map(
                 (entry) => entry.code,
             ),
-        ).toEqual(['callback']);
+        ).toEqual(RESUME_STATUS_CODES);
     });
 
-    it('keeps only known positive categories while refreshing counts', () => {
+    it('keeps all eight categories while refreshing counts', () => {
         expect(
-            candidateStatusFilters({ viewed: 0, callback: 12 }, true).map(
+            candidateStatusFilters({ new: 0, callback: 12 }, true).map(
                 (entry) => entry.code,
             ),
-        ).toEqual(['callback']);
+        ).toEqual(RESUME_STATUS_CODES);
     });
 });

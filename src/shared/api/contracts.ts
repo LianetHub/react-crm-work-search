@@ -65,7 +65,7 @@ export interface Candidate {
     originalUrl?: string | null;
     personal?: {
         comment: string | null;
-        status: Status | null;
+        status: Status;
         callAt: string | null;
         callReminderRead: boolean;
     } | null;
@@ -137,14 +137,11 @@ export type ResumePatch = Partial<
         | 'workLocations'
         | 'experience'
         | 'education'
-        | 'photoUrl'
     >
 > & { searchCityId?: number; photo?: File | null };
 export interface ModerationQuery extends PageQuery {
     cityIds?: number[];
     accepted?: boolean;
-    filled?: boolean;
-    isTrash?: boolean;
     source?: Source;
     skipped?: boolean;
 }
@@ -198,6 +195,11 @@ export interface SourceSettings {
     enabled: boolean;
     remote: boolean;
 }
+export interface PendingCity {
+    id: number;
+    name: string;
+    count: number;
+}
 export interface City {
     id: number;
     name: string;
@@ -215,7 +217,7 @@ export interface CityInput {
 }
 export type CityPatch = Partial<CityInput>;
 export interface Account extends Profile {
-    email?: string;
+    telegram?: string;
     createdAt?: string;
     lastActiveAt?: string | null;
     subscriptions?: Subscription[];
@@ -231,7 +233,7 @@ export interface AccountInput {
     password: string;
     role: Role;
     superuser?: boolean;
-    email?: string;
+    telegram?: string;
 }
 export interface AccountQuery extends PageQuery {
     role?: Role;
@@ -282,6 +284,15 @@ export interface AuditEntry {
     target?: { kind: 'resume'; id: number };
 }
 
+export interface ScheduledCall {
+    candidateId: number;
+    fullName: string | null;
+    jobTitle: string | null;
+    city: string | null;
+    phone: string | null;
+    source: string;
+    dueAt: string;
+}
 export interface Services {
     auth: {
         login(username: string, password: string): Task<Profile>;
@@ -292,13 +303,14 @@ export interface Services {
     candidates: {
         list(query: CandidateQuery): Task<Page<Candidate>>;
         detail(id: number): Task<Candidate>;
-        status(id: number): Task<Status | null>;
-        setStatus(id: number, status: Status | null): Task<Status | null>;
+        status(id: number): Task<Status>;
+        setStatus(id: number, status: Status | null): Task<Status>;
         note(id: number): Task<string>;
         setNote(id: number, text: string): Task<string>;
         statusCounts(query: CandidateQuery): Task<Record<Status, number>>;
     };
     notifications: {
+        scheduled(query: PageQuery): Task<Page<ScheduledCall>>;
         counts(): Task<NewCounts>;
         acknowledge(source: Source, asOf: string): Task<void>;
         list(query?: PageQuery): Task<Page<Notification>>;
@@ -333,7 +345,8 @@ export interface Services {
     cities: {
         active(): Task<CityOption[]>;
         search(query: string): Task<CatalogCityOption[]>;
-        list(query: PageQuery): Task<Page<City>>;
+        list(): Task<City[]>;
+        pending(source: Source): Task<PendingCity[]>;
         detail(id: number): Task<City>;
         create(input: CityInput): Task<City>;
         update(id: number, input: CityPatch): Task<City>;
@@ -344,7 +357,7 @@ export interface Services {
         detail(id: number): Task<Account>;
         update(
             id: number,
-            input: Partial<{ username: string; email: string; role: Role }>,
+            input: Partial<{ username: string; telegram: string; role: Role }>,
         ): Task<Account>;
         password(id: number, password: string): Task<void>;
     };

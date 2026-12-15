@@ -9,7 +9,6 @@ export const textFields = [
     ['phone', 'Телефон'],
     ['city', 'Город проживания'],
     ['workLocations', 'Места работы'],
-    ['photoUrl', 'Ссылка на фото'],
     ['experience', 'Опыт работы'],
     ['education', 'Образование'],
 ] as const;

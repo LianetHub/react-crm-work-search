@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
                         });
                     }
                 } else if (url.pathname.endsWith('/status/')) {
-                    await route.fulfill({ json: { status: 'viewed' } });
+                    await route.fulfill({ json: { status: 'new' } });
                 } else if (url.pathname.endsWith('/note/')) {
                     await route.fulfill({ json: { comment: '' } });
                 } else {
@@ -89,8 +89,8 @@ for (const theme of ['light', 'dark']) {
                 const chips = page.getByRole('group', {
                     name: 'Статусы кандидатов',
                 });
-                await expect(chips.getByRole('button')).toHaveCount(23);
-                await expect(chips.getByRole('status')).toHaveCount(25);
+                await expect(chips.getByRole('button')).toHaveCount(8);
+                await expect(chips.getByRole('status')).toHaveCount(8);
                 await expect(
                     chips.getByRole('button', {
                         name: /^Перезвон/,
@@ -109,7 +109,7 @@ for (const theme of ['light', 'dark']) {
                     page
                         .getByRole('group', { name: 'Статусы кандидатов' })
                         .getByRole('button'),
-                ).toHaveCount(2);
+                ).toHaveCount(8);
             } else {
                 await page
                     .getByRole('button', { name: 'Фильтры', exact: true })
@@ -184,39 +184,44 @@ for (const theme of ['light', 'dark']) {
                 (value) => localStorage.setItem('crm-theme', value),
                 theme,
             );
-            await page.route('**/api/v1/admin/resumes/**', async (route) => {
-                const url = new URL(route.request().url());
-                expect(route.request().method()).toBe('GET');
-                if (url.pathname.endsWith('/statistics/')) {
-                    expect(
-                        Date.parse(url.searchParams.get('start_at')!),
-                    ).toBeLessThan(Date.parse(url.searchParams.get('end_at')!));
-                    await route.fulfill({
-                        json: {
-                            source: 'all',
-                            start_at: url.searchParams.get('start_at'),
-                            end_at: url.searchParams.get('end_at'),
-                            manually_approved: 4,
-                            automatically_approved: 3,
-                            total_approved: 7,
-                            pending_approval: 99,
-                        },
-                    });
-                } else {
-                    await route.fulfill({
-                        json: list(
-                            [1, 2, 3].map((n) => ({
-                                ...resumeExample,
-                                id: 900000 + n,
-                                full_name: `Проверка журнала ${n}`,
-                                accepted_at: null,
-                                filled_at: null,
-                                photo_url: null,
-                            })),
-                            17,
-                        ),
-                    });
-                }
+            const records = [1, 2, 3].map((n) => ({
+                ...resumeExample,
+                id: 900000 + n,
+                full_name: 'Проверка журнала ' + n,
+                source: 'work_ua',
+                search_city_id: 12,
+                accepted_at: null,
+                is_trash: false,
+                photo_url: null,
+            }));
+            await page.route('**/api/v1/admin/cities/?*', (route) =>
+                route.fulfill({
+                    json: {
+                        work_ua: list([
+                            {
+                                id: 12,
+                                name: 'Київ',
+                                enabled: true,
+                                source_id: 'kyiv',
+                                processed_at: null,
+                                remote: false,
+                                age_from: null,
+                                age_to: null,
+                                pending_resumes_count: 3,
+                            },
+                        ]),
+                    },
+                }),
+            );
+            await page.route('**/api/v1/admin/resumes/**', (route) => {
+                const path = new URL(route.request().url()).pathname;
+                return route.fulfill({
+                    json: path.endsWith('/resumes/')
+                        ? list(records)
+                        : records.find((row) =>
+                              path.endsWith('/' + row.id + '/'),
+                          ),
+                });
             });
             await page.route('**/api/v1/admin/audit-logs/**', async (route) => {
                 const query = new URL(route.request().url()).searchParams;
@@ -256,15 +261,9 @@ for (const theme of ['light', 'dark']) {
             });
             await login(page);
             await expect(
-                page
-                    .getByText('Ожидают проверки', { exact: true })
-                    .locator('..'),
-            ).toContainText('17');
-            await expect(
-                page
-                    .getByText('Одобрено сегодня', { exact: true })
-                    .locator('..'),
-            ).toContainText('7');
+                page.getByRole('button', { name: /Київ/ }),
+            ).toContainText('3');
+            await page.goto('/admin/resumes?source=work&city=12');
             await expect(
                 page.getByText('Пропущено', { exact: true }),
             ).toHaveCount(0);

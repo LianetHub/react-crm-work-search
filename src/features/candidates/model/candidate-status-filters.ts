@@ -5,11 +5,10 @@ export function candidateStatusFilters(
     counts: Partial<Record<Status, number>> | undefined,
     loading: boolean,
 ) {
-    return resumeStatusEntries().filter(({ code }) => {
-        if (counts === undefined) {
-            return loading;
-        }
-
-        return (counts[code] ?? 0) > 0;
-    });
+    const entries = resumeStatusEntries();
+    return (
+        counts ? entries.some(({ code }) => (counts[code] ?? 0) > 0) : loading
+    )
+        ? entries
+        : [];
 }

@@ -21,15 +21,9 @@ const QUEUE_RESULT_MESSAGES: Partial<
     },
     unavailable: {
         title: 'Очередь пока недоступна на сервере',
-        text: 'Серверный контракт очереди и пропущенных резюме ещё не подключён.',
+        text: 'Обновите список городов и повторите попытку.',
         actionLabel: 'Повторить',
     },
-};
-
-const SKIPPED_EMPTY_MESSAGE: QueueResultMessage = {
-    title: 'Нет пропущенных резюме',
-    text: 'Пропущенные резюме появятся здесь. Они общие для всех администраторов.',
-    actionLabel: 'Обновить очередь',
 };
 
 const FALLBACK_RESULT_MESSAGE: QueueResultMessage = {
@@ -40,11 +34,6 @@ const FALLBACK_RESULT_MESSAGE: QueueResultMessage = {
 
 export function getQueueResultMessage(
     state: QueueViewState,
-    skipped: boolean,
 ): QueueResultMessage {
-    if (state === 'empty' && skipped) {
-        return SKIPPED_EMPTY_MESSAGE;
-    }
-
     return QUEUE_RESULT_MESSAGES[state] ?? FALLBACK_RESULT_MESSAGE;
 }

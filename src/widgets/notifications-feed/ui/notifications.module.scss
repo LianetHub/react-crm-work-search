@@ -142,29 +142,6 @@
     line-height: 1.25rem;
 }
 
-.heading {
-    :global(.crm-title) {
-        margin: 0;
-        font-family: var(--font-family);
-        font-size: 2.25rem;
-        font-weight: 700;
-        font-style: normal;
-        font-stretch: normal;
-        line-height: 3.25rem;
-    }
-
-    :global(.crm-text) {
-        margin: 0.25rem 0 0;
-        font-family: var(--font-family);
-        font-size: 1rem;
-        font-weight: 400;
-        font-style: normal;
-        font-stretch: normal;
-        line-height: 1.5rem;
-        color: var(--color-text-muted);
-    }
-}
-
 .unread {
     > :global(.crm-content) {
         gap: 0.75rem;
@@ -283,22 +260,6 @@
 .controls,
 .tabs {
     flex-wrap: wrap;
-}
-
-.heading {
-    @media (max-width: 1023px) {
-        :global(.crm-title) {
-            font-size: 1.75rem;
-            line-height: 2.25rem;
-            position: relative;
-            top: 0rem;
-        }
-
-        :global(.crm-text) {
-            font-size: 0.75rem;
-            line-height: 1.25rem;
-        }
-    }
 }
 
 .controls {

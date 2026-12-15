@@ -236,6 +236,16 @@ export function AccountFormView({
                         </div>
                     </div>
                     <TextField
+                        id="account-telegram"
+                        label="Telegram"
+                        placeholder="@username"
+                        value={draft.telegram ?? ''}
+                        onChange={(telegram) => onChange({ telegram })}
+                        disabled={busy}
+                        autoComplete="off"
+                        error={errors.telegram}
+                    />
+                    <TextField
                         id="account-username"
                         label="Логин"
                         value={draft.username}

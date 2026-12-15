@@ -43,39 +43,6 @@ const patched = (city: City, draft: CityDraft): City => ({
     },
 });
 
-async function readCities(): Promise<Result<City[]>> {
-    const items: City[] = [];
-    let page = 1;
-
-    while (true) {
-        const result = await runtime.services.cities.list({
-            page,
-            pageSize: 100,
-        });
-
-        if (result.kind !== 'ok') {
-            return result;
-        }
-
-        items.push(...result.data.items);
-
-        if (page >= result.data.totalPages) {
-            return ok(items);
-        }
-
-        if (!result.data.items.length) {
-            return {
-                kind: 'error',
-                code: 'http',
-                status: 502,
-                message: 'Сервис вернул неполный список городов',
-            };
-        }
-
-        page++;
-    }
-}
-
 const failed = (): Result<never> => ({
     kind: 'error',
     code: 'network',
@@ -121,7 +88,7 @@ export function useAutoloadPage(): AutoloadViewProps {
 
     const data = useQuery({
         queryKey: key,
-        queryFn: readCities,
+        queryFn: runtime.services.cities.list,
         enabled: profile?.role === 'admin',
         refetchOnWindowFocus: false,
     });
@@ -146,7 +113,12 @@ export function useAutoloadPage(): AutoloadViewProps {
 
     const discarded = useRef(false);
 
-    const visibleCities = filterCities(cities, query);
+    const [visibility, setVisibility] = useState('enabled');
+    const visibleCities = filterCities(cities, query).filter(
+        (city) =>
+            visibility === 'all' ||
+            city.sources[source].enabled === (visibility === 'enabled'),
+    );
 
     useLayoutEffect(() => {
         alive.current = true;
@@ -206,7 +178,7 @@ export function useAutoloadPage(): AutoloadViewProps {
         if (!cities.length) {
             return 'empty';
         }
-        if (query.trim() && !visibleCities.length) {
+        if (!visibleCities.length) {
             return 'search-empty';
         }
 
@@ -402,6 +374,7 @@ export function useAutoloadPage(): AutoloadViewProps {
 
         if (result.kind === 'ok') {
             updateCities((items) => [...items, result.data]);
+            setVisibility('all');
             setAddOpen(false);
             setOperation('success');
             setMessage('Город добавлен.');
@@ -423,11 +396,17 @@ export function useAutoloadPage(): AutoloadViewProps {
         source,
         onSource: (next) => {
             if (!lock.current) {
+                setOperation(undefined);
                 setParams({ source: next });
             }
         },
         state,
         cities: visibleCities,
+        visibility,
+        onVisibility: (value) => {
+            setOperation(undefined);
+            setVisibility(value);
+        },
         hasCities: cities.length > 0,
         dirty,
         drafts,

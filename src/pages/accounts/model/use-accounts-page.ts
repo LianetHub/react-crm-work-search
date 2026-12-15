@@ -156,7 +156,7 @@ export function useAccountsPage(): AccountsViewProps {
         refreshing: list.isPlaceholderData,
         message:
             list.data?.kind === 'unavailable' ? list.data.reason : undefined,
-        activity: (account) => account.email || '—',
+        activity: (account) => account.telegram || '—',
         onRole: (next) => {
             if (next !== role) {
                 navigate(

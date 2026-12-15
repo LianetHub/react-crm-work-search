@@ -26,12 +26,6 @@ export const CandidateStatusFilters: FC<CandidateStatusFiltersProps> = ({
 
     return (
         <div className={className} role="group" aria-label="Статусы кандидатов">
-            <Chip
-                appearance="status"
-                label="Все"
-                isSelected={!selected.length}
-                onClick={() => onChange([])}
-            />
             {entries.map(({ code, label }) => (
                 <Chip
                     key={code}

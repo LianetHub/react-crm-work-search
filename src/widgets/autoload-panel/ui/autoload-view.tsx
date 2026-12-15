@@ -1,3 +1,4 @@
+import { SelectField } from '@/shared/ui/select-field';
 import type { FC } from 'react';
 import { PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
@@ -47,6 +48,19 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                         {source === 'work' ? 'Work.ua' : 'Robota.ua'}
                     </Button>
                 ))}
+                <SelectField
+                    id="region-visibility"
+                    label="Отображение городов"
+                    hideLabel
+                    value={props.visibility}
+                    onChange={props.onVisibility}
+                    disabled={busy}
+                    options={[
+                        { value: 'enabled', label: 'Включённые' },
+                        { value: 'disabled', label: 'Выключенные' },
+                        { value: 'all', label: 'Все города' },
+                    ]}
+                />
             </div>
             <div className={`crm-element ${styles.toolbar}`}>
                 <TextField
@@ -75,7 +89,9 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                         className={`crm-element ${styles.searchEmpty}`}
                         role="status"
                     >
-                        Город не найден
+                        {props.query.trim()
+                            ? 'Город не найден'
+                            : 'Нет городов в выбранной группе'}
                     </Text>
                 )}
             </div>

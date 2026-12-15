@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
                         }
                     }
                     await route.fulfill({
-                        json: isStatus ? { status: 'viewed' } : { comment: '' },
+                        json: isStatus ? { status: 'new' } : { comment: '' },
                     });
                 } else {
                     await route.continue();

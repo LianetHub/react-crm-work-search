@@ -1,4 +1,4 @@
-import { useCandidateCities, candidateCityLabel } from '@/features/candidates';
+import { candidateCityLabel } from '@/features/candidates';
 import type { QueueViewProps, QueueViewState } from '@/widgets/queue-panel';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -9,8 +9,8 @@ import {
 } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession } from '@/app/hooks';
-import { formatAge, resumeStamp, kyivDate, localMidnight } from '@/shared/lib';
-import type { Candidate, Page, Result } from '@/shared/api/contracts';
+import { formatAge, resumeStamp } from '@/shared/lib';
+import type { Candidate, Result } from '@/shared/api/contracts';
 import {
     parseQueueLocation,
     queueFilters,
@@ -54,7 +54,10 @@ function buildRowMeta(candidate: Candidate, search?: string): string {
     return [city, age].join(', ');
 }
 
-type QueueListQuery = UseQueryResult<Result<Page<Candidate>>>;
+type QueueListQuery = Pick<
+    UseQueryResult<Result<unknown>>,
+    'isPending' | 'isError' | 'data'
+>;
 
 export function useQueuePage() {
     const { search } = useLocation();
@@ -67,21 +70,16 @@ export function useQueuePage() {
 
     const location = useMemo(() => parseQueueLocation(search), [search]);
 
-    const source = location.source === 'all' ? undefined : location.source;
-
-    const [today, setToday] = useState(() => kyivDate(Date.now()));
-
-    useEffect(() => {
-        const updateDay = () => setToday(kyivDate(Date.now()));
-        const timer = window.setInterval(updateDay, 60_000);
-        window.addEventListener('focus', updateDay);
-
-        return () => {
-            window.clearInterval(timer);
-            window.removeEventListener('focus', updateDay);
-        };
-    }, []);
-
+    const source = location.source;
+    const cityId = location.cityIds?.[0];
+    const cities = useQuery({
+        queryKey: ['queue-summary', profile?.id, source],
+        queryFn: () => runtime.services.cities.pending(source),
+        enabled: profile?.role === 'admin',
+        refetchInterval: cityId ? false : 30000,
+    });
+    const groups = cities.data?.kind === 'ok' ? cities.data.data : [];
+    const city = groups.find((c) => c.id === cityId);
     const list = useQuery({
         queryKey: ['queue', profile?.id, location],
         queryFn: () =>
@@ -89,27 +87,15 @@ export function useQueuePage() {
                 page: location.page,
                 pageSize: location.pageSize,
                 ...queueFilters(location),
-                skipped: location.status === 'skipped',
-                source,
             }),
-        enabled: profile?.role === 'admin',
+        enabled: profile?.role === 'admin' && !!city,
     });
-
-    const summary = useQuery({
-        queryKey: ['queue-summary', profile?.id, source, today],
-        queryFn: () =>
-            runtime.services.moderation.summary({
-                source,
-                startAt: localMidnight(today),
-                endAt: new Date().toISOString(),
-            }),
-        staleTime: 30_000,
-        enabled: profile?.role === 'admin',
-    });
-
     const data = list.data?.kind === 'ok' ? list.data.data : undefined;
 
-    const state = resolveQueueViewState(list, data?.items.length);
+    const state = city
+        ? resolveQueueViewState(list, data?.items.length)
+        : resolveQueueViewState(cities, groups.length);
+    const start = new URLSearchParams(search).has('start');
 
     useEffect(() => {
         if (
@@ -120,7 +106,7 @@ export function useQueuePage() {
             navigate(queueUrl({ ...location, page: 1 }), { replace: true });
             return;
         }
-        if (!data) {
+        if (!data || !city) {
             return;
         }
 
@@ -132,6 +118,10 @@ export function useQueuePage() {
             location.status,
         );
 
+        if (start && data.items[0] && !list.isFetching) {
+            navigate(queueUrl(location, data.items[0].id), { replace: true });
+            return;
+        }
         const lastPage = Math.max(1, data.totalPages);
 
         if (location.page > lastPage) {
@@ -139,7 +129,17 @@ export function useQueuePage() {
                 replace: true,
             });
         }
-    }, [data, list.data, location, navigate, cache, profile?.id]);
+    }, [
+        data,
+        list.data,
+        location,
+        navigate,
+        cache,
+        profile?.id,
+        city,
+        start,
+        list.isFetching,
+    ]);
 
     const refresh = () => {
         void cache.invalidateQueries({ queryKey: ['queue'] });
@@ -147,18 +147,11 @@ export function useQueuePage() {
         void cache.invalidateQueries({ queryKey: ['audit'] });
     };
 
-    const { cities } = useCandidateCities();
     const rows = (data?.items ?? []).map((candidate) => ({
         candidate,
         arrival: resumeStamp(candidate),
-        meta: buildRowMeta(
-            candidate,
-            cities.find((c) => c.id === candidate.searchCityId)?.label,
-        ),
+        meta: buildRowMeta(candidate, city?.name),
     }));
-
-    const summaryData =
-        summary.data?.kind === 'ok' ? summary.data.data : undefined;
 
     const [purging, setPurging] = useState(false);
     const view: QueueViewProps = {
@@ -166,7 +159,12 @@ export function useQueuePage() {
         location,
         count: data?.count ?? 0,
         pageCount: data?.totalPages ?? 1,
-        summary: summaryData,
+        cities: groups,
+        city,
+        onCity: (id) =>
+            navigate(
+                queueUrl({ ...location, cityIds: [id], page: 1 }) + '&start=1',
+            ),
         rows,
         onChange: (next) => navigate(queueUrl(next)),
         onOpen: (id) => navigate(queueUrl(location, id)),

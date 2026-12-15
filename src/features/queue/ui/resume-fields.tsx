@@ -8,6 +8,7 @@ interface ResumeFieldsProps {
     gender: Candidate['gender'];
     onGender: (value: Candidate['gender']) => void;
     photo?: File | null;
+    existingPhoto?: string | null;
     onPhoto: (value?: File) => void;
     disabled: boolean;
     id: string;
@@ -17,6 +18,7 @@ export const ResumeFields: FC<ResumeFieldsProps> = ({
     gender,
     onGender,
     photo,
+    existingPhoto,
     onPhoto,
     disabled,
 }) => {
@@ -43,7 +45,9 @@ export const ResumeFields: FC<ResumeFieldsProps> = ({
             <label className={styles.labelField}>
                 Фото кандидата
                 <span className={styles.pick} aria-hidden="true">
-                    {photo ? 'Заменить фото' : 'Выбрать фото'}
+                    {photo || (photo !== null && existingPhoto)
+                        ? 'Заменить фото'
+                        : 'Выбрать фото'}
                 </span>
                 <input
                     className={styles.inputField}
@@ -69,6 +73,13 @@ export const ResumeFields: FC<ResumeFieldsProps> = ({
                 JPEG, PNG или WebP до 50 МБ
             </small>
             {error && <span role="alert">{error}</span>}
+            {photo === undefined && existingPhoto && (
+                <img
+                    src={existingPhoto}
+                    className={styles.imgField}
+                    alt="Текущее фото кандидата"
+                />
+            )}
             {photo && (
                 <div>
                     <img

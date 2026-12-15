@@ -62,13 +62,14 @@ export const AccountDetailPage: FC<{ id: number }> = ({ id }) => {
                             error={errors.username}
                         />
                         <TextField
-                            id="edit-email"
-                            label="Email"
-                            value={value.email}
-                            onChange={(email) => model.change({ email })}
+                            id="edit-telegram"
+                            label="Telegram"
+                            placeholder="@username"
+                            value={value.telegram}
+                            onChange={(telegram) => model.change({ telegram })}
                             readOnly={!canEdit}
                             disabled={Boolean(pending)}
-                            error={errors.email}
+                            error={errors.telegram}
                         />
                         <SelectField
                             id="edit-role"

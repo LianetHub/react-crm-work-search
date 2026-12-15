@@ -50,7 +50,7 @@ it('gets each status count from the complete filtered list with bounded concurre
     const result = await api.candidates.statusCounts({
         page: 8,
         pageSize: 50,
-        statuses: ['hired'],
+        statuses: ['interview'],
         sources: ['work', 'robotaua'],
         cityIds: [12, 13],
         gender: 'male',
@@ -61,9 +61,9 @@ it('gets each status count from the complete filtered list with bounded concurre
     });
     expect(result).toMatchObject({
         kind: 'ok',
-        data: { callback: 12, hired: 0, new: 0 },
+        data: { callback: 12, interview: 0, new: 0 },
     });
-    expect(calls).toHaveLength(25);
+    expect(calls).toHaveLength(8);
     expect(peak).toBeLessThanOrEqual(4);
     expect(calls.map((url) => url.searchParams.get('status'))).toEqual([
         ...RESUME_STATUS_CODES,
@@ -116,8 +116,6 @@ it('uses the queue count and daily total including repeat bumps without inventin
     });
     expect(Object.fromEntries(calls[0].searchParams)).toEqual({
         accepted: 'false',
-        filled: 'false',
-        is_trash: 'false',
         page: '1',
         page_size: '1',
     });

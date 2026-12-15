@@ -3,12 +3,20 @@ import type { AdminUser, AdminUserManage } from '../generated/dto';
 import type { WireClient } from '../wire';
 import { map, page, knownSource } from '../mappers';
 
+function subscriptionState(remaining: number) {
+    if (remaining <= 0) {
+        return 'expired' as const;
+    }
+    return remaining <= 7 * 86400000
+        ? ('expiring' as const)
+        : ('active' as const);
+}
 function account(data: AdminUser | AdminUserManage): Account {
     return {
         id: String(data.id),
         username: data.username,
         displayName: data.username,
-        email: data.email,
+        telegram: data.telegram,
         role:
             data.is_staff || ('is_superuser' in data && data.is_superuser)
                 ? 'admin'
@@ -22,10 +30,7 @@ function account(data: AdminUser | AdminUserManage): Account {
                           source: knownSource(item.source),
                           endsAt: item.ends_at,
                           hasHistory: null,
-                          state:
-                              remaining > 0 && remaining <= 7 * 86400000
-                                  ? ('expiring' as const)
-                                  : ('active' as const),
+                          state: subscriptionState(remaining),
                       };
                   }),
               }
@@ -74,7 +79,7 @@ export function createAccountsServices(
                             username: input.username,
                             password: input.password,
                             first_name: input.displayName || undefined,
-                            email: input.email,
+                            telegram: input.telegram,
                             is_staff: input.role === 'admin',
                             is_superuser:
                                 input.role === 'admin' &&
@@ -89,7 +94,7 @@ export function createAccountsServices(
                         path: { id },
                         body: {
                             username: input.username,
-                            email: input.email,
+                            telegram: input.telegram,
                             is_staff:
                                 input.role === undefined
                                     ? undefined

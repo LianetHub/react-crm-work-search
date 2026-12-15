@@ -1,5 +1,9 @@
 import { sourceLabel as baseSourceLabel } from '@/features/queue';
-import type { Source } from '@/shared/api/contracts';
+import type {
+    Source,
+    SourceStatistics,
+    StatisticsMetrics,
+} from '@/shared/api/contracts';
 
 export const labels = [
     'Одобрено вручную',
@@ -39,3 +43,35 @@ export const bumps = (n: number) => {
 
     return 'повторов';
 };
+
+export function cityBreakdown(source: SourceStatistics) {
+    const rows: { key: string; label: string; metrics: StatisticsMetrics }[] =
+        source.cities.map((city) => ({
+            key: String(city.id),
+            label: city.name,
+            metrics: city,
+        }));
+    const difference: StatisticsMetrics = {
+        manual: 0,
+        automatic: 0,
+        pending: 0,
+        total: 0,
+        newCount: 0,
+        duplicateCount: 0,
+    };
+    for (const key of keys) {
+        difference[key] =
+            source[key] -
+            source.cities.reduce((sum, city) => sum + city[key], 0);
+    }
+    const conflict = keys.some((key) => difference[key] < 0);
+    if (!conflict && keys.some((key) => difference[key] > 0)) {
+        rows.push({
+            key: 'difference',
+            label: 'Вне разбивки по городам',
+            metrics: difference,
+        });
+    }
+    rows.push({ key: 'total', label: 'Итого по источнику', metrics: source });
+    return { rows, conflict };
+}

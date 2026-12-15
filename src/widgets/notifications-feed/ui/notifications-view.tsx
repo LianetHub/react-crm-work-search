@@ -3,7 +3,6 @@ import { Text } from '@/shared/ui/typography';
 import { ToastNotice } from '@/shared/ui/toasts';
 import { CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
-import { PageHeader } from '@/shared/ui/page-header';
 import styles from './notifications.module.scss';
 import type { NotificationsViewProps } from '../model/types';
 import { useNotificationsView } from '../model/use-notifications-view';
@@ -26,11 +25,6 @@ export function NotificationsView(props: NotificationsViewProps) {
             className={`crm-element crm-section ${styles.page}`}
             data-notifications
         >
-            <PageHeader
-                title="Уведомления"
-                subtitle="Новые кандидаты, подписки и напоминания"
-                className={styles.heading}
-            />
             {props.issue && state === 'ready' && (
                 <div className={styles.controls} role="status">
                     <Text>{props.issue}</Text>
