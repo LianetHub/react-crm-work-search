@@ -25,13 +25,17 @@ function settings(c: AdminCitySource) {
 export function createCitiesServices(
     wire: WireClient,
 ): Pick<Services, 'cities'> {
-    function readSource(source: Source): Task<AdminCitySource[]> {
+    function readSource(
+        source: Source,
+        isHidden = false,
+    ): Task<AdminCitySource[]> {
         const site = apiSource(source);
         return readPages<AdminCitySource, AdminCitySource>(
             async (current) => {
                 const result = await wire('admin_cities_list', {
                     query: {
                         source: [site],
+                        is_hidden: isHidden ? true : undefined,
                         page_size: 100,
                         [site + '_page']: current,
                     },
@@ -50,6 +54,14 @@ export function createCitiesServices(
                         code: 'contract',
                         message:
                             'Не удалось определить список городов источника',
+                    };
+                }
+                if (group.results.some((item) => item.is_hidden !== isHidden)) {
+                    return {
+                        kind: 'error',
+                        code: 'contract',
+                        message:
+                            'Видимость городов изменилась. Обновите список.',
                     };
                 }
                 return ok(group);
@@ -122,10 +134,10 @@ export function createCitiesServices(
                             count: pending_resumes_count,
                         })),
                 ),
-            list: async () => {
+            list: async (isHidden = false) => {
                 const [work, robota] = await Promise.all([
-                    readSource('work'),
-                    readSource('robotaua'),
+                    readSource('work', isHidden),
+                    readSource('robotaua', isHidden),
                 ]);
                 if (work.kind !== 'ok') {
                     return work;
@@ -149,6 +161,7 @@ export function createCitiesServices(
                     cities.push({
                         id: item.id,
                         name: item.name,
+                        isHidden: item.is_hidden,
                         sources: {
                             work: settings(item),
                             robotaua: settings(match),

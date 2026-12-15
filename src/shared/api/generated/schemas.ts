@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 675055f0b5b08472bfb8781ce294b0094ee3ef7996ea92c8be48b1f227b80ae9
+// SHA256: 8fa76265c7d0295480b7fa530971f63eaf270190adf683a3474cbdf462e42311
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -214,6 +214,11 @@ export const schemas: Record<string, Schema> = {
         description: 'ID города в нашей базе; одинаковый для обоих источников.',
       },
       name: { type: 'string', description: 'Название города в нашей базе.' },
+      is_hidden: {
+        type: 'boolean',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
+      },
       source_id: {
         type: 'string',
         description:
@@ -259,6 +264,7 @@ export const schemas: Record<string, Schema> = {
       'age_to',
       'enabled',
       'id',
+      'is_hidden',
       'name',
       'pending_resumes_count',
       'processed_at',
@@ -274,6 +280,11 @@ export const schemas: Record<string, Schema> = {
         description: 'ID города в нашей базе; одинаковый для обоих источников.',
       },
       name: { type: 'string', description: 'Название города в нашей базе.' },
+      is_hidden: {
+        type: 'boolean',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
+      },
       source_id: {
         type: 'string',
         description:
@@ -319,6 +330,7 @@ export const schemas: Record<string, Schema> = {
       'age_to',
       'enabled',
       'id',
+      'is_hidden',
       'name',
       'pending_resumes_count',
       'processed_at',
@@ -1136,6 +1148,13 @@ export const schemas: Record<string, Schema> = {
         description:
           'Название города в нашей базе; обязательное непустое поле.',
       },
+      is_hidden: {
+        type: 'boolean',
+        readOnly: true,
+        title: 'Скрыт в списке городов администратора',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
+      },
       work_ua_id: {
         type: 'string',
         readOnly: true,
@@ -1221,6 +1240,7 @@ export const schemas: Record<string, Schema> = {
     },
     required: [
       'id',
+      'is_hidden',
       'name',
       'robota_ua_age_from',
       'robota_ua_age_to',
@@ -1250,6 +1270,12 @@ export const schemas: Record<string, Schema> = {
         description:
           'Название города в нашей базе; обязательное непустое поле.',
         maxLength: 255,
+      },
+      is_hidden: {
+        type: 'boolean',
+        title: 'Скрыт в списке городов администратора',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
       },
       work_ua_id: {
         type: 'string',
@@ -1328,6 +1354,12 @@ export const schemas: Record<string, Schema> = {
         description:
           'Название города в нашей базе; обязательное непустое поле.',
         maxLength: 255,
+      },
+      is_hidden: {
+        type: 'boolean',
+        title: 'Скрыт в списке городов администратора',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
       },
       work_ua_id: {
         type: 'string',
@@ -1566,6 +1598,14 @@ export const schemas: Record<string, Schema> = {
         readOnly: true,
         description: 'Личный статус пользователя для резюме.',
       },
+      status_changed_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        description:
+          'Время последней установки статуса текущим пользователем; null, если оно неизвестно или статус не устанавливался.',
+      },
       call_at: {
         type: 'string',
         format: 'date-time',
@@ -1580,7 +1620,13 @@ export const schemas: Record<string, Schema> = {
         description: 'Прочитано ли личное напоминание о созвоне.',
       },
     },
-    required: ['call_at', 'call_reminder_read', 'comment', 'status'],
+    required: [
+      'call_at',
+      'call_reminder_read',
+      'comment',
+      'status',
+      'status_changed_at',
+    ],
   },
   ClientPersonalNoteRequest: {
     type: 'object',
@@ -2841,6 +2887,12 @@ export const schemas: Record<string, Schema> = {
           'Название города в нашей базе; обязательное непустое поле.',
         maxLength: 255,
       },
+      is_hidden: {
+        type: 'boolean',
+        title: 'Скрыт в списке городов администратора',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
+      },
       work_ua_id: {
         type: 'string',
         description:
@@ -2918,6 +2970,12 @@ export const schemas: Record<string, Schema> = {
         description:
           'Название города в нашей базе; обязательное непустое поле.',
         maxLength: 255,
+      },
+      is_hidden: {
+        type: 'boolean',
+        title: 'Скрыт в списке городов администратора',
+        description:
+          'Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников.',
       },
       work_ua_id: {
         type: 'string',
@@ -4819,6 +4877,7 @@ export const operations: Record<string, OperationSchema> = {
       type: 'object',
       additionalProperties: false,
       properties: {
+        is_hidden: { type: 'boolean' },
         page_size: { type: 'integer' },
         robota_ua_page: { type: 'integer' },
         source: {

@@ -70,6 +70,7 @@ export function candidate(
                   personal: {
                       comment: data.note.comment,
                       status: data.note.status,
+                      statusChangedAt: data.note.status_changed_at,
                       callAt: data.note.call_at,
                       callReminderRead: data.note.call_reminder_read,
                   },
@@ -81,6 +82,7 @@ export function city(data: DTO.CityRead): City {
     return {
         id: data.id,
         name: data.name,
+        isHidden: data.is_hidden,
         sources: {
             work: {
                 externalId: data.work_ua_id,
@@ -104,6 +106,7 @@ export function city(data: DTO.CityRead): City {
 export function cityBody(input: CityPatch): DTO.PatchedCityWriteRequest {
     return {
         name: input.name,
+        is_hidden: input.isHidden,
         work_ua_id: input.sources?.work?.externalId,
         work_ua_age_from: input.sources?.work?.ageFrom,
         work_ua_age_to: input.sources?.work?.ageTo,

@@ -1,4 +1,3 @@
-import { orderedCandidatePage } from './status-order';
 import { runtime } from '@/app/runtime';
 import type {
     Candidate,
@@ -16,11 +15,7 @@ export function carouselPageQuery(
         queryKey: ['candidates', owner, 'carousel', query, access],
         staleTime: 30_000,
         queryFn: async (): Promise<Result<Page<Candidate>>> => {
-            const result = await orderedCandidatePage(
-                owner,
-                query,
-                runtime.services.candidates,
-            );
+            const result = await runtime.services.candidates.list(query);
             if (result.kind !== 'ok') {
                 // Keep the last successful page in Query's cache on a failed refresh.
                 // Navigation can then retry using the same surviving-neighbour snapshot.

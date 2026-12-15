@@ -9,7 +9,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
 import { useServiceSession, useNavigationGuard } from '@/app/hooks';
-import { recordStatusChange } from './status-order';
 import { ok, type Status } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
 import { useCandidateReminder } from './use-candidate-reminder';
@@ -103,9 +102,6 @@ export function useCandidateCard(id: number | undefined) {
         },
         onSuccess: (result, { candidateId, owner, next, errorDuration }) => {
             if (result.kind === 'ok') {
-                if (owner && result.data === next) {
-                    recordStatusChange(owner, candidateId, result.data);
-                }
                 // The user can select another candidate while this request is pending.
                 // Its response must update the original candidate and account cache.
                 cache.setQueryData(

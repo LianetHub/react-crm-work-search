@@ -10,13 +10,7 @@ interface AutoloadCityRowProps {
     city: City;
     p: Pick<
         AutoloadViewProps,
-        | 'source'
-        | 'drafts'
-        | 'onChange'
-        | 'errors'
-        | 'hiddenIds'
-        | 'onHiddenChange'
-        | 'dirty'
+        'source' | 'drafts' | 'onChange' | 'errors' | 'onHiddenChange' | 'dirty'
     >;
     busy: boolean;
 }
@@ -27,7 +21,7 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
     busy,
 }) => {
     const draft = (p.drafts[city.id] ?? cityDraft(city))[p.source];
-    const hidden = p.hiddenIds.has(city.id);
+    const hidden = city.isHidden;
     const action = hidden ? 'Вернуть' : 'Скрыть';
     const sourceLabel = p.source === 'work' ? 'Work.ua' : 'Robota.ua';
     return (
@@ -41,11 +35,11 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                     <button
                         type="button"
                         className={`crm-element ${styles.visibility}`}
-                        aria-label={`${action} ${city.name} в списке ${sourceLabel}`}
+                        aria-label={`${action} ${city.name} для обоих источников`}
                         title={
                             p.dirty
                                 ? 'Сначала сохраните или сбросьте изменения'
-                                : 'Только в этом браузере. Автовыгрузка не изменится.'
+                                : 'Для Work.ua и Robota.ua. Автовыгрузка не изменится.'
                         }
                         disabled={busy || p.dirty}
                         onClick={() => p.onHiddenChange(city.id, !hidden)}

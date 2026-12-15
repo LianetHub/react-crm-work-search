@@ -66,6 +66,7 @@ export interface Candidate {
     personal?: {
         comment: string | null;
         status: Status;
+        statusChangedAt: string | null;
         callAt: string | null;
         callReminderRead: boolean;
     } | null;
@@ -204,6 +205,7 @@ export interface PendingCity {
 }
 export interface City {
     id: number;
+    isHidden: boolean;
     name: string;
     sources: Record<Source, SourceSettings & { processedAt: string | null }>;
 }
@@ -214,6 +216,7 @@ export interface CatalogCityOption {
 }
 export interface CityInput {
     name: string;
+    isHidden?: boolean;
     catalogKey?: string;
     sources?: Partial<Record<Source, Partial<SourceSettings>>>;
 }
@@ -354,7 +357,7 @@ export interface Services {
     cities: {
         active(): Task<CityOption[]>;
         search(query: string): Task<CatalogCityOption[]>;
-        list(): Task<City[]>;
+        list(isHidden?: boolean): Task<City[]>;
         pending(source: Source): Task<PendingCity[]>;
         detail(id: number): Task<City>;
         create(input: CityInput): Task<City>;

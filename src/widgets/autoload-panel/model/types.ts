@@ -6,6 +6,7 @@ export type AutoloadState =
     | 'empty'
     | 'invalid'
     | 'duplicate'
+    | 'visibility-saving'
     | 'saving'
     | 'saveerror'
     | 'partial'

@@ -44,6 +44,7 @@ it('serializes explicit CityWrite fields and does not expose city deletion', asy
         return new Response(
             JSON.stringify({
                 id: 77,
+                is_hidden: false,
                 name: 'Киев',
                 work_ua_id: 'kyiv',
                 work_ua_age_from: 18,
@@ -98,4 +99,56 @@ it('serializes explicit CityWrite fields and does not expose city deletion', asy
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(s.cities).not.toHaveProperty('remove');
     expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('loads every hidden page for both sources, while the review queue only requests visible cities', async () => {
+    const reads: string[] = [];
+    const api = createApiServices(async (path) => {
+        const params = new URL(path, 'https://example.test').searchParams;
+        const site = params.get('source')!;
+        const current = Number(params.get(site + '_page'));
+        const hidden = params.get('is_hidden');
+        reads.push([site, current, hidden].join('/'));
+        const total = hidden ? 2 : 1;
+        const item = {
+            id: current,
+            name: 'Город ' + current,
+            is_hidden: hidden === 'true',
+            source_id: String(current),
+            age_from: null,
+            age_to: null,
+            enabled: site === 'work_ua',
+            remote: false,
+            processed_at: null,
+            pending_resumes_count: 5,
+        };
+        return Response.json({
+            [site]: {
+                count: total,
+                current_page: current,
+                total_pages: total,
+                page_size: 1,
+                items_on_page: 1,
+                next: null,
+                previous: null,
+                results: [item],
+            },
+        });
+    });
+    const hidden = data(await api.cities.list(true));
+    expect(hidden.map((city) => city.id)).toEqual([1, 2]);
+    expect(hidden[1]).toMatchObject({
+        isHidden: true,
+        sources: { work: { enabled: true }, robotaua: { enabled: false } },
+    });
+    expect(reads.sort()).toEqual([
+        'robota_ua/1/true',
+        'robota_ua/2/true',
+        'work_ua/1/true',
+        'work_ua/2/true',
+    ]);
+    expect(data(await api.cities.pending('work'))).toEqual([
+        { id: 1, name: 'Город 1', count: 5 },
+    ]);
+    expect(reads.at(-1)).toBe('work_ua/1/');
 });

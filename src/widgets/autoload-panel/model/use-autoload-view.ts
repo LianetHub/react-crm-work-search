@@ -5,7 +5,13 @@ import type { AutoloadViewProps } from '../model/view-props';
 export function useAutoloadView(p: AutoloadViewProps) {
     const narrow = useNarrowViewport();
 
-    const busy = ['loading', 'saving', 'adding', 'deleting'].includes(p.state);
+    const busy = [
+        'loading',
+        'saving',
+        'adding',
+        'deleting',
+        'visibility-saving',
+    ].includes(p.state);
 
     const result = ['error', 'offline', 'unavailable'].includes(p.state);
 

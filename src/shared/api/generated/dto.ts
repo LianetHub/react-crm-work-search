@@ -1,5 +1,5 @@
 // Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 675055f0b5b08472bfb8781ce294b0094ee3ef7996ea92c8be48b1f227b80ae9
+// SHA256: 8fa76265c7d0295480b7fa530971f63eaf270190adf683a3474cbdf462e42311
 export type ActiveSubscription = {
   /** ID подписки в базе сервиса. */
   id: number;
@@ -76,6 +76,8 @@ export type AdminCitySource = {
   id: number;
   /** Название города в нашей базе. */
   name: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden: boolean;
   /** ID города на выбранном сайте; пустая строка означает, что он не указан. */
   source_id: string;
   /** Нижняя возрастная граница поиска для источника; null означает, что она не задана. */
@@ -96,6 +98,8 @@ export type AdminCitySourceRequest = {
   id: number;
   /** Название города в нашей базе. */
   name: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden: boolean;
   /** ID города на выбранном сайте; пустая строка означает, что он не указан. */
   source_id: string;
   /** Нижняя возрастная граница поиска для источника; null означает, что она не задана. */
@@ -376,6 +380,8 @@ export type CityRead = {
   id: number;
   /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden: boolean;
   /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id: string;
   /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
@@ -405,6 +411,8 @@ export type CityReadRequest = Record<string, unknown>;
 export type CityWrite = {
   /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden?: boolean;
   /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
   /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
@@ -429,6 +437,8 @@ export type CityWrite = {
 export type CityWriteRequest = {
   /** Название города в нашей базе; обязательное непустое поле. */
   name: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden?: boolean;
   /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
   /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
@@ -519,6 +529,8 @@ export type ClientPersonalNote = {
   comment: string | null;
   /** Личный статус пользователя для резюме. */
   status: StatusEnum;
+  /** Время последней установки статуса текущим пользователем; null, если оно неизвестно или статус не устанавливался. Format: date-time */
+  status_changed_at: string | null;
   /** Дата и время личного созвона; null означает, что созвон не назначен или удаляется. Format: date-time */
   call_at: string | null;
   /** Прочитано ли личное напоминание о созвоне. */
@@ -912,6 +924,8 @@ export type PatchedAdminUserManageRequest = {
 export type PatchedCityWrite = {
   /** Название города в нашей базе; обязательное непустое поле. */
   name?: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden?: boolean;
   /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
   /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
@@ -936,6 +950,8 @@ export type PatchedCityWrite = {
 export type PatchedCityWriteRequest = {
   /** Название города в нашей базе; обязательное непустое поле. */
   name?: string;
+  /** Скрыт ли город в списке администратора; по умолчанию false. Не влияет на активность источников. */
+  is_hidden?: boolean;
   /** ID города на сайте Work.ua; пустая строка означает, что он не указан. */
   work_ua_id?: string;
   /** Нижняя возрастная граница поиска Work.ua от 14 до 65 лет; null — не задана. */
@@ -1618,6 +1634,7 @@ export interface Operations {
   admin_cities_list: {
     input: {
       query?: {
+        is_hidden?: boolean;
         page_size?: number;
         robota_ua_page?: number;
         source?: Array<'robota_ua' | 'work_ua'>;

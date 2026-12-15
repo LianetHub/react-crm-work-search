@@ -1,4 +1,4 @@
-import { useHiddenCities } from './use-hidden-cities';
+import { useToasts } from '@/shared/ui/toasts';
 import { useSearchParams } from 'react-router-dom';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -102,6 +102,34 @@ const age = (value: string) => {
     return NaN;
 };
 
+// The Regions editor needs both sets to keep drafts when switching filters
+// and to find an existing nationwide record even when it is hidden.
+async function loadRegions(): Promise<Result<City[]>> {
+    const [visible, hidden] = await Promise.all([
+        runtime.services.cities.list(),
+        runtime.services.cities.list(true),
+    ]);
+    if (visible.kind !== 'ok') {
+        return visible;
+    }
+    if (hidden.kind !== 'ok') {
+        return hidden;
+    }
+    const ids = new Set(visible.data.map((city) => city.id));
+    if (hidden.data.some((city) => ids.has(city.id))) {
+        return {
+            kind: 'error',
+            code: 'contract',
+            message: 'Видимость городов изменилась. Обновите список.',
+        };
+    }
+    return ok(
+        [...visible.data, ...hidden.data].sort(
+            (a, b) => a.name.localeCompare(b.name, 'uk') || a.id - b.id,
+        ),
+    );
+}
+
 export function useAutoloadPage(): AutoloadViewProps {
     const { profile } = useServiceSession();
     const [params, setParams] = useSearchParams();
@@ -109,6 +137,7 @@ export function useAutoloadPage(): AutoloadViewProps {
         params.get('source') === 'robotaua' ? 'robotaua' : 'work';
 
     const cache = useQueryClient();
+    const { notify } = useToasts();
 
     const guard = useNavigationGuard();
 
@@ -116,7 +145,7 @@ export function useAutoloadPage(): AutoloadViewProps {
 
     const data = useQuery({
         queryKey: key,
-        queryFn: runtime.services.cities.list,
+        queryFn: loadRegions,
         enabled: profile?.role === 'admin',
         refetchOnWindowFocus: false,
     });
@@ -144,19 +173,15 @@ export function useAutoloadPage(): AutoloadViewProps {
     const discarded = useRef(false);
 
     const [visibility, setVisibility] = useState('enabled');
-    const { hiddenIds, setHidden } = useHiddenCities(profile?.id, source);
     const visibleCities = filterCities(cities, query).filter((city) => {
-        if (city.id === remoteCity?.id) {
+        if (visibility === 'hidden') {
+            return city.isHidden;
+        }
+        if (city.isHidden || city.id === remoteCity?.id) {
             return false;
         }
-        if (visibility === 'all') {
-            return true;
-        }
-        if (visibility === 'hidden') {
-            return hiddenIds.has(city.id);
-        }
         return (
-            !hiddenIds.has(city.id) &&
+            visibility === 'all' ||
             city.sources[source].enabled === (visibility === 'enabled')
         );
     });
@@ -177,7 +202,9 @@ export function useAutoloadPage(): AutoloadViewProps {
 
     const dirty = dirtyCities.length > 0;
 
-    const busy = ['saving', 'adding', 'deleting'].includes(operation ?? '');
+    const busy = ['saving', 'adding', 'deleting', 'visibility-saving'].includes(
+        operation ?? '',
+    );
 
     useLayoutEffect(
         () =>
@@ -216,7 +243,9 @@ export function useAutoloadPage(): AutoloadViewProps {
 
             return 'error';
         }
-        if (!cities.some((city) => city.id !== remoteCity?.id)) {
+        if (
+            !cities.some((city) => city.isHidden || city.id !== remoteCity?.id)
+        ) {
             return 'empty';
         }
         if (!visibleCities.length) {
@@ -244,6 +273,67 @@ export function useAutoloadPage(): AutoloadViewProps {
                 queryKey: [key],
                 refetchType: 'none',
             });
+        }
+    }
+
+    async function setHidden(id: number, isHidden: boolean) {
+        if (lock.current || dirty) {
+            return;
+        }
+        lock.current = true;
+        setOperation('visibility-saving');
+        setMessage(undefined);
+        try {
+            await cache.cancelQueries({ queryKey: key });
+            const result = await runtime.services.cities.update(id, {
+                isHidden,
+            });
+            if (
+                result.kind !== 'ok' ||
+                result.data.id !== id ||
+                result.data.isHidden !== isHidden
+            ) {
+                if (alive.current) {
+                    notify({
+                        title: isHidden
+                            ? 'Не удалось скрыть город'
+                            : 'Не удалось вернуть город',
+                        text:
+                            result.kind === 'error'
+                                ? result.message
+                                : 'Обновите список и повторите попытку.',
+                        tone: 'danger',
+                    });
+                }
+                return;
+            }
+            updateCities((items) =>
+                items.map((city) => (city.id === id ? result.data : city)),
+            );
+            if (alive.current) {
+                notify({
+                    title: isHidden
+                        ? 'Город скрыт для обоих источников'
+                        : 'Город возвращён в список',
+                    text: isHidden
+                        ? 'Вернуть город можно через фильтр «Скрытые». Автовыгрузка не изменилась.'
+                        : undefined,
+                    tone: 'success',
+                });
+            }
+        } catch {
+            if (alive.current) {
+                notify({
+                    title: 'Не удалось изменить видимость города',
+                    text: 'Повторите попытку.',
+                    tone: 'danger',
+                });
+            }
+        } finally {
+            lock.current = false;
+            if (alive.current) {
+                setOperation(undefined);
+            }
         }
     }
 
@@ -446,20 +536,15 @@ export function useAutoloadPage(): AutoloadViewProps {
         },
         state,
         cities: visibleCities,
-        hiddenIds,
-        onHiddenChange: (id, hidden) => {
-            if (!lock.current && !dirty) {
-                setOperation(undefined);
-                setMessage(undefined);
-                setHidden(id, hidden);
-            }
-        },
+        onHiddenChange: (id, hidden) => void setHidden(id, hidden),
         visibility,
         onVisibility: (value) => {
             setOperation(undefined);
             setVisibility(value);
         },
-        hasCities: cities.some((city) => city.id !== remoteCity?.id),
+        hasCities: cities.some(
+            (city) => city.isHidden || city.id !== remoteCity?.id,
+        ),
         dirty,
         drafts,
         query,

@@ -403,6 +403,7 @@ async function setup(
             return json({ status });
         }
         const personal = {
+            status_changed_at: null,
             comment: note,
             status,
             call_at: callAt,
@@ -465,11 +466,15 @@ async function setup(
         if (path === '/api/v1/admin/audit-logs/') return json(list([]));
         if (path === '/api/v1/admin/cities/') {
             const site = url.searchParams.get('source')!;
+            if (url.searchParams.get('is_hidden') === 'true') {
+                return json({ [site]: list([]) });
+            }
             const city = {
                 id: 12,
                 name: 'Київ',
                 enabled: true,
                 remote: false,
+                is_hidden: false,
                 source_id: 'kyiv',
                 age_from: null,
                 age_to: null,
@@ -1398,6 +1403,7 @@ for (const theme of ['light', 'dark']) {
                     },
                     visible_at: stamp,
                     note: {
+                        status_changed_at: null,
                         comment: 'Заметка ' + id,
                         status: 'no_answer',
                         call_at: null,
@@ -1553,6 +1559,7 @@ test('carousel refreshes a changed status filter and retries a failed page immed
         },
         visible_at: stamp,
         note: {
+            status_changed_at: null,
             comment: '',
             status: 'no_answer',
             call_at: null,
@@ -1634,6 +1641,7 @@ test('a slow reminder does not block the next carousel card', async ({
         },
         visible_at: stamp,
         note: {
+            status_changed_at: null,
             status: 'new',
             call_at: null,
             call_reminder_read: false,
@@ -2024,9 +2032,26 @@ for (const theme of ['light', 'dark']) {
             };
             let fail = true;
             const patches: unknown[] = [];
+            const visibilityWrites: unknown[] = [];
+            let failHide = true;
             await page.route('**/api/v1/admin/cities/**', async (route) => {
                 if (route.request().method() === 'PATCH') {
                     const patch = route.request().postDataJSON();
+                    if ('is_hidden' in patch) {
+                        expect(apiPath(route.request().url())).toBe(
+                            '/api/v1/admin/cities/1/',
+                        );
+                        visibilityWrites.push(patch);
+                        if (failHide) {
+                            failHide = false;
+                            return route.fulfill({
+                                status: 503,
+                                json: { detail: 'Ошибка' },
+                            });
+                        }
+                        Object.assign(city, patch);
+                        return route.fulfill({ json: city });
+                    }
                     patches.push(patch);
                     if (fail) {
                         fail = false;
@@ -2042,10 +2067,18 @@ for (const theme of ['light', 'dark']) {
                 const q = new URL(route.request().url()).searchParams;
                 const site = q.get('source')!;
                 const current = Number(q.get(site + '_page'));
-                const row = current === 1 ? city : workOnly;
+                const hidden = q.get('is_hidden') === 'true';
+                const rows = [city, workOnly].filter(
+                    (item) => item.is_hidden === hidden,
+                );
+                const row = rows[current - 1];
+                if (!row) {
+                    return route.fulfill({ json: [{ [site]: list([], 1) }] });
+                }
                 const item = {
                     id: row.id,
                     name: row.name,
+                    is_hidden: row.is_hidden,
                     source_id: row[site + '_id'],
                     enabled: row[site + '_enabled'],
                     remote: row[site + '_remote'],
@@ -2055,7 +2088,7 @@ for (const theme of ['light', 'dark']) {
                     pending_resumes_count: 3,
                 };
                 return route.fulfill({
-                    json: [{ [site]: list([item], 1, 2, current) }],
+                    json: [{ [site]: list([item], 1, rows.length, current) }],
                 });
             });
             await page.goto('/admin/cities');
@@ -2121,8 +2154,13 @@ for (const theme of ['light', 'dark']) {
                 fullPage: true,
             });
             const hide = page.getByRole('button', {
-                name: 'Скрыть Київ в списке Work.ua',
+                name: 'Скрыть Київ для обоих источников',
             });
+            await hide.click();
+            await expect(
+                page.getByText('Не удалось скрыть город'),
+            ).toBeVisible();
+            await expect(firstCity.getByRole('switch')).toBeChecked();
             await hide.click();
             await expect(firstCity).toHaveCount(0);
             await page.reload();
@@ -2136,18 +2174,26 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByRole('button', { name: 'Robota.ua', exact: true })
                 .click();
+            await expect(firstCity.getByRole('switch')).not.toBeChecked();
+            await page
+                .getByRole('button', {
+                    name: 'Вернуть Київ для обоих источников',
+                })
+                .click();
+            await expect(firstCity).toHaveCount(0);
             await expect(
                 page.getByText('Нет городов в выбранной группе'),
             ).toBeVisible();
             await page
                 .getByRole('button', { name: 'Work.ua', exact: true })
                 .click();
-            await page
-                .getByRole('button', { name: 'Вернуть Київ в списке Work.ua' })
-                .click();
-            await expect(firstCity).toHaveCount(0);
             await page.reload();
             await expect(firstCity.getByRole('switch')).toBeChecked();
+            expect(visibilityWrites).toEqual([
+                { is_hidden: true },
+                { is_hidden: true },
+                { is_hidden: false },
+            ]);
             expect(patches).toEqual([]);
             await page.goto('/admin/settings/autoload?source=robotaua');
             await expect(page).toHaveURL(/admin\/regions\?source=robotaua$/);
@@ -2389,12 +2435,11 @@ test('December feedback opening any client view never writes status and manual s
         `https://www.work.ua/resumes/${resumeExample.external_id}/`,
     );
 
-    // The server still returns the most recently received resume first.
-    // After reload the older candidate just moved here should be at the top.
+    // The server ranks the older resume first after the status change.
     await page.route('**/api/v1/client/resumes/?*', (route) => {
         const url = new URL(route.request().url());
         const size = Number(url.searchParams.get('page_size')) || 5;
-        const rows = [13, 12].map((id) => ({
+        const rows = [12, 13].map((id) => ({
             ...resumeExample,
             id,
             source: 'work_ua',
@@ -2406,6 +2451,7 @@ test('December feedback opening any client view never writes status and manual s
             },
             visible_at: '2025-12-' + id + 'T08:00:00Z',
             note: {
+                status_changed_at: id === 12 ? stamp : null,
                 status: 'no_answer',
                 comment: null,
                 call_at: null,
@@ -2899,6 +2945,7 @@ for (const [theme, width] of [
                     source: first ? 'work_ua' : 'robota_ua',
                     visible_at: stamp,
                     note: {
+                        status_changed_at: null,
                         status: 'new',
                         call_at: null,
                         call_reminder_read: false,
@@ -3438,6 +3485,7 @@ for (const [theme, width] of [
             visible_at: '2026-12-14T10:00:00Z',
             phone: '+380501112233',
             note: {
+                status_changed_at: null,
                 status: 'new',
                 call_at: null,
                 call_reminder_read: false,
@@ -3627,6 +3675,7 @@ for (const [theme, width] of [
                     name: 'Київ',
                     enabled: true,
                     remote: false,
+                    is_hidden: false,
                     source_id: 'kyiv',
                     age_from: null,
                     age_to: null,
@@ -3736,6 +3785,7 @@ for (const [theme, width] of [
                     other_source_phone: [],
                 },
                 note: {
+                    status_changed_at: null,
                     status: 'new',
                     call_at: at,
                     comment: null,
@@ -3875,6 +3925,7 @@ for (const [theme, width] of [
         const writes: unknown[] = [];
         const saved = {
             id: 91,
+            is_hidden: false,
             work_ua_processed_at: null,
             robota_ua_processed_at: null,
         };
@@ -3883,11 +3934,15 @@ for (const [theme, width] of [
             const url = new URL(request.url());
             if (request.method() === 'GET') {
                 const site = url.searchParams.get('source')!;
+                if (url.searchParams.get('is_hidden') === 'true') {
+                    return route.fulfill({ json: { [site]: list([]) } });
+                }
                 const city = {
                     id: 12,
                     name: 'Київ',
                     enabled: true,
                     remote: true,
+                    is_hidden: false,
                     source_id: 'kyiv',
                     age_from: null,
                     age_to: null,
@@ -3997,6 +4052,7 @@ test('Upcoming calls show today and partial results during a slow scan across ta
             other_source_phone: [],
         },
         note: {
+            status_changed_at: null,
             status: 'new',
             call_at: at,
             comment: null,

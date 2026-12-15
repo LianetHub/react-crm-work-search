@@ -202,6 +202,7 @@ for (const theme of ['light', 'dark']) {
                                 id: 12,
                                 name: 'Київ',
                                 enabled: true,
+                                is_hidden: false,
                                 source_id: 'kyiv',
                                 processed_at: null,
                                 remote: false,
