@@ -23,7 +23,8 @@ export const ResumeEdit: FC<ResumeEditProps> = ({
     );
     return (
         <Dialog
-            title={`Редактирование резюме № ${candidate.id}`}
+            panelClassName={styles.panel}
+            title={`Редактирование резюме №\u00a0${candidate.id}`}
             onClose={onClose}
             disableBackdropClose
             cancelLabel="Отмена"

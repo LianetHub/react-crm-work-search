@@ -1,6 +1,40 @@
+.panel {
+    max-height: calc(100dvh - 2rem);
+    > :global(.crm-slot-dialog__body) {
+        min-height: 7rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        width: calc(100% + 2rem);
+        margin-inline: -1rem;
+        padding-inline: 1rem;
+    }
+    > :global(.crm-slot-dialog__actions) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        flex-shrink: 0;
+        > :global(.crm-action) {
+            width: 100%;
+        }
+    }
+    @media (max-width: 599px) {
+        padding: 1rem;
+        gap: 1rem;
+        > :global(.crm-section-title) {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            text-wrap: balance;
+            overflow-wrap: anywhere;
+        }
+        > :global(.crm-slot-dialog__actions) > :global(.crm-action) {
+            padding-inline: 0.5rem;
+        }
+    }
+}
+
 .fields {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
 
@@ -26,9 +60,5 @@
     }
     [role='alert'] {
         color: var(--color-danger);
-        grid-column: 1/-1;
-    }
-    @media (max-width: 599px) {
-        grid-template-columns: minmax(0, 1fr);
     }
 }

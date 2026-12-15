@@ -2749,7 +2749,38 @@ for (const [theme, width] of [
             .getByRole('button', { name: 'Редактировать резюме' })
             .click();
         const dialog = page.getByRole('dialog');
-        await dialog.getByLabel('ФИО', { exact: true }).fill('Пример');
+        const name = dialog.getByLabel('ФИО', { exact: true });
+        const city = dialog.locator('#edit-search-city');
+        const cancel = dialog.getByRole('button', {
+            name: 'Отмена',
+            exact: true,
+        });
+        const save = dialog.getByRole('button', {
+            name: 'Сохранить',
+            exact: true,
+        });
+        if (width === 390) {
+            await page.setViewportSize({ width: 320, height: 568 });
+        }
+        const cityBox = (await city.boundingBox())!;
+        const nameBox = (await name.boundingBox())!;
+        const cancelBox = (await cancel.boundingBox())!;
+        const saveBox = (await save.boundingBox())!;
+        expect(nameBox.y).toBeGreaterThan(cityBox.y + cityBox.height);
+        expect(nameBox.width).toBeCloseTo(cityBox.width, 0);
+        expect(saveBox.y).toBe(cancelBox.y);
+        expect(saveBox.width).toBeCloseTo(cancelBox.width, 0);
+        expect(cancelBox.x).toBeCloseTo(nameBox.x, 0);
+        expect(saveBox.x + saveBox.width).toBeCloseTo(
+            nameBox.x + nameBox.width,
+            0,
+        );
+        await expect(cancel).toBeInViewport();
+        await page.screenshot({ path: info.outputPath('editor-top.png') });
+        if (width === 390) {
+            await page.setViewportSize({ width, height: 900 });
+        }
+        await name.fill('Пример');
         await page.locator('#edit-search-city').click();
         await page.getByRole('option', { name: 'Львів' }).click();
         await dialog.getByLabel('Возраст', { exact: true }).fill('61');
@@ -2758,10 +2789,13 @@ for (const [theme, width] of [
                 dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
             )
             .toBe(true);
-        await page.screenshot({ path: info.outputPath('editor.png') });
         await dialog
-            .getByRole('button', { name: 'Сохранить', exact: true })
-            .click();
+            .getByText('Фото кандидата', { exact: false })
+            .first()
+            .scrollIntoViewIfNeeded();
+        await expect(save).toBeInViewport();
+        await page.screenshot({ path: info.outputPath('editor.png') });
+        await save.click();
         await expect(dialog).toHaveCount(0);
         expect(payload).toEqual({
             full_name: 'Пример',
