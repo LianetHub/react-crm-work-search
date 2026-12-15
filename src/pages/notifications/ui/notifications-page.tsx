@@ -13,17 +13,25 @@ function Feed() {
 
 export function NotificationsPage() {
     const [params, setParams] = useSearchParams();
-    const today = params.get('view') === 'calls';
+    const view = params.get('view');
+    const today = view === 'calls';
+    const upcoming = view === 'upcoming';
+    const feed = !today && !upcoming;
+    let subtitle = 'Новые кандидаты, подписки и напоминания';
+    if (today) {
+        subtitle =
+            'Все звонки на текущие сутки по киевскому времени, включая прочитанные напоминания';
+    }
+    if (upcoming) {
+        subtitle =
+            'Ближайшие звонки идут первыми. Даты и время указаны по Киеву.';
+    }
     return (
         <div className={styles.page}>
             <PageHeader
                 className={styles.heading}
                 title="Уведомления"
-                subtitle={
-                    today
-                        ? 'Все звонки на текущие сутки по киевскому времени, включая прочитанные напоминания'
-                        : 'Новые кандидаты, подписки и напоминания'
-                }
+                subtitle={subtitle}
             />
             <div
                 className={styles.tabs}
@@ -31,8 +39,8 @@ export function NotificationsPage() {
                 aria-label="Раздел уведомлений"
             >
                 <Button
-                    variant={today ? 'secondary' : 'primary'}
-                    aria-pressed={!today}
+                    variant={feed ? 'primary' : 'secondary'}
+                    aria-pressed={feed}
                     onClick={() => setParams({})}
                 >
                     Уведомления
@@ -44,8 +52,15 @@ export function NotificationsPage() {
                 >
                     Перезвоны сегодня
                 </Button>
+                <Button
+                    variant={upcoming ? 'primary' : 'secondary'}
+                    aria-pressed={upcoming}
+                    onClick={() => setParams({ view: 'upcoming' })}
+                >
+                    Все предстоящие
+                </Button>
             </div>
-            {today ? <ScheduledCalls /> : <Feed />}
+            {feed ? <Feed /> : <ScheduledCalls upcoming={upcoming} />}
         </div>
     );
 }

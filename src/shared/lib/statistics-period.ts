@@ -72,7 +72,16 @@ export function validCalendarDate(date: string): boolean {
 }
 
 export function localMidnight(date: string): string {
-    const wall = Date.parse(`${date}T00:00:00.000Z`);
+    return kyivInstant(date, '00:00');
+}
+
+export function kyivTime(instant: string | number): string {
+    const value = parts(instant);
+    return value.hour + ':' + value.minute;
+}
+
+export function kyivInstant(date: string, time: string): string {
+    const wall = Date.parse(date + 'T' + time + ':00.000Z');
     let guess = wall;
 
     for (let index = 0; index < 3; index += 1) {

@@ -27,31 +27,35 @@ export function createCitiesServices(
 ): Pick<Services, 'cities'> {
     function readSource(source: Source): Task<AdminCitySource[]> {
         const site = apiSource(source);
-        return readPages<AdminCitySource>(async (current) => {
-            const result = await wire('admin_cities_list', {
-                query: {
-                    source: [site],
-                    page_size: 100,
-                    [site + '_page']: current,
-                },
-            });
-            if (result.kind !== 'ok') {
-                return result;
-            }
-            const groups = Array.isArray(result.data)
-                ? result.data
-                : [result.data];
-            const matching = groups.filter((group) => group[site]);
-            const group = matching[0]?.[site];
-            if (!group || matching.length !== 1) {
-                return {
-                    kind: 'error',
-                    code: 'contract',
-                    message: 'Не удалось определить список городов источника',
-                };
-            }
-            return ok(group);
-        });
+        return readPages<AdminCitySource, AdminCitySource>(
+            async (current) => {
+                const result = await wire('admin_cities_list', {
+                    query: {
+                        source: [site],
+                        page_size: 100,
+                        [site + '_page']: current,
+                    },
+                });
+                if (result.kind !== 'ok') {
+                    return result;
+                }
+                const groups = Array.isArray(result.data)
+                    ? result.data
+                    : [result.data];
+                const matching = groups.filter((group) => group[site]);
+                const group = matching[0]?.[site];
+                if (!group || matching.length !== 1) {
+                    return {
+                        kind: 'error',
+                        code: 'contract',
+                        message:
+                            'Не удалось определить список городов источника',
+                    };
+                }
+                return ok(group);
+            },
+            (item) => item,
+        );
     }
     return {
         cities: {

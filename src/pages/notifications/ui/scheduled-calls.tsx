@@ -1,8 +1,5 @@
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useServiceSession } from '@/app/hooks';
-import { runtime } from '@/app/runtime';
+import { Link } from 'react-router-dom';
+import { useScheduledCalls } from '../model/use-scheduled-calls';
 import type { ScheduledCall } from '@/shared/api/contracts';
 import {
     CallbackReminderDialog,
@@ -14,7 +11,15 @@ import { ResultState } from '@/shared/ui/result-state';
 import { SkeletonBar } from '@/shared/ui/skeleton';
 import styles from './calls.module.scss';
 
-function CallRow({ call, owner }: { call: ScheduledCall; owner?: string }) {
+function CallRow({
+    call,
+    owner,
+    showDate,
+}: {
+    call: ScheduledCall;
+    owner?: string;
+    showDate: boolean;
+}) {
     const reminder = useCandidateReminder(
         call.candidateId,
         owner,
@@ -34,6 +39,13 @@ function CallRow({ call, owner }: { call: ScheduledCall; owner?: string }) {
                     minute: '2-digit',
                     timeZone: 'Europe/Kyiv',
                 })}
+                {showDate && (
+                    <span className={styles.date}>
+                        {new Date(call.dueAt).toLocaleDateString('ru-RU', {
+                            timeZone: 'Europe/Kyiv',
+                        })}
+                    </span>
+                )}
             </time>
             <div className={styles.details}>
                 <Link
@@ -75,6 +87,7 @@ function CallRow({ call, owner }: { call: ScheduledCall; owner?: string }) {
             {reminder.reminderOpen && (
                 <CallbackReminderDialog
                     initialDueAt={call.dueAt}
+                    useKyivTime
                     onClose={reminder.closeReminder}
                     onConfirm={reminder.scheduleCallbackReminder}
                 />
@@ -83,32 +96,27 @@ function CallRow({ call, owner }: { call: ScheduledCall; owner?: string }) {
     );
 }
 
-export function ScheduledCalls() {
-    const { profile } = useServiceSession();
-    const [params, setParams] = useSearchParams();
-    const requested = Number(params.get('page'));
-    const page =
-        Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
-    const query = useQuery({
-        queryKey: ['scheduled-calls', profile?.id, page],
-        queryFn: () =>
-            runtime.services.notifications.scheduled({ page, pageSize: 9 }),
-        enabled: !!profile,
-        refetchInterval: 60000,
-    });
-    const result = query.data;
-    const data = result?.kind === 'ok' ? result.data : undefined;
-    useEffect(() => {
-        if (
-            page > 1 &&
-            ((result?.kind === 'error' && result.status === 404) ||
-                (data && !data.items.length))
-        ) {
-            setParams({ view: 'calls' }, { replace: true });
-        }
-    }, [page, data, result, setParams]);
+export function ScheduledCalls({ upcoming }: { upcoming: boolean }) {
+    const { data, owner, page, pageSize, query, onPage } =
+        useScheduledCalls(upcoming);
     return (
         <section className={styles.page}>
+            {upcoming && (
+                <div className={styles.refresh}>
+                    {query.isFetching && (
+                        <span role="status">Проверяем расписание…</span>
+                    )}
+                    {data && (
+                        <Button
+                            variant="secondary"
+                            disabled={query.isFetching}
+                            onClick={() => void query.refetch()}
+                        >
+                            Обновить
+                        </Button>
+                    )}
+                </div>
+            )}
             {query.isPending && <SkeletonBar height={64} />}
             {!query.isPending && !data && (
                 <ResultState
@@ -120,7 +128,11 @@ export function ScheduledCalls() {
             )}
             {data && !data.items.length && (
                 <ResultState
-                    title="На сегодня нет перезвонов"
+                    title={
+                        upcoming
+                            ? 'Нет предстоящих перезвонов'
+                            : 'На сегодня нет перезвонов'
+                    }
                     text="Назначьте время звонка в карточке кандидата."
                 />
             )}
@@ -131,7 +143,8 @@ export function ScheduledCalls() {
                             <CallRow
                                 key={call.candidateId}
                                 call={call}
-                                owner={profile?.id}
+                                owner={owner}
+                                showDate={upcoming}
                             />
                         ))}
                     </div>
@@ -139,13 +152,8 @@ export function ScheduledCalls() {
                         <Pagination
                             page={page}
                             pageCount={data.totalPages}
-                            pageSize={9}
-                            onPageChange={(value) =>
-                                setParams({
-                                    view: 'calls',
-                                    page: String(value),
-                                })
-                            }
+                            pageSize={pageSize}
+                            onPageChange={onPage}
                         />
                     )}
                 </>

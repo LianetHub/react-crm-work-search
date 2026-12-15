@@ -1,5 +1,12 @@
+import { readPages } from './read-pages';
+import type { ClientResumeRead } from '../generated/dto';
 import type { WireClient } from '../wire';
-import { ok, type Services, type Status } from '../contracts';
+import {
+    ok,
+    type Services,
+    type Status,
+    type ScheduledCall,
+} from '../contracts';
 import { candidateRequest, apiSource } from '../query';
 import { map, candidate, page, knownSource } from '../mappers';
 import { RESUME_STATUS_CODES } from '../types';
@@ -117,6 +124,41 @@ export function createClientResumesServices(
             },
         },
         notifications: {
+            upcoming: (signal) => {
+                // call_at is independent of status, comment and reminder read state.
+                // Oldest first keeps new publications off the pages already scanned.
+                return readPages<ClientResumeRead, ScheduledCall>(
+                    (current) => {
+                        signal?.throwIfAborted();
+                        return wire(
+                            'client_resumes_list',
+                            {
+                                query: {
+                                    page: current,
+                                    page_size: 100,
+                                    ordering: 'oldest',
+                                },
+                            },
+                            signal,
+                        );
+                    },
+                    (row) => {
+                        const dueAt = row.note.call_at;
+                        if (!dueAt || Date.parse(dueAt) <= Date.now()) {
+                            return undefined;
+                        }
+                        return {
+                            candidateId: row.id,
+                            fullName: row.full_name,
+                            jobTitle: row.job_title,
+                            city: row.residence_city,
+                            source: row.source,
+                            phone: row.phone,
+                            dueAt,
+                        };
+                    },
+                );
+            },
             scheduled: async ({ page: current, pageSize }) =>
                 map(
                     await wire('client_calls_list', {

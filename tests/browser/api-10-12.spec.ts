@@ -3542,3 +3542,156 @@ for (const [theme, width] of [
         },
     );
 }
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+] as const) {
+    test(
+        'All upcoming callbacks include tomorrow, sort and move across pages / ' +
+            theme,
+        async ({ page }, info) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.addInitScript(
+                (value) => localStorage.setItem('crm-theme', value),
+                theme,
+            );
+            const fixture = await setup(page, 'client');
+            await page.clock.setFixedTime(new Date('2026-12-15T20:00:00Z'));
+            const reads: number[] = [];
+            const contact = (id: number, at: string | null) => ({
+                ...resumeExample,
+                id,
+                full_name: 'Звонок ' + id,
+                source: id % 2 ? 'work_ua' : 'robota_ua',
+                visible_at: stamp,
+                duplicates: {
+                    external_id: [],
+                    same_source_phone: [],
+                    other_source_phone: [],
+                },
+                note: {
+                    status: 'new',
+                    call_at: at,
+                    comment: null,
+                    call_reminder_read: true,
+                },
+            });
+            const rows = [
+                ...Array.from({ length: 8 }, (_, index) =>
+                    contact(80 - index, '2026-12-18T18:00:00Z'),
+                ),
+                contact(1, null),
+                contact(2, '2026-12-15T19:59:00Z'),
+                contact(12, '2026-12-15T22:15:00Z'),
+                contact(13, '2026-12-15T21:15:00Z'),
+            ];
+            await page.route('**/client/resumes/?*', (route) => {
+                const params = new URL(route.request().url()).searchParams;
+                if (params.get('ordering') !== 'oldest') {
+                    return route.fallback();
+                }
+                const number = Number(params.get('page'));
+                reads.push(number);
+                expect(params.get('page_size')).toBe('100');
+                expect(params.has('status') || params.has('has_note')).toBe(
+                    false,
+                );
+                return route.fulfill({
+                    json: list(
+                        rows.slice((number - 1) * 6, number * 6),
+                        6,
+                        rows.length,
+                        number,
+                    ),
+                });
+            });
+            await page.goto('/app/notifications');
+            expect(reads).toEqual([]);
+            await page.getByRole('button', { name: 'Все предстоящие' }).click();
+            const links = page.getByRole('link', { name: /Звонок / });
+            await expect(links).toHaveText([
+                'Звонок 13',
+                'Звонок 12',
+                ...Array.from({ length: 7 }, (_, i) => 'Звонок ' + (73 + i)),
+            ]);
+            await expect(
+                page.getByText('16.12.2026', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByText('15.12.2026', { exact: true }),
+            ).toBeVisible();
+            expect(
+                await page.evaluate(
+                    () => document.documentElement.scrollWidth <= innerWidth,
+                ),
+            ).toBe(true);
+            // StrictMode may abort the first request while mounting the tab.
+            const initialReads = [...reads];
+            expect(initialReads.slice(-2)).toEqual([1, 2]);
+            await page.screenshot({ path: info.outputPath('upcoming.png') });
+            await page
+                .getByRole('button', { name: 'Страница 2', exact: true })
+                .click();
+            await expect(links).toHaveText(['Звонок 80']);
+            await page
+                .getByRole('button', { name: 'Страница 1', exact: true })
+                .click();
+            await page
+                .getByRole('button', { name: 'Перенести', exact: true })
+                .nth(1)
+                .click();
+            const dialog = page.getByRole('dialog');
+            await expect(
+                dialog.getByText('00:15', { exact: true }),
+            ).toBeVisible();
+            await dialog
+                .getByRole('listbox', { name: 'Часы' })
+                .getByRole('option', { name: '10', exact: true })
+                .click();
+            await dialog.getByRole('button', { name: 'Применить' }).click();
+            await expect(
+                page.getByText('10:15', { exact: true }),
+            ).toBeVisible();
+            expect(
+                fixture.requests
+                    .filter(
+                        (r) => r.path.endsWith('/call/') && r.method === 'PUT',
+                    )
+                    .at(-1)?.body,
+            ).toEqual({ call_at: '2026-12-16T08:15:00.000Z' });
+            await page
+                .getByRole('button', { name: 'Отменить', exact: true })
+                .nth(1)
+                .click();
+            await expect(
+                page.getByRole('link', { name: 'Звонок 12', exact: true }),
+            ).toHaveCount(0);
+            await expect(links.last()).toHaveText('Звонок 80');
+            // Move the remaining call from late tonight to tomorrow in Kyiv.
+            await page
+                .getByRole('button', { name: 'Перенести', exact: true })
+                .first()
+                .click();
+            await expect(
+                dialog.getByText('23:15', { exact: true }),
+            ).toBeVisible();
+            await dialog.getByLabel('16 декабря 2026', { exact: true }).click();
+            await dialog.getByRole('button', { name: 'Применить' }).click();
+            await expect(
+                page.getByText('16.12.2026', { exact: true }),
+            ).toBeVisible();
+            await expect(
+                page.getByText('15.12.2026', { exact: true }),
+            ).toHaveCount(0);
+            expect(
+                fixture.requests
+                    .filter(
+                        (r) => r.path.endsWith('/call/') && r.method === 'PUT',
+                    )
+                    .at(-1)?.body,
+            ).toEqual({ call_at: '2026-12-16T21:15:00.000Z' });
+            expect(reads).toEqual(initialReads);
+        },
+    );
+}

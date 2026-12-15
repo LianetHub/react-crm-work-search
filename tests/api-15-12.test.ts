@@ -244,3 +244,32 @@ test('a short queue can end in the first mixed batch, even when the other site h
     });
     expect(reads).toBe(1);
 });
+
+test('upcoming calls do not expose incomplete results on failure, repeated IDs or moving page boundaries', async () => {
+    const example = Object.values(
+        spec.paths['/api/v1/client/resumes/{id}/'].get.responses['200'].content[
+            'application/json'
+        ].examples,
+    )[0].value;
+    const call = {
+        ...example,
+        id: 1,
+        note: { ...example.note, call_at: '2099-01-01T10:00:00Z' },
+    };
+    for (const next of [
+        () => Response.json(group([call], 2, 3)),
+        () => Response.json(group([], 2, 2)),
+        () => Response.json({ detail: 'Error' }, { status: 503 }),
+    ]) {
+        let reads = 0;
+        const api = createApiServices(async () =>
+            ++reads === 1
+                ? Response.json(group([call, { ...call, id: 2 }], 1, 3))
+                : next(),
+        );
+        expect(await api.notifications.upcoming()).toMatchObject({
+            kind: 'error',
+        });
+        expect(reads).toBe(2);
+    }
+});

@@ -1,3 +1,4 @@
+import type { Result, ScheduledCall } from '@/shared/api/contracts';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runtime } from '@/app/runtime';
@@ -69,9 +70,35 @@ export function useCandidateReminder(
                 ['candidates', input.owner, 'call', input.candidateId],
                 result,
             );
-            void cache.invalidateQueries({
-                queryKey: ['scheduled-calls', input.owner],
-            });
+            const futureKey = ['scheduled-calls', input.owner, 'upcoming'];
+            const dueAt = result.data.dueAt;
+            // A confirmed move or cancellation can update the loaded schedule
+            // without re-reading every candidate. A new call needs the contact data.
+            const future =
+                cache.getQueryData<Result<ScheduledCall[]>>(futureKey);
+            const moved =
+                future?.kind === 'ok'
+                    ? future.data.find(
+                          (call) => call.candidateId === input.candidateId,
+                      )
+                    : undefined;
+            if (future?.kind === 'ok' && moved) {
+                void cache.cancelQueries({ queryKey: futureKey });
+                const items = future.data.filter(
+                    (call) => call.candidateId !== input.candidateId,
+                );
+                if (dueAt) {
+                    items.push({ ...moved, dueAt });
+                }
+                cache.setQueryData(futureKey, { kind: 'ok', data: items });
+                void cache.invalidateQueries({
+                    queryKey: ['scheduled-calls', input.owner, 'today'],
+                });
+            } else {
+                void cache.invalidateQueries({
+                    queryKey: ['scheduled-calls', input.owner],
+                });
+            }
             void cache.invalidateQueries({
                 queryKey: ['notification-events', input.owner],
             });

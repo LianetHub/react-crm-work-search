@@ -7,11 +7,13 @@ interface Group<T> {
     total_pages: number;
 }
 
-// Never present a partial, duplicated or shifting city queue as a complete list.
-export async function readPages<T extends { id: number }>(
+// Keep IDs for consistency checks, but retain only data needed by the caller.
+export async function readPages<T extends { id: number }, U>(
     load: (current: number) => Task<Group<T>>,
-): Task<T[]> {
-    const items = new Map<number, T>();
+    select: (item: T) => U | undefined,
+): Task<U[]> {
+    const seen = new Set<number>();
+    const items: U[] = [];
     let count: number | undefined;
     const incomplete = {
         kind: 'error',
@@ -30,15 +32,19 @@ export async function readPages<T extends { id: number }>(
             return incomplete;
         }
         for (const item of group.results) {
-            if (items.has(item.id)) {
+            if (seen.has(item.id)) {
                 return incomplete;
             }
-            items.set(item.id, item);
+            seen.add(item.id);
+            const value = select(item);
+            if (value !== undefined) {
+                items.push(value);
+            }
         }
         if (current >= group.total_pages) {
-            return items.size === count ? ok([...items.values()]) : incomplete;
+            return seen.size === count ? ok(items) : incomplete;
         }
-        if (!group.results.length || items.size >= count) {
+        if (!group.results.length || seen.size >= count) {
             return incomplete;
         }
     }
