@@ -2113,6 +2113,35 @@ for (const theme of ['light', 'dark']) {
                 path: info.outputPath('regions.png'),
                 fullPage: true,
             });
+            const hide = page.getByRole('button', {
+                name: 'Скрыть Київ в списке Work.ua',
+            });
+            await hide.click();
+            await expect(firstCity).toHaveCount(0);
+            await page.reload();
+            await expect(regions.getByText('Львів')).toBeVisible();
+            await expect(firstCity).toHaveCount(0);
+            await page.locator('#region-visibility').click();
+            await page
+                .getByRole('option', { name: 'Скрытые', exact: true })
+                .click();
+            await expect(firstCity.getByRole('switch')).toBeChecked();
+            await page
+                .getByRole('button', { name: 'Robota.ua', exact: true })
+                .click();
+            await expect(
+                page.getByText('Нет городов в выбранной группе'),
+            ).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Work.ua', exact: true })
+                .click();
+            await page
+                .getByRole('button', { name: 'Вернуть Київ в списке Work.ua' })
+                .click();
+            await expect(firstCity).toHaveCount(0);
+            await page.reload();
+            await expect(firstCity.getByRole('switch')).toBeChecked();
+            expect(patches).toEqual([]);
             await page.goto('/admin/settings/autoload?source=robotaua');
             await expect(page).toHaveURL(/admin\/regions\?source=robotaua$/);
             await expect(page.getByText('Львів', { exact: true })).toHaveCount(
@@ -3186,13 +3215,32 @@ for (const [theme, width] of [
                     return route.fulfill({
                         json: {
                             ...metrics,
+                            total_approved: 1275,
+                            manually_approved: 1275,
+                            new_count: 1275,
                             source: 'all',
                             start_at: q.get('start_at'),
                             end_at: q.get('end_at'),
                             sources: ['work_ua', 'robota_ua'].map((source) => ({
                                 ...metrics,
                                 source,
-                                cities: [{ ...metrics, id: 12, name: 'Київ' }],
+                                total_approved: source === 'work_ua' ? 1275 : 0,
+                                manually_approved:
+                                    source === 'work_ua' ? 1275 : 0,
+                                new_count: source === 'work_ua' ? 1275 : 0,
+                                cities: [
+                                    {
+                                        ...metrics,
+                                        id: 12,
+                                        name: 'Київ',
+                                        total_approved:
+                                            source === 'work_ua' ? 41 : 0,
+                                        manually_approved:
+                                            source === 'work_ua' ? 41 : 0,
+                                        new_count:
+                                            source === 'work_ua' ? 41 : 0,
+                                    },
+                                ],
                             })),
                         },
                     });
@@ -3205,6 +3253,12 @@ for (const [theme, width] of [
                 });
                 await expect(group).toContainText('Київ');
                 await expect(group).toContainText('Дубли');
+                if (site === 'Work.ua') {
+                    await expect(group).toContainText('41 из 1275');
+                    await expect(group).toContainText('1234');
+                } else {
+                    await expect(group).not.toContainText('Вне разбивки');
+                }
             }
             await expect
                 .poll(() =>

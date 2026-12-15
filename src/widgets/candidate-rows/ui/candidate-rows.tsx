@@ -66,7 +66,9 @@ const CandidateRow = memo(function CandidateRow({
                 <Text as="small" className="crm-element crm-metadata">
                     {city}, {source}
                     <br />
-                    {resumeStamp(candidate)}
+                    <span title="Системный номер резюме">
+                        {resumeStamp(candidate)}
+                    </span>
                 </Text>
                 <Button
                     variant="secondary"
@@ -104,7 +106,9 @@ const CandidateRow = memo(function CandidateRow({
                         {jobTitle}
                     </span>
                     <Text as="small" className="crm-element crm-metadata">
-                        {resumeStamp(candidate)}
+                        <span title="Системный номер резюме">
+                            {resumeStamp(candidate)}
+                        </span>
                     </Text>
                     {summary && (
                         <Text as="small" className="crm-element crm-metadata">

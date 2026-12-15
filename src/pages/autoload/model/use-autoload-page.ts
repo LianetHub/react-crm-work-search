@@ -1,3 +1,4 @@
+import { useHiddenCities } from './use-hidden-cities';
 import { useSearchParams } from 'react-router-dom';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -114,11 +115,19 @@ export function useAutoloadPage(): AutoloadViewProps {
     const discarded = useRef(false);
 
     const [visibility, setVisibility] = useState('enabled');
-    const visibleCities = filterCities(cities, query).filter(
-        (city) =>
-            visibility === 'all' ||
-            city.sources[source].enabled === (visibility === 'enabled'),
-    );
+    const { hiddenIds, setHidden } = useHiddenCities(profile?.id, source);
+    const visibleCities = filterCities(cities, query).filter((city) => {
+        if (visibility === 'all') {
+            return true;
+        }
+        if (visibility === 'hidden') {
+            return hiddenIds.has(city.id);
+        }
+        return (
+            !hiddenIds.has(city.id) &&
+            city.sources[source].enabled === (visibility === 'enabled')
+        );
+    });
 
     useLayoutEffect(() => {
         alive.current = true;
@@ -402,6 +411,14 @@ export function useAutoloadPage(): AutoloadViewProps {
         },
         state,
         cities: visibleCities,
+        hiddenIds,
+        onHiddenChange: (id, hidden) => {
+            if (!lock.current && !dirty) {
+                setOperation(undefined);
+                setMessage(undefined);
+                setHidden(id, hidden);
+            }
+        },
         visibility,
         onVisibility: (value) => {
             setOperation(undefined);

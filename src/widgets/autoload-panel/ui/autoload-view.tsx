@@ -58,6 +58,7 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                     options={[
                         { value: 'enabled', label: 'Включённые' },
                         { value: 'disabled', label: 'Выключенные' },
+                        { value: 'hidden', label: 'Скрытые' },
                         { value: 'all', label: 'Все города' },
                     ]}
                 />

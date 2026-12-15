@@ -7,6 +7,8 @@ export interface AutoloadViewProps {
     onSource: (source: Source) => void;
     state: AutoloadState;
     cities: City[];
+    hiddenIds: ReadonlySet<number>;
+    onHiddenChange: (id: number, hidden: boolean) => void;
     visibility: string;
     onVisibility: (value: string) => void;
     hasCities?: boolean;

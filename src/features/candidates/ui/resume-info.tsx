@@ -23,7 +23,7 @@ interface ResumeInfoProps {
 
 export const ResumeInfo: FC<ResumeInfoProps> = ({ candidate, source }) => (
     <div className={`crm-element ${styles.info}`}>
-        <span className={styles.number}>
+        <span className={styles.number} title="Системный номер резюме">
             <FileTextIcon
                 className="crm-element crm-icon"
                 size={20}
@@ -134,7 +134,10 @@ export const ResumeMatches: FC<{ candidate: Candidate }> = ({ candidate }) => {
                                 state={{ fromDuplicate: true }}
                                 to={`/app/candidates/${id}${search}`}
                             >
-                                <span className={styles.matchNumber}>
+                                <span
+                                    className={styles.matchNumber}
+                                    title="Системный номер резюме"
+                                >
                                     № {id}
                                 </span>
                                 <span className={styles.matchStatus}>

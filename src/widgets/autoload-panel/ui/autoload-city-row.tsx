@@ -8,7 +8,16 @@ import styles from './autoload.module.scss';
 
 interface AutoloadCityRowProps {
     city: City;
-    p: Pick<AutoloadViewProps, 'source' | 'drafts' | 'onChange' | 'errors'>;
+    p: Pick<
+        AutoloadViewProps,
+        | 'source'
+        | 'drafts'
+        | 'onChange'
+        | 'errors'
+        | 'hiddenIds'
+        | 'onHiddenChange'
+        | 'dirty'
+    >;
     busy: boolean;
 }
 
@@ -18,6 +27,8 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
     busy,
 }) => {
     const draft = (p.drafts[city.id] ?? cityDraft(city))[p.source];
+    const hidden = p.hiddenIds.has(city.id);
+    const action = hidden ? 'Вернуть' : 'Скрыть';
     const sourceLabel = p.source === 'work' ? 'Work.ua' : 'Robota.ua';
     return (
         <tr className={`crm-element ${styles.row}`} key={city.id}>
@@ -25,7 +36,23 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
                 className={`crm-element ${styles.cell} ${styles.cityName}`}
                 scope="row"
             >
-                {city.name}
+                <div className={styles.cityLabel}>
+                    <span>{city.name}</span>
+                    <button
+                        type="button"
+                        className={`crm-element ${styles.visibility}`}
+                        aria-label={`${action} ${city.name} в списке ${sourceLabel}`}
+                        title={
+                            p.dirty
+                                ? 'Сначала сохраните или сбросьте изменения'
+                                : 'Только в этом браузере. Автовыгрузка не изменится.'
+                        }
+                        disabled={busy || p.dirty}
+                        onClick={() => p.onHiddenChange(city.id, !hidden)}
+                    >
+                        {action}
+                    </button>
+                </div>
             </th>
             <td className={`crm-element ${styles.cell} ${styles.ageCell}`}>
                 <div className={`crm-element ${styles.ages}`}>

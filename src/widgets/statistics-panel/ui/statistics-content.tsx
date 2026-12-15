@@ -63,6 +63,7 @@ export const StatisticsContent: FC<StatisticsContentProps> = ({
                                 rows={breakdown.rows}
                                 narrow={narrow}
                                 conflict={breakdown.conflict}
+                                coverage={breakdown.coverage}
                             />
                         );
                     })}
@@ -223,6 +224,7 @@ interface StatisticsTableProps {
     column: string;
     caption?: string;
     conflict?: boolean;
+    coverage?: string;
     narrow: boolean;
     rows: { key: string; label: string; metrics: StatisticsMetrics }[];
 }
@@ -233,6 +235,7 @@ const StatisticsTable: FC<StatisticsTableProps> = ({
     narrow,
     caption,
     conflict,
+    coverage,
 }) => (
     <section
         className={narrow ? styles.sourceCards : styles.table}
@@ -246,6 +249,11 @@ const StatisticsTable: FC<StatisticsTableProps> = ({
         >
             {title}
         </Title>
+        {coverage && (
+            <Text as="p" className="crm-element crm-text">
+                {coverage}
+            </Text>
+        )}
         {conflict && (
             <Text as="p" role="alert">
                 Сумма по городам превышает итог источника. Проверьте данные

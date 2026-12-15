@@ -73,5 +73,10 @@ export function cityBreakdown(source: SourceStatistics) {
         });
     }
     rows.push({ key: 'total', label: 'Итого по источнику', metrics: source });
-    return { rows, conflict };
+    const covered = source.total - difference.total;
+    const coverage =
+        difference.total > 0
+            ? `По активным городам показано ${covered} из ${source.total} одобренных резюме. Без привязки к активному городу — ${difference.total}.`
+            : undefined;
+    return { rows, conflict, coverage };
 }

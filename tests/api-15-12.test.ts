@@ -124,6 +124,11 @@ test('city report shows only the uncovered difference and preserves the source t
     ]);
     const result = cityBreakdown({ ...source, total: 1275, manual: 1275 });
     expect(result.rows.map((r) => r.metrics.total)).toEqual([41, 1234, 1275]);
+    expect(result.coverage).toContain('41 из 1275');
+    expect(cityBreakdown(source).coverage).toBeUndefined();
+    expect(cityBreakdown({ ...source, cities: [] }).coverage).toContain(
+        '0 из 41',
+    );
     const conflict = cityBreakdown({ ...source, total: 0 });
     expect(conflict.conflict).toBe(true);
     expect(conflict.rows.map((r) => r.metrics.total)).toEqual([41, 0]);
