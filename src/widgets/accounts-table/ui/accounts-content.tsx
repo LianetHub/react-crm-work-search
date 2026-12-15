@@ -32,6 +32,9 @@ const AccountSubscriptions: FC<{ account: Account; now: number }> = ({
     now,
 }) => (
     <>
+        {account.role === 'client' && account.subscriptions?.length === 0 && (
+            <div className={styles.subscription}>Нет активных подписок</div>
+        )}
         {account.subscriptions?.map((item) => {
             const left = item.endsAt ? Date.parse(item.endsAt) - now : Infinity;
             const expired = item.state === 'expired' || left <= 0;

@@ -2867,6 +2867,7 @@ for (const [theme, width] of [
             theme,
         );
         await setup(page, 'admin');
+        let noSubscriptions = false;
         await page.route('**/api/v1/admin/users/?*', (route) => {
             const params = new URL(route.request().url()).searchParams;
             const admins = Number(params.get('admins_page'));
@@ -2876,17 +2877,29 @@ for (const [theme, width] of [
                 is_staff: false,
                 username: 'client' + clients,
                 telegram: '@crm_demo_user',
-                active_subscriptions: [
-                    {
-                        id: 1,
-                        source: 'work_ua',
-                        starts_at: stamp,
-                        ends_at: new Date(
-                            Date.now() + (clients === 1 ? 86400000 : -86400000),
-                        ).toISOString(),
-                        created_at: stamp,
-                    },
-                ],
+                active_subscriptions: noSubscriptions
+                    ? []
+                    : [
+                          {
+                              id: 2,
+                              source: 'work_ua',
+                              starts_at: stamp,
+                              ends_at: new Date(
+                                  Date.now() + 30 * 86400000,
+                              ).toISOString(),
+                              created_at: stamp,
+                          },
+                          {
+                              id: 1,
+                              source: 'robota_ua',
+                              starts_at: stamp,
+                              ends_at: new Date(
+                                  Date.now() +
+                                      (clients === 1 ? 86400000 : -86400000),
+                              ).toISOString(),
+                              created_at: stamp,
+                          },
+                      ],
             };
             return route.fulfill({
                 json: {
@@ -2918,11 +2931,13 @@ for (const [theme, width] of [
         });
         await next.click();
         await expect(page.getByRole('link', { name: 'client2' })).toBeVisible();
-        await expect(page.getByText(/Подписка вышла/)).toBeVisible();
+        await expect(page.getByText(/Work\.ua до/)).toBeVisible();
+        await expect(page.getByText(/Robota\.ua Подписка вышла/)).toBeVisible();
         await page
             .getByRole('button', { name: 'Администраторы', exact: true })
             .click();
         await expect(page.getByRole('link', { name: 'admin1' })).toBeVisible();
+        await expect(page.getByText('Нет активных подписок')).toHaveCount(0);
         await next.click();
         await expect(page.getByRole('link', { name: 'admin2' })).toBeVisible();
         await page
@@ -2941,6 +2956,12 @@ for (const [theme, width] of [
                 () => document.documentElement.scrollWidth <= innerWidth + 1,
             ),
         ).toBe(true);
+        noSubscriptions = true;
+        await page.reload();
+        await expect(page.getByText('Нет активных подписок')).toBeVisible();
+        await expect(page.getByText(/Подписка вышла|Work\.ua до/)).toHaveCount(
+            0,
+        );
     });
     test(`13.12 accepted resume and split upload retry / ${theme} / ${width}`, async ({
         page,
