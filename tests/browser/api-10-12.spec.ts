@@ -576,12 +576,16 @@ for (const theme of ['light', 'dark']) {
             await page
                 .getByRole('button', { name: 'Напомнить о перезвоне' })
                 .click();
+            const preset = page.getByRole('button', { name: 'Через 15 минут' });
+            await preset.hover();
+            await expect(preset).toHaveCSS('cursor', 'pointer');
             await page
                 .getByRole('button', { name: 'Поставить напоминание' })
                 .click();
             await expect(
                 page.getByRole('button', { name: 'Поставить напоминание' }),
             ).toHaveAttribute('aria-busy', 'true');
+            await expect(preset).not.toHaveCSS('cursor', 'pointer');
             await expect(page.getByText('Ставим напоминание…')).toHaveCount(0);
             finishSave();
             await expect(

@@ -55,6 +55,14 @@
     width: 100%;
 }
 
+.chip,
+.customChipSelect,
+.customChipClear {
+    &:enabled {
+        cursor: pointer;
+    }
+}
+
 .chip {
     width: auto;
     max-width: 100%;
