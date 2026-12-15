@@ -48,6 +48,13 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                         {source === 'work' ? 'Work.ua' : 'Robota.ua'}
                     </Button>
                 ))}
+                <Button
+                    variant="secondary"
+                    disabled={busy || model.result}
+                    onClick={() => props.onOpenAdd(true)}
+                >
+                    Удалённая работа
+                </Button>
                 <SelectField
                     id="region-visibility"
                     label="Отображение городов"
@@ -80,7 +87,7 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
                         <PlusIcon className="crm-element crm-icon" size={20} />
                     }
                     disabled={busy}
-                    onClick={props.onOpenAdd}
+                    onClick={() => props.onOpenAdd()}
                 >
                     Добавить город
                 </Button>
@@ -99,6 +106,8 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
             <AutoloadContent p={props} model={model} />
             {props.addOpen && (
                 <CityCreateDialog
+                    nationwide={props.nationwide}
+                    remoteCity={props.remoteCity}
                     busy={props.state === 'adding'}
                     error={
                         ['adderror', 'duplicate'].includes(props.state)

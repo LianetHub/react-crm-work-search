@@ -20,9 +20,36 @@ import type {
 
 import {
     cityDraft,
+    isNationwide,
     type CityDraft,
     type SourceDraft,
 } from '@/features/autoload';
+
+function cityChanges(original: City, next: CityInput): CityPatch {
+    const sources: NonNullable<CityPatch['sources']> = {};
+    for (const source of ['work', 'robotaua'] as const) {
+        const changes: NonNullable<CityPatch['sources']>[Source] = {};
+        for (const field of [
+            'ageFrom',
+            'ageTo',
+            'enabled',
+            'remote',
+            'externalId',
+        ] as const) {
+            const value = next.sources?.[source]?.[field];
+            if (
+                value !== undefined &&
+                value !== original.sources[source][field]
+            ) {
+                Object.assign(changes, { [field]: value });
+            }
+        }
+        if (Object.keys(changes).length) {
+            sources[source] = changes;
+        }
+    }
+    return { sources };
+}
 
 const patched = (city: City, draft: CityDraft): City => ({
     ...city,
@@ -100,7 +127,9 @@ export function useAutoloadPage(): AutoloadViewProps {
 
     const [query, setQuery] = useState('');
 
-    const [addOpen, setAddOpen] = useState(false);
+    const [dialog, setDialog] = useState<'city' | 'nationwide'>();
+    const nationwide = dialog === 'nationwide';
+    const remoteCity = cities.find(isNationwide);
 
     const [operation, setOperation] = useState<AutoloadState>();
 
@@ -117,6 +146,9 @@ export function useAutoloadPage(): AutoloadViewProps {
     const [visibility, setVisibility] = useState('enabled');
     const { hiddenIds, setHidden } = useHiddenCities(profile?.id, source);
     const visibleCities = filterCities(cities, query).filter((city) => {
+        if (city.id === remoteCity?.id) {
+            return false;
+        }
         if (visibility === 'all') {
             return true;
         }
@@ -184,7 +216,7 @@ export function useAutoloadPage(): AutoloadViewProps {
 
             return 'error';
         }
-        if (!cities.length) {
+        if (!cities.some((city) => city.id !== remoteCity?.id)) {
             return 'empty';
         }
         if (!visibleCities.length) {
@@ -271,30 +303,7 @@ export function useAutoloadPage(): AutoloadViewProps {
         const outcomes = await Promise.all(
             snapshots.map(async (city) => {
                 const original = cities.find((item) => item.id === city.id)!;
-                const patch: CityPatch = { sources: {} };
-                for (const source of ['work', 'robotaua'] as const) {
-                    const changes: NonNullable<CityPatch['sources']>[Source] =
-                        {};
-                    for (const field of [
-                        'ageFrom',
-                        'ageTo',
-                        'enabled',
-                        'remote',
-                    ] as const) {
-                        if (
-                            original.sources[source][field] !==
-                            city.sources[source][field]
-                        ) {
-                            Object.assign(changes, {
-                                [field]: city.sources[source][field],
-                            });
-                        }
-                    }
-                    if (Object.keys(changes).length) {
-                        patch.sources![source] = changes;
-                    }
-                }
-
+                const patch = cityChanges(original, city);
                 try {
                     return {
                         city,
@@ -370,7 +379,21 @@ export function useAutoloadPage(): AutoloadViewProps {
         let result: Result<City>;
 
         try {
-            result = await runtime.services.cities.create(input);
+            if (nationwide && remoteCity) {
+                const patch = cityChanges(remoteCity, input);
+                if (!Object.keys(patch.sources!).length) {
+                    lock.current = false;
+                    setOperation(undefined);
+                    setDialog(undefined);
+                    return;
+                }
+                result = await runtime.services.cities.update(
+                    remoteCity.id,
+                    patch,
+                );
+            } else {
+                result = await runtime.services.cities.create(input);
+            }
         } catch {
             result = failed();
         }
@@ -382,11 +405,23 @@ export function useAutoloadPage(): AutoloadViewProps {
         }
 
         if (result.kind === 'ok') {
-            updateCities((items) => [...items, result.data]);
-            setVisibility('all');
-            setAddOpen(false);
+            updateCities((items) =>
+                nationwide && remoteCity
+                    ? items.map((item) =>
+                          item.id === remoteCity.id ? result.data : item,
+                      )
+                    : [...items, result.data],
+            );
+            if (!nationwide) {
+                setVisibility('all');
+            }
+            setDialog(undefined);
             setOperation('success');
-            setMessage('Город добавлен.');
+            setMessage(
+                nationwide
+                    ? 'Настройки удалённой работы сохранены.'
+                    : 'Город добавлен.',
+            );
 
             return;
         }
@@ -424,11 +459,13 @@ export function useAutoloadPage(): AutoloadViewProps {
             setOperation(undefined);
             setVisibility(value);
         },
-        hasCities: cities.length > 0,
+        hasCities: cities.some((city) => city.id !== remoteCity?.id),
         dirty,
         drafts,
         query,
-        addOpen,
+        addOpen: Boolean(dialog),
+        nationwide,
+        remoteCity,
         message:
             message ??
             (data.data?.kind === 'unavailable' ? data.data.reason : undefined),
@@ -442,16 +479,16 @@ export function useAutoloadPage(): AutoloadViewProps {
             setOperation(undefined);
             setMessage(undefined);
         },
-        onOpenAdd: () => {
+        onOpenAdd: (remote = false) => {
             if (!lock.current) {
-                setAddOpen(true);
+                setDialog(remote ? 'nationwide' : 'city');
                 setOperation(undefined);
                 setMessage(undefined);
             }
         },
         onCloseAdd: () => {
             if (!lock.current) {
-                setAddOpen(false);
+                setDialog(undefined);
                 setOperation(undefined);
                 setMessage(undefined);
             }

@@ -9,6 +9,7 @@ import type { City, CityInput, Source } from '@/shared/api/contracts';
 import {
     cityCreateInput,
     emptyCityCreateDraft,
+    nationwideDraft,
     sanitizeAgeInput,
     type CityCreateDraft,
     type SourceCreateDraft,
@@ -22,6 +23,8 @@ const SOURCES: { key: Source; title: string }[] = [
 
 export interface CityCreateDialogProps {
     busy: boolean;
+    nationwide?: boolean;
+    remoteCity?: City;
     error?: string;
     onSubmit: (input: CityInput) => void;
     onClose: () => void;
@@ -29,11 +32,18 @@ export interface CityCreateDialogProps {
 
 export function CityCreateDialog({
     busy,
+    nationwide,
+    remoteCity,
     error,
     onSubmit,
     onClose,
 }: CityCreateDialogProps) {
-    const [draft, setDraft] = useState<CityCreateDraft>(emptyCityCreateDraft);
+    const [draft, setDraft] = useState<CityCreateDraft>(() =>
+        nationwide ? nationwideDraft(remoteCity) : emptyCityCreateDraft(),
+    );
+    const [robotaId, setRobotaId] = useState(
+        remoteCity?.sources.robotaua.externalId ?? '',
+    );
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     function patchSource(source: Source, patch: Partial<SourceCreateDraft>) {
@@ -48,10 +58,28 @@ export function CityCreateDialog({
     }
 
     function confirm() {
-        const input = cityCreateInput(draft);
+        const input = cityCreateInput(
+            draft,
+            nationwide ? { robotaId } : undefined,
+        );
         const nextErrors: Record<string, string> = {};
 
-        if (!input.name) {
+        if (
+            nationwide &&
+            !remoteCity &&
+            !draft.sources.work.enabled &&
+            !draft.sources.robotaua.enabled
+        ) {
+            nextErrors.source = 'Включите хотя бы один источник.';
+        }
+        if (nationwide && draft.sources.robotaua.enabled && !robotaId.trim()) {
+            nextErrors.robotaId =
+                'Укажите ID региона «Вся Украина» для Robota.ua.';
+        }
+        if (!nationwide && input.sources?.work?.externalId === 'remote') {
+            nextErrors.name =
+                'Для поиска по всей Украине откройте «Удалённая работа».';
+        } else if (!input.name) {
             nextErrors.name = 'Укажите название города';
         } else if (!input.sources?.work?.externalId) {
             nextErrors.name = 'Название должно содержать буквы или цифры';
@@ -95,12 +123,18 @@ export function CityCreateDialog({
         <Dialog
             backdrop
             panelClassName={styles.createDialog}
-            title="Добавить город"
-            text="Укажите город и настройте источники."
-            confirmLabel="Добавить город"
+            title={nationwide ? 'Удалённая работа' : 'Добавить город'}
+            text={
+                nationwide
+                    ? 'Вся Украина, без привязки к городу. Выберите источники и укажите возраст кандидатов.'
+                    : 'Укажите город и настройте источники.'
+            }
+            confirmLabel={nationwide ? 'Сохранить' : 'Добавить город'}
             confirmPending={busy}
             confirmIcon={
-                <PlusIcon className="crm-element crm-icon" size={20} />
+                nationwide ? undefined : (
+                    <PlusIcon className="crm-element crm-icon" size={20} />
+                )
             }
             cancelLabel="Отмена"
             actionsDisabled={busy}
@@ -108,19 +142,21 @@ export function CityCreateDialog({
             onClose={onClose}
         >
             <div className={`crm-element crm-layout ${styles.createForm}`}>
-                <TextField
-                    id="city-create-name"
-                    label="Название города"
-                    value={draft.name}
-                    onChange={(value) => {
-                        setDraft((old) => ({ ...old, name: value }));
-                        setErrors({});
-                    }}
-                    disabled={busy}
-                    autoComplete="off"
-                    invalid={Boolean(errors.name)}
-                    error={errors.name}
-                />
+                {!nationwide && (
+                    <TextField
+                        id="city-create-name"
+                        label="Название города"
+                        value={draft.name}
+                        onChange={(value) => {
+                            setDraft((old) => ({ ...old, name: value }));
+                            setErrors({});
+                        }}
+                        disabled={busy}
+                        autoComplete="off"
+                        invalid={Boolean(errors.name)}
+                        error={errors.name}
+                    />
+                )}
                 {SOURCES.map(({ key, title }) => (
                     <fieldset
                         className={`crm-element crm-layout ${styles.createSource}`}
@@ -189,22 +225,47 @@ export function CityCreateDialog({
                                 </span>
                             </div>
                         </div>
-                        <label className={styles.remote}>
-                            <input
-                                className={styles.inputField}
-                                type="checkbox"
-                                checked={draft.sources[key].remote}
-                                onChange={(event) =>
-                                    patchSource(key, {
-                                        remote: event.target.checked,
-                                    })
-                                }
-                                disabled={busy}
-                            />
-                            Удалённая работа
-                        </label>
+                        {nationwide &&
+                            key === 'robotaua' &&
+                            draft.sources.robotaua.enabled &&
+                            !remoteCity?.sources.robotaua.externalId && (
+                                <TextField
+                                    id="remote-robota-id"
+                                    label="ID региона «Вся Украина» на Robota.ua"
+                                    value={robotaId}
+                                    onChange={(value) => {
+                                        setRobotaId(value.slice(0, 255));
+                                        setErrors({});
+                                    }}
+                                    disabled={busy}
+                                    autoComplete="off"
+                                    invalid={Boolean(errors.robotaId)}
+                                    error={errors.robotaId}
+                                />
+                            )}
+                        {!nationwide && (
+                            <label className={styles.remote}>
+                                <input
+                                    className={styles.inputField}
+                                    type="checkbox"
+                                    checked={draft.sources[key].remote}
+                                    onChange={(event) =>
+                                        patchSource(key, {
+                                            remote: event.target.checked,
+                                        })
+                                    }
+                                    disabled={busy}
+                                />
+                                Удалённая работа
+                            </label>
+                        )}
                     </fieldset>
                 ))}
+                {errors.source && (
+                    <span className={styles.sourceError} role="alert">
+                        {errors.source}
+                    </span>
+                )}
                 {error ? <ToastNotice title={error} tone="danger" /> : null}
             </div>
         </Dialog>

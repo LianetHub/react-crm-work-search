@@ -1,4 +1,3 @@
-import { originalResumeUrl } from '@/entities/candidate';
 import type { CandidateCardProps } from './types';
 
 export function getCandidateSource(source: string): string {
@@ -36,7 +35,6 @@ export function getCandidateCardView(
         source,
         name: candidate.fullName ?? 'Имя не указано',
         city,
-        original: originalResumeUrl(candidate.originalUrl),
         showContactFields: Boolean(candidate.phone || email || desktopCarousel),
         showSecondaryContact: desktopCarousel || Boolean(email),
         phoneTitle: desktopCarousel ? 'Контактный телефон' : 'Телефон',

@@ -389,7 +389,6 @@
     }
 }
 
-.original,
 .missing {
     font-family: var(--font-family);
     font-size: 1rem;
@@ -767,22 +766,8 @@
             order: 5;
         }
 
-        .original,
         .missing {
             order: 6;
-        }
-
-        .original {
-            width: auto;
-            max-width: 100%;
-            min-height: 2.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-            border-radius: 0.5rem;
         }
 
         .contacts {

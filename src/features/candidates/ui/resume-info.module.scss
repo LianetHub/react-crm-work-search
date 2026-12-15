@@ -64,6 +64,20 @@
     border: 1px solid var(--color-border);
 }
 
+.original {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-color: transparent;
+    text-decoration: none;
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
 .facts {
     gap: 0.25rem 1rem;
     margin-top: 0.25rem;

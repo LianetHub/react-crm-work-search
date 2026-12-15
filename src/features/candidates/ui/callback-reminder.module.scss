@@ -149,6 +149,11 @@
     }
 }
 
+.scheduleLink {
+    color: var(--color-accent);
+    text-underline-offset: 0.25rem;
+}
+
 .schedule {
     width: auto;
     max-width: 100%;

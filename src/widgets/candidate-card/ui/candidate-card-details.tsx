@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import {
     CandidateContacts,
     ResumeInfo,
@@ -38,7 +37,8 @@ export const CandidateCardDetails: FC<CandidateCardDetailsProps> = ({
         <article className={`crm-element crm-card ${styles.details}`}>
             <ResumeInfo
                 candidate={candidate}
-                source={view.carousel ? view.source : undefined}
+                source={view.source}
+                showOriginal
             />
             <div className={`crm-element crm-layout ${styles.profile}`}>
                 <CandidateAvatar
@@ -71,26 +71,6 @@ export const CandidateCardDetails: FC<CandidateCardDetailsProps> = ({
                 skills={skills}
                 view={view}
             />
-            {view.original ? (
-                <a
-                    className={`crm-element crm-link ${styles.original}`}
-                    href={view.original}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {view.desktopCarousel ? (
-                        <>
-                            <ArrowSquareOutIcon
-                                className="crm-element crm-icon"
-                                size={20}
-                            />
-                            Открыть оригинал
-                        </>
-                    ) : (
-                        `Оригинал резюме на ${view.source}`
-                    )}
-                </a>
-            ) : null}
             <CandidateContacts
                 className={styles.contacts}
                 onContact={onContact}

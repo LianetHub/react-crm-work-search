@@ -269,34 +269,6 @@
     min-width: 0;
 }
 
-.original {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    margin-top: 1.25rem;
-    color: var(--color-accent);
-    text-decoration: none;
-    font-family: var(--font-family);
-    font-size: 1rem;
-    font-weight: 500;
-    font-style: normal;
-    font-stretch: normal;
-    line-height: normal;
-
-    @media (min-width: 1024px) and (max-width: 1450px) {
-        margin-top: 0.5rem;
-        font-size: 0.75rem;
-    }
-
-    :global(.crm-icon) {
-        color: var(--color-secondary-text);
-    }
-}
-
-.missingOriginal {
-    color: var(--color-text-muted);
-}
-
 .note {
     margin-top: 1.25rem;
     border-top: 1px solid var(--color-border);

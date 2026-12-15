@@ -591,6 +591,9 @@ for (const theme of ['light', 'dark']) {
             await expect(
                 page.getByRole('button', { name: /Запланирован на/ }),
             ).toBeVisible();
+            await expect(
+                page.getByRole('link', { name: 'Все предстоящие перезвоны' }),
+            ).toHaveAttribute('href', '/app/notifications?view=upcoming');
             expect(
                 fixture.requests.filter(
                     (item) =>
@@ -2385,6 +2388,36 @@ test('December feedback opening any client view never writes status and manual s
         'href',
         `https://www.work.ua/resumes/${resumeExample.external_id}/`,
     );
+
+    // The server still returns the most recently received resume first.
+    // After reload the older candidate just moved here should be at the top.
+    await page.route('**/api/v1/client/resumes/?*', (route) => {
+        const url = new URL(route.request().url());
+        const size = Number(url.searchParams.get('page_size')) || 5;
+        const rows = [13, 12].map((id) => ({
+            ...resumeExample,
+            id,
+            source: 'work_ua',
+            full_name: 'Карточка ' + id,
+            duplicates: {
+                external_id: [],
+                same_source_phone: [],
+                other_source_phone: [],
+            },
+            visible_at: '2025-12-' + id + 'T08:00:00Z',
+            note: {
+                status: 'no_answer',
+                comment: null,
+                call_at: null,
+                call_reminder_read: false,
+            },
+        }));
+        return route.fulfill({ json: list(rows.slice(0, size), size, 2) });
+    });
+    await page.goto('/app/candidates?status=no_answer');
+    await expect(page.locator('[data-candidate-row]').first()).toContainText(
+        'Карточка 12',
+    );
     await page.goto('/app/subscriptions');
     await expect(
         page.getByRole('link', { name: 'Помощь', exact: true }),
@@ -2861,6 +2894,7 @@ for (const [theme, width] of [
                 json: {
                     ...resumeExample,
                     id: first ? 12 : 19,
+                    external_id: first ? '18215508' : '26463942',
                     gender: first ? 'male' : 'female',
                     source: first ? 'work_ua' : 'robota_ua',
                     visible_at: stamp,
@@ -2890,6 +2924,9 @@ for (const [theme, width] of [
         );
         await page.goto('/app/candidates/12');
         await expect(page.getByRole('link', { name: /№ 70/ })).toHaveCount(0);
+        await expect(
+            page.getByRole('link', { name: 'Открыть резюме на Work.ua' }),
+        ).toHaveAttribute('href', 'https://www.work.ua/resumes/18215508/');
         await expect(page.getByText('Мужской', { exact: true })).toBeVisible();
         const link = page.getByRole('link', { name: '№ 19 (Чёрный список)' });
         await expect(link).toBeVisible();
@@ -2908,6 +2945,9 @@ for (const [theme, width] of [
             fullPage: true,
         });
         await matches.click({ position: { x: 10, y: 10 } });
+        await expect(
+            page.getByRole('link', { name: 'Открыть резюме на Robota.ua' }),
+        ).toHaveAttribute('href', 'https://robota.ua/candidates/26463942');
         await expect(
             page.getByRole('link', { name: '№ 12 (Новый)' }),
         ).toBeVisible();
@@ -3816,4 +3856,114 @@ for (const [theme, width] of [
             expect(reads).toEqual(initialReads);
         },
     );
+}
+
+for (const [theme, width] of [
+    ['light', 1440],
+    ['dark', 390],
+] as const) {
+    test(`Regions nationwide / ${theme} / ${width}`, async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.addInitScript(
+            (theme) => localStorage.setItem('crm-theme', theme),
+            theme,
+        );
+        await setup(page, 'admin');
+        const writes: unknown[] = [];
+        const saved = {
+            id: 91,
+            work_ua_processed_at: null,
+            robota_ua_processed_at: null,
+        };
+        await page.route('**/api/v1/admin/cities/**', async (route) => {
+            const request = route.request();
+            const url = new URL(request.url());
+            if (request.method() === 'GET') {
+                const site = url.searchParams.get('source')!;
+                const city = {
+                    id: 12,
+                    name: 'Київ',
+                    enabled: true,
+                    remote: true,
+                    source_id: 'kyiv',
+                    age_from: null,
+                    age_to: null,
+                    processed_at: null,
+                    pending_resumes_count: 0,
+                };
+                return route.fulfill({ json: { [site]: list([city], 100) } });
+            }
+            const data = request.postDataJSON();
+            writes.push({
+                method: request.method(),
+                path: apiPath(url),
+                data,
+            });
+            Object.assign(saved, data);
+            return route.fulfill({
+                status: request.method() === 'POST' ? 201 : 200,
+                json: saved,
+            });
+        });
+        await page.goto('/admin/regions');
+        await expect(page.getByText('Київ', { exact: true })).toBeVisible();
+        const open = page.getByRole('button', {
+            name: 'Удалённая работа',
+            exact: true,
+        });
+        await open.click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByLabel('Название города')).toHaveCount(0);
+        const save = dialog.getByRole('button', { name: 'Сохранить' });
+        await save.click();
+        await expect(
+            dialog.getByText('Включите хотя бы один источник.'),
+        ).toBeVisible();
+        await dialog
+            .getByRole('switch', { name: 'Work.ua: включить источник' })
+            .click();
+        await dialog.locator('#city-create-work-from').fill('21');
+        await save.click();
+        await expect(dialog).toHaveCount(0);
+        expect(writes).toEqual([
+            {
+                method: 'POST',
+                path: '/api/v1/admin/cities/',
+                data: expect.objectContaining({
+                    work_ua_remote: true,
+                    work_ua_id: 'remote',
+                    work_ua_enabled: true,
+                    work_ua_age_from: 21,
+                    robota_ua_id: '',
+                    robota_ua_enabled: false,
+                }),
+            },
+        ]);
+        await open.click();
+        await expect(dialog.locator('#city-create-work-from')).toHaveValue(
+            '21',
+        );
+        await dialog
+            .getByRole('switch', { name: 'Robota.ua: включить источник' })
+            .click();
+        await save.click();
+        await expect(
+            dialog.getByText('Укажите ID региона «Вся Украина» для Robota.ua.'),
+        ).toBeVisible();
+        await dialog
+            .getByLabel('ID региона «Вся Украина» на Robota.ua')
+            .fill('456');
+        expect(
+            await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        ).toBe(true);
+        await page.screenshot({ path: info.outputPath('nationwide.png') });
+        await save.click();
+        await expect(dialog).toHaveCount(0);
+        expect(writes).toHaveLength(2);
+        expect(writes[1]).toEqual({
+            method: 'PATCH',
+            path: '/api/v1/admin/cities/91/',
+            data: { robota_ua_id: '456', robota_ua_enabled: true },
+        });
+    });
 }

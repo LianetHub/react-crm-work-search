@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+    ArrowSquareOutIcon,
     CalendarBlankIcon,
     FileTextIcon,
     GenderFemaleIcon,
@@ -10,7 +11,7 @@ import {
     LinkSimpleIcon,
     CaretRightIcon,
 } from '@phosphor-icons/react';
-import { RESUME_STATUS_LABELS } from '@/entities/candidate';
+import { originalResumeUrl, RESUME_STATUS_LABELS } from '@/entities/candidate';
 import type { Candidate } from '@/shared/api/contracts';
 import { formatAge, resumeDateLabel } from '@/shared/lib';
 import { useDuplicates } from '../model/use-duplicates';
@@ -19,32 +20,63 @@ import styles from './resume-info.module.scss';
 interface ResumeInfoProps {
     candidate: Candidate;
     source?: string;
+    showOriginal?: boolean;
 }
 
-export const ResumeInfo: FC<ResumeInfoProps> = ({ candidate, source }) => (
-    <div className={`crm-element ${styles.info}`}>
-        <span className={styles.number} title="Системный номер резюме">
-            <FileTextIcon
-                className="crm-element crm-icon"
-                size={20}
-                aria-hidden="true"
-            />
-            № {candidate.id}
-        </span>
-        <time
-            className={styles.date}
-            dateTime={candidate.visibleAt ?? candidate.createdAt}
-        >
-            <CalendarBlankIcon
-                className="crm-element crm-icon"
-                size={16}
-                aria-hidden="true"
-            />
-            {resumeDateLabel(candidate)}
-        </time>
-        {source && <span className={styles.source}>{source}</span>}
-    </div>
-);
+export const ResumeInfo: FC<ResumeInfoProps> = ({
+    candidate,
+    source,
+    showOriginal,
+}) => {
+    const original = showOriginal && originalResumeUrl(candidate.originalUrl);
+    return (
+        <div className={`crm-element ${styles.info}`}>
+            <span className={styles.number} title="Системный номер резюме">
+                <FileTextIcon
+                    className="crm-element crm-icon"
+                    size={20}
+                    aria-hidden="true"
+                />
+                № {candidate.id}
+            </span>
+            <time
+                className={styles.date}
+                dateTime={candidate.visibleAt ?? candidate.createdAt}
+            >
+                <CalendarBlankIcon
+                    className="crm-element crm-icon"
+                    size={16}
+                    aria-hidden="true"
+                />
+                {resumeDateLabel(candidate)}
+            </time>
+            {original ? (
+                <a
+                    className={`crm-element crm-link ${styles.source} ${styles.original}`}
+                    href={original}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Открыть резюме на {source}
+                    <ArrowSquareOutIcon
+                        className="crm-element crm-icon"
+                        size={16}
+                        aria-hidden="true"
+                    />
+                </a>
+            ) : (
+                source && (
+                    <span className={styles.source}>
+                        {source}
+                        {showOriginal &&
+                            candidate.source !== 'manual' &&
+                            ' — ссылка недоступна'}
+                    </span>
+                )
+            )}
+        </div>
+    );
+};
 
 interface CandidateFactsProps {
     candidate: Pick<Candidate, 'age' | 'gender'>;

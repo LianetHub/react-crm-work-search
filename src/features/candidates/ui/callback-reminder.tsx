@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Text } from '@/shared/ui/typography';
 import { useState, type FC, type MouseEvent } from 'react';
 import { BellIcon, XIcon } from '@phosphor-icons/react';
@@ -154,6 +155,14 @@ export const CallbackReminder: FC<CallbackReminderProps> = ({
                 >
                     Отменить напоминание
                 </Button>
+            )}
+            {scheduledLabel && (
+                <Link
+                    className={`crm-element crm-link ${styles.scheduleLink}`}
+                    to="/app/notifications?view=upcoming"
+                >
+                    Все предстоящие перезвоны
+                </Link>
             )}
             {open ? (
                 <div

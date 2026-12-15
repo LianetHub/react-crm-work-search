@@ -276,6 +276,10 @@
     }
 }
 
+.sourceError {
+    color: var(--color-danger);
+}
+
 .createForm {
     display: flex;
     flex-direction: column;

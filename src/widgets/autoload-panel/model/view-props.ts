@@ -16,10 +16,12 @@ export interface AutoloadViewProps {
     drafts: Record<number, CityDraft>;
     query: string;
     addOpen?: boolean;
+    nationwide: boolean;
+    remoteCity?: City;
     message?: string;
     errors?: Record<string, string>;
     onQuery: (q: string) => void;
-    onOpenAdd: () => void;
+    onOpenAdd: (nationwide?: boolean) => void;
     onCloseAdd: () => void;
     onSubmitAdd: (input: CityInput) => void;
     onChange: (id: number, source: Source, patch: Partial<SourceDraft>) => void;

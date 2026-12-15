@@ -1,6 +1,6 @@
 import { Text, Title } from '@/shared/ui/typography';
 import { CandidateAvatar } from '@/shared/ui/candidate-avatar';
-import { ArrowSquareOutIcon, CopyIcon, PhoneIcon } from '@phosphor-icons/react';
+import { CopyIcon, PhoneIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { CommentField } from '@/shared/ui/comment-field';
 import {
@@ -11,7 +11,6 @@ import {
     CandidateContacts,
     CallbackReminder,
 } from '@/features/candidates';
-import { originalResumeUrl } from '@/entities/candidate';
 import type { CandidatePreviewProps } from '../types';
 import styles from './candidate-preview.module.scss';
 
@@ -46,8 +45,6 @@ export function CandidatePreview({
     onCloseReminder,
     onScheduleReminder,
 }: CandidatePreviewProps) {
-    const original = originalResumeUrl(candidate.originalUrl);
-
     function getSourceLabel(): string {
         switch (candidate.source) {
             case 'work':
@@ -65,7 +62,11 @@ export function CandidatePreview({
             aria-label="Превью кандидата"
             data-candidate-preview
         >
-            <ResumeInfo candidate={candidate} source={getSourceLabel()} />
+            <ResumeInfo
+                candidate={candidate}
+                source={getSourceLabel()}
+                showOriginal
+            />
             <div className={`crm-element crm-layout ${styles.profile}`}>
                 <CandidateAvatar
                     className={styles.portrait}
@@ -148,11 +149,9 @@ export function CandidatePreview({
                         />
                     </div>
                 )}
-            {(candidate.experience || original) && (
+            {candidate.experience && (
                 <div className={`crm-element crm-layout ${styles.experience}`}>
-                    {candidate.experience && (
-                        <span className="crm-element crm-content">Опыт</span>
-                    )}
+                    <span className="crm-element crm-content">Опыт</span>
                     <div
                         className={`crm-element crm-layout ${styles.experienceBody}`}
                     >
@@ -164,25 +163,9 @@ export function CandidatePreview({
                                 {experienceTitle}
                             </Title>
                         )}
-                        {candidate.experience && (
-                            <Text as="p" className="crm-element crm-text">
-                                {candidate.experience}
-                            </Text>
-                        )}
-                        {original ? (
-                            <a
-                                className={`crm-element crm-link ${styles.original}`}
-                                href={original}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Оригинал резюме{' '}
-                                <ArrowSquareOutIcon
-                                    className="crm-element crm-icon"
-                                    size={16}
-                                />
-                            </a>
-                        ) : null}
+                        <Text as="p" className="crm-element crm-text">
+                            {candidate.experience}
+                        </Text>
                     </div>
                 </div>
             )}

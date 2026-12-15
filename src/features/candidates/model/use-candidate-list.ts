@@ -17,6 +17,7 @@ import { runtime } from '@/app/runtime';
 import { useNarrowViewport } from '@/shared/lib/hooks';
 import type { CandidateQuery } from '@/shared/api/contracts';
 import { useSourceAccess } from '@/features/subscriptions';
+import { orderedCandidatePage } from './status-order';
 import { usePageLoading } from './use-page-loading';
 import { useCandidateCities } from './use-candidate-cities';
 import { prefetchCandidate } from './prefetch-candidate';
@@ -63,7 +64,12 @@ export function useCandidateList() {
     }, [state.selected, profile?.id, cache]);
     const list = useQuery({
         queryKey: [...scope, 'list', query, access.key],
-        queryFn: () => runtime.services.candidates.list(query),
+        queryFn: () =>
+            orderedCandidatePage(
+                profile?.id,
+                query,
+                runtime.services.candidates,
+            ),
         staleTime: 30_000,
         refetchOnWindowFocus: !state.selected,
         // Retain layout only for pagination within the same account, access and filters.
@@ -134,7 +140,12 @@ export function useCandidateList() {
                     nextQuery,
                     access.key,
                 ],
-                queryFn: () => runtime.services.candidates.list(nextQuery),
+                queryFn: () =>
+                    orderedCandidatePage(
+                        profile.id,
+                        nextQuery,
+                        runtime.services.candidates,
+                    ),
                 staleTime: 30_000,
             });
         }
