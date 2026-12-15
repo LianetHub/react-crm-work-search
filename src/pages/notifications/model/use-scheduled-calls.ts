@@ -23,46 +23,90 @@ function upcomingPage(calls: ScheduledCall[], page: number, now: number) {
     };
 }
 
-export function useScheduledCalls(upcoming: boolean) {
+export function useScheduledCalls() {
     const { profile } = useServiceSession();
     const [params, setParams] = useSearchParams();
+    const view = params.get('view');
+    const upcoming = view === 'upcoming';
     const requested = Number(params.get('page'));
     const page =
         Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
     const owner = profile?.id;
-    const today = useQuery({
-        queryKey: ['scheduled-calls', owner, 'today', page],
-        queryFn: () =>
-            runtime.services.notifications.scheduled({ page, pageSize }),
-        enabled: !!owner && !upcoming,
-        refetchInterval: 60000,
-    });
+    const [preview, setPreview] = useState<{
+        owner?: string;
+        calls: ScheduledCall[];
+    }>();
+    // Keep observing the same scan when switching notification tabs. Leaving
+    // the page or changing accounts still cancels it through Query's signal.
     const future = useQuery({
-        queryKey: [
-            'scheduled-calls',
-            owner,
-            upcoming ? 'upcoming' : 'inactive',
-        ],
-        queryFn: ({ signal }) =>
-            runtime.services.notifications.upcoming(signal),
+        queryKey: ['scheduled-calls', owner, 'upcoming'],
+        queryFn: ({ signal }) => {
+            setPreview(undefined);
+            return runtime.services.notifications.upcoming(signal, (calls) => {
+                if (!signal.aborted) {
+                    setPreview({ owner, calls });
+                }
+            });
+        },
         enabled: !!owner && upcoming,
         staleTime: (query) => (query.state.data?.kind === 'ok' ? 60000 : 0),
         refetchOnWindowFocus: false,
+        retry: false,
+    });
+    const fullSchedule =
+        future.data?.kind === 'ok' ? future.data.data : undefined;
+    const showPreview = upcoming && !fullSchedule && future.isFetching;
+    const todayPage = upcoming ? 1 : page;
+    const today = useQuery({
+        queryKey: ['scheduled-calls', owner, 'today', todayPage],
+        queryFn: () =>
+            runtime.services.notifications.scheduled({
+                page: todayPage,
+                pageSize,
+            }),
+        enabled: !!owner && (view === 'calls' || showPreview),
+        refetchInterval: view === 'calls' ? 60000 : false,
+        staleTime: 30000,
     });
     const query = upcoming ? future : today;
-    const [tick, setNow] = useState(Date.now);
-    const upcomingData = useMemo(
-        () =>
-            upcoming && future.data?.kind === 'ok'
-                ? upcomingPage(
-                      future.data.data,
-                      page,
-                      Math.max(tick, future.dataUpdatedAt),
-                  )
-                : undefined,
-        [upcoming, future.data, future.dataUpdatedAt, page, tick],
-    );
     const todayData = today.data?.kind === 'ok' ? today.data.data : undefined;
+    const [tick, setNow] = useState(Date.now);
+    const upcomingData = useMemo(() => {
+        if (!upcoming) {
+            return undefined;
+        }
+        const now = Math.max(tick, future.dataUpdatedAt, today.dataUpdatedAt);
+        if (fullSchedule) {
+            return upcomingPage(fullSchedule, page, now);
+        }
+        if (!showPreview || page !== 1) {
+            return undefined;
+        }
+        const calls = new Map<number, ScheduledCall>();
+        for (const call of todayData?.items ?? []) {
+            calls.set(call.candidateId, call);
+        }
+        if (preview && preview.owner === owner) {
+            for (const call of preview.calls) {
+                calls.set(call.candidateId, call);
+            }
+        }
+        const partial = upcomingPage([...calls.values()], page, now);
+        // Until all pages are verified we know neither the total nor whether
+        // there are no calls. Only render rows we have already found.
+        return partial.items.length ? { ...partial, totalPages: 1 } : undefined;
+    }, [
+        upcoming,
+        fullSchedule,
+        future.dataUpdatedAt,
+        today.dataUpdatedAt,
+        showPreview,
+        todayData,
+        preview,
+        owner,
+        page,
+        tick,
+    ]);
     const data = upcoming ? upcomingData : todayData;
     const nextDue = upcomingData?.nextDue;
     useEffect(() => {
@@ -79,9 +123,10 @@ export function useScheduledCalls(upcoming: boolean) {
     const missingPage =
         !upcoming && today.data?.kind === 'error' && today.data.status === 404;
     const totalPages = data?.totalPages;
-    const view = upcoming ? 'upcoming' : 'calls';
+
     useEffect(() => {
         if (
+            (view === 'calls' || upcoming) &&
             page > 1 &&
             !query.isFetching &&
             (missingPage || (totalPages !== undefined && page > totalPages))
@@ -91,13 +136,27 @@ export function useScheduledCalls(upcoming: boolean) {
                 { replace: true },
             );
         }
-    }, [page, query.isFetching, missingPage, totalPages, view, setParams]);
+    }, [
+        page,
+        query.isFetching,
+        missingPage,
+        totalPages,
+        view,
+        upcoming,
+        setParams,
+    ]);
     return {
         data,
         owner,
         page,
         pageSize,
-        query,
-        onPage: (value: number) => setParams({ view, page: String(value) }),
+        upcoming,
+        loading: query.isFetching || (query.isPending && !query.isPaused),
+        refresh: () => void query.refetch(),
+        onPage: (value: number) =>
+            setParams({
+                view: upcoming ? 'upcoming' : 'calls',
+                page: String(value),
+            }),
     };
 }

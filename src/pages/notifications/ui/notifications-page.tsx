@@ -2,6 +2,7 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { useSearchParams } from 'react-router-dom';
 import { NotificationsView } from '@/widgets/notifications-feed';
 import { useNotificationsPage } from '../model/use-notifications-page';
+import { useScheduledCalls } from '../model/use-scheduled-calls';
 import { ScheduledCalls } from './scheduled-calls';
 import { Button } from '@/shared/ui/button';
 import styles from './calls.module.scss';
@@ -15,7 +16,8 @@ export function NotificationsPage() {
     const [params, setParams] = useSearchParams();
     const view = params.get('view');
     const today = view === 'calls';
-    const upcoming = view === 'upcoming';
+    const schedule = useScheduledCalls();
+    const { upcoming } = schedule;
     const feed = !today && !upcoming;
     let subtitle = 'Новые кандидаты, подписки и напоминания';
     if (today) {
@@ -60,7 +62,7 @@ export function NotificationsPage() {
                     Все предстоящие
                 </Button>
             </div>
-            {feed ? <Feed /> : <ScheduledCalls upcoming={upcoming} />}
+            {feed ? <Feed /> : <ScheduledCalls {...schedule} />}
         </div>
     );
 }

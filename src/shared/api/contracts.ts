@@ -313,7 +313,10 @@ export interface Services {
     };
     notifications: {
         scheduled(query: PageQuery): Task<Page<ScheduledCall>>;
-        upcoming(signal?: AbortSignal): Task<ScheduledCall[]>;
+        upcoming(
+            signal?: AbortSignal,
+            onProgress?: (calls: ScheduledCall[]) => void,
+        ): Task<ScheduledCall[]>;
         counts(): Task<NewCounts>;
         acknowledge(source: Source, asOf: string): Task<void>;
         list(query?: PageQuery): Task<Page<Notification>>;

@@ -95,6 +95,8 @@ export function useCandidateReminder(
                     queryKey: ['scheduled-calls', input.owner, 'today'],
                 });
             } else {
+                // In-flight pages may already contain the previous call time.
+                await cache.cancelQueries({ queryKey: futureKey });
                 void cache.invalidateQueries({
                     queryKey: ['scheduled-calls', input.owner],
                 });

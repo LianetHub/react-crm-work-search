@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createApiServices } from '../src/shared/api/services';
 import spec from '../scripts/contracts/openapi.json';
 import { cityBreakdown } from '../src/widgets/statistics-panel/model/statistics-display';
@@ -276,5 +276,34 @@ test('upcoming calls do not expose incomplete results on failure, repeated IDs o
             kind: 'error',
         });
         expect(reads).toBe(2);
+    }
+});
+
+test('a stalled schedule page is aborted and returns an error instead of an empty schedule', async () => {
+    const timeout = new AbortController();
+    const clock = vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockReturnValue(timeout.signal);
+    try {
+        const api = createApiServices(async (_path, init) => {
+            return new Promise<Response>((_, reject) => {
+                init?.signal?.addEventListener(
+                    'abort',
+                    () => reject(new Error('timeout')),
+                    { once: true },
+                );
+            });
+        });
+        const pending = api.notifications.upcoming(
+            new AbortController().signal,
+        );
+        expect(clock).toHaveBeenCalledWith(15000);
+        timeout.abort();
+        await expect(pending).resolves.toMatchObject({
+            kind: 'error',
+            code: 'network',
+        });
+    } finally {
+        clock.mockRestore();
     }
 });

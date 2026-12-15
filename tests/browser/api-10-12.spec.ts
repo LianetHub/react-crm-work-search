@@ -3721,6 +3721,9 @@ for (const [theme, width] of [
             const fixture = await setup(page, 'client');
             await page.clock.setFixedTime(new Date('2026-12-15T20:00:00Z'));
             const reads: number[] = [];
+            await page.route('**/client/calls/?*', (route) =>
+                route.fulfill({ json: list([]) }),
+            );
             const contact = (id: number, at: string | null) => ({
                 ...resumeExample,
                 id,
@@ -3967,3 +3970,137 @@ for (const [theme, width] of [
         });
     });
 }
+
+test('Upcoming calls show today and partial results during a slow scan across tabs', async ({
+    page,
+}, info) => {
+    await setup(page, 'client');
+    await page.clock.setFixedTime(new Date('2026-12-15T08:00:00Z'));
+    const call = {
+        resume_id: 12,
+        full_name: 'Ближайший звонок',
+        job_title: null,
+        residence_city: null,
+        phone: null,
+        source: 'work_ua',
+        call_at: '2026-12-15T09:00:00Z',
+    };
+    const contact = (id: number, name: string, at: string | null) => ({
+        ...resumeExample,
+        id,
+        full_name: name,
+        source: 'work_ua',
+        visible_at: stamp,
+        duplicates: {
+            external_id: [],
+            same_source_phone: [],
+            other_source_phone: [],
+        },
+        note: {
+            status: 'new',
+            call_at: at,
+            comment: null,
+            call_reminder_read: false,
+        },
+    });
+    let finishFirst!: () => void;
+    let finishLast!: () => void;
+    const first = new Promise<void>((resolve) => {
+        finishFirst = resolve;
+    });
+    const last = new Promise<void>((resolve) => {
+        finishLast = resolve;
+    });
+    const reads: number[] = [];
+    await page.route('**/client/calls/?*', (route) =>
+        route.fulfill({ json: list([call]) }),
+    );
+    await page.route('**/client/resumes/?*', async (route) => {
+        const params = new URL(route.request().url()).searchParams;
+        if (params.get('ordering') !== 'oldest') {
+            return route.fallback();
+        }
+        const number = Number(params.get('page'));
+        reads.push(number);
+        if (number === 1) {
+            await first;
+        }
+        if (number === 4) {
+            await last;
+        }
+        const rows = [
+            [
+                contact(12, call.full_name, call.call_at),
+                contact(13, 'Позже', '2026-12-17T09:00:00Z'),
+            ],
+            [
+                contact(14, 'Другой', null),
+                contact(15, 'Прошлый', '2026-12-15T07:00:00Z'),
+            ],
+            [contact(16, 'Без звонка', null), contact(17, 'Пропустить', null)],
+            [contact(18, 'Завтра', '2026-12-16T09:00:00Z')],
+        ];
+        return route.fulfill({ json: list(rows[number - 1], 2, 7, number) });
+    });
+    await page.goto('/app/notifications');
+    const tabs = page.getByRole('group', { name: 'Раздел уведомлений' });
+    const upcoming = tabs.getByRole('button', { name: 'Все предстоящие' });
+    await upcoming.click();
+    const busy = page.locator('section[aria-busy="true"]');
+    await expect(
+        busy.getByRole('link', { name: call.full_name }),
+    ).toBeVisible();
+    await expect(page.getByText(/Проверяем расписание/)).toHaveCount(0);
+    await expect(page.getByText('Нет предстоящих перезвонов')).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath('preview.png') });
+    finishFirst();
+    await expect(busy.getByRole('link', { name: 'Позже' })).toBeVisible();
+    await expect
+        .poll(() => reads.filter((n) => n > 1).sort())
+        .toEqual([2, 3, 4]);
+    await expect(busy.getByRole('link', { name: call.full_name })).toHaveCount(
+        1,
+    );
+    const started = [...reads];
+    await tabs.getByRole('button', { name: 'Перезвоны сегодня' }).click();
+    await expect(
+        page.getByRole('link', { name: call.full_name }),
+    ).toBeVisible();
+    await tabs
+        .getByRole('button', { name: 'Уведомления', exact: true })
+        .click();
+    await upcoming.click();
+    await expect(busy.getByRole('link', { name: 'Позже' })).toBeVisible();
+    finishLast();
+    await expect(busy).toHaveCount(0);
+    await expect(page.locator('article').getByRole('link')).toHaveText([
+        call.full_name,
+        'Завтра',
+        'Позже',
+    ]);
+    expect(reads).toEqual(started);
+});
+
+test('Upcoming calls show a retry after failure and never report a partial scan as empty', async ({
+    page,
+}) => {
+    await setup(page, 'client');
+    await page.route('**/client/calls/?*', (route) =>
+        route.fulfill({ json: list([]) }),
+    );
+    let fail = true;
+    await page.route('**/client/resumes/?*', (route) => {
+        if (fail) {
+            return route.fulfill({ status: 503, json: { detail: 'Ошибка' } });
+        }
+        return route.fulfill({ json: list([], 100) });
+    });
+    await page.goto('/app/notifications?view=upcoming');
+    await expect(
+        page.getByText('Не удалось загрузить перезвоны'),
+    ).toBeVisible();
+    await expect(page.getByText('Нет предстоящих перезвонов')).toHaveCount(0);
+    fail = false;
+    await page.getByRole('button', { name: 'Обновить' }).click();
+    await expect(page.getByText('Нет предстоящих перезвонов')).toBeVisible();
+});

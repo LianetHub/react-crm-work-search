@@ -11,41 +11,64 @@ interface Group<T> {
 export async function readPages<T extends { id: number }, U>(
     load: (current: number) => Task<Group<T>>,
     select: (item: T) => U | undefined,
+    options?: { concurrency: number; onProgress?: (items: U[]) => void },
 ): Task<U[]> {
     const seen = new Set<number>();
     const items: U[] = [];
-    let count: number | undefined;
+    let count = 0;
     const incomplete = {
         kind: 'error',
         code: 'contract',
         message:
             'Список изменился или загружен не полностью. Обновите страницу.',
     } as const;
-    for (let current = 1; ; current++) {
-        const result = await load(current);
-        if (result.kind !== 'ok') {
-            return result;
-        }
-        const group = result.data;
-        count ??= group.count;
-        if (group.current_page !== current || count !== group.count) {
-            return incomplete;
-        }
-        for (const item of group.results) {
-            if (seen.has(item.id)) {
+    const concurrency = Math.max(1, options?.concurrency ?? 1);
+    let current = 1;
+    let last = 1;
+    while (current <= last) {
+        const size = Math.min(concurrency, last - current + 1);
+        const batch = await Promise.all(
+            Array.from({ length: size }, (_, offset) => load(current + offset)),
+        );
+        const before = items.length;
+        for (const result of batch) {
+            if (result.kind !== 'ok') {
+                return result;
+            }
+            const group = result.data;
+            if (current === 1) {
+                count = group.count;
+                last = Math.max(1, group.total_pages);
+            }
+            if (
+                group.current_page !== current ||
+                count !== group.count ||
+                Math.max(1, group.total_pages) !== last
+            ) {
                 return incomplete;
             }
-            seen.add(item.id);
-            const value = select(item);
-            if (value !== undefined) {
-                items.push(value);
+            for (const item of group.results) {
+                if (seen.has(item.id)) {
+                    return incomplete;
+                }
+                seen.add(item.id);
+                const value = select(item);
+                if (value !== undefined) {
+                    items.push(value);
+                }
             }
+            if (
+                current < last &&
+                (!group.results.length || seen.size >= count)
+            ) {
+                return incomplete;
+            }
+            current++;
         }
-        if (current >= group.total_pages) {
-            return seen.size === count ? ok(items) : incomplete;
-        }
-        if (!group.results.length || seen.size >= count) {
-            return incomplete;
+        // A preview never substitutes for the validated final result.
+        if (current <= last && items.length > before) {
+            options?.onProgress?.(items.slice());
         }
     }
+    return seen.size === count ? ok(items) : incomplete;
 }

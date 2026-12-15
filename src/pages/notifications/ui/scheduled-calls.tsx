@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useScheduledCalls } from '../model/use-scheduled-calls';
+import type { useScheduledCalls } from '../model/use-scheduled-calls';
 import type { ScheduledCall } from '@/shared/api/contracts';
 import {
     CallbackReminderDialog,
@@ -96,37 +96,34 @@ function CallRow({
     );
 }
 
-export function ScheduledCalls({ upcoming }: { upcoming: boolean }) {
-    const { data, owner, page, pageSize, query, onPage } =
-        useScheduledCalls(upcoming);
+export function ScheduledCalls({
+    upcoming,
+    data,
+    owner,
+    page,
+    pageSize,
+    loading,
+    refresh,
+    onPage,
+}: ReturnType<typeof useScheduledCalls>) {
     return (
-        <section className={styles.page}>
-            {upcoming && (
+        <section className={styles.page} aria-busy={loading}>
+            {upcoming && data && !loading && (
                 <div className={styles.refresh}>
-                    {query.isFetching && (
-                        <span role="status">Проверяем расписание…</span>
-                    )}
-                    {data && (
-                        <Button
-                            variant="secondary"
-                            disabled={query.isFetching}
-                            onClick={() => void query.refetch()}
-                        >
-                            Обновить
-                        </Button>
-                    )}
+                    <Button variant="secondary" onClick={refresh}>
+                        Обновить
+                    </Button>
                 </div>
             )}
-            {query.isPending && <SkeletonBar height={64} />}
-            {!query.isPending && !data && (
+            {!loading && !data && (
                 <ResultState
                     title="Не удалось загрузить перезвоны"
                     text="Попробуйте ещё раз."
                     actionLabel="Обновить"
-                    onAction={() => void query.refetch()}
+                    onAction={refresh}
                 />
             )}
-            {data && !data.items.length && (
+            {!loading && data && !data.items.length && (
                 <ResultState
                     title={
                         upcoming
@@ -158,6 +155,7 @@ export function ScheduledCalls({ upcoming }: { upcoming: boolean }) {
                     )}
                 </>
             )}
+            {loading && <SkeletonBar width="100%" height={64} />}
         </section>
     );
 }

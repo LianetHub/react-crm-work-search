@@ -11,6 +11,8 @@ import { candidateRequest, apiSource } from '../query';
 import { map, candidate, page, knownSource } from '../mappers';
 import { RESUME_STATUS_CODES } from '../types';
 
+const schedulePageTimeoutMs = 15_000;
+
 export function createClientResumesServices(
     wire: WireClient,
 ): Pick<Services, 'candidates' | 'notifications'> {
@@ -124,12 +126,15 @@ export function createClientResumesServices(
             },
         },
         notifications: {
-            upcoming: (signal) => {
+            upcoming: (signal, onProgress) => {
                 // call_at is independent of status, comment and reminder read state.
                 // Oldest first keeps new publications off the pages already scanned.
                 return readPages<ClientResumeRead, ScheduledCall>(
                     (current) => {
                         signal?.throwIfAborted();
+                        const timeout = AbortSignal.timeout(
+                            schedulePageTimeoutMs,
+                        );
                         return wire(
                             'client_resumes_list',
                             {
@@ -139,7 +144,9 @@ export function createClientResumesServices(
                                     ordering: 'oldest',
                                 },
                             },
-                            signal,
+                            signal
+                                ? AbortSignal.any([signal, timeout])
+                                : timeout,
                         );
                     },
                     (row) => {
@@ -157,6 +164,7 @@ export function createClientResumesServices(
                             dueAt,
                         };
                     },
+                    { concurrency: 3, onProgress },
                 );
             },
             scheduled: async ({ page: current, pageSize }) =>

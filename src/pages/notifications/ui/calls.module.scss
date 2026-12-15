@@ -99,12 +99,5 @@
 }
 .refresh {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--color-text-muted);
-    > :global(.crm-action) {
-        margin-left: auto;
-    }
+    justify-content: flex-end;
 }
