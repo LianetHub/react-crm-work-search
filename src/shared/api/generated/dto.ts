@@ -1,5 +1,5 @@
-// Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 8fa76265c7d0295480b7fa530971f63eaf270190adf683a3474cbdf462e42311
+// Generated from scripts/contracts/openapi.json and parsers.mjs; do not edit.
+// SHA256: d3d43f0df7856cb13a4d28ecb09db349abd66947f6ff97b2363f7965d54c6316
 export type ActiveSubscription = {
   /** ID подписки в базе сервиса. */
   id: number;
@@ -1592,6 +1592,98 @@ export type TokenVerifyRequest = {
   /** JWT, действительность которого необходимо проверить. */
   token: string;
 };
+export type ParserInstance = {
+  id: number;
+  pid: number;
+  source: 'work_ua' | 'robota_ua';
+  parser_type: 'city' | 'resume';
+  /** Format: date-time */
+  started_at: string;
+  /** Format: date-time */
+  last_heartbeat_at: string | null;
+  status: 'starting' | 'running' | 'unresponsive' | 'stopped' | 'unknown';
+};
+export type ParserInstanceRequest = {
+  id: number;
+  pid: number;
+  source: 'work_ua' | 'robota_ua';
+  parser_type: 'city' | 'resume';
+  /** Format: date-time */
+  started_at: string;
+  /** Format: date-time */
+  last_heartbeat_at: string | null;
+  status: 'starting' | 'running' | 'unresponsive' | 'stopped' | 'unknown';
+};
+export type ParserErrorStatistics = {
+  count: number;
+  by_category: { [key: string]: number };
+  sources: Array<{
+    count?: number;
+    by_category?: { [key: string]: number };
+    by_parser_type: { [key: string]: number };
+    source: 'work_ua' | 'robota_ua';
+    cities: Array<{
+      count: number;
+      by_category?: { [key: string]: number };
+      by_parser_type?: { [key: string]: number };
+      city_id?: number | null;
+      city_name?: string | null;
+      source_city?: string | null;
+      id?: number | null;
+      name?: string | null;
+    }>;
+    accounts: Array<{
+      count: number;
+      by_category?: { [key: string]: number };
+      by_parser_type?: { [key: string]: number };
+      account_id?: number | null;
+      account_username?: string | null;
+      id?: number | null;
+      username?: string | null;
+    }>;
+  }>;
+};
+export type ParserErrorStatisticsRequest = {
+  count: number;
+  by_category: { [key: string]: number };
+  sources: Array<{
+    count?: number;
+    by_category?: { [key: string]: number };
+    by_parser_type: { [key: string]: number };
+    source: 'work_ua' | 'robota_ua';
+    cities: Array<{
+      count: number;
+      by_category?: { [key: string]: number };
+      by_parser_type?: { [key: string]: number };
+      city_id?: number | null;
+      city_name?: string | null;
+      source_city?: string | null;
+      id?: number | null;
+      name?: string | null;
+    }>;
+    accounts: Array<{
+      count: number;
+      by_category?: { [key: string]: number };
+      by_parser_type?: { [key: string]: number };
+      account_id?: number | null;
+      account_username?: string | null;
+      id?: number | null;
+      username?: string | null;
+    }>;
+  }>;
+};
+export type RobotaAccount = {
+  id: number;
+  username: string;
+  /** Format: date-time */
+  authorized_at: string | null;
+};
+export type RobotaAccountRequest = {
+  id: number;
+  username: string;
+  /** Format: date-time */
+  authorized_at: string | null;
+};
 export interface Operations {
   admin_audit_logs_list: {
     input: {
@@ -2323,6 +2415,178 @@ export interface Operations {
         detail: string;
         [key: string]: unknown;
       };
+    };
+  };
+  admin_resumes_processing_statistics_retrieve: {
+    input: {
+      query?: {
+        source?: 'all' | 'work_ua' | 'robota_ua';
+        city_id?: number;
+        /** Format: date-time */
+        start_at?: string;
+        /** Format: date-time */
+        end_at?: string;
+      };
+    };
+    response: { resume_count: number; average_seconds: number | null };
+    responses: {
+      '200': { resume_count: number; average_seconds: number | null };
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  admin_parsers_error_statistics_retrieve: {
+    input: {
+      query?: {
+        source?: 'all' | 'work_ua' | 'robota_ua';
+        city_id?: number;
+        /** Format: date-time */
+        start_at?: string;
+        /** Format: date-time */
+        end_at?: string;
+        parser_type?: 'city' | 'resume';
+        category?:
+          | 'timeout'
+          | 'http_error'
+          | 'page_load_failed'
+          | 'network_error'
+          | 'graphql_error'
+          | 'account_auth_error'
+          | 'invalid_login_response';
+        account_id?: number;
+        account_username?: string;
+      };
+    };
+    response: ParserErrorStatistics;
+    responses: {
+      '200': ParserErrorStatistics;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '503': unknown;
+    };
+  };
+  admin_parsers_instances_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: {
+      count: number;
+      current_page: number;
+      page_size: number;
+      total_pages: number;
+      items_on_page: number;
+      results: Array<ParserInstance>;
+    };
+    responses: {
+      '200': {
+        count: number;
+        current_page: number;
+        page_size: number;
+        total_pages: number;
+        items_on_page: number;
+        results: Array<ParserInstance>;
+      };
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+    };
+  };
+  admin_parsers_instances_create: {
+    input: {
+      body: { source: 'work_ua' | 'robota_ua'; parser_type: 'city' | 'resume' };
+    };
+    response: { id: number; pid: number };
+    responses: {
+      '201': { id: number; pid: number };
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '503': unknown;
+    };
+  };
+  admin_parsers_instances_destroy: {
+    input: { path: { id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+      '409': unknown;
+      '503': unknown;
+    };
+  };
+  admin_parsers_robota_accounts_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: {
+      count: number;
+      current_page: number;
+      page_size: number;
+      total_pages: number;
+      items_on_page: number;
+      results: Array<RobotaAccount>;
+    };
+    responses: {
+      '200': {
+        count: number;
+        current_page: number;
+        page_size: number;
+        total_pages: number;
+        items_on_page: number;
+        results: Array<RobotaAccount>;
+      };
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+    };
+  };
+  admin_parsers_robota_accounts_create: {
+    input: { body: { username: string; password: string } };
+    response: RobotaAccount;
+    responses: {
+      '201': RobotaAccount;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+    };
+  };
+  admin_parsers_robota_accounts_retrieve: {
+    input: { path: { account_id: number } };
+    response: RobotaAccount;
+    responses: {
+      '200': RobotaAccount;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+    };
+  };
+  admin_parsers_robota_accounts_partial_update: {
+    input: {
+      path: { account_id: number };
+      body: { username?: string; password?: string };
+    };
+    response: RobotaAccount;
+    responses: {
+      '200': RobotaAccount;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
+    };
+  };
+  admin_parsers_robota_accounts_destroy: {
+    input: { path: { account_id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '400': unknown;
+      '401': unknown;
+      '403': unknown;
+      '404': unknown;
     };
   };
 }

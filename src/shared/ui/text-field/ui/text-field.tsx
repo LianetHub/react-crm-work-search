@@ -24,7 +24,14 @@ export interface TextFieldProps {
     error?: string;
     invalid?: boolean;
     placeholder?: string;
-    type?: 'text' | 'password' | 'date' | 'time' | 'tel' | 'number';
+    type?:
+        | 'text'
+        | 'password'
+        | 'date'
+        | 'datetime-local'
+        | 'time'
+        | 'tel'
+        | 'number';
     disabled?: boolean;
     readOnly?: boolean;
     autoComplete?: string;

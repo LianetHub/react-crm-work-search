@@ -1,4 +1,5 @@
 import type { StatusEnum } from './generated/dto.ts';
+import type { ParserService } from './parsers';
 
 export type Source = 'work' | 'robotaua';
 export type Status = StatusEnum;
@@ -36,6 +37,7 @@ export interface Profile {
     displayName: string;
     role: Role;
     canManageAccounts?: boolean;
+    canManageParsers?: boolean;
 }
 export interface Candidate {
     id: number;
@@ -299,6 +301,7 @@ export interface ScheduledCall {
     dueAt: string;
 }
 export interface Services {
+    parsers: ParserService;
     auth: {
         login(username: string, password: string): Task<Profile>;
         restore(): Task<Profile | null>;

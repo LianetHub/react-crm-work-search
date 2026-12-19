@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import { format } from 'prettier';
 import { applyContractOverrides } from './contracts/overrides.mjs';
+import { parserPaths, parserSchemas } from './contracts/parsers.mjs';
 
 const root = new URL('../', import.meta.url);
 const source = await fs.readFile(
@@ -9,7 +10,18 @@ const source = await fs.readFile(
     'utf8',
 );
 const spec = applyContractOverrides(JSON.parse(source.replace(/^\uFEFF/, '')));
-const hash = crypto.createHash('sha256').update(source).digest('hex');
+for (const path of Object.keys(parserPaths)) {
+    if (path in spec.paths) {
+        throw new Error('Reconcile published parser contract: ' + path);
+    }
+}
+Object.assign(spec.paths, parserPaths);
+Object.assign(spec.components.schemas, parserSchemas);
+const hash = crypto
+    .createHash('sha256')
+    .update(source)
+    .update(JSON.stringify({ parserPaths, parserSchemas }))
+    .digest('hex');
 const catalog = spec.components.schemas;
 const methods = ['get', 'post', 'patch', 'put', 'delete', 'head', 'options'];
 
@@ -203,7 +215,7 @@ for (const [path, item] of Object.entries(spec.paths)) {
         );
     }
 }
-const header = `// Generated from scripts/contracts/openapi.json; do not edit.\n// SHA256: ${hash}\n`;
+const header = `// Generated from scripts/contracts/openapi.json and parsers.mjs; do not edit.\n// SHA256: ${hash}\n`;
 const outputs = {
     'src/shared/api/generated/dto.ts':
         header +

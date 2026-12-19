@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import spec from '../scripts/contracts/openapi.json';
+import { parserPaths, parserSchemas } from '../scripts/contracts/parsers.mjs';
 import { operations, schemas } from '../src/shared/api/generated/schemas';
 import type { Schema } from '../src/shared/api/schema';
 
@@ -18,7 +19,10 @@ interface DocumentedOperation {
     responses: Record<string, { content?: Record<string, { schema: Schema }> }>;
 }
 
-const documented = spec as unknown as {
+const documented = {
+    components: { schemas: { ...spec.components.schemas, ...parserSchemas } },
+    paths: { ...spec.paths, ...parserPaths },
+} as unknown as {
     components: { schemas: Record<string, Schema> };
     paths: Record<string, Record<string, DocumentedOperation>>;
 };
@@ -209,8 +213,8 @@ describe('OpenAPI 10.12 operation parity', () => {
         }
     }
 
-    it('covers exactly all 39 operations', () => {
-        expect(ids).toHaveLength(39);
+    it('covers all 39 published and 10 parser operations', () => {
+        expect(ids).toHaveLength(49);
         expect(Object.keys(operations).sort()).toEqual(ids.sort());
     });
 });

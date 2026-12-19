@@ -3,7 +3,6 @@ import { CalendarBlankIcon } from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
 import { SkeletonBar } from '@/shared/ui/skeleton';
-import { PageHeader } from '@/shared/ui/page-header';
 import { kyivDate } from '@/shared/lib/statistics-period';
 import styles from './statistics.module.scss';
 import { labels, keys, sourceLabel } from '../model/statistics-display';
@@ -15,7 +14,6 @@ export type { StatisticsViewProps } from '../model/view-props';
 
 export function StatisticsView(props: StatisticsViewProps) {
     const {
-        updating = false,
         state,
         selection,
         now,
@@ -104,16 +102,7 @@ export function StatisticsView(props: StatisticsViewProps) {
     );
 
     return (
-        <section
-            className={`crm-element crm-section ${styles.page}`}
-            data-statistics
-            aria-busy={updating || undefined}
-        >
-            <PageHeader
-                title="Статистика"
-                subtitle="Результаты обработки по источникам, городам и периодам"
-                className={styles.heading}
-            />
+        <>
             <div
                 className={`crm-element crm-layout ${styles.sources}`}
                 role="group"
@@ -220,6 +209,6 @@ export function StatisticsView(props: StatisticsViewProps) {
             {open && calendar}
             {showMetrics && metrics}
             {<StatisticsContent {...props} {...model} />}
-        </section>
+        </>
     );
 }

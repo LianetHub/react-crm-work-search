@@ -89,6 +89,7 @@ test('maps CurrentUser to product Profile with temporary staff role rule', () =>
         displayName: 'Тест Користувач',
         role: 'client',
         canManageAccounts: false,
+        canManageParsers: false,
     });
     assert.equal(
         mapCurrentUserRole(sampleUser({ is_staff: true, is_superuser: false })),
@@ -140,6 +141,7 @@ test('api auth.login stores tokens and returns mapped profile', async () => {
             displayName: 'Тест Адміністратор',
             role: 'admin',
             canManageAccounts: true,
+            canManageParsers: true,
         });
     }
     assert.equal(readRefreshToken(), 'refresh-token');

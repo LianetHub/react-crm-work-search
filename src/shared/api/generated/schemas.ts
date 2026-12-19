@@ -1,5 +1,5 @@
-// Generated from scripts/contracts/openapi.json; do not edit.
-// SHA256: 8fa76265c7d0295480b7fa530971f63eaf270190adf683a3474cbdf462e42311
+// Generated from scripts/contracts/openapi.json and parsers.mjs; do not edit.
+// SHA256: d3d43f0df7856cb13a4d28ecb09db349abd66947f6ff97b2363f7965d54c6316
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -4808,6 +4808,236 @@ export const schemas: Record<string, Schema> = {
     required: ['token'],
     additionalProperties: false,
   },
+  ParserInstance: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', minimum: 1 },
+      pid: { type: 'integer', minimum: 1 },
+      source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
+      parser_type: { type: 'string', enum: ['city', 'resume'] },
+      started_at: { type: 'string', format: 'date-time' },
+      last_heartbeat_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+      },
+      status: {
+        type: 'string',
+        enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
+      },
+    },
+    required: [
+      'id',
+      'pid',
+      'source',
+      'parser_type',
+      'started_at',
+      'last_heartbeat_at',
+      'status',
+    ],
+  },
+  ParserInstanceRequest: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', minimum: 1 },
+      pid: { type: 'integer', minimum: 1 },
+      source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
+      parser_type: { type: 'string', enum: ['city', 'resume'] },
+      started_at: { type: 'string', format: 'date-time' },
+      last_heartbeat_at: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+      },
+      status: {
+        type: 'string',
+        enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
+      },
+    },
+    required: [
+      'id',
+      'pid',
+      'source',
+      'parser_type',
+      'started_at',
+      'last_heartbeat_at',
+      'status',
+    ],
+    additionalProperties: false,
+  },
+  ParserErrorStatistics: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer', minimum: 0 },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+      },
+      sources: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            count: { type: 'integer', minimum: 0 },
+            by_category: {
+              type: 'object',
+              additionalProperties: { type: 'integer', minimum: 0 },
+            },
+            by_parser_type: {
+              type: 'object',
+              additionalProperties: { type: 'integer', minimum: 0 },
+            },
+            source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
+            cities: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  count: { type: 'integer', minimum: 0 },
+                  by_category: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  by_parser_type: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  city_id: { type: 'integer', minimum: 1, nullable: true },
+                  city_name: { type: 'string', nullable: true },
+                  source_city: { type: 'string', nullable: true },
+                  id: { type: 'integer', minimum: 1, nullable: true },
+                  name: { type: 'string', nullable: true },
+                },
+                required: ['count'],
+              },
+            },
+            accounts: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  count: { type: 'integer', minimum: 0 },
+                  by_category: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  by_parser_type: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  account_id: { type: 'integer', minimum: 1, nullable: true },
+                  account_username: { type: 'string', nullable: true },
+                  id: { type: 'integer', minimum: 1, nullable: true },
+                  username: { type: 'string', nullable: true },
+                },
+                required: ['count'],
+              },
+            },
+          },
+          required: ['source', 'by_parser_type', 'cities', 'accounts'],
+        },
+      },
+    },
+    required: ['count', 'by_category', 'sources'],
+  },
+  ParserErrorStatisticsRequest: {
+    type: 'object',
+    properties: {
+      count: { type: 'integer', minimum: 0 },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+      },
+      sources: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            count: { type: 'integer', minimum: 0 },
+            by_category: {
+              type: 'object',
+              additionalProperties: { type: 'integer', minimum: 0 },
+            },
+            by_parser_type: {
+              type: 'object',
+              additionalProperties: { type: 'integer', minimum: 0 },
+            },
+            source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
+            cities: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  count: { type: 'integer', minimum: 0 },
+                  by_category: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  by_parser_type: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  city_id: { type: 'integer', minimum: 1, nullable: true },
+                  city_name: { type: 'string', nullable: true },
+                  source_city: { type: 'string', nullable: true },
+                  id: { type: 'integer', minimum: 1, nullable: true },
+                  name: { type: 'string', nullable: true },
+                },
+                required: ['count'],
+                additionalProperties: false,
+              },
+            },
+            accounts: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  count: { type: 'integer', minimum: 0 },
+                  by_category: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  by_parser_type: {
+                    type: 'object',
+                    additionalProperties: { type: 'integer', minimum: 0 },
+                  },
+                  account_id: { type: 'integer', minimum: 1, nullable: true },
+                  account_username: { type: 'string', nullable: true },
+                  id: { type: 'integer', minimum: 1, nullable: true },
+                  username: { type: 'string', nullable: true },
+                },
+                required: ['count'],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ['source', 'by_parser_type', 'cities', 'accounts'],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ['count', 'by_category', 'sources'],
+    additionalProperties: false,
+  },
+  RobotaAccount: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', minimum: 1 },
+      username: { type: 'string', minLength: 1 },
+      authorized_at: { type: 'string', format: 'date-time', nullable: true },
+    },
+    required: ['id', 'username', 'authorized_at'],
+  },
+  RobotaAccountRequest: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer', minimum: 1 },
+      username: { type: 'string', minLength: 1 },
+      authorized_at: { type: 'string', format: 'date-time', nullable: true },
+    },
+    required: ['id', 'username', 'authorized_at'],
+    additionalProperties: false,
+  },
 };
 export const operations: Record<string, OperationSchema> = {
   admin_audit_logs_list: {
@@ -6400,6 +6630,367 @@ export const operations: Record<string, OperationSchema> = {
         required: ['detail'],
         additionalProperties: true,
       },
+    },
+  },
+  admin_resumes_processing_statistics_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/resumes/processing-statistics/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        source: { type: 'string', enum: ['all', 'work_ua', 'robota_ua'] },
+        city_id: { type: 'integer', minimum: 1 },
+        start_at: { type: 'string', format: 'date-time' },
+        end_at: { type: 'string', format: 'date-time' },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': {
+        type: 'object',
+        properties: {
+          resume_count: { type: 'integer', minimum: 0 },
+          average_seconds: { type: 'number', minimum: 0, nullable: true },
+        },
+        required: ['resume_count', 'average_seconds'],
+      },
+      '400': null,
+      '401': null,
+      '403': null,
+    },
+  },
+  admin_parsers_error_statistics_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/error-statistics/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        source: { type: 'string', enum: ['all', 'work_ua', 'robota_ua'] },
+        city_id: { type: 'integer', minimum: 1 },
+        start_at: { type: 'string', format: 'date-time' },
+        end_at: { type: 'string', format: 'date-time' },
+        parser_type: { type: 'string', enum: ['city', 'resume'] },
+        category: {
+          type: 'string',
+          enum: [
+            'timeout',
+            'http_error',
+            'page_load_failed',
+            'network_error',
+            'graphql_error',
+            'account_auth_error',
+            'invalid_login_response',
+          ],
+        },
+        account_id: { type: 'integer', minimum: 1 },
+        account_username: { type: 'string', minLength: 1 },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ParserErrorStatistics' },
+      '400': null,
+      '401': null,
+      '403': null,
+      '503': null,
+    },
+  },
+  admin_parsers_instances_list: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/instances/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        page: { type: 'integer', minimum: 1 },
+        page_size: { type: 'integer', minimum: 1, maximum: 100, default: 9 },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': {
+        type: 'object',
+        properties: {
+          count: { type: 'integer', minimum: 0 },
+          current_page: { type: 'integer', minimum: 1 },
+          page_size: { type: 'integer', minimum: 1 },
+          total_pages: { type: 'integer', minimum: 0 },
+          items_on_page: { type: 'integer', minimum: 0 },
+          results: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/ParserInstance' },
+          },
+        },
+        required: [
+          'count',
+          'current_page',
+          'page_size',
+          'total_pages',
+          'items_on_page',
+          'results',
+        ],
+      },
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
+    },
+  },
+  admin_parsers_instances_create: {
+    method: 'POST',
+    path: '/api/v1/admin/parsers/instances/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
+        parser_type: { type: 'string', enum: ['city', 'resume'] },
+      },
+      required: ['source', 'parser_type'],
+      additionalProperties: false,
+    },
+    bodyRequired: true,
+    responses: {
+      '201': {
+        type: 'object',
+        properties: {
+          id: { type: 'integer', minimum: 1 },
+          pid: { type: 'integer', minimum: 1 },
+        },
+        required: ['id', 'pid'],
+      },
+      '400': null,
+      '401': null,
+      '403': null,
+      '503': null,
+    },
+  },
+  admin_parsers_instances_destroy: {
+    method: 'DELETE',
+    path: '/api/v1/admin/parsers/instances/{id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { id: { type: 'integer', minimum: 1 } },
+      required: ['id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '204': null,
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
+      '409': null,
+      '503': null,
+    },
+  },
+  admin_parsers_robota_accounts_list: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/robota-accounts/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        page: { type: 'integer', minimum: 1 },
+        page_size: { type: 'integer', minimum: 1, maximum: 100, default: 9 },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': {
+        type: 'object',
+        properties: {
+          count: { type: 'integer', minimum: 0 },
+          current_page: { type: 'integer', minimum: 1 },
+          page_size: { type: 'integer', minimum: 1 },
+          total_pages: { type: 'integer', minimum: 0 },
+          items_on_page: { type: 'integer', minimum: 0 },
+          results: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/RobotaAccount' },
+          },
+        },
+        required: [
+          'count',
+          'current_page',
+          'page_size',
+          'total_pages',
+          'items_on_page',
+          'results',
+        ],
+      },
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
+    },
+  },
+  admin_parsers_robota_accounts_create: {
+    method: 'POST',
+    path: '/api/v1/admin/parsers/robota-accounts/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: {
+      type: 'object',
+      properties: {
+        username: { type: 'string', minLength: 1 },
+        password: { type: 'string', minLength: 1, writeOnly: true },
+      },
+      required: ['username', 'password'],
+      additionalProperties: false,
+    },
+    bodyRequired: true,
+    responses: {
+      '201': { $ref: '#/components/schemas/RobotaAccount' },
+      '400': null,
+      '401': null,
+      '403': null,
+    },
+  },
+  admin_parsers_robota_accounts_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer', minimum: 1 } },
+      required: ['account_id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/RobotaAccount' },
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
+    },
+  },
+  admin_parsers_robota_accounts_partial_update: {
+    method: 'PATCH',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer', minimum: 1 } },
+      required: ['account_id'],
+    },
+    body: {
+      type: 'object',
+      properties: {
+        username: { type: 'string', minLength: 1 },
+        password: { type: 'string', minLength: 1, writeOnly: true },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    bodyRequired: true,
+    responses: {
+      '200': { $ref: '#/components/schemas/RobotaAccount' },
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
+    },
+  },
+  admin_parsers_robota_accounts_destroy: {
+    method: 'DELETE',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer', minimum: 1 } },
+      required: ['account_id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '204': null,
+      '400': null,
+      '401': null,
+      '403': null,
+      '404': null,
     },
   },
 };

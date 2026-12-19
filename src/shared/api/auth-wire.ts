@@ -21,14 +21,16 @@ export function mapCurrentUserProfile(user: CurrentUser): Profile {
     const last = user.last_name?.trim() ?? '';
     const displayName =
         [first, last].filter(Boolean).join(' ') || user.username;
+    const activeSuperuser =
+        user.is_active === true && user.is_superuser === true;
 
     return {
         id: String(user.id),
         username: user.username,
         displayName,
         role: mapCurrentUserRole(user),
-        canManageAccounts:
-            user.is_active === true && user.is_superuser === true,
+        canManageAccounts: activeSuperuser,
+        canManageParsers: activeSuperuser && user.is_staff === true,
     };
 }
 

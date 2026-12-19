@@ -8,6 +8,7 @@ import { createAdminResumesServices } from './adapters/admin-resumes';
 import { createCitiesServices } from './adapters/cities';
 import { createAccountsServices } from './adapters/accounts';
 import { createReportsServices } from './adapters/reports';
+import { createParserService } from './adapters/parsers';
 
 export function createApiServices(
     request: Transport,
@@ -16,6 +17,7 @@ export function createApiServices(
     const wire = createWireClient(request);
 
     return {
+        parsers: createParserService(wire),
         ...createAuthServices(wire, logout),
         ...createClientResumesServices(wire),
         ...createAdminResumesServices(wire),
