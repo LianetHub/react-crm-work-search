@@ -268,8 +268,10 @@ export function Shell({
                     {(admin
                         ? adminLinks.filter(
                               (link) =>
-                                  link.to !== '/admin/accounts' ||
-                                  profile.canManageAccounts,
+                                  (link.to !== '/admin/accounts' ||
+                                      profile.canManageAccounts) &&
+                                  (link.to !== '/admin/statistics' ||
+                                      profile.canManageParsers),
                           )
                         : clientLinks
                     ).map(({ to, label, icon: Icon }) => (

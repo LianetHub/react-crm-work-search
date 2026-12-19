@@ -55,27 +55,20 @@ function errorStats(data: ParserErrorStatistics): ErrorStats {
         byCategory: data.by_category,
         sources: data.sources.map((row) => ({
             source: knownSource(row.source),
-            count:
-                row.count ??
-                Object.values(row.by_parser_type).reduce(
-                    (sum, n) => sum + n,
-                    0,
-                ),
+            count: row.count,
             byParserType: row.by_parser_type,
             byCategory: row.by_category,
             cities: row.cities.map((city) => ({
-                id: city.city_id ?? city.id ?? null,
-                name: city.city_name || city.name || city.source_city || null,
+                id: city.city_id,
+                name: city.name || city.source_city || null,
                 count: city.count,
                 byCategory: city.by_category,
-                byParserType: city.by_parser_type,
             })),
             accounts: row.accounts.map((item) => ({
-                id: item.account_id ?? item.id ?? null,
-                name: item.account_username || item.username || null,
+                id: item.account_id,
+                name: item.account_username,
                 count: item.count,
                 byCategory: item.by_category,
-                byParserType: item.by_parser_type,
             })),
         })),
     };
@@ -141,7 +134,10 @@ export function createParserService(wire: WireClient): ParserService {
             wire('admin_parsers_instances_create', {
                 body: { source: apiSource(source), parser_type: parserType },
             }),
-        stop: (id) => wire('admin_parsers_instances_destroy', { path: { id } }),
+        stop: (id) =>
+            wire('admin_parsers_instances_destroy', {
+                path: { instance_id: id },
+            }),
         accounts: async (q) =>
             map(await listAccounts(q.page, q.pageSize), (data) =>
                 page(data, account),
@@ -158,11 +154,19 @@ export function createParserService(wire: WireClient): ParserService {
                 }),
                 account,
             ),
-        createAccount: async (body) =>
-            map(
+        createAccount: async (body) => {
+            if (!body.username.trim() || !body.password) {
+                return {
+                    kind: 'error',
+                    code: 'validation',
+                    message: 'Укажите логин и пароль.',
+                };
+            }
+            return map(
                 await wire('admin_parsers_robota_accounts_create', { body }),
                 account,
-            ),
+            );
+        },
         updateAccount: async (id, input) => {
             const body = {
                 username: input.username,

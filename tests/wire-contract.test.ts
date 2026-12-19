@@ -27,7 +27,8 @@ function inputFor(operation: DocumentedOperation): OperationInput<OperationId> {
     const body = Object.values(
         operation.requestBody?.content['application/json']?.examples ?? {},
     )[0]?.value;
-    const path = operations[id].path.includes('{id}') ? { id: 12 } : undefined;
+    const parameter = operations[id].path.match(/\{(\w+)\}/)?.[1];
+    const path = parameter ? { [parameter]: 12 } : undefined;
     if (id === 'token_create')
         return { body: { username: 'test', password: 'test' } };
     if (id === 'token_refresh_create')
@@ -85,7 +86,7 @@ for (const operation of documented) {
         test(`${id}: published request ${name} reaches transport unchanged`, async () => {
             let sent: unknown;
             const wire = createWireClient(async (path, init) => {
-                expect(path).toBe(operations[id].path.replace('{id}', '12'));
+                expect(path).toBe(operations[id].path.replace(/\{\w+\}/, '12'));
                 expect(init?.method).toBe(operations[id].method);
                 expect(init?.headers).toEqual({
                     'Content-Type': 'application/json',

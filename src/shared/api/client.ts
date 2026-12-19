@@ -1,4 +1,3 @@
-import { apiBaseUrl } from './env';
 import { createWireClient } from './wire';
 
 const REFRESH_STORAGE_KEY = 'crm-refresh';
@@ -76,7 +75,7 @@ async function request(
         headers.set('Content-Type', 'application/json');
     }
 
-    const response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers });
+    const response = await fetch(path, { ...init, headers });
 
     if (response.status !== 401 || isAuthPath(path)) {
         return response;
@@ -123,9 +122,7 @@ async function requestNewAccess(generation: number): Promise<boolean> {
         return false;
     }
 
-    const wire = createWireClient((path, init) =>
-        fetch(`${apiBaseUrl}${path}`, init),
-    );
+    const wire = createWireClient((path, init) => fetch(path, init));
     const result = await wire('token_refresh_create', { body: { refresh } });
     if (result.kind !== 'ok' || !result.data.access) {
         return false;

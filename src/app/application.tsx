@@ -94,7 +94,11 @@ function renderPage(
         case 'activity':
             return <ActivityPage />;
         case 'statistics':
-            return <StatisticsPage />;
+            return profile.canManageParsers ? (
+                <StatisticsPage />
+            ) : (
+                <RouteError code={403} home={homeFor(profile.role)} />
+            );
         case 'accounts':
             return <AccountsPage />;
         case 'account-detail':

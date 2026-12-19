@@ -1,5 +1,5 @@
-// Generated from scripts/contracts/openapi.json and parsers.mjs; do not edit.
-// SHA256: d3d43f0df7856cb13a4d28ecb09db349abd66947f6ff97b2363f7965d54c6316
+// Generated from scripts/contracts/openapi.json; do not edit.
+// SHA256: 78e24dfefd182dde99c2cdc171241a5af9e5e92b749918e408dadc4531f683a1
 import type { Schema, OperationSchema } from '../schema';
 export const schemas: Record<string, Schema> = {
   ActiveSubscription: {
@@ -2502,6 +2502,121 @@ export const schemas: Record<string, Schema> = {
     },
     additionalProperties: false,
   },
+  PaginatedParserInstanceStatusList: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserInstanceStatus' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+  },
+  PaginatedParserInstanceStatusListRequest: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserInstanceStatusRequest' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+    additionalProperties: false,
+  },
   PaginatedResumeReadList: {
     type: 'object',
     required: [
@@ -2592,6 +2707,121 @@ export const schemas: Record<string, Schema> = {
       results: {
         type: 'array',
         items: { $ref: '#/components/schemas/ResumeReadRequest' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+    additionalProperties: false,
+  },
+  PaginatedRobotaAccountList: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/RobotaAccount' },
+        description: 'Записи на текущей странице.',
+      },
+      total_pages: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество страниц списка.',
+      },
+      current_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Номер текущей страницы.',
+      },
+      page_size: {
+        type: 'integer',
+        example: 9,
+        description: 'Размер страницы: по умолчанию 9, максимум 100 записей.',
+      },
+      items_on_page: {
+        type: 'integer',
+        example: 1,
+        description: 'Количество записей на текущей странице.',
+      },
+    },
+  },
+  PaginatedRobotaAccountListRequest: {
+    type: 'object',
+    required: [
+      'count',
+      'results',
+      'total_pages',
+      'current_page',
+      'page_size',
+      'items_on_page',
+    ],
+    properties: {
+      count: {
+        type: 'integer',
+        example: 1,
+        description: 'Общее количество записей во всех страницах списка.',
+      },
+      next: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на следующую страницу или null, если её нет.',
+      },
+      previous: {
+        type: 'string',
+        nullable: true,
+        format: 'uri',
+        example: null,
+        description: 'Ссылка на предыдущую страницу или null, если её нет.',
+      },
+      results: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/RobotaAccountRequest' },
         description: 'Записи на текущей странице.',
       },
       total_pages: {
@@ -2731,6 +2961,469 @@ export const schemas: Record<string, Schema> = {
       },
     },
     additionalProperties: false,
+  },
+  ParserErrorAccountCounts: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      account_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID аккаунта Robota.ua, если сохранён в событии.',
+      },
+      account_username: {
+        type: 'string',
+        nullable: true,
+        description: 'Логин аккаунта Robota.ua из события.',
+      },
+    },
+    required: ['account_id', 'account_username', 'by_category', 'count'],
+  },
+  ParserErrorAccountCountsRequest: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      account_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID аккаунта Robota.ua, если сохранён в событии.',
+      },
+      account_username: {
+        type: 'string',
+        nullable: true,
+        description: 'Логин аккаунта Robota.ua из события.',
+      },
+    },
+    required: ['account_id', 'account_username', 'by_category', 'count'],
+    additionalProperties: false,
+  },
+  ParserErrorCityCounts: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      city_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID города поиска в нашей базе, если определён.',
+      },
+      source_city: {
+        type: 'string',
+        nullable: true,
+        description: 'Город в данных источника, если наш ID не определён.',
+      },
+      name: {
+        type: 'string',
+        nullable: true,
+        description: 'Название города из нашего справочника, если известно.',
+      },
+    },
+    required: ['by_category', 'city_id', 'count', 'name', 'source_city'],
+  },
+  ParserErrorCityCountsRequest: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      city_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID города поиска в нашей базе, если определён.',
+      },
+      source_city: {
+        type: 'string',
+        nullable: true,
+        description: 'Город в данных источника, если наш ID не определён.',
+      },
+      name: {
+        type: 'string',
+        nullable: true,
+        description: 'Название города из нашего справочника, если известно.',
+      },
+    },
+    required: ['by_category', 'city_id', 'count', 'name', 'source_city'],
+    additionalProperties: false,
+  },
+  ParserErrorSourceCounts: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source49cEnum' }],
+        description:
+          'Источник этой группы.\n\n* `work_ua` - work_ua\n* `robota_ua` - robota_ua',
+      },
+      by_parser_type: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по выбранным типам парсеров.',
+      },
+      cities: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorCityCounts' },
+        description: 'Разбивка по городам, указанным в событиях.',
+      },
+      accounts: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorAccountCounts' },
+        description:
+          'Разбивка по аккаунтам Robota.ua. У Work.ua массив пустой.',
+      },
+    },
+    required: [
+      'accounts',
+      'by_category',
+      'by_parser_type',
+      'cities',
+      'count',
+      'source',
+    ],
+  },
+  ParserErrorSourceCountsRequest: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source49cEnumRequest' }],
+        description:
+          'Источник этой группы.\n\n* `work_ua` - work_ua\n* `robota_ua` - robota_ua',
+      },
+      by_parser_type: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по выбранным типам парсеров.',
+      },
+      cities: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorCityCountsRequest' },
+        description: 'Разбивка по городам, указанным в событиях.',
+      },
+      accounts: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorAccountCountsRequest' },
+        description:
+          'Разбивка по аккаунтам Robota.ua. У Work.ua массив пустой.',
+      },
+    },
+    required: [
+      'accounts',
+      'by_category',
+      'by_parser_type',
+      'cities',
+      'count',
+      'source',
+    ],
+    additionalProperties: false,
+  },
+  ParserErrorStatistics: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Запрошенное начало периода включительно, UTC.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Запрошенный конец периода исключительно, UTC.',
+      },
+      sources: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorSourceCounts' },
+        description: 'По одной записи на выбранный источник.',
+      },
+    },
+    required: ['by_category', 'count', 'end_at', 'sources', 'start_at'],
+  },
+  ParserErrorStatisticsRequest: {
+    type: 'object',
+    properties: {
+      count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Число событий ошибок в этой группе.',
+      },
+      by_category: {
+        type: 'object',
+        additionalProperties: { type: 'integer', minimum: 0 },
+        description: 'Количество событий по каждому встретившемуся коду.',
+      },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Запрошенное начало периода включительно, UTC.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Запрошенный конец периода исключительно, UTC.',
+      },
+      sources: {
+        type: 'array',
+        items: { $ref: '#/components/schemas/ParserErrorSourceCountsRequest' },
+        description: 'По одной записи на выбранный источник.',
+      },
+    },
+    required: ['by_category', 'count', 'end_at', 'sources', 'start_at'],
+    additionalProperties: false,
+  },
+  ParserInstance: {
+    type: 'object',
+    properties: {
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      pid: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        title: 'PID процесса',
+        description:
+          'PID запущенного процесса. Может измениться при перезапуске.',
+      },
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source45dEnum' }],
+        readOnly: true,
+        title: 'Источник',
+        description:
+          'Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      parser_type: {
+        allOf: [{ $ref: '#/components/schemas/ParserTypeEnum' }],
+        readOnly: true,
+        title: 'Тип парсера',
+        description:
+          'Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме',
+      },
+      last_heartbeat_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Время последнего сигнала',
+        description: 'Время последнего сигнала. В ответе на запуск равно null.',
+      },
+    },
+    required: ['id', 'last_heartbeat_at', 'parser_type', 'pid', 'source'],
+  },
+  ParserInstanceRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
+  ParserInstanceCreate: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source45dEnum' }],
+        title: 'Источник',
+        description:
+          'Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      parser_type: {
+        allOf: [{ $ref: '#/components/schemas/ParserTypeEnum' }],
+        title: 'Тип парсера',
+        description:
+          'Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме',
+      },
+    },
+    required: ['parser_type', 'source'],
+  },
+  ParserInstanceCreateRequest: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source45dEnumRequest' }],
+        title: 'Источник',
+        description:
+          'Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      parser_type: {
+        allOf: [{ $ref: '#/components/schemas/ParserTypeEnumRequest' }],
+        title: 'Тип парсера',
+        description:
+          'Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме',
+      },
+    },
+    required: ['parser_type', 'source'],
+    additionalProperties: false,
+  },
+  ParserInstanceError: {
+    type: 'object',
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
+    required: ['detail'],
+  },
+  ParserInstanceErrorRequest: {
+    type: 'object',
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
+    required: ['detail'],
+    additionalProperties: false,
+  },
+  ParserInstanceStatus: {
+    type: 'object',
+    properties: {
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      pid: {
+        type: 'integer',
+        readOnly: true,
+        nullable: true,
+        title: 'PID процесса',
+        description:
+          'PID запущенного процесса. Может измениться при перезапуске.',
+      },
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source45dEnum' }],
+        readOnly: true,
+        title: 'Источник',
+        description:
+          'Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      parser_type: {
+        allOf: [{ $ref: '#/components/schemas/ParserTypeEnum' }],
+        readOnly: true,
+        title: 'Тип парсера',
+        description:
+          'Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме',
+      },
+      last_heartbeat_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Время последнего сигнала',
+        description: 'Время последнего сигнала или null до первого сигнала.',
+      },
+      started_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        nullable: true,
+        title: 'Время запуска процесса',
+        description: 'Время запуска текущего процесса, если известно.',
+      },
+      status: {
+        allOf: [{ $ref: '#/components/schemas/ParserInstanceStatusEnum' }],
+        readOnly: true,
+        description: 'Состояние процесса в момент запроса.',
+      },
+    },
+    required: [
+      'id',
+      'last_heartbeat_at',
+      'parser_type',
+      'pid',
+      'source',
+      'started_at',
+      'status',
+    ],
+  },
+  ParserInstanceStatusRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
+  ParserInstanceStatusEnum: {
+    enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
+    type: 'string',
+    description:
+      '* `starting` - starting\n* `running` - running\n* `unresponsive` - unresponsive\n* `stopped` - stopped\n* `unknown` - unknown',
+  },
+  ParserInstanceStatusEnumRequest: {
+    enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
+    type: 'string',
+    description:
+      '* `starting` - starting\n* `running` - running\n* `unresponsive` - unresponsive\n* `stopped` - stopped\n* `unknown` - unknown',
+  },
+  ParserTypeEnum: {
+    enum: ['city', 'resume'],
+    type: 'string',
+    description: '* `city` - Города\n* `resume` - Резюме',
+  },
+  ParserTypeEnumRequest: {
+    enum: ['city', 'resume'],
+    type: 'string',
+    description: '* `city` - Города\n* `resume` - Резюме',
   },
   PatchedAdminUserManage: {
     type: 'object',
@@ -3360,6 +4053,35 @@ export const schemas: Record<string, Schema> = {
     required: [],
     additionalProperties: false,
   },
+  PatchedRobotaAccountCreate: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        description: 'Логин аккаунта Robota.ua.',
+        maxLength: 255,
+      },
+    },
+    required: [],
+  },
+  PatchedRobotaAccountCreateRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        description: 'Логин аккаунта Robota.ua.',
+        maxLength: 255,
+      },
+      password: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Пароль аккаунта Robota.ua. В ответе API отсутствует.',
+        maxLength: 255,
+      },
+    },
+    required: [],
+    additionalProperties: false,
+  },
   ResumeApprove: {
     type: 'object',
     properties: {
@@ -3941,6 +4663,95 @@ export const schemas: Record<string, Schema> = {
     required: ['detail'],
     additionalProperties: false,
   },
+  ResumeProcessingStatistics: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source9eaEnum' }],
+        description:
+          'Источник, выбранный для отчёта.\n\n* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      city_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID города поиска или null для всех городов.',
+      },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Начало периода включительно, UTC.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Конец периода исключительно, UTC.',
+      },
+      resume_count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Размер выборки.',
+      },
+      average_seconds: {
+        type: 'number',
+        format: 'double',
+        nullable: true,
+        description: 'Среднее время заполнения в секундах.',
+      },
+    },
+    required: [
+      'average_seconds',
+      'city_id',
+      'end_at',
+      'resume_count',
+      'source',
+      'start_at',
+    ],
+  },
+  ResumeProcessingStatisticsRequest: {
+    type: 'object',
+    properties: {
+      source: {
+        allOf: [{ $ref: '#/components/schemas/Source9eaEnumRequest' }],
+        description:
+          'Источник, выбранный для отчёта.\n\n* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+      },
+      city_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'ID города поиска или null для всех городов.',
+      },
+      start_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Начало периода включительно, UTC.',
+      },
+      end_at: {
+        type: 'string',
+        format: 'date-time',
+        description: 'Конец периода исключительно, UTC.',
+      },
+      resume_count: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Размер выборки.',
+      },
+      average_seconds: {
+        type: 'number',
+        format: 'double',
+        nullable: true,
+        description: 'Среднее время заполнения в секундах.',
+      },
+    },
+    required: [
+      'average_seconds',
+      'city_id',
+      'end_at',
+      'resume_count',
+      'source',
+      'start_at',
+    ],
+    additionalProperties: false,
+  },
   ResumePurge: {
     type: 'object',
     properties: {
@@ -4419,7 +5230,7 @@ export const schemas: Record<string, Schema> = {
         description: 'Ручные и автоматические одобрения в сумме.',
       },
       source: {
-        $ref: '#/components/schemas/ResumeStatisticsSourceEnum',
+        $ref: '#/components/schemas/Source9eaEnum',
         description: 'Источник статистики; all означает оба источника.',
       },
       start_at: {
@@ -4487,7 +5298,7 @@ export const schemas: Record<string, Schema> = {
         description: 'Ручные и автоматические одобрения в сумме.',
       },
       source: {
-        $ref: '#/components/schemas/ResumeStatisticsSourceEnumRequest',
+        $ref: '#/components/schemas/Source9eaEnumRequest',
         description: 'Источник статистики; all означает оба источника.',
       },
       start_at: {
@@ -4519,18 +5330,6 @@ export const schemas: Record<string, Schema> = {
       'total_approved',
     ],
     additionalProperties: false,
-  },
-  ResumeStatisticsSourceEnum: {
-    enum: ['all', 'work_ua', 'robota_ua'],
-    type: 'string',
-    description:
-      '* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
-  },
-  ResumeStatisticsSourceEnumRequest: {
-    enum: ['all', 'work_ua', 'robota_ua'],
-    type: 'string',
-    description:
-      '* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
   },
   ResumeStatusResponse: {
     type: 'object',
@@ -4589,6 +5388,85 @@ export const schemas: Record<string, Schema> = {
     required: ['detail'],
   },
   ResumeTrashConflictRequest: {
+    type: 'object',
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
+    required: ['detail'],
+    additionalProperties: false,
+  },
+  RobotaAccount: {
+    type: 'object',
+    properties: {
+      id: {
+        type: 'integer',
+        readOnly: true,
+        description: 'Идентификатор записи в базе сервиса.',
+      },
+      username: {
+        type: 'string',
+        readOnly: true,
+        description: 'Логин аккаунта Robota.ua.',
+      },
+      authorized_at: {
+        type: 'string',
+        format: 'date-time',
+        readOnly: true,
+        description: 'Дата последнего сохранения JWT, если известна.',
+        nullable: true,
+      },
+    },
+    required: ['authorized_at', 'id', 'username'],
+  },
+  RobotaAccountRequest: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
+  RobotaAccountCreate: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        description: 'Логин аккаунта Robota.ua.',
+        maxLength: 255,
+      },
+    },
+    required: ['username'],
+  },
+  RobotaAccountCreateRequest: {
+    type: 'object',
+    properties: {
+      username: {
+        type: 'string',
+        description: 'Логин аккаунта Robota.ua.',
+        maxLength: 255,
+      },
+      password: {
+        type: 'string',
+        writeOnly: true,
+        description: 'Пароль аккаунта Robota.ua. В ответе API отсутствует.',
+        maxLength: 255,
+      },
+    },
+    required: ['password', 'username'],
+    additionalProperties: false,
+  },
+  RobotaAccountError: {
+    type: 'object',
+    properties: {
+      detail: {
+        type: 'string',
+        description: 'Описание результата или ошибки.',
+      },
+    },
+    required: ['detail'],
+  },
+  RobotaAccountErrorRequest: {
     type: 'object',
     properties: {
       detail: {
@@ -4693,6 +5571,18 @@ export const schemas: Record<string, Schema> = {
     enum: ['work_ua', 'robota_ua'],
     type: 'string',
     description: '* `work_ua` - work_ua\n* `robota_ua` - robota_ua',
+  },
+  Source9eaEnum: {
+    enum: ['all', 'work_ua', 'robota_ua'],
+    type: 'string',
+    description:
+      '* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
+  },
+  Source9eaEnumRequest: {
+    enum: ['all', 'work_ua', 'robota_ua'],
+    type: 'string',
+    description:
+      '* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua',
   },
   StatusEnum: {
     enum: [
@@ -4808,236 +5698,6 @@ export const schemas: Record<string, Schema> = {
     required: ['token'],
     additionalProperties: false,
   },
-  ParserInstance: {
-    type: 'object',
-    properties: {
-      id: { type: 'integer', minimum: 1 },
-      pid: { type: 'integer', minimum: 1 },
-      source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
-      parser_type: { type: 'string', enum: ['city', 'resume'] },
-      started_at: { type: 'string', format: 'date-time' },
-      last_heartbeat_at: {
-        type: 'string',
-        format: 'date-time',
-        nullable: true,
-      },
-      status: {
-        type: 'string',
-        enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
-      },
-    },
-    required: [
-      'id',
-      'pid',
-      'source',
-      'parser_type',
-      'started_at',
-      'last_heartbeat_at',
-      'status',
-    ],
-  },
-  ParserInstanceRequest: {
-    type: 'object',
-    properties: {
-      id: { type: 'integer', minimum: 1 },
-      pid: { type: 'integer', minimum: 1 },
-      source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
-      parser_type: { type: 'string', enum: ['city', 'resume'] },
-      started_at: { type: 'string', format: 'date-time' },
-      last_heartbeat_at: {
-        type: 'string',
-        format: 'date-time',
-        nullable: true,
-      },
-      status: {
-        type: 'string',
-        enum: ['starting', 'running', 'unresponsive', 'stopped', 'unknown'],
-      },
-    },
-    required: [
-      'id',
-      'pid',
-      'source',
-      'parser_type',
-      'started_at',
-      'last_heartbeat_at',
-      'status',
-    ],
-    additionalProperties: false,
-  },
-  ParserErrorStatistics: {
-    type: 'object',
-    properties: {
-      count: { type: 'integer', minimum: 0 },
-      by_category: {
-        type: 'object',
-        additionalProperties: { type: 'integer', minimum: 0 },
-      },
-      sources: {
-        type: 'array',
-        items: {
-          type: 'object',
-          properties: {
-            count: { type: 'integer', minimum: 0 },
-            by_category: {
-              type: 'object',
-              additionalProperties: { type: 'integer', minimum: 0 },
-            },
-            by_parser_type: {
-              type: 'object',
-              additionalProperties: { type: 'integer', minimum: 0 },
-            },
-            source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
-            cities: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  count: { type: 'integer', minimum: 0 },
-                  by_category: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  by_parser_type: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  city_id: { type: 'integer', minimum: 1, nullable: true },
-                  city_name: { type: 'string', nullable: true },
-                  source_city: { type: 'string', nullable: true },
-                  id: { type: 'integer', minimum: 1, nullable: true },
-                  name: { type: 'string', nullable: true },
-                },
-                required: ['count'],
-              },
-            },
-            accounts: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  count: { type: 'integer', minimum: 0 },
-                  by_category: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  by_parser_type: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  account_id: { type: 'integer', minimum: 1, nullable: true },
-                  account_username: { type: 'string', nullable: true },
-                  id: { type: 'integer', minimum: 1, nullable: true },
-                  username: { type: 'string', nullable: true },
-                },
-                required: ['count'],
-              },
-            },
-          },
-          required: ['source', 'by_parser_type', 'cities', 'accounts'],
-        },
-      },
-    },
-    required: ['count', 'by_category', 'sources'],
-  },
-  ParserErrorStatisticsRequest: {
-    type: 'object',
-    properties: {
-      count: { type: 'integer', minimum: 0 },
-      by_category: {
-        type: 'object',
-        additionalProperties: { type: 'integer', minimum: 0 },
-      },
-      sources: {
-        type: 'array',
-        items: {
-          type: 'object',
-          properties: {
-            count: { type: 'integer', minimum: 0 },
-            by_category: {
-              type: 'object',
-              additionalProperties: { type: 'integer', minimum: 0 },
-            },
-            by_parser_type: {
-              type: 'object',
-              additionalProperties: { type: 'integer', minimum: 0 },
-            },
-            source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
-            cities: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  count: { type: 'integer', minimum: 0 },
-                  by_category: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  by_parser_type: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  city_id: { type: 'integer', minimum: 1, nullable: true },
-                  city_name: { type: 'string', nullable: true },
-                  source_city: { type: 'string', nullable: true },
-                  id: { type: 'integer', minimum: 1, nullable: true },
-                  name: { type: 'string', nullable: true },
-                },
-                required: ['count'],
-                additionalProperties: false,
-              },
-            },
-            accounts: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  count: { type: 'integer', minimum: 0 },
-                  by_category: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  by_parser_type: {
-                    type: 'object',
-                    additionalProperties: { type: 'integer', minimum: 0 },
-                  },
-                  account_id: { type: 'integer', minimum: 1, nullable: true },
-                  account_username: { type: 'string', nullable: true },
-                  id: { type: 'integer', minimum: 1, nullable: true },
-                  username: { type: 'string', nullable: true },
-                },
-                required: ['count'],
-                additionalProperties: false,
-              },
-            },
-          },
-          required: ['source', 'by_parser_type', 'cities', 'accounts'],
-          additionalProperties: false,
-        },
-      },
-    },
-    required: ['count', 'by_category', 'sources'],
-    additionalProperties: false,
-  },
-  RobotaAccount: {
-    type: 'object',
-    properties: {
-      id: { type: 'integer', minimum: 1 },
-      username: { type: 'string', minLength: 1 },
-      authorized_at: { type: 'string', format: 'date-time', nullable: true },
-    },
-    required: ['id', 'username', 'authorized_at'],
-  },
-  RobotaAccountRequest: {
-    type: 'object',
-    properties: {
-      id: { type: 'integer', minimum: 1 },
-      username: { type: 'string', minLength: 1 },
-      authorized_at: { type: 'string', format: 'date-time', nullable: true },
-    },
-    required: ['id', 'username', 'authorized_at'],
-    additionalProperties: false,
-  },
 };
 export const operations: Record<string, OperationSchema> = {
   admin_audit_logs_list: {
@@ -5062,13 +5722,25 @@ export const operations: Record<string, OperationSchema> = {
             'user.password_changed',
             'city.created',
             'city.updated',
+            'parser_instance.started',
+            'parser_instance.deleted',
+            'robota_account.created',
+            'robota_account.updated',
+            'robota_account.deleted',
           ],
           type: 'string',
           minLength: 1,
         },
         object_id: { type: 'integer', minimum: 1 },
         object_type: {
-          enum: ['resume', 'resume_collection', 'city', 'user'],
+          enum: [
+            'resume',
+            'resume_collection',
+            'city',
+            'parser_instance',
+            'robota_account',
+            'user',
+          ],
           type: 'string',
           minLength: 1,
         },
@@ -5288,6 +5960,271 @@ export const operations: Record<string, OperationSchema> = {
         additionalProperties: true,
       },
       '404': { $ref: '#/components/schemas/CityNotFound' },
+    },
+  },
+  admin_parsers_error_statistics_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/error-statistics/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        account_id: { type: 'integer', minimum: 1 },
+        account_username: { type: 'string', maxLength: 255, minLength: 1 },
+        category: { type: 'string', maxLength: 64, minLength: 1 },
+        city_id: { type: 'integer', minimum: 1 },
+        end_at: { type: 'string', format: 'date-time' },
+        parser_type: { enum: ['city', 'resume'], type: 'string', minLength: 1 },
+        source: {
+          enum: ['all', 'work_ua', 'robota_ua'],
+          type: 'string',
+          default: 'all',
+          minLength: 1,
+        },
+        start_at: { type: 'string', format: 'date-time' },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ParserErrorStatistics' },
+      '400': {
+        type: 'object',
+        additionalProperties: { type: 'array', items: { type: 'string' } },
+      },
+      '401': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '503': {
+        type: 'object',
+        properties: { detail: { type: 'string' } },
+        required: [],
+      },
+    },
+  },
+  admin_parsers_instances_list: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/instances/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/PaginatedParserInstanceStatusList' },
+      '401': { $ref: '#/components/schemas/ParserInstanceError' },
+      '403': { $ref: '#/components/schemas/ParserInstanceError' },
+      '404': { $ref: '#/components/schemas/ParserInstanceError' },
+    },
+  },
+  admin_parsers_instances_create: {
+    method: 'POST',
+    path: '/api/v1/admin/parsers/instances/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: { $ref: '#/components/schemas/ParserInstanceCreateRequest' },
+    bodyRequired: true,
+    responses: {
+      '201': { $ref: '#/components/schemas/ParserInstance' },
+      '400': {
+        type: 'object',
+        additionalProperties: { type: 'array', items: { type: 'string' } },
+      },
+      '401': { $ref: '#/components/schemas/ParserInstanceError' },
+      '403': { $ref: '#/components/schemas/ParserInstanceError' },
+      '503': { $ref: '#/components/schemas/ParserInstanceError' },
+    },
+  },
+  admin_parsers_instances_destroy: {
+    method: 'DELETE',
+    path: '/api/v1/admin/parsers/instances/{instance_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { instance_id: { type: 'integer' } },
+      required: ['instance_id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '204': null,
+      '401': { $ref: '#/components/schemas/ParserInstanceError' },
+      '403': { $ref: '#/components/schemas/ParserInstanceError' },
+      '404': { $ref: '#/components/schemas/ParserInstanceError' },
+      '409': { $ref: '#/components/schemas/ParserInstanceError' },
+      '503': { $ref: '#/components/schemas/ParserInstanceError' },
+    },
+  },
+  admin_parsers_robota_accounts_list: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/robota-accounts/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { page: { type: 'integer' }, page_size: { type: 'integer' } },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/PaginatedRobotaAccountList' },
+      '401': { $ref: '#/components/schemas/RobotaAccountError' },
+      '403': { $ref: '#/components/schemas/RobotaAccountError' },
+      '404': { $ref: '#/components/schemas/RobotaAccountError' },
+    },
+  },
+  admin_parsers_robota_accounts_create: {
+    method: 'POST',
+    path: '/api/v1/admin/parsers/robota-accounts/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: { $ref: '#/components/schemas/RobotaAccountCreateRequest' },
+    bodyRequired: true,
+    responses: {
+      '201': { $ref: '#/components/schemas/RobotaAccount' },
+      '400': {
+        type: 'object',
+        additionalProperties: { type: 'array', items: { type: 'string' } },
+      },
+      '401': { $ref: '#/components/schemas/RobotaAccountError' },
+      '403': { $ref: '#/components/schemas/RobotaAccountError' },
+    },
+  },
+  admin_parsers_robota_accounts_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer' } },
+      required: ['account_id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/RobotaAccount' },
+      '401': { $ref: '#/components/schemas/RobotaAccountError' },
+      '403': { $ref: '#/components/schemas/RobotaAccountError' },
+      '404': { $ref: '#/components/schemas/RobotaAccountError' },
+    },
+  },
+  admin_parsers_robota_accounts_partial_update: {
+    method: 'PATCH',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer' } },
+      required: ['account_id'],
+    },
+    body: { $ref: '#/components/schemas/PatchedRobotaAccountCreateRequest' },
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/RobotaAccount' },
+      '400': {
+        type: 'object',
+        additionalProperties: { type: 'array', items: { type: 'string' } },
+      },
+      '401': { $ref: '#/components/schemas/RobotaAccountError' },
+      '403': { $ref: '#/components/schemas/RobotaAccountError' },
+      '404': { $ref: '#/components/schemas/RobotaAccountError' },
+    },
+  },
+  admin_parsers_robota_accounts_destroy: {
+    method: 'DELETE',
+    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { account_id: { type: 'integer' } },
+      required: ['account_id'],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '204': null,
+      '401': { $ref: '#/components/schemas/RobotaAccountError' },
+      '403': { $ref: '#/components/schemas/RobotaAccountError' },
+      '404': { $ref: '#/components/schemas/RobotaAccountError' },
     },
   },
   admin_resumes_list: {
@@ -5635,6 +6572,57 @@ export const operations: Record<string, OperationSchema> = {
       '404': { $ref: '#/components/schemas/ImportedResumeNotFound' },
       '409': { $ref: '#/components/schemas/ImportedResumeConflict' },
       '502': { $ref: '#/components/schemas/ImportedResumeSourceError' },
+    },
+  },
+  admin_resumes_processing_statistics_retrieve: {
+    method: 'GET',
+    path: '/api/v1/admin/resumes/processing-statistics/',
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        city_id: { type: 'integer', minimum: 1 },
+        end_at: { type: 'string', format: 'date-time' },
+        source: {
+          enum: ['all', 'work_ua', 'robota_ua'],
+          type: 'string',
+          default: 'all',
+          minLength: 1,
+        },
+        start_at: { type: 'string', format: 'date-time' },
+      },
+      required: [],
+    },
+    pathParams: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+      required: [],
+    },
+    body: null,
+    bodyRequired: false,
+    responses: {
+      '200': { $ref: '#/components/schemas/ResumeProcessingStatistics' },
+      '400': {
+        type: 'object',
+        additionalProperties: { type: 'array', items: { type: 'string' } },
+      },
+      '401': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
+      '403': {
+        type: 'object',
+        properties: {
+          detail: { type: 'string', description: 'Описание ошибки запроса.' },
+        },
+        required: ['detail'],
+        additionalProperties: true,
+      },
     },
   },
   admin_resumes_purge_destroy: {
@@ -6630,367 +7618,6 @@ export const operations: Record<string, OperationSchema> = {
         required: ['detail'],
         additionalProperties: true,
       },
-    },
-  },
-  admin_resumes_processing_statistics_retrieve: {
-    method: 'GET',
-    path: '/api/v1/admin/resumes/processing-statistics/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        source: { type: 'string', enum: ['all', 'work_ua', 'robota_ua'] },
-        city_id: { type: 'integer', minimum: 1 },
-        start_at: { type: 'string', format: 'date-time' },
-        end_at: { type: 'string', format: 'date-time' },
-      },
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': {
-        type: 'object',
-        properties: {
-          resume_count: { type: 'integer', minimum: 0 },
-          average_seconds: { type: 'number', minimum: 0, nullable: true },
-        },
-        required: ['resume_count', 'average_seconds'],
-      },
-      '400': null,
-      '401': null,
-      '403': null,
-    },
-  },
-  admin_parsers_error_statistics_retrieve: {
-    method: 'GET',
-    path: '/api/v1/admin/parsers/error-statistics/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        source: { type: 'string', enum: ['all', 'work_ua', 'robota_ua'] },
-        city_id: { type: 'integer', minimum: 1 },
-        start_at: { type: 'string', format: 'date-time' },
-        end_at: { type: 'string', format: 'date-time' },
-        parser_type: { type: 'string', enum: ['city', 'resume'] },
-        category: {
-          type: 'string',
-          enum: [
-            'timeout',
-            'http_error',
-            'page_load_failed',
-            'network_error',
-            'graphql_error',
-            'account_auth_error',
-            'invalid_login_response',
-          ],
-        },
-        account_id: { type: 'integer', minimum: 1 },
-        account_username: { type: 'string', minLength: 1 },
-      },
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': { $ref: '#/components/schemas/ParserErrorStatistics' },
-      '400': null,
-      '401': null,
-      '403': null,
-      '503': null,
-    },
-  },
-  admin_parsers_instances_list: {
-    method: 'GET',
-    path: '/api/v1/admin/parsers/instances/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        page: { type: 'integer', minimum: 1 },
-        page_size: { type: 'integer', minimum: 1, maximum: 100, default: 9 },
-      },
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': {
-        type: 'object',
-        properties: {
-          count: { type: 'integer', minimum: 0 },
-          current_page: { type: 'integer', minimum: 1 },
-          page_size: { type: 'integer', minimum: 1 },
-          total_pages: { type: 'integer', minimum: 0 },
-          items_on_page: { type: 'integer', minimum: 0 },
-          results: {
-            type: 'array',
-            items: { $ref: '#/components/schemas/ParserInstance' },
-          },
-        },
-        required: [
-          'count',
-          'current_page',
-          'page_size',
-          'total_pages',
-          'items_on_page',
-          'results',
-        ],
-      },
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
-    },
-  },
-  admin_parsers_instances_create: {
-    method: 'POST',
-    path: '/api/v1/admin/parsers/instances/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: {
-      type: 'object',
-      properties: {
-        source: { type: 'string', enum: ['work_ua', 'robota_ua'] },
-        parser_type: { type: 'string', enum: ['city', 'resume'] },
-      },
-      required: ['source', 'parser_type'],
-      additionalProperties: false,
-    },
-    bodyRequired: true,
-    responses: {
-      '201': {
-        type: 'object',
-        properties: {
-          id: { type: 'integer', minimum: 1 },
-          pid: { type: 'integer', minimum: 1 },
-        },
-        required: ['id', 'pid'],
-      },
-      '400': null,
-      '401': null,
-      '403': null,
-      '503': null,
-    },
-  },
-  admin_parsers_instances_destroy: {
-    method: 'DELETE',
-    path: '/api/v1/admin/parsers/instances/{id}/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: { id: { type: 'integer', minimum: 1 } },
-      required: ['id'],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '204': null,
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
-      '409': null,
-      '503': null,
-    },
-  },
-  admin_parsers_robota_accounts_list: {
-    method: 'GET',
-    path: '/api/v1/admin/parsers/robota-accounts/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        page: { type: 'integer', minimum: 1 },
-        page_size: { type: 'integer', minimum: 1, maximum: 100, default: 9 },
-      },
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': {
-        type: 'object',
-        properties: {
-          count: { type: 'integer', minimum: 0 },
-          current_page: { type: 'integer', minimum: 1 },
-          page_size: { type: 'integer', minimum: 1 },
-          total_pages: { type: 'integer', minimum: 0 },
-          items_on_page: { type: 'integer', minimum: 0 },
-          results: {
-            type: 'array',
-            items: { $ref: '#/components/schemas/RobotaAccount' },
-          },
-        },
-        required: [
-          'count',
-          'current_page',
-          'page_size',
-          'total_pages',
-          'items_on_page',
-          'results',
-        ],
-      },
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
-    },
-  },
-  admin_parsers_robota_accounts_create: {
-    method: 'POST',
-    path: '/api/v1/admin/parsers/robota-accounts/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    body: {
-      type: 'object',
-      properties: {
-        username: { type: 'string', minLength: 1 },
-        password: { type: 'string', minLength: 1, writeOnly: true },
-      },
-      required: ['username', 'password'],
-      additionalProperties: false,
-    },
-    bodyRequired: true,
-    responses: {
-      '201': { $ref: '#/components/schemas/RobotaAccount' },
-      '400': null,
-      '401': null,
-      '403': null,
-    },
-  },
-  admin_parsers_robota_accounts_retrieve: {
-    method: 'GET',
-    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: { account_id: { type: 'integer', minimum: 1 } },
-      required: ['account_id'],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '200': { $ref: '#/components/schemas/RobotaAccount' },
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
-    },
-  },
-  admin_parsers_robota_accounts_partial_update: {
-    method: 'PATCH',
-    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: { account_id: { type: 'integer', minimum: 1 } },
-      required: ['account_id'],
-    },
-    body: {
-      type: 'object',
-      properties: {
-        username: { type: 'string', minLength: 1 },
-        password: { type: 'string', minLength: 1, writeOnly: true },
-      },
-      required: [],
-      additionalProperties: false,
-    },
-    bodyRequired: true,
-    responses: {
-      '200': { $ref: '#/components/schemas/RobotaAccount' },
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
-    },
-  },
-  admin_parsers_robota_accounts_destroy: {
-    method: 'DELETE',
-    path: '/api/v1/admin/parsers/robota-accounts/{account_id}/',
-    query: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {},
-      required: [],
-    },
-    pathParams: {
-      type: 'object',
-      additionalProperties: false,
-      properties: { account_id: { type: 'integer', minimum: 1 } },
-      required: ['account_id'],
-    },
-    body: null,
-    bodyRequired: false,
-    responses: {
-      '204': null,
-      '400': null,
-      '401': null,
-      '403': null,
-      '404': null,
     },
   },
 };

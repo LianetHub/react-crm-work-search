@@ -23,6 +23,11 @@ export const AUDIT_EVENT_LABELS = {
     'user.password_changed': 'Пароль изменён',
     'city.created': 'Город создан',
     'city.updated': 'Город изменён',
+    'parser_instance.started': 'Экземпляр парсера запущен',
+    'parser_instance.deleted': 'Экземпляр парсера удалён',
+    'robota_account.created': 'Аккаунт Robota.ua добавлен',
+    'robota_account.updated': 'Аккаунт Robota.ua изменён',
+    'robota_account.deleted': 'Аккаунт Robota.ua удалён',
 } satisfies Record<AuditEvent, string>;
 
 export function isAuditEvent(event: string | undefined): event is AuditEvent {
@@ -34,6 +39,8 @@ const OBJECT_LABELS: Record<string, string> = {
     city: 'Город',
     user: 'Аккаунт',
     resume_collection: 'Набор резюме',
+    parser_instance: 'Экземпляр парсера',
+    robota_account: 'Аккаунт Robota.ua',
 };
 
 export const eventLabel = (event: string) =>

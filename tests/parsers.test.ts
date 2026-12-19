@@ -32,7 +32,14 @@ describe('Parser permissions', () => {
 it('leaves the default period to the API and distinguishes null from zero', async () => {
     const api = createApiServices(async (path) => {
         expect(path).toBe('/api/v1/admin/resumes/processing-statistics/');
-        return Response.json({ resume_count: 0, average_seconds: null });
+        return Response.json({
+            source: 'all',
+            city_id: null,
+            start_at: '2026-12-19T10:00:00Z',
+            end_at: '2026-12-19T11:00:00Z',
+            resume_count: 0,
+            average_seconds: null,
+        });
     }).parsers;
     expect(await api.processing()).toMatchObject({
         kind: 'ok',
@@ -75,16 +82,29 @@ it('serializes parser filters and preserves unknown IDs and source city names', 
             account_username: 'Test+Bot@example.test',
         });
         return Response.json({
+            start_at: '2026-12-19T10:00:00Z',
+            end_at: '2026-12-19T11:00:00Z',
             count: 3,
             by_category: { account_auth_error: 3 },
             sources: [
                 {
                     source: 'robota_ua',
+                    count: 3,
+                    by_category: { account_auth_error: 3 },
                     by_parser_type: { resume: 3 },
-                    cities: [{ city_id: null, source_city: 'Київ', count: 3 }],
+                    cities: [
+                        {
+                            city_id: null,
+                            name: null,
+                            source_city: 'Київ',
+                            count: 3,
+                            by_category: { account_auth_error: 3 },
+                        },
+                    ],
                     accounts: [
                         {
                             account_id: null,
+                            by_category: { account_auth_error: 3 },
                             account_username: 'Test+Bot@example.test',
                             count: 3,
                         },
@@ -133,7 +153,16 @@ it('maps all five states and stops by the record ID after a PID change', async (
                 source: 'robota_ua',
                 parser_type: 'resume',
             });
-            return Response.json({ id: 11, pid: 75 }, { status: 201 });
+            return Response.json(
+                {
+                    id: 11,
+                    pid: 75,
+                    source: 'robota_ua',
+                    parser_type: 'resume',
+                    last_heartbeat_at: null,
+                },
+                { status: 201 },
+            );
         }
         if (init?.method === 'DELETE') {
             expect(path).toBe('/api/v1/admin/parsers/instances/11/');
@@ -147,11 +176,11 @@ it('maps all five states and stops by the record ID after a PID change', async (
         );
         const results = statuses.map((status, i) => ({
             id: 11 + i,
-            pid: 76 + i,
+            pid: i === 4 ? null : 76 + i,
             status,
             parser_type: 'resume',
             source: 'robota_ua',
-            started_at: '2026-12-19T11:35:10Z',
+            started_at: i === 4 ? null : '2026-12-19T11:35:10Z',
             last_heartbeat_at: null,
         }));
         return Response.json({

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import {
+    apiFetch,
     clearRefreshToken,
     readRefreshToken,
     setAccessToken,
@@ -21,6 +22,26 @@ beforeEach(() => {
         setItem: (key: string, value: string) => items.set(key, value),
         removeItem: (key: string) => items.delete(key),
     });
+});
+
+test('parser calls and token refresh stay on the frontend origin', async () => {
+    const paths: string[] = [];
+    setAccessToken('expired');
+    writeRefreshToken('fixture');
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+        paths.push(path);
+        if (path === '/api/v1/token/refresh/') {
+            return Response.json({ access: 'fresh' });
+        }
+        const token = new Headers(init?.headers).get('Authorization');
+        return new Response(null, {
+            status: token === 'Bearer fresh' ? 200 : 401,
+        });
+    });
+    const path = '/api/v1/admin/parsers/instances/?page=1&page_size=9';
+    const result = await apiFetch(path);
+    assert.equal(result.status, 200);
+    assert.deepEqual(paths, [path, '/api/v1/token/refresh/', path]);
 });
 
 test('a login response arriving after logout cannot restore token storage', async () => {

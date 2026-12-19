@@ -106,23 +106,35 @@ async function setup(
             body: body?.password ? 'credentials' : body,
         });
         if (path === 'admin/resumes/processing-statistics/') {
-            return json({ resume_count: 9, average_seconds: 2.5 });
+            return json({
+                source: 'all',
+                city_id: null,
+                start_at: stamp,
+                end_at: '2026-12-19T11:00:00Z',
+                resume_count: 9,
+                average_seconds: 2.5,
+            });
         }
         if (path === 'admin/parsers/error-statistics/') {
             if (query.account_id) {
                 return json({ detail: 'Сводка недоступна' }, 503);
             }
             return json({
+                start_at: stamp,
+                end_at: '2026-12-19T11:00:00Z',
                 count: 2,
                 by_category: { timeout: 2 },
                 sources: [
                     {
                         source: 'robota_ua',
                         count: 2,
+                        by_category: { timeout: 2 },
                         by_parser_type: { city: 2 },
                         cities: [
                             {
                                 city_id: null,
+                                name: null,
+                                by_category: { timeout: 2 },
                                 source_city: 'Київ (источник)',
                                 count: 2,
                             },
@@ -130,6 +142,7 @@ async function setup(
                         accounts: [
                             {
                                 account_id: 12,
+                                by_category: { timeout: 2 },
                                 account_username: account.username,
                                 count: 2,
                             },
@@ -141,7 +154,16 @@ async function setup(
         if (path === 'admin/parsers/instances/') {
             if (method === 'POST') {
                 running = true;
-                return json({ id: 46, pid: 911 }, 201);
+                return json(
+                    {
+                        id: 46,
+                        pid: 911,
+                        source: 'work_ua',
+                        parser_type: 'city',
+                        last_heartbeat_at: null,
+                    },
+                    201,
+                );
             }
             return json(
                 list(
@@ -190,7 +212,13 @@ async function setup(
     });
     await page.goto('/admin/statistics');
     await expect(
-        page.getByRole('heading', { name: 'Статистика', exact: true }),
+        page.getByRole('heading', {
+            name:
+                staff && superuser && active
+                    ? 'Статистика'
+                    : 'Нет доступа к этому разделу',
+            exact: true,
+        }),
     ).toBeVisible();
     return { calls, button };
 }
@@ -202,6 +230,9 @@ for (const flags of [
 ] as const) {
     test('Parser access ' + flags.join('-'), async ({ page }) => {
         const { calls } = await setup(page, 'light', ...flags);
+        await expect(
+            page.getByRole('link', { name: 'Статистика' }),
+        ).toHaveCount(0);
         await expect(
             page.getByRole('group', { name: 'Раздел статистики' }),
         ).toHaveCount(0);

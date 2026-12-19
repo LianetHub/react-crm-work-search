@@ -13,10 +13,8 @@ import styles from './parsers.module.scss';
 export const StatisticsPage: FC = () => {
     const location = useLocation();
     const { profile } = useServiceSession();
-    const [selected, setSelected] = useState<Section>('resumes');
-    const allowed = profile?.canManageParsers === true;
-    const active = allowed ? selected : 'resumes';
-    const navigation = allowed && (
+    const [active, setSelected] = useState<Section>('resumes');
+    const navigation = (
         <div
             className={`crm-element crm-layout ${styles.tabs}`}
             role="group"

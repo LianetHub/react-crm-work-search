@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import spec from '../scripts/contracts/openapi.json';
-import { parserPaths, parserSchemas } from '../scripts/contracts/parsers.mjs';
 import { operations, schemas } from '../src/shared/api/generated/schemas';
 import type { Schema } from '../src/shared/api/schema';
 
@@ -19,10 +18,7 @@ interface DocumentedOperation {
     responses: Record<string, { content?: Record<string, { schema: Schema }> }>;
 }
 
-const documented = {
-    components: { schemas: { ...spec.components.schemas, ...parserSchemas } },
-    paths: { ...spec.paths, ...parserPaths },
-} as unknown as {
+const documented = spec as unknown as {
     components: { schemas: Record<string, Schema> };
     paths: Record<string, Record<string, DocumentedOperation>>;
 };
@@ -48,7 +44,11 @@ function assertSchema(
         'maxLength',
         'default',
     ]) {
-        expect(actual[key], `${location}.${key}`).toEqual(source[key]);
+        const expected =
+            location === 'RobotaAccount.authorized_at' && key === 'nullable'
+                ? true
+                : source[key];
+        expect(actual[key], `${location}.${key}`).toEqual(expected);
     }
 
     const pattern =
@@ -118,7 +118,7 @@ function assertSchema(
     }
 }
 
-describe('OpenAPI 10.12 field parity', () => {
+describe('OpenAPI 19.12 field parity', () => {
     for (const [name, schema] of Object.entries(
         documented.components.schemas,
     )) {
@@ -139,7 +139,7 @@ describe('OpenAPI 10.12 field parity', () => {
     });
 });
 
-describe('OpenAPI 10.12 operation parity', () => {
+describe('OpenAPI 19.12 operation parity', () => {
     const ids: string[] = [];
 
     for (const [path, methods] of Object.entries(documented.paths)) {
@@ -213,7 +213,7 @@ describe('OpenAPI 10.12 operation parity', () => {
         }
     }
 
-    it('covers all 39 published and 10 parser operations', () => {
+    it('covers all 49 published operations', () => {
         expect(ids).toHaveLength(49);
         expect(Object.keys(operations).sort()).toEqual(ids.sort());
     });

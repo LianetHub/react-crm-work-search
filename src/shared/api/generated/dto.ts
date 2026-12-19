@@ -1,5 +1,5 @@
-// Generated from scripts/contracts/openapi.json and parsers.mjs; do not edit.
-// SHA256: d3d43f0df7856cb13a4d28ecb09db349abd66947f6ff97b2363f7965d54c6316
+// Generated from scripts/contracts/openapi.json; do not edit.
+// SHA256: 78e24dfefd182dde99c2cdc171241a5af9e5e92b749918e408dadc4531f683a1
 export type ActiveSubscription = {
   /** ID подписки в базе сервиса. */
   id: number;
@@ -803,6 +803,42 @@ export type PaginatedClientResumeReadListRequest = {
   /** Количество записей на текущей странице. */
   items_on_page: number;
 };
+export type PaginatedParserInstanceStatusList = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<ParserInstanceStatus>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
+export type PaginatedParserInstanceStatusListRequest = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<ParserInstanceStatusRequest>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
 export type PaginatedResumeReadList = {
   /** Общее количество записей во всех страницах списка. */
   count: number;
@@ -830,6 +866,42 @@ export type PaginatedResumeReadListRequest = {
   previous?: string | null;
   /** Записи на текущей странице. */
   results: Array<ResumeReadRequest>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
+export type PaginatedRobotaAccountList = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<RobotaAccount>;
+  /** Общее количество страниц списка. */
+  total_pages: number;
+  /** Номер текущей страницы. */
+  current_page: number;
+  /** Размер страницы: по умолчанию 9, максимум 100 записей. */
+  page_size: number;
+  /** Количество записей на текущей странице. */
+  items_on_page: number;
+};
+export type PaginatedRobotaAccountListRequest = {
+  /** Общее количество записей во всех страницах списка. */
+  count: number;
+  /** Ссылка на следующую страницу или null, если её нет. Format: uri */
+  next?: string | null;
+  /** Ссылка на предыдущую страницу или null, если её нет. Format: uri */
+  previous?: string | null;
+  /** Записи на текущей странице. */
+  results: Array<RobotaAccountRequest>;
   /** Общее количество страниц списка. */
   total_pages: number;
   /** Номер текущей страницы. */
@@ -875,6 +947,196 @@ export type PaginatedScheduledCallListRequest = {
   /** Количество записей на текущей странице. */
   items_on_page: number;
 };
+export type ParserErrorAccountCounts = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** ID аккаунта Robota.ua, если сохранён в событии. */
+  account_id: number | null;
+  /** Логин аккаунта Robota.ua из события. */
+  account_username: string | null;
+};
+export type ParserErrorAccountCountsRequest = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** ID аккаунта Robota.ua, если сохранён в событии. */
+  account_id: number | null;
+  /** Логин аккаунта Robota.ua из события. */
+  account_username: string | null;
+};
+export type ParserErrorCityCounts = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** ID города поиска в нашей базе, если определён. */
+  city_id: number | null;
+  /** Город в данных источника, если наш ID не определён. */
+  source_city: string | null;
+  /** Название города из нашего справочника, если известно. */
+  name: string | null;
+};
+export type ParserErrorCityCountsRequest = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** ID города поиска в нашей базе, если определён. */
+  city_id: number | null;
+  /** Город в данных источника, если наш ID не определён. */
+  source_city: string | null;
+  /** Название города из нашего справочника, если известно. */
+  name: string | null;
+};
+export type ParserErrorSourceCounts = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** Источник этой группы.
+
+* `work_ua` - work_ua
+* `robota_ua` - robota_ua */
+  source: Source49cEnum;
+  /** Количество событий по выбранным типам парсеров. */
+  by_parser_type: { [key: string]: number };
+  /** Разбивка по городам, указанным в событиях. */
+  cities: Array<ParserErrorCityCounts>;
+  /** Разбивка по аккаунтам Robota.ua. У Work.ua массив пустой. */
+  accounts: Array<ParserErrorAccountCounts>;
+};
+export type ParserErrorSourceCountsRequest = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** Источник этой группы.
+
+* `work_ua` - work_ua
+* `robota_ua` - robota_ua */
+  source: Source49cEnumRequest;
+  /** Количество событий по выбранным типам парсеров. */
+  by_parser_type: { [key: string]: number };
+  /** Разбивка по городам, указанным в событиях. */
+  cities: Array<ParserErrorCityCountsRequest>;
+  /** Разбивка по аккаунтам Robota.ua. У Work.ua массив пустой. */
+  accounts: Array<ParserErrorAccountCountsRequest>;
+};
+export type ParserErrorStatistics = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** Запрошенное начало периода включительно, UTC. Format: date-time */
+  start_at: string;
+  /** Запрошенный конец периода исключительно, UTC. Format: date-time */
+  end_at: string;
+  /** По одной записи на выбранный источник. */
+  sources: Array<ParserErrorSourceCounts>;
+};
+export type ParserErrorStatisticsRequest = {
+  /** Число событий ошибок в этой группе. */
+  count: number;
+  /** Количество событий по каждому встретившемуся коду. */
+  by_category: { [key: string]: number };
+  /** Запрошенное начало периода включительно, UTC. Format: date-time */
+  start_at: string;
+  /** Запрошенный конец периода исключительно, UTC. Format: date-time */
+  end_at: string;
+  /** По одной записи на выбранный источник. */
+  sources: Array<ParserErrorSourceCountsRequest>;
+};
+export type ParserInstance = {
+  /** Идентификатор записи в базе сервиса. */
+  id: number;
+  /** PID запущенного процесса. Может измениться при перезапуске. */
+  pid: number | null;
+  /** Сайт, с которым работает парсер.
+
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source45dEnum;
+  /** Тип парсера. `city` — города, `resume` — резюме.
+
+* `city` - Города
+* `resume` - Резюме */
+  parser_type: ParserTypeEnum;
+  /** Время последнего сигнала. В ответе на запуск равно null. Format: date-time */
+  last_heartbeat_at: string | null;
+};
+export type ParserInstanceRequest = Record<string, unknown>;
+export type ParserInstanceCreate = {
+  /** Сайт, с которым работает парсер.
+
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source45dEnum;
+  /** Тип парсера. `city` — города, `resume` — резюме.
+
+* `city` - Города
+* `resume` - Резюме */
+  parser_type: ParserTypeEnum;
+};
+export type ParserInstanceCreateRequest = {
+  /** Сайт, с которым работает парсер.
+
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source45dEnumRequest;
+  /** Тип парсера. `city` — города, `resume` — резюме.
+
+* `city` - Города
+* `resume` - Резюме */
+  parser_type: ParserTypeEnumRequest;
+};
+export type ParserInstanceError = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ParserInstanceErrorRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type ParserInstanceStatus = {
+  /** Идентификатор записи в базе сервиса. */
+  id: number;
+  /** PID запущенного процесса. Может измениться при перезапуске. */
+  pid: number | null;
+  /** Сайт, с которым работает парсер.
+
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source45dEnum;
+  /** Тип парсера. `city` — города, `resume` — резюме.
+
+* `city` - Города
+* `resume` - Резюме */
+  parser_type: ParserTypeEnum;
+  /** Время последнего сигнала или null до первого сигнала. Format: date-time */
+  last_heartbeat_at: string | null;
+  /** Время запуска текущего процесса, если известно. Format: date-time */
+  started_at: string | null;
+  /** Состояние процесса в момент запроса. */
+  status: ParserInstanceStatusEnum;
+};
+export type ParserInstanceStatusRequest = Record<string, unknown>;
+export type ParserInstanceStatusEnum =
+  | 'starting'
+  | 'running'
+  | 'unresponsive'
+  | 'stopped'
+  | 'unknown';
+export type ParserInstanceStatusEnumRequest =
+  | 'starting'
+  | 'running'
+  | 'unresponsive'
+  | 'stopped'
+  | 'unknown';
+export type ParserTypeEnum = 'city' | 'resume';
+export type ParserTypeEnumRequest = 'city' | 'resume';
 export type PatchedAdminUserManage = {
   /** Идентификатор записи в базе сервиса. */
   id?: number;
@@ -1087,6 +1349,16 @@ export type PatchedResumeUpdateRequest = {
   /** Время одобрения и публикации резюме; null, если оно не одобрено. Format: date-time */
   accepted_at?: string | null;
 };
+export type PatchedRobotaAccountCreate = {
+  /** Логин аккаунта Robota.ua. */
+  username?: string;
+};
+export type PatchedRobotaAccountCreateRequest = {
+  /** Логин аккаунта Robota.ua. */
+  username?: string;
+  /** Пароль аккаунта Robota.ua. В ответе API отсутствует. */
+  password?: string;
+};
 export type ResumeApprove = {
   /** Номер телефона. Допускаются пробелы, скобки, дефисы и ведущий плюс. */
   phone: string;
@@ -1297,6 +1569,42 @@ export type ResumePageNotFoundRequest = {
   /** Описание результата или ошибки. */
   detail: string;
 };
+export type ResumeProcessingStatistics = {
+  /** Источник, выбранный для отчёта.
+
+* `all` - Оба источника
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source9eaEnum;
+  /** ID города поиска или null для всех городов. */
+  city_id: number | null;
+  /** Начало периода включительно, UTC. Format: date-time */
+  start_at: string;
+  /** Конец периода исключительно, UTC. Format: date-time */
+  end_at: string;
+  /** Размер выборки. */
+  resume_count: number;
+  /** Среднее время заполнения в секундах. Format: double */
+  average_seconds: number | null;
+};
+export type ResumeProcessingStatisticsRequest = {
+  /** Источник, выбранный для отчёта.
+
+* `all` - Оба источника
+* `work_ua` - Work.ua
+* `robota_ua` - Robota.ua */
+  source: Source9eaEnumRequest;
+  /** ID города поиска или null для всех городов. */
+  city_id: number | null;
+  /** Начало периода включительно, UTC. Format: date-time */
+  start_at: string;
+  /** Конец периода исключительно, UTC. Format: date-time */
+  end_at: string;
+  /** Размер выборки. */
+  resume_count: number;
+  /** Среднее время заполнения в секундах. Format: double */
+  average_seconds: number | null;
+};
 export type ResumePurge = {
   /** Один или оба источника: work_ua, robota_ua. */
   source: Array<Source49cEnum>;
@@ -1444,7 +1752,7 @@ export type ResumeStatistics = {
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
   /** Источник статистики; all означает оба источника. */
-  source: ResumeStatisticsSourceEnum;
+  source: Source9eaEnum;
   /** Начало интервала включительно, дата и время в ISO 8601. Format: date-time */
   start_at: string;
   /** Конец интервала исключительно, дата и время в ISO 8601. Format: date-time */
@@ -1466,7 +1774,7 @@ export type ResumeStatisticsRequest = {
   /** Ручные и автоматические одобрения в сумме. */
   total_approved: number;
   /** Источник статистики; all означает оба источника. */
-  source: ResumeStatisticsSourceEnumRequest;
+  source: Source9eaEnumRequest;
   /** Начало интервала включительно, дата и время в ISO 8601. Format: date-time */
   start_at: string;
   /** Конец интервала исключительно, дата и время в ISO 8601. Format: date-time */
@@ -1474,8 +1782,6 @@ export type ResumeStatisticsRequest = {
   /** Статистика по источникам и их активным городам. */
   sources: Array<ResumeSourceStatisticsRequest>;
 };
-export type ResumeStatisticsSourceEnum = 'all' | 'work_ua' | 'robota_ua';
-export type ResumeStatisticsSourceEnumRequest = 'all' | 'work_ua' | 'robota_ua';
 export type ResumeStatusResponse = {
   /** Личный статус контакта.
 
@@ -1518,6 +1824,33 @@ export type ResumeTrashConflictRequest = {
   /** Описание результата или ошибки. */
   detail: string;
 };
+export type RobotaAccount = {
+  /** Идентификатор записи в базе сервиса. */
+  id: number;
+  /** Логин аккаунта Robota.ua. */
+  username: string;
+  /** Дата последнего сохранения JWT, если известна. Format: date-time */
+  authorized_at: string | null;
+};
+export type RobotaAccountRequest = Record<string, unknown>;
+export type RobotaAccountCreate = {
+  /** Логин аккаунта Robota.ua. */
+  username: string;
+};
+export type RobotaAccountCreateRequest = {
+  /** Логин аккаунта Robota.ua. */
+  username: string;
+  /** Пароль аккаунта Robota.ua. В ответе API отсутствует. */
+  password: string;
+};
+export type RobotaAccountError = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
+export type RobotaAccountErrorRequest = {
+  /** Описание результата или ошибки. */
+  detail: string;
+};
 export type ScheduledCall = {
   /** ID резюме в базе сервиса. */
   resume_id: number;
@@ -1541,6 +1874,8 @@ export type Source45dEnum = 'work_ua' | 'robota_ua';
 export type Source45dEnumRequest = 'work_ua' | 'robota_ua';
 export type Source49cEnum = 'work_ua' | 'robota_ua';
 export type Source49cEnumRequest = 'work_ua' | 'robota_ua';
+export type Source9eaEnum = 'all' | 'work_ua' | 'robota_ua';
+export type Source9eaEnumRequest = 'all' | 'work_ua' | 'robota_ua';
 export type StatusEnum =
   | 'new'
   | 'no_answer'
@@ -1592,98 +1927,6 @@ export type TokenVerifyRequest = {
   /** JWT, действительность которого необходимо проверить. */
   token: string;
 };
-export type ParserInstance = {
-  id: number;
-  pid: number;
-  source: 'work_ua' | 'robota_ua';
-  parser_type: 'city' | 'resume';
-  /** Format: date-time */
-  started_at: string;
-  /** Format: date-time */
-  last_heartbeat_at: string | null;
-  status: 'starting' | 'running' | 'unresponsive' | 'stopped' | 'unknown';
-};
-export type ParserInstanceRequest = {
-  id: number;
-  pid: number;
-  source: 'work_ua' | 'robota_ua';
-  parser_type: 'city' | 'resume';
-  /** Format: date-time */
-  started_at: string;
-  /** Format: date-time */
-  last_heartbeat_at: string | null;
-  status: 'starting' | 'running' | 'unresponsive' | 'stopped' | 'unknown';
-};
-export type ParserErrorStatistics = {
-  count: number;
-  by_category: { [key: string]: number };
-  sources: Array<{
-    count?: number;
-    by_category?: { [key: string]: number };
-    by_parser_type: { [key: string]: number };
-    source: 'work_ua' | 'robota_ua';
-    cities: Array<{
-      count: number;
-      by_category?: { [key: string]: number };
-      by_parser_type?: { [key: string]: number };
-      city_id?: number | null;
-      city_name?: string | null;
-      source_city?: string | null;
-      id?: number | null;
-      name?: string | null;
-    }>;
-    accounts: Array<{
-      count: number;
-      by_category?: { [key: string]: number };
-      by_parser_type?: { [key: string]: number };
-      account_id?: number | null;
-      account_username?: string | null;
-      id?: number | null;
-      username?: string | null;
-    }>;
-  }>;
-};
-export type ParserErrorStatisticsRequest = {
-  count: number;
-  by_category: { [key: string]: number };
-  sources: Array<{
-    count?: number;
-    by_category?: { [key: string]: number };
-    by_parser_type: { [key: string]: number };
-    source: 'work_ua' | 'robota_ua';
-    cities: Array<{
-      count: number;
-      by_category?: { [key: string]: number };
-      by_parser_type?: { [key: string]: number };
-      city_id?: number | null;
-      city_name?: string | null;
-      source_city?: string | null;
-      id?: number | null;
-      name?: string | null;
-    }>;
-    accounts: Array<{
-      count: number;
-      by_category?: { [key: string]: number };
-      by_parser_type?: { [key: string]: number };
-      account_id?: number | null;
-      account_username?: string | null;
-      id?: number | null;
-      username?: string | null;
-    }>;
-  }>;
-};
-export type RobotaAccount = {
-  id: number;
-  username: string;
-  /** Format: date-time */
-  authorized_at: string | null;
-};
-export type RobotaAccountRequest = {
-  id: number;
-  username: string;
-  /** Format: date-time */
-  authorized_at: string | null;
-};
 export interface Operations {
   admin_audit_logs_list: {
     input: {
@@ -1702,9 +1945,20 @@ export interface Operations {
           | 'user.updated'
           | 'user.password_changed'
           | 'city.created'
-          | 'city.updated';
+          | 'city.updated'
+          | 'parser_instance.started'
+          | 'parser_instance.deleted'
+          | 'robota_account.created'
+          | 'robota_account.updated'
+          | 'robota_account.deleted';
         object_id?: number;
-        object_type?: 'resume' | 'resume_collection' | 'city' | 'user';
+        object_type?:
+          | 'resume'
+          | 'resume_collection'
+          | 'city'
+          | 'parser_instance'
+          | 'robota_account'
+          | 'user';
         page?: number;
         page_size?: number;
         request_id?: string;
@@ -1807,6 +2061,125 @@ export interface Operations {
         [key: string]: unknown;
       };
       '404': CityNotFound;
+    };
+  };
+  admin_parsers_error_statistics_retrieve: {
+    input: {
+      query?: {
+        account_id?: number;
+        account_username?: string;
+        category?: string;
+        city_id?: number;
+        /** Format: date-time */
+        end_at?: string;
+        parser_type?: 'city' | 'resume';
+        source?: 'all' | 'work_ua' | 'robota_ua';
+        /** Format: date-time */
+        start_at?: string;
+      };
+    };
+    response: ParserErrorStatistics;
+    responses: {
+      '200': ParserErrorStatistics;
+      '400': { [key: string]: Array<string> };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '503': { detail?: string };
+    };
+  };
+  admin_parsers_instances_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedParserInstanceStatusList;
+    responses: {
+      '200': PaginatedParserInstanceStatusList;
+      '401': ParserInstanceError;
+      '403': ParserInstanceError;
+      '404': ParserInstanceError;
+    };
+  };
+  admin_parsers_instances_create: {
+    input: { body: ParserInstanceCreateRequest };
+    response: ParserInstance;
+    responses: {
+      '201': ParserInstance;
+      '400': { [key: string]: Array<string> };
+      '401': ParserInstanceError;
+      '403': ParserInstanceError;
+      '503': ParserInstanceError;
+    };
+  };
+  admin_parsers_instances_destroy: {
+    input: { path: { instance_id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '401': ParserInstanceError;
+      '403': ParserInstanceError;
+      '404': ParserInstanceError;
+      '409': ParserInstanceError;
+      '503': ParserInstanceError;
+    };
+  };
+  admin_parsers_robota_accounts_list: {
+    input: { query?: { page?: number; page_size?: number } };
+    response: PaginatedRobotaAccountList;
+    responses: {
+      '200': PaginatedRobotaAccountList;
+      '401': RobotaAccountError;
+      '403': RobotaAccountError;
+      '404': RobotaAccountError;
+    };
+  };
+  admin_parsers_robota_accounts_create: {
+    input: { body: RobotaAccountCreateRequest };
+    response: RobotaAccount;
+    responses: {
+      '201': RobotaAccount;
+      '400': { [key: string]: Array<string> };
+      '401': RobotaAccountError;
+      '403': RobotaAccountError;
+    };
+  };
+  admin_parsers_robota_accounts_retrieve: {
+    input: { path: { account_id: number } };
+    response: RobotaAccount;
+    responses: {
+      '200': RobotaAccount;
+      '401': RobotaAccountError;
+      '403': RobotaAccountError;
+      '404': RobotaAccountError;
+    };
+  };
+  admin_parsers_robota_accounts_partial_update: {
+    input: {
+      path: { account_id: number };
+      body?: PatchedRobotaAccountCreateRequest;
+    };
+    response: RobotaAccount;
+    responses: {
+      '200': RobotaAccount;
+      '400': { [key: string]: Array<string> };
+      '401': RobotaAccountError;
+      '403': RobotaAccountError;
+      '404': RobotaAccountError;
+    };
+  };
+  admin_parsers_robota_accounts_destroy: {
+    input: { path: { account_id: number } };
+    response: undefined;
+    responses: {
+      '204': undefined;
+      '401': RobotaAccountError;
+      '403': RobotaAccountError;
+      '404': RobotaAccountError;
     };
   };
   admin_resumes_list: {
@@ -1968,6 +2341,33 @@ export interface Operations {
       '404': ImportedResumeNotFound;
       '409': ImportedResumeConflict;
       '502': ImportedResumeSourceError;
+    };
+  };
+  admin_resumes_processing_statistics_retrieve: {
+    input: {
+      query?: {
+        city_id?: number;
+        /** Format: date-time */
+        end_at?: string;
+        source?: 'all' | 'work_ua' | 'robota_ua';
+        /** Format: date-time */
+        start_at?: string;
+      };
+    };
+    response: ResumeProcessingStatistics;
+    responses: {
+      '200': ResumeProcessingStatistics;
+      '400': { [key: string]: Array<string> };
+      '401': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
+      '403': {
+        /** Описание ошибки запроса. */
+        detail: string;
+        [key: string]: unknown;
+      };
     };
   };
   admin_resumes_purge_destroy: {
@@ -2415,178 +2815,6 @@ export interface Operations {
         detail: string;
         [key: string]: unknown;
       };
-    };
-  };
-  admin_resumes_processing_statistics_retrieve: {
-    input: {
-      query?: {
-        source?: 'all' | 'work_ua' | 'robota_ua';
-        city_id?: number;
-        /** Format: date-time */
-        start_at?: string;
-        /** Format: date-time */
-        end_at?: string;
-      };
-    };
-    response: { resume_count: number; average_seconds: number | null };
-    responses: {
-      '200': { resume_count: number; average_seconds: number | null };
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-    };
-  };
-  admin_parsers_error_statistics_retrieve: {
-    input: {
-      query?: {
-        source?: 'all' | 'work_ua' | 'robota_ua';
-        city_id?: number;
-        /** Format: date-time */
-        start_at?: string;
-        /** Format: date-time */
-        end_at?: string;
-        parser_type?: 'city' | 'resume';
-        category?:
-          | 'timeout'
-          | 'http_error'
-          | 'page_load_failed'
-          | 'network_error'
-          | 'graphql_error'
-          | 'account_auth_error'
-          | 'invalid_login_response';
-        account_id?: number;
-        account_username?: string;
-      };
-    };
-    response: ParserErrorStatistics;
-    responses: {
-      '200': ParserErrorStatistics;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '503': unknown;
-    };
-  };
-  admin_parsers_instances_list: {
-    input: { query?: { page?: number; page_size?: number } };
-    response: {
-      count: number;
-      current_page: number;
-      page_size: number;
-      total_pages: number;
-      items_on_page: number;
-      results: Array<ParserInstance>;
-    };
-    responses: {
-      '200': {
-        count: number;
-        current_page: number;
-        page_size: number;
-        total_pages: number;
-        items_on_page: number;
-        results: Array<ParserInstance>;
-      };
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
-    };
-  };
-  admin_parsers_instances_create: {
-    input: {
-      body: { source: 'work_ua' | 'robota_ua'; parser_type: 'city' | 'resume' };
-    };
-    response: { id: number; pid: number };
-    responses: {
-      '201': { id: number; pid: number };
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '503': unknown;
-    };
-  };
-  admin_parsers_instances_destroy: {
-    input: { path: { id: number } };
-    response: undefined;
-    responses: {
-      '204': undefined;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
-      '409': unknown;
-      '503': unknown;
-    };
-  };
-  admin_parsers_robota_accounts_list: {
-    input: { query?: { page?: number; page_size?: number } };
-    response: {
-      count: number;
-      current_page: number;
-      page_size: number;
-      total_pages: number;
-      items_on_page: number;
-      results: Array<RobotaAccount>;
-    };
-    responses: {
-      '200': {
-        count: number;
-        current_page: number;
-        page_size: number;
-        total_pages: number;
-        items_on_page: number;
-        results: Array<RobotaAccount>;
-      };
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
-    };
-  };
-  admin_parsers_robota_accounts_create: {
-    input: { body: { username: string; password: string } };
-    response: RobotaAccount;
-    responses: {
-      '201': RobotaAccount;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-    };
-  };
-  admin_parsers_robota_accounts_retrieve: {
-    input: { path: { account_id: number } };
-    response: RobotaAccount;
-    responses: {
-      '200': RobotaAccount;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
-    };
-  };
-  admin_parsers_robota_accounts_partial_update: {
-    input: {
-      path: { account_id: number };
-      body: { username?: string; password?: string };
-    };
-    response: RobotaAccount;
-    responses: {
-      '200': RobotaAccount;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
-    };
-  };
-  admin_parsers_robota_accounts_destroy: {
-    input: { path: { account_id: number } };
-    response: undefined;
-    responses: {
-      '204': undefined;
-      '400': unknown;
-      '401': unknown;
-      '403': unknown;
-      '404': unknown;
     };
   };
 }

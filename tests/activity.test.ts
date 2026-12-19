@@ -39,6 +39,35 @@ it('offers exactly the published audit events and ignores retired UI filters', (
     expect(eventLabel('city.updated')).toBe('Город изменён');
 });
 
+it.each([
+    ['parser_instance.started', 'parser_instance'],
+    ['robota_account.updated', 'robota_account'],
+])('sends the published audit filters for %s', async (event, objectType) => {
+    let url: URL | undefined;
+    const api = createApiServices(async (path) => {
+        url = new URL(path, 'https://example.test');
+        return Response.json({
+            count: 0,
+            total_pages: 1,
+            current_page: 1,
+            page_size: 9,
+            items_on_page: 0,
+            results: [],
+            next: null,
+            previous: null,
+        });
+    });
+    const result = await api.audit.list({
+        page: 1,
+        pageSize: 9,
+        event,
+        objectType,
+    });
+    expect(result.kind).toBe('ok');
+    expect(url?.searchParams.get('event')).toBe(event);
+    expect(url?.searchParams.get('object_type')).toBe(objectType);
+});
+
 it('uses inclusive Kyiv dates with exclusive UTC end and preserves invalid URLs', () => {
     expect(
         activityPeriod(

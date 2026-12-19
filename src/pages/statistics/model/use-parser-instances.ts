@@ -47,7 +47,7 @@ export function useParserInstances() {
         rows: list.data?.items.map((item) => ({
             id: item.id,
             title: instanceTitle(item),
-            pid: item.pid,
+            pid: item.pid ?? '—',
             badge: statuses[item.status],
             started: time(item.startedAt),
             heartbeat: time(item.lastHeartbeatAt),

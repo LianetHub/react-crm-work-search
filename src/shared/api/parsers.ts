@@ -1,11 +1,15 @@
 import type { Page, PageQuery, Source, Task } from './contracts';
-import type { Operations, ParserInstance as Instance } from './generated/dto';
+import type { ParserInstanceStatus as Instance } from './generated/dto';
 
 export type ParserType = Instance['parser_type'];
-type ErrorParameters = NonNullable<
-    Operations['admin_parsers_error_statistics_retrieve']['input']['query']
->;
-export type ParserCategory = NonNullable<ErrorParameters['category']>;
+export type ParserCategory =
+    | 'timeout'
+    | 'http_error'
+    | 'page_load_failed'
+    | 'network_error'
+    | 'graphql_error'
+    | 'account_auth_error'
+    | 'invalid_login_response';
 export interface ProcessingFilters {
     source?: Source | 'all';
     cityId?: number;
@@ -24,7 +28,7 @@ export interface ProcessingStats {
 }
 export interface ErrorGroup {
     count: number;
-    byCategory?: Record<string, number>;
+    byCategory: Record<string, number>;
     byParserType?: Record<string, number>;
 }
 export interface ErrorBreakdown extends ErrorGroup {
@@ -46,9 +50,9 @@ export interface ParserSettings {
 }
 export interface ParserInstance extends ParserSettings {
     id: number;
-    pid: number;
+    pid: number | null;
     status: Instance['status'];
-    startedAt: string;
+    startedAt: string | null;
     lastHeartbeatAt: string | null;
 }
 export interface RobotaAccount {
@@ -64,7 +68,7 @@ export interface ParserService {
     processing(filters?: ProcessingFilters): Task<ProcessingStats>;
     errors(filters?: ErrorFilters): Task<ErrorStats>;
     instances(query: PageQuery): Task<Page<ParserInstance>>;
-    start(settings: ParserSettings): Task<{ id: number; pid: number }>;
+    start(settings: ParserSettings): Task<{ id: number; pid: number | null }>;
     stop(id: number): Task<void>;
     accounts(query: PageQuery): Task<Page<RobotaAccount>>;
     accountOptions(): Task<Pick<RobotaAccount, 'id' | 'username'>[]>;

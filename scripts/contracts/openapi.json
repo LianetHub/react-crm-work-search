@@ -43,12 +43,17 @@
                 "user.updated",
                 "user.password_changed",
                 "city.created",
-                "city.updated"
+                "city.updated",
+                "parser_instance.started",
+                "parser_instance.deleted",
+                "robota_account.created",
+                "robota_account.updated",
+                "robota_account.deleted"
               ],
               "type": "string",
               "minLength": 1
             },
-            "description": "* `resume.created` - Резюме добавлено вручную\n* `resume.imported` - Резюме получено из источника и добавлено\n* `resume.pending_deleted` - Неодобренные резюме удалены\n* `resume.approved` - Резюме одобрено\n* `resume.updated` - Резюме изменено\n* `resume.rejected` - Резюме отклонено и удалено\n* `resume.trashed` - Резюме помещено в корзину\n* `user.created` - Пользователь создан\n* `user.updated` - Пользователь изменён\n* `user.password_changed` - Пароль пользователя изменён\n* `city.created` - Город создан\n* `city.updated` - Город изменён"
+            "description": "* `resume.created` - Резюме добавлено вручную\n* `resume.imported` - Резюме получено из источника и добавлено\n* `resume.pending_deleted` - Неодобренные резюме удалены\n* `resume.approved` - Резюме одобрено\n* `resume.updated` - Резюме изменено\n* `resume.rejected` - Резюме отклонено и удалено\n* `resume.trashed` - Резюме помещено в корзину\n* `user.created` - Пользователь создан\n* `user.updated` - Пользователь изменён\n* `user.password_changed` - Пароль пользователя изменён\n* `city.created` - Город создан\n* `city.updated` - Город изменён\n* `parser_instance.started` - Экземпляр парсера запущен\n* `parser_instance.deleted` - Экземпляр парсера удалён\n* `robota_account.created` - Аккаунт Robota.ua добавлен\n* `robota_account.updated` - Аккаунт Robota.ua изменён\n* `robota_account.deleted` - Аккаунт Robota.ua удалён"
           },
           {
             "in": "query",
@@ -67,12 +72,14 @@
                 "resume",
                 "resume_collection",
                 "city",
+                "parser_instance",
+                "robota_account",
                 "user"
               ],
               "type": "string",
               "minLength": 1
             },
-            "description": "* `resume` - Резюме\n* `resume_collection` - Набор резюме\n* `city` - Город\n* `user` - Пользователь"
+            "description": "* `resume` - Резюме\n* `resume_collection` - Набор резюме\n* `city` - Город\n* `parser_instance` - Экземпляр парсера\n* `robota_account` - Аккаунт Robota.ua\n* `user` - Пользователь"
           },
           {
             "name": "page",
@@ -1134,6 +1141,1485 @@
               }
             },
             "description": "Город не найден.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parsers/error-statistics/": {
+      "get": {
+        "operationId": "admin_parsers_error_statistics_retrieve",
+        "description": "Подсчитывает события ошибок по источникам, типам парсера, категориям, городам поиска и аккаунтам Robota.ua. По умолчанию учитывает оба источника за последний час. Передавайте start_at и end_at вместе в ISO 8601. Начало включается, конец исключается. Даты без времени начинаются в полночь UTC. В Redis доступны семь полных дней и текущий день по UTC. Итог включает ошибки попыток и итоговые ошибки загрузки как отдельные события. Записи без известного города или аккаунта учитываются в общем итоге. Фильтры account_id и account_username применяются к событиям Robota.ua и сочетаются между собой. По account_id находятся только события, в которых он был сохранён. Город фильтруется по внутреннему ID, если его удалось определить. Коды ошибок: timeout, http_error, page_load_failed, network_error, graphql_error, account_auth_error и invalid_login_response. Ответ включает коды, встретившиеся в выборке.",
+        "summary": "Получить сводку ошибок парсеров",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "account_id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Внутренний ID аккаунта Robota.ua."
+          },
+          {
+            "in": "query",
+            "name": "account_username",
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            "description": "Точный логин без учёта регистра."
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "description": "Точный код типа ошибки."
+          },
+          {
+            "in": "query",
+            "name": "city_id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Внутренний ID города поиска."
+          },
+          {
+            "in": "query",
+            "name": "end_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Конец интервала исключительно, ISO 8601."
+          },
+          {
+            "in": "query",
+            "name": "parser_type",
+            "schema": {
+              "enum": [
+                "city",
+                "resume"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - city\n* `resume` - resume"
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "enum": [
+                "all",
+                "work_ua",
+                "robota_ua"
+              ],
+              "type": "string",
+              "default": "all",
+              "minLength": 1
+            },
+            "description": "Источник. `all` включает Work.ua и Robota.ua.\n\n* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          {
+            "in": "query",
+            "name": "start_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Начало интервала включительно, ISO 8601."
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserErrorStatistics"
+                },
+                "examples": {
+                  "ОшибкиRobota.uaЗаЧас": {
+                    "value": {
+                      "start_at": "2026-11-25T12:00:00Z",
+                      "end_at": "2026-11-25T13:00:00Z",
+                      "count": 3,
+                      "by_category": {
+                        "http_error": 2,
+                        "page_load_failed": 1
+                      },
+                      "sources": [
+                        {
+                          "source": "robota_ua",
+                          "count": 3,
+                          "by_category": {
+                            "http_error": 2,
+                            "page_load_failed": 1
+                          },
+                          "by_parser_type": {
+                            "city": 3,
+                            "resume": 0
+                          },
+                          "cities": [
+                            {
+                              "city_id": 12,
+                              "source_city": null,
+                              "name": "Киев",
+                              "count": 3,
+                              "by_category": {
+                                "http_error": 2,
+                                "page_load_failed": 1
+                              }
+                            }
+                          ],
+                          "accounts": [
+                            {
+                              "account_id": 3,
+                              "account_username": "operator@example.test",
+                              "count": 3,
+                              "by_category": {
+                                "http_error": 2,
+                                "page_load_failed": 1
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "summary": "Ошибки Robota.ua за час"
+                  },
+                  "ЗаПоследнийЧасСобытийНет": {
+                    "value": {
+                      "start_at": "2026-11-25T12:00:00Z",
+                      "end_at": "2026-11-25T13:00:00Z",
+                      "count": 0,
+                      "by_category": {},
+                      "sources": [
+                        {
+                          "source": "work_ua",
+                          "count": 0,
+                          "by_category": {},
+                          "by_parser_type": {
+                            "city": 0,
+                            "resume": 0
+                          },
+                          "cities": [],
+                          "accounts": []
+                        },
+                        {
+                          "source": "robota_ua",
+                          "count": 0,
+                          "by_category": {},
+                          "by_parser_type": {
+                            "city": 0,
+                            "resume": 0
+                          },
+                          "cities": [],
+                          "accounts": []
+                        }
+                      ]
+                    },
+                    "summary": "За последний час событий нет"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "ПропущенаГраницаИнтервала": {
+                    "value": {
+                      "end_at": [
+                        "Укажите конец интервала."
+                      ]
+                    },
+                    "summary": "Пропущена граница интервала"
+                  }
+                }
+              }
+            },
+            "description": "Недопустимый фильтр или неверный период.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "RedisНедоступен": {
+                    "value": {
+                      "detail": "Статистика ошибок парсеров временно недоступна."
+                    },
+                    "summary": "Redis недоступен"
+                  }
+                }
+              }
+            },
+            "description": "Не удалось прочитать данные Redis.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parsers/instances/": {
+      "get": {
+        "operationId": "admin_parsers_instances_list",
+        "description": "Возвращает экземпляры от новых к старым по ID. Проверяет сохранённый PID и heartbeat. `starting` — процесс запущен, ожидается первый сигнал; `running` — сигнал получен за последние две минуты; `unresponsive` — процесс есть, но с запуска или последнего сигнала прошло больше двух минут; `stopped` — процесса нет или PID ему больше не принадлежит; `unknown` — проверить процесс не удалось. При перезапуске ID сохраняется, а PID может измениться. Параметры `page` и `page_size` управляют выдачей: 9 записей по умолчанию, максимум 100.",
+        "summary": "Получить список экземпляров парсеров",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Номер страницы в выдаче.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Количество записей на странице. Максимум — 100.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedParserInstanceStatusList"
+                },
+                "examples": {
+                  "РаботающийЭкземплярWork.ua": {
+                    "value": {
+                      "count": 1,
+                      "next": null,
+                      "previous": null,
+                      "results": [
+                        {
+                          "id": 12,
+                          "pid": 14268,
+                          "source": "work_ua",
+                          "parser_type": "city",
+                          "started_at": "2026-12-19T10:00:00Z",
+                          "last_heartbeat_at": "2026-12-19T10:03:00Z",
+                          "status": "running"
+                        }
+                      ],
+                      "total_pages": 1,
+                      "current_page": 1,
+                      "page_size": 9,
+                      "items_on_page": 1
+                    },
+                    "summary": "Работающий экземпляр Work.ua"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Запрошенная страница не найдена.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "admin_parsers_instances_create",
+        "description": "Запускает выбранный штатный парсер на хосте API в отдельной сессии и сохраняет PID. Ответ возвращается сразу после запуска процесса. Он не подтверждает обработку первого задания. Каждый запрос создаёт новый экземпляр. Используйте ID записи для удаления. При перезапуске ID сохраняется, а PID может измениться. Действие фиксируется в журнале администратора.",
+        "summary": "Запустить экземпляр парсера",
+        "tags": [
+          "Парсеры"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserInstanceCreate"
+              },
+              "examples": {
+                "ЗапускГородовWork.ua": {
+                  "value": {
+                    "source": "work_ua",
+                    "parser_type": "city"
+                  },
+                  "summary": "Запуск городов Work.ua"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserInstanceCreate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserInstanceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstance"
+                },
+                "examples": {
+                  "СозданныйЭкземпляр": {
+                    "value": {
+                      "id": 12,
+                      "pid": 14268,
+                      "source": "work_ua",
+                      "parser_type": "city",
+                      "last_heartbeat_at": null
+                    },
+                    "summary": "Созданный экземпляр"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "НеУказанТипПарсера": {
+                    "value": {
+                      "parser_type": [
+                        "Обязательное поле."
+                      ]
+                    },
+                    "summary": "Не указан тип парсера"
+                  }
+                }
+              }
+            },
+            "description": "Не указан или недопустим источник либо тип парсера.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                },
+                "examples": {
+                  "ЗапускНедоступен": {
+                    "value": {
+                      "detail": "Не удалось запустить парсер."
+                    },
+                    "summary": "Запуск недоступен"
+                  }
+                }
+              }
+            },
+            "description": "Не удалось запустить процесс.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parsers/instances/{instance_id}/": {
+      "delete": {
+        "operationId": "admin_parsers_instances_destroy",
+        "description": "Находит экземпляр по ID и посылает SIGKILL процессу с сохранённым PID. API должен работать в том же пространстве PID, где был запущен парсер. Если процесс уже закончился, удаляет только запись. Если PID принадлежит другому процессу, оставляет запись и возвращает 409. Действие фиксируется в журнале администратора.",
+        "summary": "Остановить и удалить экземпляр парсера",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instance_id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID экземпляра парсера.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Экземпляр удалён.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                }
+              }
+            },
+            "description": "Экземпляр не найден.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                },
+                "examples": {
+                  "PIDЗанятДругимПроцессом": {
+                    "value": {
+                      "detail": "Сохранённый PID принадлежит другому процессу."
+                    },
+                    "summary": "PID занят другим процессом"
+                  }
+                }
+              }
+            },
+            "description": "Сохранённый PID принадлежит другому процессу.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParserInstanceError"
+                },
+                "examples": {
+                  "ОстановкаНедоступна": {
+                    "value": {
+                      "detail": "Не удалось остановить парсер."
+                    },
+                    "summary": "Остановка недоступна"
+                  }
+                }
+              }
+            },
+            "description": "Не удалось остановить процесс.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parsers/robota-accounts/": {
+      "get": {
+        "operationId": "admin_parsers_robota_accounts_list",
+        "description": "Список отсортирован по логину и ID. В ответе есть ID, логин и дата последней авторизации. Пароль и JWT исключены из ответов. `page_size` по умолчанию 9, максимум 100.",
+        "summary": "Получить список аккаунтов Robota.ua",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Номер страницы в выдаче.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Количество записей на странице. Максимум — 100.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedRobotaAccountList"
+                },
+                "examples": {
+                  "АккаунтВСписке": {
+                    "value": {
+                      "count": 1,
+                      "next": null,
+                      "previous": null,
+                      "results": [
+                        {
+                          "id": 12,
+                          "username": "recruiter@example.test",
+                          "authorized_at": "2026-12-19T10:00:00Z"
+                        }
+                      ],
+                      "total_pages": 1,
+                      "current_page": 1,
+                      "page_size": 9,
+                      "items_on_page": 1
+                    },
+                    "summary": "Аккаунт в списке"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Страница не найдена.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "admin_parsers_robota_accounts_create",
+        "description": "Сохраняет логин и пароль. Парсер выполнит вход, когда возьмёт аккаунт в работу. Действие записывается в аудит без логина, пароля и JWT.",
+        "summary": "Добавить аккаунт Robota.ua",
+        "tags": [
+          "Парсеры"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RobotaAccountCreate"
+              },
+              "examples": {
+                "ДобавитьАккаунт": {
+                  "value": {
+                    "username": "recruiter@example.test",
+                    "password": "example-password"
+                  },
+                  "summary": "Добавить аккаунт"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RobotaAccountCreate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RobotaAccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccount"
+                },
+                "examples": {
+                  "АккаунтСоздан": {
+                    "value": {
+                      "id": 12,
+                      "username": "recruiter@example.test",
+                      "authorized_at": null
+                    },
+                    "summary": "Аккаунт создан"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ошибка проверки полей аккаунта.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parsers/robota-accounts/{account_id}/": {
+      "get": {
+        "operationId": "admin_parsers_robota_accounts_retrieve",
+        "description": "Возвращает ID, логин и дату последней авторизации аккаунта.",
+        "summary": "Получить аккаунт Robota.ua",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID аккаунта Robota.ua в базе сервиса.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccount"
+                },
+                "examples": {
+                  "АккаунтRobota.ua": {
+                    "value": {
+                      "id": 12,
+                      "username": "recruiter@example.test",
+                      "authorized_at": "2026-12-19T10:00:00Z"
+                    },
+                    "summary": "Аккаунт Robota.ua"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Аккаунт Robota.ua не найден.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "admin_parsers_robota_accounts_partial_update",
+        "description": "Принимает только изменяемые поля. При изменении логина или пароля очищает сохранённый JWT и дату авторизации. В аудит попадают только имена изменённых полей.",
+        "summary": "Изменить логин или пароль аккаунта Robota.ua",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID аккаунта Robota.ua в базе сервиса.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRobotaAccountCreate"
+              },
+              "examples": {
+                "СменитьПароль": {
+                  "value": {
+                    "password": "example-new-password"
+                  },
+                  "summary": "Сменить пароль"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRobotaAccountCreate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRobotaAccountCreate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccount"
+                },
+                "examples": {
+                  "АккаунтОбновлён": {
+                    "value": {
+                      "id": 12,
+                      "username": "recruiter@example.test",
+                      "authorized_at": null
+                    },
+                    "summary": "Аккаунт обновлён"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ошибка проверки полей аккаунта.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Аккаунт Robota.ua не найден.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "admin_parsers_robota_accounts_destroy",
+        "description": "Удаляет аккаунт по ID. Действие записывается в аудит без учётных данных.",
+        "summary": "Удалить аккаунт Robota.ua",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID аккаунта Robota.ua в базе сервиса.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Парсеры"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Аккаунт удалён.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotaAccountError"
+                }
+              }
+            },
+            "description": "Аккаунт Robota.ua не найден.",
             "headers": {
               "X-Request-ID": {
                 "description": "Идентификатор запроса. В логах это поле request_id.",
@@ -2795,6 +4281,207 @@
         }
       }
     },
+    "/api/v1/admin/resumes/processing-statistics/": {
+      "get": {
+        "operationId": "admin_resumes_processing_statistics_retrieve",
+        "description": "Среднее время от created_at до filled_at в секундах для Work.ua и Robota.ua. В выборку входят резюме с положительной длительностью без автоматических поднятий. Ручное добавление и административный импорт, где даты совпадают, исключаются. Фильтр city_id применяется к городу поиска. Интервал применяется к filled_at, начало включается, конец исключается. Укажите обе границы в ISO 8601 или опустите обе для отчёта за последний час. Значения без смещения и даты без времени интерпретируются в UTC, даты начинаются в полночь. При пустой выборке average_seconds равно null.",
+        "summary": "Получить среднее время заполнения резюме",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "city_id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "ID города поиска."
+          },
+          {
+            "in": "query",
+            "name": "end_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Конец интервала исключительно, ISO 8601."
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "enum": [
+                "all",
+                "work_ua",
+                "robota_ua"
+              ],
+              "type": "string",
+              "default": "all",
+              "minLength": 1
+            },
+            "description": "Источник. `all` включает Work.ua и Robota.ua.\n\n* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          {
+            "in": "query",
+            "name": "start_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Начало интервала включительно, ISO 8601."
+          }
+        ],
+        "tags": [
+          "Резюме"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeProcessingStatistics"
+                },
+                "examples": {
+                  "СреднееВремяЗаполненияДляГорода": {
+                    "value": {
+                      "source": "work_ua",
+                      "city_id": 12,
+                      "start_at": "2026-11-25T12:00:00Z",
+                      "end_at": "2026-11-25T13:00:00Z",
+                      "resume_count": 24,
+                      "average_seconds": 82.5
+                    },
+                    "summary": "Среднее время заполнения для города"
+                  },
+                  "ПустаяВыборкаДляОбоихИсточников": {
+                    "value": {
+                      "source": "all",
+                      "city_id": null,
+                      "start_at": "2026-11-25T12:00:00Z",
+                      "end_at": "2026-11-25T13:00:00Z",
+                      "resume_count": 0,
+                      "average_seconds": null
+                    },
+                    "summary": "Пустая выборка для обоих источников"
+                  }
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "ПропущенаГраницаИнтервала": {
+                    "value": {
+                      "end_at": [
+                        "Укажите конец интервала."
+                      ]
+                    },
+                    "summary": "Пропущена граница интервала"
+                  }
+                }
+              }
+            },
+            "description": "Недопустимый фильтр или неверные границы интервала.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется действующий JWT.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Требуется суперпользователь с is_staff=true.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Идентификатор запроса. В логах это поле request_id.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "example": "9f4e2e3be91b4b4b9bfea67d13a99f1d"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {
+                      "type": "string",
+                      "description": "Описание ошибки запроса."
+                    }
+                  },
+                  "required": [
+                    "detail"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/resumes/purge/": {
       "delete": {
         "operationId": "admin_resumes_purge_destroy",
@@ -3193,7 +4880,7 @@
             }
           },
           "403": {
-            "description": "Требуется доступ сотрудника.",
+            "description": "Требуется суперпользователь с is_staff=true.",
             "headers": {
               "X-Request-ID": {
                 "description": "Идентификатор запроса. В логах это поле request_id.",
@@ -8462,6 +10149,65 @@
           }
         }
       },
+      "PaginatedParserInstanceStatusList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results",
+          "total_pages",
+          "current_page",
+          "page_size",
+          "items_on_page"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParserInstanceStatus"
+            },
+            "description": "Записи на текущей странице."
+          },
+          "total_pages": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество страниц списка."
+          },
+          "current_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Номер текущей страницы."
+          },
+          "page_size": {
+            "type": "integer",
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
+          },
+          "items_on_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Количество записей на текущей странице."
+          }
+        }
+      },
       "PaginatedResumeReadList": {
         "type": "object",
         "required": [
@@ -8496,6 +10242,65 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ResumeRead"
+            },
+            "description": "Записи на текущей странице."
+          },
+          "total_pages": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество страниц списка."
+          },
+          "current_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Номер текущей страницы."
+          },
+          "page_size": {
+            "type": "integer",
+            "example": 9,
+            "description": "Размер страницы: по умолчанию 9, максимум 100 записей."
+          },
+          "items_on_page": {
+            "type": "integer",
+            "example": 1,
+            "description": "Количество записей на текущей странице."
+          }
+        }
+      },
+      "PaginatedRobotaAccountList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results",
+          "total_pages",
+          "current_page",
+          "page_size",
+          "items_on_page"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 1,
+            "description": "Общее количество записей во всех страницах списка."
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на следующую страницу или null, если её нет."
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": null,
+            "description": "Ссылка на предыдущую страницу или null, если её нет."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RobotaAccount"
             },
             "description": "Записи на текущей странице."
           },
@@ -8579,6 +10384,359 @@
             "description": "Количество записей на текущей странице."
           }
         }
+      },
+      "ParserErrorAccountCounts": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Число событий ошибок в этой группе."
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Количество событий по каждому встретившемуся коду."
+          },
+          "account_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID аккаунта Robota.ua, если сохранён в событии."
+          },
+          "account_username": {
+            "type": "string",
+            "nullable": true,
+            "description": "Логин аккаунта Robota.ua из события."
+          }
+        },
+        "required": [
+          "account_id",
+          "account_username",
+          "by_category",
+          "count"
+        ]
+      },
+      "ParserErrorCityCounts": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Число событий ошибок в этой группе."
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Количество событий по каждому встретившемуся коду."
+          },
+          "city_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID города поиска в нашей базе, если определён."
+          },
+          "source_city": {
+            "type": "string",
+            "nullable": true,
+            "description": "Город в данных источника, если наш ID не определён."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Название города из нашего справочника, если известно."
+          }
+        },
+        "required": [
+          "by_category",
+          "city_id",
+          "count",
+          "name",
+          "source_city"
+        ]
+      },
+      "ParserErrorSourceCounts": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Число событий ошибок в этой группе."
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Количество событий по каждому встретившемуся коду."
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source49cEnum"
+              }
+            ],
+            "description": "Источник этой группы.\n\n* `work_ua` - work_ua\n* `robota_ua` - robota_ua"
+          },
+          "by_parser_type": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Количество событий по выбранным типам парсеров."
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParserErrorCityCounts"
+            },
+            "description": "Разбивка по городам, указанным в событиях."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParserErrorAccountCounts"
+            },
+            "description": "Разбивка по аккаунтам Robota.ua. У Work.ua массив пустой."
+          }
+        },
+        "required": [
+          "accounts",
+          "by_category",
+          "by_parser_type",
+          "cities",
+          "count",
+          "source"
+        ]
+      },
+      "ParserErrorStatistics": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Число событий ошибок в этой группе."
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Количество событий по каждому встретившемуся коду."
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Запрошенное начало периода включительно, UTC."
+          },
+          "end_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Запрошенный конец периода исключительно, UTC."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParserErrorSourceCounts"
+            },
+            "description": "По одной записи на выбранный источник."
+          }
+        },
+        "required": [
+          "by_category",
+          "count",
+          "end_at",
+          "sources",
+          "start_at"
+        ]
+      },
+      "ParserInstance": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
+          },
+          "pid": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "title": "PID процесса",
+            "description": "PID запущенного процесса. Может измениться при перезапуске."
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source45dEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Источник",
+            "description": "Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          "parser_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParserTypeEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Тип парсера",
+            "description": "Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме"
+          },
+          "last_heartbeat_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Время последнего сигнала",
+            "description": "Время последнего сигнала. В ответе на запуск равно null."
+          }
+        },
+        "required": [
+          "id",
+          "last_heartbeat_at",
+          "parser_type",
+          "pid",
+          "source"
+        ]
+      },
+      "ParserInstanceCreate": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source45dEnum"
+              }
+            ],
+            "title": "Источник",
+            "description": "Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          "parser_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParserTypeEnum"
+              }
+            ],
+            "title": "Тип парсера",
+            "description": "Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме"
+          }
+        },
+        "required": [
+          "parser_type",
+          "source"
+        ]
+      },
+      "ParserInstanceError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Описание результата или ошибки."
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "ParserInstanceStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
+          },
+          "pid": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "title": "PID процесса",
+            "description": "PID запущенного процесса. Может измениться при перезапуске."
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source45dEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Источник",
+            "description": "Сайт, с которым работает парсер.\n\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          "parser_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParserTypeEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Тип парсера",
+            "description": "Тип парсера. `city` — города, `resume` — резюме.\n\n* `city` - Города\n* `resume` - Резюме"
+          },
+          "last_heartbeat_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Время последнего сигнала",
+            "description": "Время последнего сигнала или null до первого сигнала."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Время запуска процесса",
+            "description": "Время запуска текущего процесса, если известно."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParserInstanceStatusEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Состояние процесса в момент запроса."
+          }
+        },
+        "required": [
+          "id",
+          "last_heartbeat_at",
+          "parser_type",
+          "pid",
+          "source",
+          "started_at",
+          "status"
+        ]
+      },
+      "ParserInstanceStatusEnum": {
+        "enum": [
+          "starting",
+          "running",
+          "unresponsive",
+          "stopped",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "* `starting` - starting\n* `running` - running\n* `unresponsive` - unresponsive\n* `stopped` - stopped\n* `unknown` - unknown"
+      },
+      "ParserTypeEnum": {
+        "enum": [
+          "city",
+          "resume"
+        ],
+        "type": "string",
+        "description": "* `city` - Города\n* `resume` - Резюме"
       },
       "PatchedAdminUserManage": {
         "type": "object",
@@ -8891,6 +11049,22 @@
             "nullable": true,
             "title": "Дата и время одобрения",
             "description": "Время одобрения и публикации резюме; null, если оно не одобрено."
+          }
+        }
+      },
+      "PatchedRobotaAccountCreate": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Логин аккаунта Robota.ua.",
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "Пароль аккаунта Robota.ua. В ответе API отсутствует.",
+            "maxLength": 255
           }
         }
       },
@@ -9212,6 +11386,53 @@
         },
         "required": [
           "detail"
+        ]
+      },
+      "ResumeProcessingStatistics": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Source9eaEnum"
+              }
+            ],
+            "description": "Источник, выбранный для отчёта.\n\n* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
+          },
+          "city_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID города поиска или null для всех городов."
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Начало периода включительно, UTC."
+          },
+          "end_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Конец периода исключительно, UTC."
+          },
+          "resume_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Размер выборки."
+          },
+          "average_seconds": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Среднее время заполнения в секундах."
+          }
+        },
+        "required": [
+          "average_seconds",
+          "city_id",
+          "end_at",
+          "resume_count",
+          "source",
+          "start_at"
         ]
       },
       "ResumePurge": {
@@ -9563,7 +11784,7 @@
             "description": "Ручные и автоматические одобрения в сумме."
           },
           "source": {
-            "$ref": "#/components/schemas/ResumeStatisticsSourceEnum",
+            "$ref": "#/components/schemas/Source9eaEnum",
             "description": "Источник статистики; all означает оба источника."
           },
           "start_at": {
@@ -9597,15 +11818,6 @@
           "total_approved"
         ]
       },
-      "ResumeStatisticsSourceEnum": {
-        "enum": [
-          "all",
-          "work_ua",
-          "robota_ua"
-        ],
-        "type": "string",
-        "description": "* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
-      },
       "ResumeStatusResponse": {
         "type": "object",
         "properties": {
@@ -9638,6 +11850,64 @@
         ]
       },
       "ResumeTrashConflict": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "description": "Описание результата или ошибки."
+          }
+        },
+        "required": [
+          "detail"
+        ]
+      },
+      "RobotaAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Идентификатор записи в базе сервиса."
+          },
+          "username": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Логин аккаунта Robota.ua."
+          },
+          "authorized_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Дата последнего сохранения JWT, если известна."
+          }
+        },
+        "required": [
+          "authorized_at",
+          "id",
+          "username"
+        ]
+      },
+      "RobotaAccountCreate": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Логин аккаунта Robota.ua.",
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "Пароль аккаунта Robota.ua. В ответе API отсутствует.",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "password",
+          "username"
+        ]
+      },
+      "RobotaAccountError": {
         "type": "object",
         "properties": {
           "detail": {
@@ -9727,6 +11997,15 @@
         ],
         "type": "string",
         "description": "* `work_ua` - work_ua\n* `robota_ua` - robota_ua"
+      },
+      "Source9eaEnum": {
+        "enum": [
+          "all",
+          "work_ua",
+          "robota_ua"
+        ],
+        "type": "string",
+        "description": "* `all` - Оба источника\n* `work_ua` - Work.ua\n* `robota_ua` - Robota.ua"
       },
       "StatusEnum": {
         "enum": [

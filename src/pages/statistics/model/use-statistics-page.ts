@@ -142,7 +142,7 @@ export function useStatisticsPage({
             range?.endAt,
             request.revision,
         ],
-        enabled: profile?.role === 'admin' && Boolean(range),
+        enabled: profile?.canManageParsers === true && Boolean(range),
         retry: false,
         refetchOnWindowFocus: false,
         placeholderData: (previous, previousQuery) =>
