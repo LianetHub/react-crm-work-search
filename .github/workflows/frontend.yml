@@ -1,0 +1,91 @@
+name: Frontend
+
+on:
+    pull_request:
+        branches: [master]
+    push:
+        branches: [master]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        outputs:
+            publish: ${{ steps.package.outcome == 'success' }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: '26.11.1'
+                  cache: npm
+            - run: npm ci
+            - run: npm run check
+            - run: npm run build
+            - run: python3 -m unittest discover -s deploy -p 'test_*.py'
+            - name: Test CRM and Django routing in isolation
+              run: |
+                  docker run --rm --network none \
+                    -v "$PWD/deploy:/deploy:ro" -v "$PWD/dist:/dist:ro" \
+                    --entrypoint bash nginx:1.28-bookworm@sha256:552e7481ca93ffccd046aa658dbbed22caefbc09c66fa7cd247cbb90b8a5c609 \
+                    /deploy/test-nginx.sh
+            - run: npx --no-install playwright install --with-deps chromium
+            - run: npm run test:e2e -- parsers.spec.ts
+            - name: Package the verified build
+              id: package
+              if: >-
+                  github.ref == 'refs/heads/master' &&
+                  (github.event_name == 'workflow_dispatch' ||
+                  (github.event_name == 'push' && vars.PRODUCTION_AUTO_DEPLOY == 'true'))
+              run: tar -C dist -czf frontend.tar.gz index.html assets design fonts icons favicon.svg
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: steps.package.outcome == 'success'
+              with:
+                  name: frontend
+                  path: frontend.tar.gz
+                  retention-days: 1
+                  if-no-files-found: error
+
+    deploy:
+        if: needs.check.outputs.publish == 'true' && github.ref == 'refs/heads/master'
+        needs: check
+        runs-on: ubuntu-24.04
+        timeout-minutes: 5
+        permissions: {}
+        environment:
+            name: production
+            url: https://onyxhire-crm.com/
+        concurrency:
+            group: onyxhire-frontend-production
+            cancel-in-progress: false
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: frontend
+            - name: Publish to the restricted deployment account
+              env:
+                  DEPLOY_HOST: ${{ secrets.PROD_SSH_HOST }}
+                  HOST_KEY: ${{ secrets.PROD_SSH_HOST_KEY }}
+                  DEPLOY_KEY: ${{ secrets.PROD_DEPLOY_KEY }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  : "${DEPLOY_HOST:?Missing PROD_SSH_HOST}"
+                  : "${HOST_KEY:?Missing PROD_SSH_HOST_KEY}"
+                  : "${DEPLOY_KEY:?Missing PROD_DEPLOY_KEY}"
+                  umask 077
+                  keys=$(mktemp -d)
+                  trap 'rm -f "$keys/id" "$keys/known_hosts"; rmdir "$keys"' EXIT
+                  printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$keys/id"
+                  printf 'onyxhire-production %s\n' "$HOST_KEY" > "$keys/known_hosts"
+                  unset DEPLOY_KEY
+                  ssh -F /dev/null -T -i "$keys/id" \
+                    -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 \
+                    -o StrictHostKeyChecking=yes -o HostKeyAlias=onyxhire-production \
+                    -o UserKnownHostsFile="$keys/known_hosts" \
+                    "onyx-deploy@$DEPLOY_HOST" "publish $GITHUB_SHA" < frontend.tar.gz
