@@ -1,6 +1,10 @@
 import { SelectField } from '@/shared/ui/select-field';
 import type { FC } from 'react';
-import { PlusIcon } from '@phosphor-icons/react';
+import {
+    FunnelIcon,
+    MagnifyingGlassIcon,
+    PlusIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -25,85 +29,110 @@ export const AutoloadView: FC<AutoloadViewProps> = (props) => {
             data-autoload
             data-state={props.state}
         >
-            <PageHeader
-                title="Регионы"
-                subtitle="Управляйте городами, автовыгрузкой и возрастом кандидатов"
-                className={styles.heading}
-            />
-            <div
-                className={`crm-element ${styles.tabs}`}
-                role="group"
-                aria-label="Источник автовыгрузки"
-            >
-                {(['work', 'robotaua'] as const).map((source) => (
+            <div className={styles.header}>
+                <PageHeader
+                    title="Регионы"
+                    subtitle="Управляйте городами, автовыгрузкой и возрастом кандидатов"
+                    className={styles.heading}
+                />
+                <div className={styles.headerActions}>
                     <Button
-                        key={source}
-                        variant={
-                            props.source === source ? 'primary' : 'secondary'
-                        }
-                        aria-pressed={props.source === source}
-                        disabled={busy}
-                        onClick={() => props.onSource(source)}
+                        variant="secondary"
+                        disabled={busy || model.result}
+                        onClick={() => props.onOpenAdd(true)}
                     >
-                        {source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                        Удалённая работа
                     </Button>
-                ))}
-                <Button
-                    variant="secondary"
-                    disabled={busy || model.result}
-                    onClick={() => props.onOpenAdd(true)}
-                >
-                    Удалённая работа
-                </Button>
-                <SelectField
-                    id="region-visibility"
-                    label="Отображение городов"
-                    hideLabel
-                    value={props.visibility}
-                    onChange={props.onVisibility}
-                    disabled={busy}
-                    options={[
-                        { value: 'enabled', label: 'Включённые' },
-                        { value: 'disabled', label: 'Выключенные' },
-                        { value: 'hidden', label: 'Скрытые' },
-                        { value: 'all', label: 'Все города' },
-                    ]}
-                />
-            </div>
-            <div className={`crm-element ${styles.toolbar}`}>
-                <TextField
-                    id="city-search"
-                    label="Город"
-                    value={props.query}
-                    onChange={props.onQuery}
-                    placeholder="Введите название города"
-                    disabled={busy}
-                    autoComplete="off"
-                    clearable={Boolean(props.query)}
-                />
-                <Button
-                    variant="secondary"
-                    icon={
-                        <PlusIcon className="crm-element crm-icon" size={20} />
-                    }
-                    disabled={busy}
-                    onClick={() => props.onOpenAdd()}
-                >
-                    Добавить город
-                </Button>
-                {props.state === 'search-empty' && (
-                    <Text
-                        as="p"
-                        className={`crm-element ${styles.searchEmpty}`}
-                        role="status"
+                    <Button
+                        variant="primary"
+                        icon={
+                            <PlusIcon
+                                className="crm-element crm-icon"
+                                size={20}
+                            />
+                        }
+                        disabled={busy}
+                        onClick={() => props.onOpenAdd()}
                     >
-                        {props.query.trim()
-                            ? 'Город не найден'
-                            : 'Нет городов в выбранной группе'}
-                    </Text>
-                )}
+                        Добавить город
+                    </Button>
+                </div>
             </div>
-            <AutoloadContent p={props} model={model} />
+            <div className={`crm-element ${styles.panel}`}>
+                <div className={`crm-element ${styles.toolbar}`}>
+                    <div
+                        className={`crm-element ${styles.tabs}`}
+                        role="group"
+                        aria-label="Источник автовыгрузки"
+                    >
+                        {(['work', 'robotaua'] as const).map((source) => (
+                            <Button
+                                key={source}
+                                variant={
+                                    props.source === source
+                                        ? 'primary'
+                                        : 'secondary'
+                                }
+                                aria-pressed={props.source === source}
+                                disabled={busy}
+                                onClick={() => props.onSource(source)}
+                            >
+                                {source === 'work' ? 'Work.ua' : 'Robota.ua'}
+                            </Button>
+                        ))}
+                    </div>
+                    <div className={styles.search}>
+                        <MagnifyingGlassIcon
+                            size={20}
+                            className={styles.fieldIcon}
+                            aria-hidden
+                        />
+                        <TextField
+                            id="city-search"
+                            label="Город"
+                            value={props.query}
+                            onChange={props.onQuery}
+                            placeholder="Введите название города"
+                            disabled={busy}
+                            autoComplete="off"
+                            clearable={Boolean(props.query)}
+                        />
+                    </div>
+                    <div className={styles.filter}>
+                        <FunnelIcon
+                            size={20}
+                            className={styles.fieldIcon}
+                            aria-hidden
+                        />
+                        <SelectField
+                            id="region-visibility"
+                            label="Отображение городов"
+                            hideLabel
+                            value={props.visibility}
+                            onChange={props.onVisibility}
+                            disabled={busy}
+                            options={[
+                                { value: 'enabled', label: 'Включённые' },
+                                { value: 'disabled', label: 'Выключенные' },
+                                { value: 'hidden', label: 'Скрытые' },
+                                { value: 'all', label: 'Все города' },
+                            ]}
+                        />
+                    </div>
+                    {model.hasCities &&
+                        !props.cities.length &&
+                        props.query.trim() && (
+                            <Text
+                                as="p"
+                                className={`crm-element ${styles.searchEmpty}`}
+                                role="status"
+                            >
+                                Город не найден
+                            </Text>
+                        )}
+                </div>
+                <AutoloadContent p={props} model={model} />
+            </div>
             {props.addOpen && (
                 <CityCreateDialog
                     nationwide={props.nationwide}

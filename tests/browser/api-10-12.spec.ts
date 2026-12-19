@@ -1995,6 +1995,49 @@ for (const theme of ['light', 'dark']) {
 }
 
 for (const theme of ['light', 'dark']) {
+    test(`Regions empty directory / ${theme}`, async ({ page }, info) => {
+        await page.addInitScript(
+            (theme) => localStorage.setItem('crm-theme', theme),
+            theme,
+        );
+        await setup(page, 'admin');
+        await page.route('**/api/v1/admin/cities/**', (route) => {
+            const source = new URL(route.request().url()).searchParams.get(
+                'source',
+            )!;
+            return route.fulfill({ json: { [source]: list([], 100) } });
+        });
+        await page.goto('/admin/regions');
+        await expect(page.getByText('Города ещё не добавлены')).toBeVisible();
+        await expect(page.getByRole('table')).toHaveCount(0);
+        const source = page.getByRole('button', {
+            name: 'Robota.ua',
+            exact: true,
+        });
+        for (const width of [1440, 1024, 768, 390, 384, 360, 320]) {
+            await page.setViewportSize({ width, height: 900 });
+            await expect(
+                page.getByLabel('Город', { exact: true }),
+            ).toBeVisible();
+            expect(
+                await page.evaluate(() => document.documentElement.scrollWidth),
+            ).toBeLessThanOrEqual(width);
+            await page.screenshot({
+                path: info.outputPath(`empty-${width}.png`),
+                animations: 'disabled',
+            });
+            await expect(source).toHaveCSS('height', '40px');
+        }
+        await page.setViewportSize({ width: 384, height: 900 });
+        await page.locator('#region-visibility').click();
+        await page.getByRole('option', { name: 'Выключенные' }).click();
+        await expect(source).toHaveCSS('height', '40px');
+        await page.getByRole('button', { name: 'Добавить город' }).click();
+        await expect(
+            page.getByRole('dialog', { name: 'Добавить город' }),
+        ).toBeVisible();
+    });
+
     for (const width of [390, 1440]) {
         test(`December feedback unified regions and independent source patches / ${theme} / ${width}`, async ({
             page,
@@ -2184,6 +2227,17 @@ for (const theme of ['light', 'dark']) {
             await expect(
                 page.getByText('Нет городов в выбранной группе'),
             ).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Показать все города' })
+                .click();
+            await expect(firstCity).toBeVisible();
+            const search = page.getByLabel('Город', { exact: true });
+            await search.fill('Нет такого города');
+            await expect(page.getByText('Город не найден')).toBeVisible();
+            await expect(page.getByText('Города ещё не добавлены')).toHaveCount(
+                0,
+            );
+            await search.clear();
             await page
                 .getByRole('button', { name: 'Work.ua', exact: true })
                 .click();

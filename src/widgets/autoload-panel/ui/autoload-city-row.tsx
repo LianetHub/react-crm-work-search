@@ -25,7 +25,7 @@ export const AutoloadCityRow: FC<AutoloadCityRowProps> = ({
     const action = hidden ? 'Вернуть' : 'Скрыть';
     const sourceLabel = p.source === 'work' ? 'Work.ua' : 'Robota.ua';
     return (
-        <tr className={`crm-element ${styles.row}`} key={city.id}>
+        <tr className={`crm-element crm-table-row ${styles.row}`}>
             <th
                 className={`crm-element ${styles.cell} ${styles.cityName}`}
                 scope="row"
